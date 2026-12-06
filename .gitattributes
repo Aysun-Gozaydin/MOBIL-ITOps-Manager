@@ -1,0 +1,5 @@
+# GitHub dil istatistiği: platform klasörleri Flutter'ın otomatik ürettiği
+# dosyalardır, projenin asıl dili Dart'tır. Bunlar istatistiğe sayılmasın.
+android/** linguist-generated
+ios/** linguist-generated
+web/** linguist-generated
