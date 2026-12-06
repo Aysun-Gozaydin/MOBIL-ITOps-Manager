@@ -1,0 +1,46 @@
+# Modül: Ana Sayfa (Dashboard)
+
+> Bu modülün PDD tanımı. Prompt'lar bu dosyaya dayanır.
+
+**Durum:** Taslak (henüz doldurulmadı)
+
+## Amaç ve kapsam
+
+_Doldurulacak._
+
+## Veri modelleri
+
+_Doldurulacak._
+
+## Kullanılan tablolar
+
+_Doldurulacak._
+
+## Ekranlar ve davranışları
+
+_Doldurulacak._
+
+## İş kuralları
+
+_Doldurulacak._
+
+## API uç noktaları
+
+_Doldurulacak._
+
+## Yetkilendirme
+
+_Doldurulacak._
+
+## Hata yönetimi ve validasyon
+
+_Doldurulacak._
+
+## Diğer modüllerle ilişkiler
+
+_Doldurulacak._
+
+## Test senaryoları
+
+_Doldurulacak._
+
