@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,7 +33,8 @@ import java.util.List;
  * Destek talepleri.
  *  GET liste / GET {id} / POST / POST {id}/comments: tüm roller (EMPLOYEE yalnızca kendi talepleri, Service).
  *  PATCH {id} (sınıflandırma), {id}/assign, {id}/status, GET workload: ADMIN + IT_STAFF (SecurityConfig).
- *  Silme yok; talep yeniden açılmaz.
+ *  DELETE {id}/comments/{commentId}: yorumu yazan veya ADMIN (Service).
+ *  Talep silinmez ve yeniden açılmaz.
  */
 @RestController
 @RequestMapping("/api/v1/tickets")
@@ -102,5 +104,12 @@ public class TicketController {
     public TicketDetail comment(@AuthenticationPrincipal AuthenticatedUser caller, @PathVariable Integer id,
                                 @Valid @RequestBody CommentRequest r) {
         return service.comment(caller, id, r);
+    }
+
+    @DeleteMapping("/{id:\\d+}/comments/{commentId:\\d+}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteComment(@AuthenticationPrincipal AuthenticatedUser caller, @PathVariable Integer id,
+                              @PathVariable Long commentId) {
+        service.deleteComment(caller, id, commentId);
     }
 }

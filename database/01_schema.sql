@@ -693,7 +693,7 @@ CREATE TABLE audit_logs (
         FOREIGN KEY (actor_user_id) REFERENCES users (user_id) ON DELETE RESTRICT,
     CONSTRAINT ck_audit_action
         CHECK (action IN ('CREATE', 'UPDATE', 'DEACTIVATE', 'STATUS_CHANGE', 'ASSIGN', 'RETURN',
-                          'LOGIN_SUCCESS', 'LOGIN_FAILED', 'PASSWORD_RESET', 'ROLE_CHANGE')),
+                          'LOGIN_SUCCESS', 'LOGIN_FAILED', 'PASSWORD_RESET', 'ROLE_CHANGE', 'DELETE')),
     CONSTRAINT ck_audit_entity_not_blank CHECK (entity_type ~ '[^[:space:]]')
 );
 

@@ -11,5 +11,6 @@ public enum AuditAction {
     LOGIN_SUCCESS,
     LOGIN_FAILED,
     PASSWORD_RESET,
-    ROLE_CHANGE
+    ROLE_CHANGE,
+    DELETE
 }

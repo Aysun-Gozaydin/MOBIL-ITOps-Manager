@@ -1,10 +1,12 @@
 package com.itops.manager.integration;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -118,5 +120,103 @@ class TicketIntegrationTest extends IntegrationTestBase {
         as(it, get("/api/v1/tickets?unassigned=true&q=Filtre")).andExpect(jsonPath("$.totalElements").value(1));
         as(it, get("/api/v1/tickets?status=IN_PROGRESS&q=Filtre")).andExpect(jsonPath("$.content[0].ticketId").value(x));
         as(it, get("/api/v1/tickets").param("q", "#" + x)).andExpect(jsonPath("$.content[0].ticketId").value(x));
+    }
+
+    // ------------------------------------------------------------------ yorum silme (FR-33)
+
+    private long comment(String token, int ticketId, String text) throws Exception {
+        JsonNode list = read(as(token, post("/api/v1/tickets/" + ticketId + "/comments"), "{\"body\":\"" + text + "\"}")
+                .andExpect(status().isCreated())).get("comments");
+        return list.get(list.size() - 1).get("commentId").asLong();
+    }
+
+    private static String commentUrl(int ticketId, long commentId) {
+        return "/api/v1/tickets/" + ticketId + "/comments/" + commentId;
+    }
+
+    private boolean commentExists(long commentId) {
+        return jdbc.queryForObject("SELECT count(*) FROM ticket_comments WHERE comment_id = ?", Long.class, commentId) == 1;
+    }
+
+    @Test
+    void authorDeletesOwnCommentAndAuditKeepsContent() throws Exception {
+        int id = open(userA, "Yorum silme");
+        long own = comment(userA, id, "Yanlış yazdım");
+        long staff = comment(it, id, "Bakıyorum");
+
+        as(userA, delete(commentUrl(id, own))).andExpect(status().isNoContent());
+        assertThat(commentExists(own)).isFalse();
+        as(userA, get("/api/v1/tickets/" + id)).andExpect(jsonPath("$.comments", hasSize(1)))
+                .andExpect(jsonPath("$.comments[0].commentId").value(staff));
+
+        // Silinen yorumun numarası, yazarı ve metni denetim kaydında (ADMIN görür)
+        as(admin, get("/api/v1/audit-logs?action=DELETE&entityType=ticket_comments&entityId=" + own))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].actorName").value("Ayse Calisan"))
+                .andExpect(jsonPath("$.content[0].oldValues.commentId").value(own))
+                .andExpect(jsonPath("$.content[0].oldValues.ticketId").value(id))
+                .andExpect(jsonPath("$.content[0].oldValues.authorId").value(empA))
+                .andExpect(jsonPath("$.content[0].oldValues.body").value("Yanlış yazdım"))
+                .andExpect(jsonPath("$.content[0].newValues").isEmpty());
+
+        // IT_STAFF de kendi yorumunu siler
+        as(it, delete(commentUrl(id, staff))).andExpect(status().isNoContent());
+        assertThat(auditCount("ticket_comments", "DELETE")).isEqualTo(2);
+    }
+
+    @Test
+    void adminDeletesAnyonesCommentAndActorIsAdmin() throws Exception {
+        int id = open(userA, "Uygunsuz yorum");
+        long c = comment(userA, id, "Uygunsuz");
+        as(admin, delete(commentUrl(id, c))).andExpect(status().isNoContent());
+        assertThat(commentExists(c)).isFalse();
+        as(admin, get("/api/v1/audit-logs?action=DELETE&entityId=" + c))
+                .andExpect(jsonPath("$.content[0].actorName").value("Ali Yonetici"))
+                .andExpect(jsonPath("$.content[0].oldValues.authorId").value(empA));
+    }
+
+    @Test
+    void othersCannotDeleteComment() throws Exception {
+        int id = open(userA, "Başkasının yorumu");
+        long byEmployee = comment(userA, id, "Çalışan yorumu");
+        long byStaff = comment(it, id, "BT yorumu");
+
+        as(it, delete(commentUrl(id, byEmployee))).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Yalnızca kendi yorumunuzu silebilirsiniz"));
+        as(it2, delete(commentUrl(id, byStaff))).andExpect(status().isForbidden());
+        as(userA, delete(commentUrl(id, byStaff))).andExpect(status().isForbidden());   // talep kendisinin, yorum değil
+        as(userB, delete(commentUrl(id, byEmployee))).andExpect(status().isForbidden()); // talep de kendisinin değil
+        mvc.perform(delete(commentUrl(id, byEmployee))).andExpect(status().isUnauthorized());
+
+        assertThat(commentExists(byEmployee)).isTrue();
+        assertThat(commentExists(byStaff)).isTrue();
+        assertThat(auditCount("ticket_comments", "DELETE")).isZero();
+    }
+
+    @Test
+    void nobodyDeletesCommentOfClosedTicket() throws Exception {
+        int id = open(userA, "Kapalı talep");
+        long c = comment(userA, id, "Kalıcı yorum");
+        as(it, patch("/api/v1/tickets/" + id + "/status"), st(id, "CLOSED", "Bitti")).andExpect(status().isOk());
+
+        as(userA, delete(commentUrl(id, c))).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Kapatılmış talepteki yorum silinemez"));
+        as(admin, delete(commentUrl(id, c))).andExpect(status().isConflict());
+        assertThat(commentExists(c)).isTrue();
+        assertThat(auditCount("ticket_comments", "DELETE")).isZero();
+    }
+
+    @Test
+    void deletingMissingCommentIsNotFound() throws Exception {
+        int id = open(userA, "Talep 1");
+        int other = open(userA, "Talep 2");
+        long c = comment(userA, id, "Yorum");
+        as(userA, delete(commentUrl(other, c))).andExpect(status().isNotFound());   // yorum başka talebe ait
+        as(userA, delete(commentUrl(999999999, c))).andExpect(status().isNotFound());
+        assertThat(commentExists(c)).isTrue();
+
+        as(userA, delete(commentUrl(id, c))).andExpect(status().isNoContent());
+        as(userA, delete(commentUrl(id, c))).andExpect(status().isNotFound());      // ikinci silme
+        assertThat(auditCount("ticket_comments", "DELETE")).isEqualTo(1);
     }
 }

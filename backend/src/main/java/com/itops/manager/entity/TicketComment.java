@@ -11,7 +11,7 @@ import org.hibernate.annotations.Immutable;
 
 import java.time.OffsetDateTime;
 
-/** ticket_comments (tablo 15). Yorumlar durum geçmişinden AYRI saklanır; yalnızca eklenir. */
+/** ticket_comments (tablo 15). Yorumlar durum geçmişinden AYRI saklanır; güncellenmez, yalnızca eklenir veya silinir. */
 @Entity
 @Table(name = "ticket_comments")
 @Immutable

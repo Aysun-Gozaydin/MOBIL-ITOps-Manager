@@ -38,7 +38,7 @@ import java.io.IOException;
  * Bildirim: kendi bildirimleri tüm roller; üretimi tetikleme ve denetim kayıtları yalnızca ADMIN.
  * Bakım / arıza / garanti servis: ADMIN + IT_STAFF.
  * Raporlar: /me tüm roller; /costs ve /recent-activity yalnızca ADMIN; diğer raporlar ADMIN + IT_STAFF.
- * Talep: sınıflandırma/atama/durum/is yükü ADMIN + IT_STAFF; liste/detay/açma/yorum tüm roller (Service satır kontrolü).
+ * Talep: sınıflandırma/atama/durum/is yükü ADMIN + IT_STAFF; liste/detay/açma/yorum ekleme ve silme tüm roller (Service satır kontrolü).
  * Zimmet: liste/zimmet/iade/devir ADMIN + IT_STAFF; /my, tek kayıt ve teslim onayı tüm roller (Service satır kontrolü).
  * Geri kalan her şey: rolü olan (parolasını değiştirmiş) herhangi bir kullanıcı.
  * Satır bazlı görünürlük (çalışan yalnızca kendi verisi) Service katmanında uygulanır.
@@ -98,7 +98,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/assignments/*/acknowledge")
                                 .hasAnyRole("ADMIN", "IT_STAFF", "EMPLOYEE")
                         .requestMatchers("/api/v1/assignments", "/api/v1/assignments/**").hasAnyRole("ADMIN", "IT_STAFF")
-                        // Talepler: liste/detay/oluşturma/yorum tüm roller (EMPLOYEE yalnızca kendi talebi, Service);
+                        // Talepler: liste/detay/oluşturma/yorum tüm roller (EMPLOYEE yalnızca kendi talebi, yorumu yazan veya ADMIN siler, Service);
                         // sınıflandırma, atama, durum ve is yükü yalnızca ADMIN + IT_STAFF.
                         .requestMatchers(HttpMethod.GET, "/api/v1/tickets/workload").hasAnyRole("ADMIN", "IT_STAFF")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/tickets/**").hasAnyRole("ADMIN", "IT_STAFF")

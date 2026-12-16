@@ -39,12 +39,13 @@ import java.util.Objects;
  * Service'in sorumluluğu: satır bazlı görünürlük (EMPLOYEE yalnızca kendi talebi), EMPLOYEE öncelik
  * belirleyemez, EMPLOYEE yalnızca kendine zimmetli cihazı bağlar, updated_by_id = oturumdaki çalışan,
  * "kapatırken açıklama zorunlu" (RESOLVED'dan CLOSED'a geçişte de yeni kapanış notu istenir),
- * kapalı talebe yorum eklenmez, audit log.
+ * kapalı talebe yorum eklenmez ve kapalı talepten yorum silinmez, yorumu yazan veya ADMIN siler, audit log.
  */
 @Service
 public class TicketService {
 
     static final String ENTITY_TYPE = "support_tickets";
+    static final String COMMENT_ENTITY_TYPE = "ticket_comments";
     private static final int NOTE_MAX = 1000;
 
     private final SupportTicketRepository tickets;
@@ -198,7 +199,37 @@ public class TicketService {
         return detail(t);
     }
 
+    /**
+     * Yorum silme (FR-33): yazan kişi veya ADMIN; kapalı talepte ADMIN dahil kimse silemez.
+     * Silinen yorumun numarası, yazarı ve metni audit_logs.old_values içinde kalır.
+     */
+    @Transactional
+    public void deleteComment(AuthenticatedUser caller, Integer ticketId, Long commentId) {
+        SupportTicket t = loadVisible(caller, ticketId);
+        TicketComment c = comments.findByCommentIdAndTicketId(commentId, ticketId)
+                .orElseThrow(() -> commentNotFound(commentId));
+        if (!caller.isAdmin() && !c.getAuthorId().equals(actors.employeeId(caller))) {
+            throw ApiException.forbidden("Yalnızca kendi yorumunuzu silebilirsiniz");
+        }
+        if ("CLOSED".equals(t.getStatus())) {
+            throw ApiException.conflict("Kapatılmış talepteki yorum silinemez");
+        }
+        Map<String, Object> old = new LinkedHashMap<>();
+        old.put("commentId", c.getCommentId());
+        old.put("ticketId", ticketId);
+        old.put("authorId", c.getAuthorId());
+        old.put("body", c.getBody());
+        if (comments.deleteByCommentId(commentId) == 0) {
+            throw commentNotFound(commentId);
+        }
+        audit.record(caller.userId(), AuditAction.DELETE, COMMENT_ENTITY_TYPE, commentId, old, null);
+    }
+
     // ------------------------------------------------------------------ yardımcılar
+
+    private static ApiException commentNotFound(Long commentId) {
+        return ApiException.notFound("Yorum bulunamadı: " + commentId);
+    }
 
     private SupportTicket load(Integer ticketId) {
         return tickets.findById(ticketId).orElseThrow(() -> ApiException.notFound("Talep bulunamadı: " + ticketId));
