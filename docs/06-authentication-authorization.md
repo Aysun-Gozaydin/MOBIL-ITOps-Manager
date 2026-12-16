@@ -7,10 +7,10 @@
 - **Kimlik doğrulama (authentication):** "Sen kimsin?" Giriş yapan kullanıcı doğrulanır.
 - **Yetkilendirme (authorization):** "Bunu yapabilir misin?" Kullanıcının rolü ve kaydın sahibi kontrol edilir.
 
-İşaretler: ➕ = henüz yok, Adım 4'te backend'e eklenecek.
+İşaretler: ➕ = henüz yok, Adım 4a'da backend'e eklenecek.
 
 Yetki tablosu backend'in kaynak kodundan (`SecurityConfig` ve Service sınıfları) çıkarıldı. Üç rolle gerçek istek atılarak
-denenmesi Adım 4'te yapılacak.
+denenmesi Adım 4a'da yapılacak.
 
 ## Giriş / kayıt / çıkış akışı
 

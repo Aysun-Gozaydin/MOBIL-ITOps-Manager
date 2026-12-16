@@ -44,3 +44,6 @@ _Doldurulacak._
 
 _Doldurulacak._
 
+## Kodlama standartları ve mimari kurallar
+
+_Doldurulacak._ Genel kurallar: `03-technical-architecture.md`. Burada yalnızca bu modüle özel ek kurallar yazılır.

@@ -62,4 +62,4 @@ Raporlar · Kullanıcı ve rol yönetimi · Profil ve ayarlar
 - **Yetki kararını backend verir.** Mobilde buton gizlemek yalnızca kullanım kolaylığıdır.
 - İş kuralları (örneğin bir cihazın aynı anda tek kişide olması) backend ve veritabanında zorlanır.
 - Backend, aynı öğrencinin ITOps Manager projesinden bu repoya kopyalanacak ve mobil ihtiyaçlara göre geliştirilecek
-  (Adım 4). Şu an bilinen eksikler: `07-requirements-checklist.md` bölüm 2.
+  (Adım 4a; buluta alma Adım 4b). Şu an bilinen eksikler: `07-requirements-checklist.md` bölüm 2.

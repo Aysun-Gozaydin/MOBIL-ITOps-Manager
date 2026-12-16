@@ -52,3 +52,33 @@ sürecini repodan takip edebilmesi gerekiyordu.
 > - Bu yöntemi bütün proje süresince uygula.
 
 **Sonuç:** Prompt günlüğü oluşturuldu ve önemli prompt'ların onaydan sonra kaydedilmesi kuralı getirildi.
+
+## Kayıt 3: Mimari ve UI/UX dokümanları (Adım 3)
+
+**Tarih:** 2026-12-16
+
+**Projenin durumu:** `01`, `02`, `04` ve `06` onaylıydı. `03`, `05` ve modül şablonları boştu, Flutter kodu yoktu.
+
+**Neden verildi:** Kod yazmadan önce mimariyi, durum yönetimini ve 21 ekranın akışını dokümana bağlamak için
+(PDD: önce doküman).
+
+**Prompt:**
+
+> CLAUDE.md ve docs/07'yi oku, ardından docs/01, 02, 04 ve 06'yı incele. Yalnızca Adım 3'ü yapacağız, Flutter kodu yazma.
+>
+> 1. Önce ana renk, genel görünüm ve durum yönetimi (Provider mı, Riverpod mu) için seçenekli sorular sor. Her soruda
+>    önerini ve nedenini belirt. Sade bir yapı istiyorum.
+> 2. docs/03'ü doldur: lib/ klasörleri, bir isteğin ekrandan backend'e yolculuğu (şemayla), durum yönetimi, API istemcisi,
+>    401/403/409/internet yok hataları, token saklama, tek merkezi yetki dosyası, isimlendirme ve paketler (her biri neden gerekli).
+> 3. docs/05'i doldur: 21 ekranın amacı, rolü ve FR numaraları, navigasyon akışı (Mermaid), role göre menü, renk ve yazı
+>    kuralları, Loading/Error/Empty, 360 ve 800 dp için responsive kurallar.
+> 4. Modül şablonlarına eksik olan "Kodlama standartları ve mimari kurallar" başlığını ekle.
+> 5. Dokümanlarla çelişki varsa kendin karar verme, bana sor.
+
+**Sonuç:**
+
+- 4 karar seçenekli sorularla alındı: indigo ana renk, alt menü, Provider, go_router.
+- Hata biçimi ve 401/403 davranışı backend kaynak kodundan doğrulandı; hatalı girişin de 401 döndüğü fark edildi.
+- 21 ekran rota, rol ve FR ile eşlendi; 10 modül şablonu 11 başlığa tamamlandı.
+- Yapay zekâ ile yapılan ikinci kontrolde iki küçük düzeltme yapıldı (AC-10'un hata kodu, hatırlatma silme notu).
+  Dokümanlar onaylandı, kod yazılmadı.

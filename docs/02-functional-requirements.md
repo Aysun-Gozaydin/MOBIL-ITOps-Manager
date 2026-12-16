@@ -8,7 +8,7 @@
 
 - **Roller:** A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`
 - **Öncelik:** **Z** = zorunlu, **İ** = zaman kalırsa
-- **Backend:** ✔ = API ucu kodda var · ➕ = Adım 4'te eklenecek · — = yalnızca mobil iş
+- **Backend:** ✔ = API ucu kodda var · ➕ = Adım 4a'da eklenecek · — = yalnızca mobil iş
 - **Ekran:** `07-requirements-checklist.md` bölüm 3'teki ekran numarası
 - Numaralar sonradan değiştirilmez; silinen gereksinimin numarası yeniden kullanılmaz.
 
