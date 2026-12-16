@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen / hazır ama mobilde denenmedi · ✅ tamam ve denendi
 
-**Son güncelleme:** 2026-12-16 · **Sıradaki adım:** Adım 1 (genel bakış ve fonksiyonel gereksinimler)
+**Son güncelleme:** 2026-12-16 · **Sıradaki adım:** Adım 1 onayı, sonra Adım 2 (veritabanı ve yetki tablosu)
 
 ## 1. İsterler
 
@@ -29,9 +29,9 @@
 | R16 | Çoklu rol, role göre farklı menü/ekran | 2.5 | 🔶 | Backend'de `ADMIN`, `IT_STAFF`, `EMPLOYEE`; mobil menü yok |
 | R17 | Rol/yetki yönetiminin merkezi olması | 2.5 | ⬜ | Mobilde tek bir yetki dosyası |
 | R18 | Android veya iOS'ta sorunsuz çalışma | 2.6 | ⬜ | Emülatör veya gerçek cihaz; iki platform teşvik ediliyor |
-| R19 | Kapsamlı PDD dokümantasyonu | 3 | 🔶 | Şablonlar var, içerikleri boş |
+| R19 | Kapsamlı PDD dokümantasyonu | 3 | 🔶 | `01` ve `02` yazıldı (onay bekliyor); diğer şablonlar boş |
 | R20 | Her modül dokümanında 11 başlık | 3 | 🔶 | Şablonda 10 başlık var; "Kodlama standartları ve mimari kurallar" eksik |
-| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 7 | ⬜ | `prompts/PROMPT_LOG.md` boş |
+| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 7 | 🔶 | `prompts/PROMPT_LOG.md` tutulmaya başlandı |
 | R22 | Gereksinim → prompt → kod → test izi | 3 | ⬜ | FR numaraları prompt, commit ve testte kullanılacak |
 | R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | ⬜ | Birim + widget testi, rol senaryoları |
 | R24 | Doküman ile kodun tutarlı kalması | 7 | ⬜ | Her adımın son kontrolü |
@@ -66,7 +66,7 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 | Adım | İş | İlgili isterler | Durum |
 |---|---|---|---|
 | 0 | Açık kararlar; README, `CLAUDE.md` linki, `macos/` ve Android internet izni temizliği | R01 | ✅ |
-| 1 | `01` genel bakış + `02` fonksiyonel gereksinimler (FR-01...) | R19, R22 | ⬜ |
+| 1 | `01` genel bakış + `02` fonksiyonel gereksinimler (FR-01...) | R19, R22 | 🔶 onay bekliyor |
 | 2 | `04` veritabanı + `06` yetki tablosu | R02, R04, R14 | ⬜ |
 | 3 | `03` mimari + `05` UI/UX ve ekran akışı | R06-R08, R17 | ⬜ |
 | 4 | Backend: E1-E4 eksikleri ve buluta alma | R03, R09, R10, R15 | ⬜ |
