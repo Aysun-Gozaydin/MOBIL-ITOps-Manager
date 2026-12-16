@@ -39,7 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Departman / çalışan modülü: gerçek PostgreSQL (YALNIZCA iots_manager_test), gerçek trigger/CHECK'ler,
+ * Departman / çalışan modülü: gerçek PostgreSQL (YALNIZCA itops_mobile_test), gerçek trigger/CHECK'ler,
  * tüm güvenlik zinciri. Her test @Transactional: test bitince TUM değişiklikler geri alınır.
  *
  * Not: test süresince tüm MockMvc istekleri aynı Hibernate oturumunu kullanır; JDBC ile okumadan/
@@ -77,7 +77,7 @@ class EmployeeDepartmentIntegrationTest {
     @BeforeEach
     void setUp() {
         // Güvenlik kilidi: yanlış veritabanına bağlandıysak hiçbir şey yazmadan dur.
-        assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo("iots_manager_test");
+        assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo("itops_mobile_test");
 
         deptId = jdbc.queryForObject(
                 "INSERT INTO departments (name) VALUES ('ED Test Departmanı') RETURNING department_id", Integer.class);
@@ -229,7 +229,7 @@ class EmployeeDepartmentIntegrationTest {
 
     @Test
     void lastActiveAdminsEmployeeRecordCannotBeDeactivated() throws Exception {
-        // iots_manager_test'te örnek veri yok; bu testte tek aktif ADMIN setUp'takidir.
+        // itops_mobile_test'te örnek veri yok; bu testte tek aktif ADMIN setUp'takidir.
         String admin = token(ADMIN_EMAIL);
         as(admin, patch("/api/v1/employees/" + adminEmpId + "/status"),"{\"active\":false}")
                 .andExpect(status().isConflict())

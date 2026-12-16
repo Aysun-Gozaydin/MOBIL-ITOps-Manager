@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Gerçek PostgreSQL (YALNIZCA iots_manager_test) + gerçek trigger/CHECK'ler + tüm güvenlik zinciri.
+ * Gerçek PostgreSQL (YALNIZCA itops_mobile_test) + gerçek trigger/CHECK'ler + tüm güvenlik zinciri.
  * Her test @Transactional: test bitince TUM değişiklikler geri alınır; veritabanında iz kalmaz.
  *
  * Not: Test transaction'i süresince bütün MockMvc istekleri aynı Hibernate oturumunu kullanır.
@@ -71,7 +71,7 @@ class AuthIntegrationTest {
     @BeforeEach
     void setUp() {
         // Güvenlik kilidi: yanlış veritabanına bağlandıysak hiçbir şey yazmadan dur.
-        assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo("iots_manager_test");
+        assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo("itops_mobile_test");
 
         int dept = jdbc.queryForObject(
                 "INSERT INTO departments (name) VALUES ('Test Departmani') RETURNING department_id", Integer.class);

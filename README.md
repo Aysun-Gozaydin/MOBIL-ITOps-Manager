@@ -34,7 +34,64 @@ Her özellik şu sırayla geliştirilir: gereksinim → modül dokümanı → pr
 - [Modül dokümanları](docs/modules/)
 - [Prompt'lar](docs/prompts/) · [Prompt günlüğü](docs/prompts/PROMPT_JOURNAL.md) · [Prompt kayıt defteri](docs/prompts/PROMPT_LOG.md)
 
-## Çalıştırma
+## Backend kurulumu
+
+Gereksinimler: Java 25, Maven 3.9+, PostgreSQL 14+ (yerelde 14.18 ile kuruldu).
+Parola ve anahtarlar hiçbir dosyaya yazılmaz, yalnızca açık olan terminalde tanımlanır.
+
+**1. Ortam değişkenleri** (zsh; `read -s` yazılanı ekranda göstermez)
+
+```zsh
+read -s "DB_PASSWORD?PostgreSQL parolası: "; echo
+export DB_PASSWORD PGPASSWORD="$DB_PASSWORD"
+export PGHOST=localhost PGPORT=5432 PGUSER=postgres
+export JWT_SECRET="$(openssl rand -base64 48)"
+```
+
+**2. Veritabanları:** uygulama için `itops_mobile`, otomatik testler için `itops_mobile_test`
+
+```zsh
+for d in itops_mobile itops_mobile_test; do
+  createdb -E UTF8 -T template0 $d
+  for f in 01_schema 02_indexes 03_views 04_functions 05_triggers; do
+    psql -v ON_ERROR_STOP=1 -d $d -f database/$f.sql
+  done
+done
+```
+
+**3. Örnek ve demo veri** (yalnızca `itops_mobile`)
+
+Repoda kullanılabilir bir demo parolası yoktur. Demo parolasını kendin seçersin; aşağıdaki araç onu gizli okur ve yalnızca
+BCrypt özetini verir. Özet de dosyaya yazılmaz.
+
+```zsh
+cd backend
+mvn -q compile dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+java -cp "target/classes:$(cat target/cp.txt)" com.itops.manager.tools.PasswordHashTool
+cd ..
+read -s "DEMO_HASH?Yukarıda çıkan özeti yapıştır: "; echo
+psql -v ON_ERROR_STOP=1 -d itops_mobile -f database/06_sample_data.sql
+psql -v ON_ERROR_STOP=1 -v demo_hash="$DEMO_HASH" -d itops_mobile <<'SQL'
+UPDATE users u SET password_hash = :'demo_hash'
+  FROM employees e
+ WHERE e.employee_id = u.employee_id AND e.email = 'ahmet.yilmaz@itops.local';
+SQL
+psql -v demo_hash="$DEMO_HASH" -d itops_mobile -f database/07_demo_data.sql
+unset DEMO_HASH
+```
+
+`UPDATE` adımı gereklidir: `06_sample_data.sql` içindeki özetler yer tutucudur ve `07_demo_data.sql` `ADMIN` hesabı açmaz.
+Seçilen parolayla `ADMIN` olarak `ahmet.yilmaz@itops.local`, diğer roller için `@demo.itops.local` uzantılı hesaplar kullanılır.
+
+**4. Çalıştırma ve testler**
+
+```zsh
+cd backend
+mvn spring-boot:run     # http://localhost:8080
+mvn test                # yalnızca itops_mobile_test kullanılır, her test geri alınır
+```
+
+## Mobil uygulamayı çalıştırma
 
 ```bash
 flutter pub get

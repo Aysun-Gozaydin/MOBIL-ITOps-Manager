@@ -21,7 +21,7 @@
 --
 -- GÜVENLİK: Parola veya parola özeti bu dosyada YOKTUR. Demo hesapların bcrypt özeti
 --   çalıştırma anında psql değişkeni olarak verilir (PasswordHashTool ile üretilir):
---     psql -d iots_manager -v demo_hash="$DEMO_PW_HASH" -f database/07_demo_data.sql
+--     psql -d itops_mobile -v demo_hash="$DEMO_PW_HASH" -f database/07_demo_data.sql
 --   Kuru deneme (transaction açık kalır, ardından ROLLBACK yapılır):
 --     psql ... -v demo_hash=... -v dry_run=1 -f database/07_demo_data.sql
 --

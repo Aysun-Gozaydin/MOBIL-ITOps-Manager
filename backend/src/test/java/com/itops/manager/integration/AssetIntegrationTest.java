@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Cihaz modülü: gerçek PostgreSQL (YALNIZCA iots_manager_test), gerçek trigger/CHECK'ler, audit_logs JSONB.
+ * Cihaz modülü: gerçek PostgreSQL (YALNIZCA itops_mobile_test), gerçek trigger/CHECK'ler, audit_logs JSONB.
  * Her test @Transactional: test bitince TUM değişiklikler geri alınır.
  * Not: COMMIT olmadığı için ertelenmiş (DEFERRED) tutarlılık trigger'i burada çalışmaz;
  * o kurallar database/tests/vize_db_tests.sql ile test edilir.
@@ -69,7 +69,7 @@ class AssetIntegrationTest {
     @BeforeEach
     void setUp() {
         // Güvenlik kilidi: yanlış veritabanına bağlandıysak hiçbir şey yazmadan dur.
-        assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo("iots_manager_test");
+        assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo("itops_mobile_test");
 
         deptId = jdbc.queryForObject(
                 "INSERT INTO departments (name) VALUES ('AS Test Departmanı') RETURNING department_id", Integer.class);

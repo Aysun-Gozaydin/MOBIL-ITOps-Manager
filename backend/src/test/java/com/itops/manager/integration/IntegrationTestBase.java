@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Entegrasyon testlerinin ortak tabanı: YALNIZCA iots_manager_test (yanlış DB'de hemen durur).
+ * Entegrasyon testlerinin ortak tabanı: YALNIZCA itops_mobile_test (yanlış DB'de hemen durur).
  * Her test @Transactional: test bitince tüm değişiklikler geri alınır.
  * Hazir veri: 1 departman, 1 kategori (COMPUTER), ADMIN + 2 IT_STAFF + 2 EMPLOYEE (hepsi ACTIVE).
  * Not: COMMIT olmadığı için ertelenmiş tutarlılık trigger'i (ctrg_*) bu testlerde çalışmaz.
@@ -57,7 +57,7 @@ abstract class IntegrationTestBase {
 
     @BeforeEach
     void baseSetUp() throws Exception {
-        assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo("iots_manager_test");
+        assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo("itops_mobile_test");
         String p = getClass().getSimpleName().toLowerCase().substring(0, 6);
         deptId = jdbc.queryForObject("INSERT INTO departments (name) VALUES (?) RETURNING department_id",
                 Integer.class, "IT-" + p + "-Dept");
