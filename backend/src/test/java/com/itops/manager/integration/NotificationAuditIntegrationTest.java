@@ -6,6 +6,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,6 +29,58 @@ class NotificationAuditIntegrationTest extends IntegrationTestBase {
         as(userA, patch("/api/v1/notifications/" + id + "/read")).andExpect(status().isOk()).andExpect(jsonPath("$.unread").value(0));
         as(userA, post("/api/v1/notifications/read-all")).andExpect(status().isOk());
         assertThat(jdbc.queryForObject("SELECT is_read FROM notifications WHERE notification_id = ?", Boolean.class, id)).isTrue();
+    }
+
+    // ------------------------------------------------------------------ bildirim silme (FR-44)
+
+    /** Çalışana cihaz zimmetler (trigger ASSET_ASSIGNED bildirimi üretir) ve o bildirimin numarasını döner. */
+    private long assignmentNotification(String tag, int employeeId, String token) throws Exception {
+        as(it, post("/api/v1/assignments"), "{\"assetId\":" + newAsset(tag) + ",\"employeeId\":" + employeeId + "}")
+                .andExpect(status().isCreated());
+        return read(as(token, get("/api/v1/notifications?type=ASSET_ASSIGNED"))).get("content").get(0)
+                .get("notificationId").asLong();
+    }
+
+    private boolean notificationExists(long id) {
+        return jdbc.queryForObject("SELECT count(*) FROM notifications WHERE notification_id = ?", Long.class, id) == 1;
+    }
+
+    @Test
+    void recipientDeletesOwnNotification() throws Exception {
+        long id = assignmentNotification("ND-1", empA, userA);
+        as(userA, delete("/api/v1/notifications/" + id)).andExpect(status().isNoContent());
+        assertThat(notificationExists(id)).isFalse();
+        as(userA, get("/api/v1/notifications")).andExpect(jsonPath("$.totalElements").value(0));
+        as(userA, get("/api/v1/notifications/unread-count")).andExpect(jsonPath("$.unread").value(0));
+        as(userA, delete("/api/v1/notifications/" + id)).andExpect(status().isNotFound());   // ikinci silme
+    }
+
+    @Test
+    void othersCannotDeleteNotificationEvenAdmin() throws Exception {
+        long id = assignmentNotification("ND-2", empA, userA);
+        // Başkasının bildirimi ile hiç olmayan bildirim aynı cevabı alır (varlığı gizlenir)
+        as(userB, delete("/api/v1/notifications/" + id)).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Bildirim bulunamadı: " + id));
+        as(it, delete("/api/v1/notifications/" + id)).andExpect(status().isNotFound());
+        as(admin, delete("/api/v1/notifications/" + id)).andExpect(status().isNotFound());
+        as(userA, delete("/api/v1/notifications/999999999")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Bildirim bulunamadı: 999999999"));
+        mvc.perform(delete("/api/v1/notifications/" + id)).andExpect(status().isUnauthorized());
+        assertThat(notificationExists(id)).isTrue();
+    }
+
+    @Test
+    void deletedReminderIsRecreatedWhileStillDue() throws Exception {
+        as(admin, post("/api/v1/assets"), "{\"assetTag\":\"ND-3\",\"categoryId\":" + categoryId + ",\"brand\":\"A\",\"model\":\"B\","
+                + "\"warrantyStartDate\":\"2024-01-01\",\"warrantyEndDate\":\"" + java.time.LocalDate.now().plusDays(20) + "\"}")
+                .andExpect(status().isCreated());
+        as(admin, post("/api/v1/notifications/generate")).andExpect(status().isOk());
+        long id = read(as(it, get("/api/v1/notifications?type=WARRANTY_EXPIRING"))).get("content").get(0)
+                .get("notificationId").asLong();
+        as(it, delete("/api/v1/notifications/" + id)).andExpect(status().isNoContent());
+        as(admin, post("/api/v1/notifications/generate")).andExpect(jsonPath("$.created").value(1));
+        as(it, get("/api/v1/notifications?type=WARRANTY_EXPIRING")).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].assetTag").value("ND-3"));
     }
 
     @Test

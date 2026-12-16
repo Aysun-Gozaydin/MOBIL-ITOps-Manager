@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * Bildirimler (kullanıcıya özel) ve denetim kayıtları (salt okunur).
- * Okundu işaretleme yalnızca alıcının kendi satırında çalışır (WHERE recipient_id = :user).
+ * Okundu işaretleme ve silme yalnızca alıcının kendi satırında çalışır (WHERE recipient_id = :user).
  * Bildirim üretimi: fn_generate_due_notifications (idempotent, dedup_key).
  */
 @Repository
@@ -70,6 +70,12 @@ public class NotificationQueryRepository {
     public int markAllRead(Integer userId) {
         return jdbc.update("UPDATE notifications SET is_read = true, read_at = now() WHERE recipient_id = :u AND NOT is_read",
                 Map.of("u", userId));
+    }
+
+    /** 1 = silindi, 0 = bulunamadı / başkasının. */
+    public int delete(Long id, Integer userId) {
+        return jdbc.update("DELETE FROM notifications WHERE notification_id = :id AND recipient_id = :u",
+                Map.of("id", id, "u", userId));
     }
 
     /** fn_generate_due_notifications: garanti 60/30 gün, yaklaşan ve geciken bakım. Uretilen yeni bildirim sayısı. */

@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * Bildirim merkezi ve denetim kayıtları.
- *  - Her kullanıcı yalnızca kendi bildirimlerini görür / okundu yapar (recipient_id = oturumdaki kullanıcı).
+ *  - Her kullanıcı yalnızca kendi bildirimlerini görür / okundu yapar / siler (recipient_id = oturumdaki kullanıcı).
  *  - Zamana bağlı bildirimler (garanti 60/30 gün, bakım) her gün fn_generate_due_notifications ile üretilir
  *    (@Scheduled, cron: app.notifications.cron). Fonksiyon idempotent olduğu için tekrar çalışması zararsızdır.
  *  - ADMIN sunum için üretimi elle tetikleyebilir (audit'e yazılır).
@@ -65,6 +65,17 @@ public class NotificationService {
     public UnreadCount markAllRead(AuthenticatedUser caller) {
         q.markAllRead(caller.userId());
         return new UnreadCount(0);
+    }
+
+    /**
+     * Bildirim silme (FR-44): yalnızca alıcı. Başkasının bildirimi de 404 (varlığı gizlenir).
+     * Silinen garanti/bakım hatırlatması, konu hâlâ geçerliyse sonraki günlük üretimde yeniden oluşur.
+     */
+    @Transactional
+    public void delete(AuthenticatedUser caller, Long id) {
+        if (q.delete(id, caller.userId()) == 0) {
+            throw ApiException.notFound("Bildirim bulunamadı: " + id);
+        }
     }
 
     /** ADMIN: elle üretim (sunum/test için). */
