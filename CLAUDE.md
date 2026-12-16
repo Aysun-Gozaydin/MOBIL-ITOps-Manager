@@ -27,6 +27,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Kod yazmadan önce ilgili doküman ve modül dosyası hazır ve kullanıcı onaylı olmalı.
 - Açıklamalar Türkçe, kod/sınıf/değişken isimleri İngilizce.
 - Adım adım ilerle, kullanıcı öğrenmek ve hocaya anlatmak istiyor.
+- **Prompt günlüğü:** Sonuç getiren önemli bir prompt'tan sonra prompt'un düzenlenmiş hali (durum, neden, prompt, sonuç) kullanıcıya gösterilir ve "ekleyeyim mi?" diye sorulur. Yalnızca onaylanırsa `docs/prompts/PROMPT_JOURNAL.md`'ye eklenir. Kısa onay mesajları için sorulmaz.
 - Gizli bilgi (token, parola, .env) commit edilmez.
 
 ## Kesinleşen kararlar (2026-12-16)
