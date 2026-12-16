@@ -21,21 +21,28 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 
 ## Klasörler
 - Değişiklik **yalnızca bu klasörde ve bu repoda** yapılır. `YMG3-ITOps-Manager` ve `YDG3-ITOps-Manager` başka derslerindir, dokunulmaz.
-- Backend (Spring Boot) Adım 4'te bu repoya `backend/` ve `database/` olarak kopyalanır; mobil için gereken değişiklikler bu kopyada yapılır. Kaynağı README'de yazar.
+- Backend (Spring Boot) Adım 4a'da bu repoya `backend/` ve `database/` olarak kopyalanır; mobil için gereken değişiklikler bu kopyada yapılır. Kaynağı README'de yazar.
 
 ## Çalışma kuralları
 - Kod yazmadan önce ilgili doküman ve modül dosyası hazır ve kullanıcı onaylı olmalı.
 - Açıklamalar Türkçe, kod/sınıf/değişken isimleri İngilizce.
-- Adım adım ilerle, kullanıcı öğrenmek ve hocaya anlatmak istiyor.
+- Adım adım ilerle, kullanıcı öğrenmek ve hocaya anlatmak istiyor. Bir adım bitince dur, sonrakine onaysız geçme.
+- Kullanıcıya ait kararlar soru olarak, seçeneklerle sorulur (önerilen seçenek belirtilir).
+- Commit ve push yalnızca kullanıcı onayıyla, küçük ve anlamlı parçalar halinde yapılır. Commit tarihi değiştirilmez.
+- Denenmemiş bir şey "çalışıyor" diye yazılmaz.
+- Kullanıcının yerel veritabanlarına (`iots_manager`, `iots_manager_test`, `boutique_db`, `butiksite`, `cms`, `lms`) dokunulmaz; mobil proje ayrı bir veritabanı kullanır.
 - **Prompt günlüğü:** Sonuç getiren önemli bir prompt'tan sonra prompt'un düzenlenmiş hali (durum, neden, prompt, sonuç) kullanıcıya gösterilir ve "ekleyeyim mi?" diye sorulur. Yalnızca onaylanırsa `docs/prompts/PROMPT_JOURNAL.md`'ye eklenir. Kısa onay mesajları için sorulmaz.
 - Gizli bilgi (token, parola, .env) commit edilmez.
 
 ## Kesinleşen kararlar (2026-12-16)
 - Backend: mevcut Spring Boot + PostgreSQL (Firebase değil).
 - Platform: Android ve iOS birlikte hedeflenir (duyuruda biri yeterli). Günlük deneme Android'de, her modül sonunda iOS kontrolü.
+- Mobil mimari (Adım 3): durum yönetimi Provider + ChangeNotifier, navigasyon `go_router`, HTTP `dio`, token `flutter_secure_storage`. Ayrıntı: `docs/03`.
+- Görünüm (Adım 3): Material 3, indigo (`#283593`) tohum renk, telefonda alt menü, tablette yan ray. Ayrıntı: `docs/05`.
 
 ## Mevcut durum (2026-12-16)
 - Flutter iskeleti oluşturuldu (Flutter 3.47.5, Dart 3.13.4), repo açıldı.
-- PDD doküman şablonları oluşturuldu (henüz boş).
-- Adım 0 (kararlar, repo temizliği) yapıldı. Sıradaki iş: `docs/07-requirements-checklist.md`.
-- Açık konu: backend'in buluta alınması (Adım 4).
+- Adım 0-3 tamam: `docs/01`-`06` onaylı. `docs/modules/` şablonları 11 başlıklı ama içerikleri boş; modül adımlarında doldurulacak.
+- Henüz Flutter kodu yazılmadı; uygulamada denenmiş bir ister yok.
+- Sıradaki iş her zaman `docs/07-requirements-checklist.md`'de yazar.
+- Açık konu: backend'in buluta alınması (Adım 4b).
