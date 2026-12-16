@@ -49,3 +49,10 @@ app.*.map.json
 
 # Hedeflenmeyen platform (Flutter/Xcode otomatik oluşturabiliyor)
 /macos/
+
+# Backend derleme çıktıları
+/backend/target/
+
+# Ortam değişkenleri ve gizli bilgiler
+.env
+.env.*

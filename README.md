@@ -21,7 +21,9 @@ Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven D
 
 Backend, aynı öğrencinin başka bir ders için geliştirdiği
 [ITOps Manager](https://github.com/Aysun-Gozaydin/YDG3-ITOps-Manager) projesine dayanır.
-Bu repoya kopyalanıp mobil uygulamanın ihtiyaçlarına göre geliştirilecektir.
+`backend/` ve `database/` klasörleri o projenin
+[`b4f72b9`](https://github.com/Aysun-Gozaydin/YDG3-ITOps-Manager/commit/b4f72b9fe39a2999651888bea1ba44f3995b0621)
+commit'inden 2026-12-16'da kopyalandı; mobil için gereken değişiklikler bu kopyada yapılır.
 
 ## PDD dokümanları
 
