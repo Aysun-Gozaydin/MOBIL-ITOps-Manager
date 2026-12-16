@@ -1,0 +1,92 @@
+# İster Kontrol Listesi ve Yol Haritası
+
+> Projeye her devam edildiğinde önce bu dosya okunur, adım bitince güncellenir.
+> Kaynak: `docs/00-hoca-duyurusu.md`. Bir ister yalnızca **çalıştığı denenmişse** ✅ olur.
+
+**Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen / hazır ama mobilde denenmedi · ✅ tamam ve denendi
+
+**Son güncelleme:** 2026-12-16 · **Sıradaki adım:** Adım 1 (genel bakış ve fonksiyonel gereksinimler)
+
+## 1. İsterler
+
+| No | İster | Duyuru bölümü | Durum | Not / kanıt |
+|---|---|---|---|---|
+| R01 | Flutter + Dart ile mobil uygulama | 1 | 🔶 | Yalnızca `flutter create` iskeleti var |
+| R02 | En az 15 anlamlı, ilişkili tablo | 2.1 | 🔶 | ITOps Manager şemasında 22 tablo var; `04-database-design.md` boş |
+| R03 | CRUD işlemleri (silme dahil) online | 2.1, 2.3 | 🔶 | Backend'de hiç DELETE ucu yok (bkz. bölüm 2, E1) |
+| R04 | Veri modelinin PDD dokümanında tanımı | 2.1 | ⬜ | `04-database-design.md` |
+| R05 | En az 15 farklı ekran | 2.2 | ⬜ | Plan: 21 ekran (bölüm 3) |
+| R06 | Anlamlı navigasyon akışı | 2.2 | ⬜ | `05-ui-ux-guidelines.md` |
+| R07 | Loading / Error / Empty durumları | 2.2 | ⬜ | Ortak widget olarak, her ekranda |
+| R08 | Responsive tasarım, UX ve görsel kalite | 2.2 | ⬜ | Küçük telefon + tablet genişliğinde denenecek |
+| R09 | Online backend, mock/statik veri yok | 2.3 | ⬜ | Backend yalnızca yerelde çalışıyor; buluta alınacak |
+| R10 | Güvenli iletişim | 2.3 | ⬜ | HTTPS + JWT |
+| R11 | Kayıt, giriş, çıkış | 2.4 | 🔶 | Backend uçları var; mobil ekran yok (bkz. E2) |
+| R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | ⬜ | Token güvenli depoda; süre dolunca girişe dönüş (bkz. E3) |
+| R13 | Korumalı ekranlara yetkisiz erişimin engellenmesi | 2.4 | ⬜ | Route guard |
+| R14 | Ekran/modül ve CRUD bazında yetki | 2.4, 2.5 | ⬜ | Yetki tablosu `06-authentication-authorization.md` |
+| R15 | Yetkinin backend'de de uygulanması | 2.4 | 🔶 | `SecurityConfig` + Service kontrolleri var; mobilden 403 ile denenecek |
+| R16 | Çoklu rol, role göre farklı menü/ekran | 2.5 | 🔶 | Backend'de `ADMIN`, `IT_STAFF`, `EMPLOYEE`; mobil menü yok |
+| R17 | Rol/yetki yönetiminin merkezi olması | 2.5 | ⬜ | Mobilde tek bir yetki dosyası |
+| R18 | Android veya iOS'ta sorunsuz çalışma | 2.6 | ⬜ | Emülatör veya gerçek cihaz; iki platform teşvik ediliyor |
+| R19 | Kapsamlı PDD dokümantasyonu | 3 | 🔶 | Şablonlar var, içerikleri boş |
+| R20 | Her modül dokümanında 11 başlık | 3 | 🔶 | Şablonda 10 başlık var; "Kodlama standartları ve mimari kurallar" eksik |
+| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 7 | ⬜ | `prompts/PROMPT_LOG.md` boş |
+| R22 | Gereksinim → prompt → kod → test izi | 3 | ⬜ | FR numaraları prompt, commit ve testte kullanılacak |
+| R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | ⬜ | Birim + widget testi, rol senaryoları |
+| R24 | Doküman ile kodun tutarlı kalması | 7 | ⬜ | Her adımın son kontrolü |
+| R25 | Excel'e ad, açıklama, GitHub linki (10 Aralık 23:59) | 7 | ✅ | Kullanıcı girdiğini söyledi (2026-12-16) |
+
+Commit geçmişi duyuruda yazmıyor, hocanın ayrıca bakacağı söylendi: her küçük adım yapıldığı gün,
+kendi commit'iyle gönderilir; tarih değiştirilmez.
+
+## 2. Backend'de bulunan eksikler
+
+İnceleme: `YDG3-ITOps-Manager` deposundaki backend, 2026-12-16.
+
+- **E1 Silme yok:** Kayıtlar pasifleştiriliyor, DELETE ucu yok. İster için en az bir gerçek silme gerekir
+  (öneri: kullanıcının kendi bildirimini veya yorumunu silmesi). Zimmet/cihaz geçmişi silinmez kalır.
+- **E2 Kayıt:** E-posta çalışan tablosunda yoksa kayıt sessizce hiçbir şey yapmıyor ama "başvuru alındı" dönüyor.
+  Varsa hesap `PENDING` açılıyor ve Admin onayı bekliyor. Mobil ekran bunu açıkça anlatmalı.
+- **E3 Oturum:** Token 30 dakika geçerli, yenileme (refresh token) yok. Mobil için kısa.
+- **E4 Dağıtım:** Dockerfile ve bulut ayarı yok.
+
+## 3. Planlanan ekranlar (21)
+
+1 Giriş · 2 Kayıt · 3 Parola değiştirme · 4 Dashboard (role göre) · 5 Cihaz listesi (arama/filtre) · 6 Cihaz detayı ·
+7 Cihaz ekle/düzenle · 8 Zimmet listesi · 9 Zimmet detayı ve teslim onayı · 10 Zimmet ver/iade/devir · 11 Talep listesi ·
+12 Talep detayı ve yorumlar · 13 Yeni talep · 14 Bakım listesi · 15 Bakım detayı/formu · 16 Bildirimler · 17 Raporlar ·
+18 Kullanıcı listesi · 19 Kullanıcı detayı ve rol değiştirme · 20 Profil · 21 Ayarlar
+
+## 4. Yol haritası
+
+Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 · **2. hafta** (23-29 Aralık) Adım 6-10 ·
+**3. hafta** (30 Aralık - 5 Ocak) Adım 11-14. Gecikirse önce ekstra ekranlar kısılır, en az 15 ekran korunur.
+
+| Adım | İş | İlgili isterler | Durum |
+|---|---|---|---|
+| 0 | Açık kararlar; README, `CLAUDE.md` linki, `macos/` ve Android internet izni temizliği | R01 | ✅ |
+| 1 | `01` genel bakış + `02` fonksiyonel gereksinimler (FR-01...) | R19, R22 | ⬜ |
+| 2 | `04` veritabanı + `06` yetki tablosu | R02, R04, R14 | ⬜ |
+| 3 | `03` mimari + `05` UI/UX ve ekran akışı | R06-R08, R17 | ⬜ |
+| 4 | Backend: E1-E4 eksikleri ve buluta alma | R03, R09, R10, R15 | ⬜ |
+| 5 | Flutter temeli: tema, API istemcisi, ortak widget'lar | R01, R07 | ⬜ |
+| 6 | Auth modülü | R11-R13 | ⬜ |
+| 7 | Navigasyon, rol bazlı menü, dashboard | R06, R16, R17 | ⬜ |
+| 8 | Cihazlar | R03, R05, R14 | ⬜ |
+| 9 | Destek talepleri | R03, R05, R14 | ⬜ |
+| 10 | Zimmet | R05, R14 | ⬜ |
+| 11 | Bildirim, profil, ayarlar | R03, R05 | ⬜ |
+| 12 | Bakım ve raporlar | R05 | ⬜ |
+| 13 | Kullanıcı ve rol yönetimi | R05, R16 | ⬜ |
+| 14 | Rol senaryoları, gerçek cihaz denemesi, son doküman kontrolü, sunum | R08, R18, R23, R24 | ⬜ |
+
+**Adım 6-13'te her modülün döngüsü:** modül dokümanı → kullanıcı onayı → prompt dosyası → kod → inceleme ve test →
+`PROMPT_LOG` satırı → bu listenin güncellenmesi.
+
+## 5. Kararlar (2026-12-16)
+
+- Backend: mevcut Spring Boot + PostgreSQL.
+- Backend kodu bu repoya `backend/` olarak kopyalanır; diğer derslerin klasör ve repolarına dokunulmaz.
+- Platform: Android ve iOS birlikte hedeflenir; duyuruya göre biri yeterli.
+- Teslim: yaklaşık 3 hafta sonra. [ ] Kesin gün hocadan teyit edilecek.

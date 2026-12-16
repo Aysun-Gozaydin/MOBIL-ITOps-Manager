@@ -2,11 +2,14 @@
 
 Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla) burası güncellenir.
 
+**Her devam edişte:** `docs/07-requirements-checklist.md` okunur (isterler, yol haritası, sıradaki adım); adım bitince güncellenir.
+
 ## Ders ve amaç
 - Ders: Mobil Yazılım Geliştirme, dönem projesi. Hoca duyurusu: `docs/00-hoca-duyurusu.md` (gereksinimlerin ana kaynağı).
 - Proje: ITOps Manager backend'ine (Spring Boot REST API, PostgreSQL, JWT, 3 rol) bağlanan Flutter mobil uygulaması.
-- Repo: https://github.com/Aysun-Gozaydin/itops-manager-mobile
-- Excel son tarihi: 10 Aralık 2026 Perşembe 23:59 (ad, açıklama, repo linki).
+- Repo: https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager
+- Excel bilgileri girildi (kullanıcı teyidi, 2026-12-16).
+- Teslim: yaklaşık 3 hafta sonra, 2027-01-06 civarı (kesin gün hocadan teyit edilecek).
 
 ## Hocanın şartları (özet)
 - Flutter + Dart, Android veya iOS'ta çalışır.
@@ -17,7 +20,8 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - **PDD:** önce doküman, sonra prompt, sonra kod, sonra test. Kullanılan her prompt `docs/prompts/PROMPT_LOG.md`'ye yazılır. Doküman ile kod tutarlı tutulur.
 
 ## Klasörler
-- Diğer dersler ayrı klasörlerde: `YMG3-ITOps-Manager` (web uygulaması/backend), `YDG-ITOps-Manager` (CI/CD, testler). Bu klasörde backend kodu yok, değiştirilmez.
+- Değişiklik **yalnızca bu klasörde ve bu repoda** yapılır. `YMG3-ITOps-Manager` ve `YDG3-ITOps-Manager` başka derslerindir, dokunulmaz.
+- Backend (Spring Boot) Adım 4'te bu repoya `backend/` ve `database/` olarak kopyalanır; mobil için gereken değişiklikler bu kopyada yapılır. Kaynağı README'de yazar.
 
 ## Çalışma kuralları
 - Kod yazmadan önce ilgili doküman ve modül dosyası hazır ve kullanıcı onaylı olmalı.
@@ -25,7 +29,12 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım adım ilerle, kullanıcı öğrenmek ve hocaya anlatmak istiyor.
 - Gizli bilgi (token, parola, .env) commit edilmez.
 
-## Mevcut durum (2026-12-06)
+## Kesinleşen kararlar (2026-12-16)
+- Backend: mevcut Spring Boot + PostgreSQL (Firebase değil).
+- Platform: Android ve iOS birlikte hedeflenir (duyuruda biri yeterli). Günlük deneme Android'de, her modül sonunda iOS kontrolü.
+
+## Mevcut durum (2026-12-16)
 - Flutter iskeleti oluşturuldu (Flutter 3.47.5, Dart 3.13.4), repo açıldı.
 - PDD doküman şablonları oluşturuldu (henüz boş).
-- Açık konu: backend'in buluta deploy edilmesi (YDG'deki deploy adımıyla birlikte).
+- Adım 0 (kararlar, repo temizliği) yapıldı. Sıradaki iş: `docs/07-requirements-checklist.md`.
+- Açık konu: backend'in buluta alınması (Adım 4).
