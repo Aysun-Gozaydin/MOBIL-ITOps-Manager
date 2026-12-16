@@ -44,7 +44,7 @@ import java.io.IOException;
  * Satır bazlı görünürlük (çalışan yalnızca kendi verisi) Service katmanında uygulanır.
  *
  * Logout durumsuzdur: sunucu tokeni iptal etmez, istemci siler. Token süresi dolana kadar
- * (varsayılan 30 dk) geçerli kalır; ancak her istekte kullanıcı DB'den okunduğu için
+ * (varsayılan 8 saat) geçerli kalır; ancak her istekte kullanıcı DB'den okunduğu için
  * DISABLED/kilitli/pasif hesap tokeni hemen geçersiz olur.
  */
 @Configuration

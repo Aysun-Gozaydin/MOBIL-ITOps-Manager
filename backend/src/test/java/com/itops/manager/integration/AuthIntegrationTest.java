@@ -237,6 +237,18 @@ class AuthIntegrationTest {
         assertThat(row.get("locked_until")).isNull();
     }
 
+    /** E3: uygulamanın varsayılan ayarıyla verilen token 8 saat geçerli (JWT_EXPIRATION tanımlıysa bu test onu görür). */
+    @Test
+    void loginTokenIsValidForEightHours() throws Exception {
+        var response = json.readTree(login(EMP_EMAIL, EMP_PW).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(response.get("expiresInSeconds").asLong()).isEqualTo(8 * 60 * 60);
+
+        String payload = response.get("accessToken").asText().split("\\.")[1];
+        var claims = json.readTree(java.util.Base64.getUrlDecoder().decode(payload));
+        assertThat(claims.get("exp").asLong() - claims.get("iat").asLong()).isEqualTo(8 * 60 * 60);
+    }
+
     @Test
     void uppercaseEmailLogsIn() throws Exception {
         login("CALISAN.TEST@ITOPS.LOCAL", EMP_PW).andExpect(status().isOk());

@@ -48,6 +48,15 @@ class JwtServiceTest {
         assertThat(service(T0.plus(Duration.ofMinutes(31))).parseUserId(token)).isEmpty();
     }
 
+    /** E3: 8 saatlik token 7:59'da geçerli, 8:01'de geçersiz. */
+    @Test
+    void eightHourTokenExpiresAfterEightHours() {
+        Duration eightHours = Duration.ofHours(8);
+        String token = new JwtService(secret, eightHours, Clock.fixed(T0, ZoneOffset.UTC)).generateToken(42);
+        assertThat(service(T0.plus(eightHours).minusSeconds(60)).parseUserId(token)).contains(42);
+        assertThat(service(T0.plus(eightHours).plusSeconds(60)).parseUserId(token)).isEmpty();
+    }
+
     @Test
     void tamperedOrForeignTokenIsRejected() {
         JwtService jwt = service(T0);
