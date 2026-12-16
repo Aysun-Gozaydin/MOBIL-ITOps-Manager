@@ -2,7 +2,7 @@
 
 > Uygulamanın amacı, kapsamı ve kullanıcıları.
 
-**Durum:** Onay bekliyor · **Tarih:** 2026-12-16 · **Karşıladığı isterler:** R19 (bkz. `07-requirements-checklist.md`)
+**Durum:** Onaylandı · **Tarih:** 2026-12-16 · **Karşıladığı isterler:** R19 (bkz. `07-requirements-checklist.md`)
 
 ## Amaç
 

@@ -2,7 +2,7 @@
 
 > Uygulamanın yapması gerekenler. Prompt, test ve commit'lerde bu numaralar kullanılır.
 
-**Durum:** Onay bekliyor · **Tarih:** 2026-12-16 · **Karşıladığı isterler:** R19, R22 (bkz. `07-requirements-checklist.md`)
+**Durum:** Onaylandı · **Tarih:** 2026-12-16 · **Karşıladığı isterler:** R19, R22 (bkz. `07-requirements-checklist.md`)
 
 ## Nasıl okunur?
 
@@ -70,7 +70,7 @@
 | FR-30 | Yeni talep açılır. Çalışan öncelik seçemez ve yalnızca kendi cihazını bağlayabilir. | Hepsi | 13 | Z | ✔ |
 | FR-31 | Talep detayında açıklama, yorumlar ve durum geçmişi görülür. | Hepsi | 12 | Z | ✔ |
 | FR-32 | Kapatılmamış talebe yorum yazılır. | Hepsi | 12 | Z | ✔ |
-| FR-33 | Kullanıcı kapatılmamış talepteki **kendi yorumunu siler**. | Hepsi | 12 | Z | ➕ |
+| FR-33 | Kullanıcı kapatılmamış talepteki **kendi yorumunu siler**; Admin herkesin yorumunu silebilir. | Hepsi | 12 | Z | ➕ |
 | FR-34 | Talebin önceliği ve kategorisi değiştirilir. | A, B | 12 | Z | ✔ |
 | FR-35 | Talep bir BT personeline atanır. | A, B | 12 | Z | ✔ |
 | FR-36 | Talebin durumu değiştirilir; çözerken ve kapatırken açıklama zorunludur. Kapalı talep yeniden açılmaz. | A, B | 12 | Z | ✔ |
@@ -133,14 +133,14 @@
 
 ## Rol bazlı özet
 
-C = oluştur, R = oku, U = güncelle, D = sil, — = erişim yok. Ayrıntılı yetki tablosu `06-authentication-authorization.md`'de olacak.
+C = oluştur, R = oku, U = güncelle, D = sil, — = erişim yok. Ayrıntılı yetki tablosu: `06-authentication-authorization.md`.
 
 | Modül | `ADMIN` | `IT_STAFF` | `EMPLOYEE` |
 |---|---|---|---|
 | Cihazlar | C R U | C R U (konum hariç) | R (kendi) |
 | Zimmet | C R U | C R U | R (kendi) + teslim onayı |
 | Destek talepleri | C R U | C R U | C R (kendi) |
-| Talep yorumları | C R, D (kendi) | C R, D (kendi) | C R (kendi talebi), D (kendi) |
+| Talep yorumları | C R D | C R, D (kendi) | C R (kendi talebi), D (kendi) |
 | Bakım | C R U | C R U | — |
 | Bildirimler | R U D (kendi) | R U D (kendi) | R U D (kendi) |
 | Raporlar | R | R (maliyet hariç) | — (kendi özeti ana sayfada) |
@@ -166,7 +166,7 @@ Adım 14'teki son testte hepsi gerçek backend ile denenir.
 | AC-08 | Zimmetli cihazı ikinci kişiye zimmetle | Reddedilir, anlaşılır mesaj gösterilir | FR-24 |
 | AC-09 | Cihazı iade al | Cihaz "Müsait" olur, geçmişte görünür | FR-26 |
 | AC-10 | Talebi açıklamasız kapat | Reddedilir | FR-36 |
-| AC-11 | Kendi yorumunu ve başkasının yorumunu silmeyi dene | Kendisininki silinir, diğerine izin verilmez | FR-33 |
+| AC-11 | `EMPLOYEE` ve `ADMIN` ile kendi ve başkasının yorumunu silmeyi dene | `EMPLOYEE` yalnızca kendisininkini, `ADMIN` ikisini de silebilir | FR-33 |
 | AC-12 | Bakımı başlat ve tamamla | Cihaz "Bakımda" olur, sonra önceki haline uygun duruma döner | FR-39 |
 | AC-13 | Son aktif Admin'in rolünü düşür | Reddedilir | FR-51 |
 | AC-14 | İnternet kapalıyken liste aç | Hata ekranı ve "Tekrar dene" görünür | NFR-01 |

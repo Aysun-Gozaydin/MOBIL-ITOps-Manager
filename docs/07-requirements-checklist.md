@@ -5,16 +5,16 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen / hazır ama mobilde denenmedi · ✅ tamam ve denendi
 
-**Son güncelleme:** 2026-12-16 · **Sıradaki adım:** Adım 1 onayı, sonra Adım 2 (veritabanı ve yetki tablosu)
+**Son güncelleme:** 2026-12-16 · **Sıradaki adım:** Adım 3 (mimari ve UI/UX)
 
 ## 1. İsterler
 
 | No | İster | Duyuru bölümü | Durum | Not / kanıt |
 |---|---|---|---|---|
 | R01 | Flutter + Dart ile mobil uygulama | 1 | 🔶 | Yalnızca `flutter create` iskeleti var |
-| R02 | En az 15 anlamlı, ilişkili tablo | 2.1 | 🔶 | ITOps Manager şemasında 22 tablo var; `04-database-design.md` boş |
+| R02 | En az 15 anlamlı, ilişkili tablo | 2.1 | 🔶 | 22 tablo, `04-database-design.md`. Şema test veritabanına hatasız kuruldu |
 | R03 | CRUD işlemleri (silme dahil) online | 2.1, 2.3 | 🔶 | Backend'de hiç DELETE ucu yok (bkz. bölüm 2, E1) |
-| R04 | Veri modelinin PDD dokümanında tanımı | 2.1 | ⬜ | `04-database-design.md` |
+| R04 | Veri modelinin PDD dokümanında tanımı | 2.1 | ✅ | `04-database-design.md` |
 | R05 | En az 15 farklı ekran | 2.2 | ⬜ | Plan: 21 ekran (bölüm 3) |
 | R06 | Anlamlı navigasyon akışı | 2.2 | ⬜ | `05-ui-ux-guidelines.md` |
 | R07 | Loading / Error / Empty durumları | 2.2 | ⬜ | Ortak widget olarak, her ekranda |
@@ -22,14 +22,14 @@
 | R09 | Online backend, mock/statik veri yok | 2.3 | ⬜ | Backend yalnızca yerelde çalışıyor; buluta alınacak |
 | R10 | Güvenli iletişim | 2.3 | ⬜ | HTTPS + JWT |
 | R11 | Kayıt, giriş, çıkış | 2.4 | 🔶 | Backend uçları var; mobil ekran yok (bkz. E2) |
-| R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | ⬜ | Token güvenli depoda; süre dolunca girişe dönüş (bkz. E3) |
+| R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | ⬜ | Token güvenli depoda; süre dolunca girişe dönüş. Karar: 8 saatlik oturum (E3) |
 | R13 | Korumalı ekranlara yetkisiz erişimin engellenmesi | 2.4 | ⬜ | Route guard |
-| R14 | Ekran/modül ve CRUD bazında yetki | 2.4, 2.5 | ⬜ | Yetki tablosu `06-authentication-authorization.md` |
+| R14 | Ekran/modül ve CRUD bazında yetki | 2.4, 2.5 | 🔶 | Yetki tablosu `06-authentication-authorization.md`; mobilde uygulanmadı |
 | R15 | Yetkinin backend'de de uygulanması | 2.4 | 🔶 | `SecurityConfig` + Service kontrolleri var; mobilden 403 ile denenecek |
 | R16 | Çoklu rol, role göre farklı menü/ekran | 2.5 | 🔶 | Backend'de `ADMIN`, `IT_STAFF`, `EMPLOYEE`; mobil menü yok |
 | R17 | Rol/yetki yönetiminin merkezi olması | 2.5 | ⬜ | Mobilde tek bir yetki dosyası |
 | R18 | Android veya iOS'ta sorunsuz çalışma | 2.6 | ⬜ | Emülatör veya gerçek cihaz; iki platform teşvik ediliyor |
-| R19 | Kapsamlı PDD dokümantasyonu | 3 | 🔶 | `01` ve `02` yazıldı (onay bekliyor); diğer şablonlar boş |
+| R19 | Kapsamlı PDD dokümantasyonu | 3 | 🔶 | `01`, `02`, `04`, `06` onaylandı; `03`, `05` ve modüller boş |
 | R20 | Her modül dokümanında 11 başlık | 3 | 🔶 | Şablonda 10 başlık var; "Kodlama standartları ve mimari kurallar" eksik |
 | R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 7 | 🔶 | `prompts/PROMPT_LOG.md` tutulmaya başlandı |
 | R22 | Gereksinim → prompt → kod → test izi | 3 | ⬜ | FR numaraları prompt, commit ve testte kullanılacak |
@@ -66,8 +66,8 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 | Adım | İş | İlgili isterler | Durum |
 |---|---|---|---|
 | 0 | Açık kararlar; README, `CLAUDE.md` linki, `macos/` ve Android internet izni temizliği | R01 | ✅ |
-| 1 | `01` genel bakış + `02` fonksiyonel gereksinimler (FR-01...) | R19, R22 | 🔶 onay bekliyor |
-| 2 | `04` veritabanı + `06` yetki tablosu | R02, R04, R14 | ⬜ |
+| 1 | `01` genel bakış + `02` fonksiyonel gereksinimler (FR-01...) | R19, R22 | ✅ |
+| 2 | `04` veritabanı + `06` yetki tablosu | R02, R04, R14 | ✅ |
 | 3 | `03` mimari + `05` UI/UX ve ekran akışı | R06-R08, R17 | ⬜ |
 | 4 | Backend: E1-E4 eksikleri ve buluta alma | R03, R09, R10, R15 | ⬜ |
 | 5 | Flutter temeli: tema, API istemcisi, ortak widget'lar | R01, R07 | ⬜ |
@@ -89,4 +89,7 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 - Backend: mevcut Spring Boot + PostgreSQL.
 - Backend kodu bu repoya `backend/` olarak kopyalanır; diğer derslerin klasör ve repolarına dokunulmaz.
 - Platform: Android ve iOS birlikte hedeflenir; duyuruya göre biri yeterli.
+- Oturum 8 saat sürer, refresh token yok.
+- Yorumu yazan kişi ve `ADMIN` silebilir; kapalı talepte silinemez.
+- Silinen hatırlatma bildirimi, iş hâlâ bekliyorsa günlük kontrolde yeniden oluşur.
 - Teslim: yaklaşık 3 hafta sonra. [ ] Kesin gün hocadan teyit edilecek.
