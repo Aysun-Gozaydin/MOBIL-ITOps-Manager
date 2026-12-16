@@ -25,8 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
+    /** FR-03. Hesap açılsa da açılmasa da aynı cümle döner. */
     static final String REGISTER_MESSAGE =
-            "Başvurunuz alındıysa Admin onayından sonra giriş yapabilirsiniz";
+            "E-postanız kurumda kayıtlıysa yönetici onayından sonra giriş yapabilirsiniz.";
 
     private final AuthService authService;
 

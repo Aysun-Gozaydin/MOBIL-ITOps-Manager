@@ -160,6 +160,24 @@ class AuthIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM users", Integer.class)).isEqualTo(before);
     }
 
+    /** FR-03: uygun, kayıtsız, zaten hesabı olan ve pasif çalışan aynı cevabı alır; yalnızca uygun olana hesap açılır. */
+    @Test
+    void registerAnswerIsTheFr03SentenceInEveryCase() throws Exception {
+        jdbc.update("UPDATE employees SET is_active = false WHERE employee_id = ?", newHireEmployeeId);
+        int before = jdbc.queryForObject("SELECT count(*) FROM users", Integer.class);
+        for (String email : new String[]{APPLICANT_EMAIL, "olmayan@itops.local", EMP_EMAIL, NEWHIRE_EMAIL}) {
+            String body = mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
+                            .content(json.writeValueAsString(Map.of("email", email, "password", "Basvuru-Parola-1"))))
+                    .andExpect(status().isAccepted())
+                    .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+            assertThat(json.readTree(body)).as(email).isEqualTo(json.valueToTree(Map.of("message",
+                    "E-postanız kurumda kayıtlıysa yönetici onayından sonra giriş yapabilirsiniz.")));
+        }
+        refresh();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users", Integer.class)).isEqualTo(before + 1);
+        assertThat(userRow(APPLICANT_EMAIL).get("account_status")).isEqualTo("PENDING");
+    }
+
     @Test
     void adminCreatedUserMustChangePasswordBeforeUsingApi() throws Exception {
         String adminToken = token(ADMIN_EMAIL, ADMIN_PW);
