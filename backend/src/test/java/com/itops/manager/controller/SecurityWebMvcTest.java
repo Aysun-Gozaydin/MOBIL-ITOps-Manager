@@ -38,6 +38,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -110,6 +111,15 @@ class SecurityWebMvcTest {
     @Test
     void healthIsPublic() throws Exception {
         mvc.perform(get("/api/health")).andExpect(status().isOk());
+    }
+
+    /** Render'ın sağlık kontrolü: tokensız 200 döner ve veritabanına giden HealthService hiç çağrılmaz. */
+    @Test
+    void liveHealthIsPublicAndDoesNotTouchDatabase() throws Exception {
+        mvc.perform(get("/api/health/live"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+        verifyNoInteractions(healthService, userRepository);
     }
 
     @Test
