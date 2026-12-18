@@ -127,8 +127,8 @@ Ekran bu alanları ortak `AsyncView` widget'ına verir; Loading/Error/Empty gös
 |---|---|
 | Ana adres | `--dart-define=API_BASE_URL=...` ile verilir, `core/app_config.dart` okur. Adres kodda sabit yazılmaz |
 | Geliştirme adresi | Android emülatörü: `http://10.0.2.2:8080`. HTTP yalnızca debug sürümünde açıktır |
-| Yayın adresi | Bulut sunucusu, yalnızca `https://` (NFR-06). Adım 4b'de belirlenecek |
-| Zaman aşımı | Bağlanma 10 sn, cevap 20 sn |
+| Yayın adresi | Render (`https://...onrender.com`), yalnızca `https://` (NFR-06). Kesin adres Adım 4b'de servis açılınca yazılacak |
+| Zaman aşımı | Normal istek: bağlanma 10 sn, cevap 20 sn. Uyanma kontrolü için ayrı kural: aşağıdaki "Sunucunun uyanması" |
 | Ön ek | Bütün uçlar `/api/v1/...` |
 | Token | Interceptor her isteğe `Authorization: Bearer <token>` ekler (giriş ve kayıt hariç) |
 | Sayfalama | Liste uçları `PageResponse` döner: `content`, `page`, `size`, `totalElements`, `totalPages`. Mobilde `PageResult<T>` modeline çevrilir; liste sonuna gelince sonraki sayfa yüklenir |
@@ -149,6 +149,18 @@ Backend bütün hataları aynı JSON biçiminde döner (`GlobalExceptionHandler`
 ```
 
 `message` zaten Türkçe ve kullanıcıya gösterilebilir. `fieldErrors` yalnızca 400 doğrulama hatalarında gelir.
+
+### Sunucunun uyanması (Render ücretsiz plan)
+
+Render ücretsiz sunucuyu 15 dakika istek gelmezse uyutur; ilk istekte açılması Render'a göre "yaklaşık 1 dakika" sürer,
+Spring Boot'un kendi açılışıyla bu süre 1 dakikayı geçebilir. Bu yüzden:
+
+1. Uygulama açılırken (token kontrolünden önce) `GET /api/health` çağrılır.
+2. 5 sn içinde cevap gelmezse ekranda "Sunucu uyanıyor, bu bir dakika kadar sürebilir" mesajı ve ilerleme göstergesi çıkar.
+3. Bu kontrolde cevap süresi **90 sn**'ye kadar beklenir (normal isteklerin 20 sn'lik sınırı burada uygulanmaz).
+4. 90 sn içinde de cevap gelmezse `network` hatası gösterilir ("Tekrar dene").
+
+90 sn geçici bir değerdir: uyanma süresi Adım 4b'de canlıda ölçülüp buraya yazılacak ve sınır ölçüme göre ayarlanacak.
 
 ### Hataların ele alınması
 
