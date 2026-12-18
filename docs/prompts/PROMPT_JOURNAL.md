@@ -94,10 +94,12 @@ koddan çıkarılmıştı ama hiç çalıştırılarak denenmemişti.
 
 **Prompt:**
 
-> Devam et.
+Asıl mesaj: "continue". Görev, docs/07'deki Adım 4a planının son maddesinden geliyordu.
 
-Kontrol listesine göre bu, `06`'daki tablonun her satırını ADMIN, IT_STAFF ve EMPLOYEE token'ıyla deneyen bir test yazmak
-anlamına geliyordu.
+Düzenlenmiş hali:
+
+> docs/06'daki yetki tablosunun her satırını ADMIN, IT_STAFF ve EMPLOYEE rolleriyle dene; "Kendi" yazan satırlarda kendi
+> kaydını ve başkasının kaydını ayrı ayrı dene; tokensız ve bozuk token isteklerini dene; uymayan satır varsa düzeltmeden bildir.
 
 **Sonuç:**
 
@@ -106,3 +108,10 @@ anlamına geliyordu.
 - İlk çalıştırmada bir satır kaldı: EMPLOYEE'nin cihaz detayı Service'teki "kendi" kuralıyla 403 dönüyordu. Rol katmanı reddi
   ile "kendi kaydın değil" reddinin farklı olduğu görüldü; test iki 403'ü mesajından ayıracak şekilde düzeltildi (K işareti).
 - Bir satır bilerek bozulunca testin yakaladığı görüldü. Tüm backend: 226 test geçti. Mobilden henüz denenmedi.
+- "Kendi" satırlarında kendi kaydı ile başkasının kaydı bu testte ayrı ayrı denenmedi. Test yalnızca rol katmanından
+  geçildiğini kontrol ediyor; ayrıntı modül testlerinde (`TicketIntegrationTest`, `AssignmentIntegrationTest`,
+  `NotificationAuditIntegrationTest`).
+- Tokensız ve bozuk token istekleri bu testte yok; daha önceki `SecurityWebMvcTest` bunları 401 ile deniyor (bu oturumda
+  226 testin içinde geçti). Uymayan tek satırda backend değil test düzeltildi ve kullanıcıya bildirildi.
+- Canlı istek denemesi yerine aynı güvenlik zincirinden geçen otomatik test yazıldı; dışarıdan canlı deneme 4b'de bulutta
+  yapılacak.
