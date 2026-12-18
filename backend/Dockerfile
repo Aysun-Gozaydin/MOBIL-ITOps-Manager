@@ -21,11 +21,14 @@ USER itops
 # MaxRAMPercentage: heap konteyner belleğinin %60'ı (~300 MB); kalan pay metaspace, thread ve JVM'in kendisi için.
 # SerialGC: tek çekirdekte en az bellek ve iş parçacığı kullanan çöp toplayıcı.
 # TieredStopAtLevel=1: yavaş CPU'da daha hızlı açılış (uyanma süresi kısalır).
+# Xms256m: heap baştan 256 MB açılır. Yoksa ~7 MB'den başlayıp açılışta ~180 kez GC yapıyor (yerel ölçüm: 183 -> 16).
+#   Bellek hesabı (yerel NMT, 2026-12-18): heap en fazla ~320 MB + metaspace/class ~77 + code 14 + symbol 17 + thread/GC/diğer ~10
+#   = ~440 MB üst sınır; ölçülen RSS 287 MB. 512 MB'ye sığar ama pay dar: heap yüzdesi artırılmamalı.
 # ActiveProcessorCount=1: JVM tek çekirdekte olduğunu bilir; GC ve JIT gereksiz thread açmaz.
 # ExitOnOutOfMemoryError: bellek biterse takılı kalmak yerine çıkar, Render yeniden başlatır.
 # -Xlog:gc / -Xlog:safepoint (tanılama): her GC'yi ve JVM'in bütün thread'leri durdurduğu anları log'a yazar;
 #   takılmanın GC veya CPU kısıtlamasından gelip gelmediğini gösterir.
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k -XX:ActiveProcessorCount=1 -XX:+ExitOnOutOfMemoryError -Xlog:gc:stdout:time,uptime -Xlog:safepoint:stdout:time,uptime"
+ENV JAVA_TOOL_OPTIONS="-Xms256m -XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k -XX:ActiveProcessorCount=1 -XX:+ExitOnOutOfMemoryError -Xlog:gc:stdout:time,uptime -Xlog:safepoint:stdout:time,uptime"
 
 # Render PORT ortam değişkenini verir; application.properties bunu okur (yoksa 8080).
 EXPOSE 8080
