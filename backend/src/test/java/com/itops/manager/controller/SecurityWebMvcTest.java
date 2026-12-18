@@ -41,6 +41,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -119,6 +120,13 @@ class SecurityWebMvcTest {
         mvc.perform(get("/api/health/live"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
+        verifyNoInteractions(healthService, userRepository);
+    }
+
+    /** Sağlık kontrolü HEAD ile gelirse de tokensız 200 döner (Spring MVC HEAD'i GET ucuna yönlendirir). */
+    @Test
+    void liveHealthAcceptsHeadWithoutToken() throws Exception {
+        mvc.perform(head("/api/health/live")).andExpect(status().isOk());
         verifyNoInteractions(healthService, userRepository);
     }
 

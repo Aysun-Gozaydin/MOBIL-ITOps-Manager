@@ -79,6 +79,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/health/live").permitAll()
+                        // Render'ın sağlık kontrolünün metodu belgelenmemiş; HEAD de tokensız 200 almalı.
+                        .requestMatchers(HttpMethod.HEAD, "/api/health/live").permitAll()
                         .requestMatchers("/error").permitAll()
                         // Parolasını değiştirmesi gereken kullanıcının da erişebildiği yollar:
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
