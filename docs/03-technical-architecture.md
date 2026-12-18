@@ -150,6 +150,23 @@ Backend bütün hataları aynı JSON biçiminde döner (`GlobalExceptionHandler`
 
 `message` zaten Türkçe ve kullanıcıya gösterilebilir. `fieldErrors` yalnızca 400 doğrulama hatalarında gelir.
 
+### Bulut ortamı ve veritabanı bağlantısı
+
+Backend Render'da, veritabanı Neon'da (PostgreSQL 18). Backend'in veritabanı adresi (`DB_URL`) şu biçimdedir; gerçek sunucu
+adı, kullanıcı adı ve parola yalnızca Render'ın ortam değişkenlerindedir:
+
+```
+jdbc:postgresql://<neon-sunucu>/neondb?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory&channelBinding=require
+```
+
+| Parça | Neden |
+|---|---|
+| Doğrudan adres (`-pooler` yok) | Uygulamanın kendi bağlantı havuzu (HikariCP) var; araya ikinci bir havuz girmez |
+| `sslmode=verify-full` + `DefaultJavaSSLFactory` | Şifreli bağlantı, sunucu sertifikası ve adı doğrulanır (araya girme saldırısına karşı) |
+| `channelBinding=require` | Parola doğrulaması (SCRAM) TLS bağlantısına bağlanır; pgjdbc'nin yazımı budur |
+
+2026-12-18'de pgjdbc 42.7.7 ile denendi: bu adresle bağlandı; `sslmode=disable` ile Neon bağlantıyı reddetti.
+
 ### Sunucunun uyanması (Render ücretsiz plan)
 
 Render ücretsiz sunucuyu 15 dakika istek gelmezse uyutur; ilk istekte açılması Render'a göre "yaklaşık 1 dakika" sürer,

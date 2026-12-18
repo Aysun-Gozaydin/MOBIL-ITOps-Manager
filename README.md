@@ -91,6 +91,26 @@ mvn spring-boot:run     # http://localhost:8080
 mvn test                # yalnızca itops_mobile_test kullanılır, her test geri alınır
 ```
 
+## Bulut kurulumu (Render + Neon)
+
+Backend Render'da Docker ile (`backend/Dockerfile`), veritabanı Neon'da (PostgreSQL 18, Frankfurt, veritabanı adı `neondb`)
+çalışır. Gizli değerler yalnızca Render'ın ortam değişkeni ekranına ve yerelde `~/.itops-env` dosyasına girilir; repoya yazılmaz.
+
+| Render ortam değişkeni | Değer |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://<neon-sunucu>/neondb?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory&channelBinding=require` |
+| `DB_USERNAME` | Neon kullanıcı adı |
+| `DB_PASSWORD` | Neon parolası |
+| `JWT_SECRET` | En az 32 bayt rastgele değer (yerelden farklı) |
+
+- `<neon-sunucu>`: Neon'un **doğrudan** adresi (`-pooler` içermeyen, `...eu-central-1.aws.neon.tech`).
+- `sslmode=verify-full` + `DefaultJavaSSLFactory`: bağlantı şifrelenir, sunucu sertifikası ve adı Java'nın güven deposuyla
+  doğrulanır. `sslmode=require` sertifikayı doğrulamadığı için kullanılmaz.
+- `channelBinding=require`: Java sürücüsünün (pgjdbc) yazımıdır. Neon'un verdiği `channel_binding` yazımı sürücünün
+  dokümanında yoktur, kullanılmaz.
+- Şema yerelden `psql` ile yüklenir (Neon'un verdiği `postgresql://...` adresiyle, `01`-`05` sırayla). PostgreSQL 18,
+  NOT NULL kurallarını da kısıt olarak saydığı için kısıt sayısı PostgreSQL 14'tekinden fazla görünür; şema aynıdır.
+
 ## Mobil uygulamayı çalıştırma
 
 ```bash
