@@ -179,6 +179,15 @@ Spring Boot'un kendi açılışıyla bu süre 1 dakikayı geçebilir. Bu yüzden
 
 90 sn geçici bir değerdir: uyanma süresi Adım 4b'de canlıda ölçülüp buraya yazılacak ve sınır ölçüme göre ayarlanacak.
 
+**İki sağlık ucu:**
+
+| Uç | Veritabanı | Kullanan | Neden |
+|---|---|---|---|
+| `GET /api/health/live` | Gitmez | Render'ın sağlık kontrolü (Health Check Path) | Render bu uca bakarak deploy'u "Live" yapar ve sorunlu sunucuyu yeniden başlatır. Neon'un yavaş uyanması veya kısa bir kesintisi, sağlam uygulamanın yeniden başlatılmasına ya da deploy'un bitmemesine yol açmamalı |
+| `GET /api/health` | Gider | Mobil uygulamanın uyanma kontrolü (yukarıdaki 1. madde) | Uygulama yalnızca sunucunun değil, veritabanının da cevap verdiğini bilmeli |
+
+İkisi de tokensız çağrılır ve kullanıcı verisi döndürmez (`06`).
+
 ### Hataların ele alınması
 
 `ApiClient` her hatayı tek bir sınıfa çevirir: `AppException` (`type`, `message`, `fieldErrors`). Ekranlar Dio'yu

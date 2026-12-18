@@ -43,6 +43,14 @@ olduğunu öğrenebilirdi.
 
 **Hesap durumları:** `PENDING` (onay bekliyor) → `ACTIVE` (giriş yapabilir) → `DISABLED` (kapalı). Reddedilen başvuru da `DISABLED` olur.
 
+**Oturum gerektirmeyen uçlar:** giriş ve kayıt dışında yalnızca sağlık kontrolleri tokensız çağrılabilir (bir de Spring'in
+hata cevaplarını yazan iç `/error` yolu). Sağlık uçları kullanıcı verisi döndürmez.
+
+| Uç | Ne döner | Kim kullanır |
+|---|---|---|
+| `GET /api/health/live` | Yalnızca `{"status":"UP"}`. Veritabanına gitmez | Render'ın sağlık kontrolü |
+| `GET /api/health` | Veritabanı adı, sürümü ve üç tablo sayısı | Mobil uygulamanın açılıştaki uyanma kontrolü (`03`) |
+
 ## Oturum yönetimi
 
 | Konu | Karar |
