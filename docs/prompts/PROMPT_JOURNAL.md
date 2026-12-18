@@ -115,3 +115,34 @@ Düzenlenmiş hali:
   226 testin içinde geçti). Uymayan tek satırda backend değil test düzeltildi ve kullanıcıya bildirildi.
 - Canlı istek denemesi yerine aynı güvenlik zincirinden geçen otomatik test yazıldı; dışarıdan canlı deneme 4b'de bulutta
   yapılacak.
+
+## Kayıt 5: Render deploy'unun "Live" olmaması (Adım 4b)
+
+**Tarih:** 2026-12-18
+
+**Projenin durumu:** Backend Docker ile Render'a, veritabanı Neon'a (PostgreSQL 18.7) alınmıştı. Uygulama açılıyordu
+("Started ItOpsManagerApplication in 68 seconds") ama deploy dakikalarca "In progress" kaldı; dışarıdan istekler cevapsızdı.
+
+**Neden verildi:** Takılmanın nedenini kod değiştirmeden önce bulmak.
+
+**Prompt (düzenlenmiş):**
+
+> Hiçbir şeyi değiştirmeden önce takılmayı log'da görünür kılacak ayarları öner (GC log'u, Hikari ve JDBC zaman aşımları).
+> Render'ın sağlık kontrolünün veritabanına bağlı olup olmaması gerektiğini, bellek ve CPU önerilerini ve Docker olmadan
+> yerelde 0.15 CPU / 512 MB ile yeniden üretmenin bir yolunu açıkla. Ben onaylamadan commit atma.
+
+**Sonuç:**
+
+- Neon'da backend'in hiç bağlantısı yoktu ve Neon uyuyordu: veritabanında takılan bir sorgu yoktu.
+- Eklenenler: veritabanına gitmeyen `/api/health/live` (Render'ın sağlık kontrolü buna alındı), JDBC `socketTimeout`,
+  küçük bağlantı havuzu, GC/Hikari/erişim logları, `-Xms256m` (açılıştaki GC sayısı yerelde 183'ten 16'ya indi).
+- **Test edilen ve yanlış çıkan hipotez:** Yerel testte tokensız `HEAD` isteğinin, GET için açılan güvenlik kuralına uymadığı
+  ve 401 aldığı görüldü. Render'ın sağlık kontrolünü HEAD ile yaptığı ve bu yüzden Live olmadığı düşünüldü; HEAD izni
+  eklendikten sonra deploy Live oldu. Ama erişim log'u Render'ın kontrolü **GET** ile yaptığını gösterdi
+  (`GET /api/health/live 200 ... "Render/1.0"`, 5 saniyede bir). Yani düzeltmeyi yapan HEAD izni değildi.
+- **Olası asıl neden (kesinleşmedi):** 0.15 CPU'da 68-76 saniyelik açılış ve Render'ın portu geç ya da hiç algılaması
+  (log'da "No open ports detected" satırı görüldü). `-Xms256m` açılışı kısalttıysa asıl düzeltme bu olabilir. Live olan
+  deploy'dan (`3a3495d`) hemen önce Render'da sağlık kontrolü yolu ve `DB_URL` de değiştirildiği için sonuç tek bir nedene
+  bağlanamıyor.
+- Ders: bir düzeltmeden sonra sorunun geçmesi, o düzeltmenin nedeni çözdüğünü kanıtlamaz; ölçmek gerekir. Spring Security'de
+  `HttpMethod.GET` kuralı HEAD'i kapsamaz (bu doğru, ama bu sorunun nedeni değildi).

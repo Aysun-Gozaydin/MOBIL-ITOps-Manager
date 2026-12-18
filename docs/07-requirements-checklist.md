@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen / hazır ama mobilde denenmedi · ✅ tamam ve denendi
 
-**Son güncelleme:** 2026-12-18 · **Sıradaki adım:** Adım 4b'nin kalanı (rol denemesi, sağlık kontrolü metodu, uyanma süresi), sonra Adım 5
+**Son güncelleme:** 2026-12-18 · **Sıradaki adım:** Adım 4b'nin kalanı (uyanma süresi ölçümü), sonra Adım 5
 
 ## 1. İsterler
 
@@ -25,7 +25,7 @@
 | R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | 🔶 | Tasarım `03`'te: `flutter_secure_storage`, açılışta `/auth/me`, 401'de girişe dönüş. Backend'de oturum 8 saat (E3, testli) |
 | R13 | Korumalı ekranlara yetkisiz erişimin engellenmesi | 2.4 | 🔶 | `go_router` `redirect` kuralları `03`'te; kod yok |
 | R14 | Ekran/modül ve CRUD bazında yetki | 2.4, 2.5 | 🔶 | Yetki tablosu `06-authentication-authorization.md`; mobilde uygulanmadı |
-| R15 | Yetkinin backend'de de uygulanması | 2.4 | 🔶 | `06`'daki 46 satır üç rolle testlendi (`PermissionMatrixIntegrationTest`, 2026-12-18). Canlıda tokensız/bozuk token 401 denendi; üç rolle canlı deneme bekliyor. Mobilden denenmedi |
+| R15 | Yetkinin backend'de de uygulanması | 2.4 | 🔶 | `06`'daki 46 satır üç rolle testlendi (`PermissionMatrixIntegrationTest`, 2026-12-18). Canlıda denendi (2026-12-18): tokensız/bozuk token 401; üç rolle 18/18 (7 izinli 200, 8 rol reddi 403, "Kendi": kendi talebi 200, başkasınınki 403). Mobilden denenmedi |
 | R16 | Çoklu rol, role göre farklı menü/ekran | 2.5 | 🔶 | Backend'de `ADMIN`, `IT_STAFF`, `EMPLOYEE`; mobil menü yok |
 | R17 | Rol/yetki yönetiminin merkezi olması | 2.5 | 🔶 | Tek dosya `lib/core/permissions.dart`, `03`'te tanımlandı; kod yok |
 | R18 | Android veya iOS'ta sorunsuz çalışma | 2.6 | ⬜ | Emülatör veya gerçek cihaz; iki platform teşvik ediliyor |
@@ -70,7 +70,7 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 | 2 | `04` veritabanı + `06` yetki tablosu | R02, R04, R14 | ✅ |
 | 3 | `03` mimari + `05` UI/UX ve ekran akışı | R06-R08, R17 | ✅ |
 | 4a | Backend'i bu repoya kopyalama, E1-E3'ü yerelde düzeltme, yetki tablosunu üç rolle doğrulama | R03, R15 | ✅ |
-| 4b | Backend'i buluta alma (E4) | R09, R10 | 🔶 Canlı; kalan: üç rolle canlı deneme, sağlık kontrolünün metodu, uyanma süresi ölçümü, geçici logların kaldırılması |
+| 4b | Backend'i buluta alma (E4) | R09, R10 | 🔶 Canlı, üç rolle denendi, geçici loglar kaldırıldı; kalan: uyanma süresi ölçümü |
 | 5 | Flutter temeli: tema, API istemcisi, ortak widget'lar | R01, R07 | ⬜ |
 | 6 | Auth modülü | R11-R13 | ⬜ |
 | 7 | Navigasyon, rol bazlı menü, dashboard | R06, R16, R17 | ⬜ |

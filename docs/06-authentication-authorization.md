@@ -48,8 +48,10 @@ hata cevaplarını yazan iç `/error` yolu). Sağlık uçları kullanıcı veris
 
 | Uç | Ne döner | Kim kullanır |
 |---|---|---|
-| `GET /api/health/live` | Yalnızca `{"status":"UP"}`. Veritabanına gitmez | Render'ın sağlık kontrolü |
+| `GET /api/health/live` | Yalnızca `{"status":"UP"}`. Veritabanına gitmez | Render'ın sağlık kontrolü: **GET** ile, yaklaşık **5 saniyede bir**, istemci adı `Render/1.0`. Cevap 200, ~2 ms (erişim log'unda görüldü, 2026-12-18) |
 | `GET /api/health` | Veritabanı adı, sürümü ve üç tablo sayısı | Mobil uygulamanın açılıştaki uyanma kontrolü (`03`) |
+
+`/api/health/live` için `HEAD` de tokensız açıktır. Render GET kullandığı için şart değil; zararsız olduğu için duruyor.
 
 ## Oturum yönetimi
 
