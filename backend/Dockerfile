@@ -1,0 +1,28 @@
+# ITOps Manager backend imajı (Render için). İki aşama: derle, sonra yalnızca JRE ile çalıştır.
+# Gizli değerler (DB_URL, DB_USERNAME, DB_PASSWORD, JWT_SECRET) imaja YAZILMAZ; çalışırken ortam değişkeniyle verilir.
+
+# --- 1. aşama: Maven ile jar üret (testler burada çalışmaz; testler yerelde test veritabanıyla koşar) ---
+FROM maven:3.9-eclipse-temurin-25 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -q -B dependency:go-offline
+COPY src ./src
+RUN mvn -q -B package -DskipTests && cp target/*.jar app.jar
+
+# --- 2. aşama: çalışma imajı ---
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+# Uygulama root olmayan bir kullanıcıyla çalışır.
+RUN useradd --system --uid 10001 itops
+COPY --from=build /app/app.jar app.jar
+USER itops
+
+# Render ücretsiz planı: 512 MB RAM, 0.1 CPU.
+# MaxRAMPercentage: heap konteyner belleğinin %60'ı (~300 MB); kalan pay metaspace, thread ve JVM'in kendisi için.
+# SerialGC: tek çekirdekte en az bellek ve iş parçacığı kullanan çöp toplayıcı.
+# TieredStopAtLevel=1: yavaş CPU'da daha hızlı açılış (uyanma süresi kısalır).
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+
+# Render PORT ortam değişkenini verir; application.properties bunu okur (yoksa 8080).
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
