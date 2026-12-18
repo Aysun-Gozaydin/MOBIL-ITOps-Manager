@@ -7,10 +7,12 @@
 - **Kimlik doğrulama (authentication):** "Sen kimsin?" Giriş yapan kullanıcı doğrulanır.
 - **Yetkilendirme (authorization):** "Bunu yapabilir misin?" Kullanıcının rolü ve kaydın sahibi kontrol edilir.
 
-İşaretler: ➕ = henüz yok, Adım 4a'da backend'e eklenecek.
+Adım 4a'da backend'e eklenenler: 8 saatlik oturum, yorum silme, bildirim silme. Tablonun tamamı `PermissionMatrixIntegrationTest` ile üç rolle denendi (2026-12-18).
 
-Yetki tablosu backend'in kaynak kodundan (`SecurityConfig` ve Service sınıfları) çıkarıldı. Üç rolle gerçek istek atılarak
-denenmesi Adım 4a'da yapılacak.
+Yetki tablosu backend'in kaynak kodundan (`SecurityConfig` ve Service sınıfları) çıkarıldı. Adım 4a'da
+`backend/src/test/.../PermissionMatrixIntegrationTest.java` her satırı ADMIN, IT_STAFF ve EMPLOYEE token'ıyla çağırdı:
+✖ olan rol 403 aldı, ✔ olan rol rol katmanından geçti. **Kendi** kurallarının ayrıntısı (kendi kaydı açılır, başkasınınki
+403/404) modül testlerinde (`TicketIntegrationTest`, `AssignmentIntegrationTest`, `NotificationAuditIntegrationTest` ...) denenir.
 
 ## Giriş / kayıt / çıkış akışı
 
@@ -46,7 +48,7 @@ olduğunu öğrenebilirdi.
 | Konu | Karar |
 |---|---|
 | Yöntem | JWT. Girişte alınan token her istekte `Authorization: Bearer <token>` başlığıyla gönderilir |
-| Süre | ➕ 30 dakikadan **8 saate** çıkarılacak (`JWT_EXPIRATION=8h`); yaklaşık bir iş günü |
+| Süre | **8 saat** (`JWT_EXPIRATION=8h`, eskiden 30 dakika); yaklaşık bir iş günü |
 | Süre dolunca | Backend 401 döner; uygulama token'ı siler ve açıklamayla giriş ekranına yönlendirir |
 | Saklama | Telefonun güvenli deposunda (Android Keystore / iOS Keychain). Parola hiçbir zaman saklanmaz |
 | Uygulama yeniden açılınca | Token varsa `GET /auth/me` ile doğrulanır; geçerliyse ana sayfa açılır |
@@ -106,7 +108,7 @@ oturum yeterli.
 | R: Talep detayı | `GET /api/v1/tickets/{id}` | ✔ | ✔ | Kendi | FR-31 |
 | C: Talep aç | `POST /api/v1/tickets` | ✔ | ✔ | ✔ (öncelik seçemez) | FR-30 |
 | C: Yorum yaz | `POST /api/v1/tickets/{id}/comments` | ✔ | ✔ | Kendi talebine | FR-32 |
-| D: Yorum sil ➕ | `DELETE /api/v1/tickets/{id}/comments/{commentId}` | ✔ | Kendi yorumu | Kendi yorumu | FR-33 |
+| D: Yorum sil | `DELETE /api/v1/tickets/{id}/comments/{commentId}` | ✔ | Kendi yorumu | Kendi yorumu | FR-33 |
 | U: Öncelik / kategori | `PATCH /api/v1/tickets/{id}` | ✔ | ✔ | ✖ | FR-34 |
 | U: Ata | `PATCH /api/v1/tickets/{id}/assign` | ✔ | ✔ | ✖ | FR-35 |
 | U: Durum değiştir | `PATCH /api/v1/tickets/{id}/status` | ✔ | ✔ | ✖ | FR-36 |
@@ -128,7 +130,7 @@ Talep yalnızca `IT_STAFF` rolündeki aktif birine atanabilir. Atama listesi `GE
 |---|---|---|---|---|---|
 | R: Listele, okunmamış sayısı | `GET /api/v1/notifications`, `/unread-count` | Kendi | Kendi | Kendi | FR-41, FR-42 |
 | U: Okundu yap | `PATCH /api/v1/notifications/{id}/read`, `POST /read-all` | Kendi | Kendi | Kendi | FR-43 |
-| D: Bildirim sil ➕ | `DELETE /api/v1/notifications/{id}` | Kendi | Kendi | Kendi | FR-44 |
+| D: Bildirim sil | `DELETE /api/v1/notifications/{id}` | Kendi | Kendi | Kendi | FR-44 |
 
 ### Raporlar
 
@@ -170,7 +172,7 @@ Asıl güvenlik buradadır. Mobil uygulama atlanıp istek elle gönderilse bile 
 | 3. Service | Kayıt bu kullanıcıya ait mi? | `EMPLOYEE` başkasının talebini ister → 403 |
 | 4. Veritabanı | İş kuralı bozuluyor mu? | Zimmetli cihazı tekrar zimmetleme → reddedilir |
 
-### Eklenecek silme uçlarının kuralları ➕
+### Silme uçlarının kuralları
 
 | Uç | Başarılı | Reddedilen durumlar |
 |---|---|---|

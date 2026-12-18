@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen / hazır ama mobilde denenmedi · ✅ tamam ve denendi
 
-**Son güncelleme:** 2026-12-16 · **Sıradaki adım:** Adım 4a
+**Son güncelleme:** 2026-12-18 · **Sıradaki adım:** Adım 4b (backend'i buluta alma)
 
 ## 1. İsterler
 
@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | R01 | Flutter + Dart ile mobil uygulama | 1 | 🔶 | Yalnızca `flutter create` iskeleti var |
 | R02 | En az 15 anlamlı, ilişkili tablo | 2.1 | 🔶 | 22 tablo, `04-database-design.md`. Şema test veritabanına hatasız kuruldu |
-| R03 | CRUD işlemleri (silme dahil) online | 2.1, 2.3 | 🔶 | Backend'de hiç DELETE ucu yok (bkz. bölüm 2, E1) |
+| R03 | CRUD işlemleri (silme dahil) online | 2.1, 2.3 | 🔶 | Backend'e iki DELETE ucu eklendi ve testlendi (yorum, bildirim; E1). Mobilden denenmedi |
 | R04 | Veri modelinin PDD dokümanında tanımı | 2.1 | ✅ | `04-database-design.md` |
 | R05 | En az 15 farklı ekran | 2.2 | 🔶 | 21 ekran rota, rol ve FR ile tanımlandı (`05`); kod yok |
 | R06 | Anlamlı navigasyon akışı | 2.2 | 🔶 | Akış şeması ve geçiş kuralları `05`'te; kod yok |
@@ -21,11 +21,11 @@
 | R08 | Responsive tasarım, UX ve görsel kalite | 2.2 | 🔶 | 360 / 800 dp, renk ve yazı kuralları `05`'te; denenmedi |
 | R09 | Online backend, mock/statik veri yok | 2.3 | ⬜ | Backend yalnızca yerelde çalışıyor; buluta alınacak |
 | R10 | Güvenli iletişim | 2.3 | ⬜ | HTTPS + JWT |
-| R11 | Kayıt, giriş, çıkış | 2.4 | 🔶 | Backend uçları var; mobil ekran yok (bkz. E2) |
-| R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | 🔶 | Tasarım `03`'te: `flutter_secure_storage`, açılışta `/auth/me`, 401'de girişe dönüş. 8 saatlik oturum (E3) backend'de henüz yok |
+| R11 | Kayıt, giriş, çıkış | 2.4 | 🔶 | Backend uçları var, kayıt cevabı FR-03 cümlesiyle düzeltildi (E2); mobil ekran yok |
+| R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | 🔶 | Tasarım `03`'te: `flutter_secure_storage`, açılışta `/auth/me`, 401'de girişe dönüş. Backend'de oturum 8 saat (E3, testli) |
 | R13 | Korumalı ekranlara yetkisiz erişimin engellenmesi | 2.4 | 🔶 | `go_router` `redirect` kuralları `03`'te; kod yok |
 | R14 | Ekran/modül ve CRUD bazında yetki | 2.4, 2.5 | 🔶 | Yetki tablosu `06-authentication-authorization.md`; mobilde uygulanmadı |
-| R15 | Yetkinin backend'de de uygulanması | 2.4 | 🔶 | `SecurityConfig` + Service kontrolleri var; mobilden 403 ile denenecek |
+| R15 | Yetkinin backend'de de uygulanması | 2.4 | 🔶 | `06`'daki 46 satır üç rolle testlendi (`PermissionMatrixIntegrationTest`, 2026-12-18). Mobilden denenmedi |
 | R16 | Çoklu rol, role göre farklı menü/ekran | 2.5 | 🔶 | Backend'de `ADMIN`, `IT_STAFF`, `EMPLOYEE`; mobil menü yok |
 | R17 | Rol/yetki yönetiminin merkezi olması | 2.5 | 🔶 | Tek dosya `lib/core/permissions.dart`, `03`'te tanımlandı; kod yok |
 | R18 | Android veya iOS'ta sorunsuz çalışma | 2.6 | ⬜ | Emülatör veya gerçek cihaz; iki platform teşvik ediliyor |
@@ -33,7 +33,7 @@
 | R20 | Her modül dokümanında 11 başlık | 3 | 🔶 | 10 şablonun hepsinde 11 başlık var; içerikler boş |
 | R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 7 | 🔶 | `prompts/PROMPT_LOG.md` tutulmaya başlandı |
 | R22 | Gereksinim → prompt → kod → test izi | 3 | ⬜ | FR numaraları prompt, commit ve testte kullanılacak |
-| R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | ⬜ | Birim + widget testi, rol senaryoları |
+| R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | 🔶 | Backend: 226 test geçti (2026-12-18). Mobil: birim + widget testi, rol senaryoları |
 | R24 | Doküman ile kodun tutarlı kalması | 7 | ⬜ | Her adımın son kontrolü |
 | R25 | Excel'e ad, açıklama, GitHub linki (10 Aralık 23:59) | 7 | ✅ | Kullanıcı girdiğini söyledi (2026-12-16) |
 
@@ -44,11 +44,11 @@ kendi commit'iyle gönderilir; tarih değiştirilmez.
 
 İnceleme: `YDG3-ITOps-Manager` deposundaki backend, 2026-12-16.
 
-- **E1 Silme yok:** Kayıtlar pasifleştiriliyor, DELETE ucu yok. İster için en az bir gerçek silme gerekir
+- ✅ **E1 Silme yok** (düzeltildi: FR-33 yorum silme, FR-44 bildirim silme): Kayıtlar pasifleştiriliyor, DELETE ucu yok. İster için en az bir gerçek silme gerekir
   (öneri: kullanıcının kendi bildirimini veya yorumunu silmesi). Zimmet/cihaz geçmişi silinmez kalır.
-- **E2 Kayıt:** E-posta çalışan tablosunda yoksa kayıt sessizce hiçbir şey yapmıyor ama "başvuru alındı" dönüyor.
+- ✅ **E2 Kayıt** (düzeltildi: cevap FR-03 cümlesi, durum ekranda anlatılacak): E-posta çalışan tablosunda yoksa kayıt sessizce hiçbir şey yapmıyor ama "başvuru alındı" dönüyor.
   Varsa hesap `PENDING` açılıyor ve Admin onayı bekliyor. Mobil ekran bunu açıkça anlatmalı.
-- **E3 Oturum:** Token 30 dakika geçerli, yenileme (refresh token) yok. Mobil için kısa.
+- ✅ **E3 Oturum** (düzeltildi: 8 saat): Token 30 dakika geçerli, yenileme (refresh token) yok. Mobil için kısa.
 - **E4 Dağıtım:** Dockerfile ve bulut ayarı yok.
 
 ## 3. Planlanan ekranlar (21)
@@ -69,7 +69,7 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 | 1 | `01` genel bakış + `02` fonksiyonel gereksinimler (FR-01...) | R19, R22 | ✅ |
 | 2 | `04` veritabanı + `06` yetki tablosu | R02, R04, R14 | ✅ |
 | 3 | `03` mimari + `05` UI/UX ve ekran akışı | R06-R08, R17 | ✅ |
-| 4a | Backend'i bu repoya kopyalama, E1-E3'ü yerelde düzeltme, yetki tablosunu üç rolle doğrulama | R03, R15 | ⬜ |
+| 4a | Backend'i bu repoya kopyalama, E1-E3'ü yerelde düzeltme, yetki tablosunu üç rolle doğrulama | R03, R15 | ✅ |
 | 4b | Backend'i buluta alma (E4) | R09, R10 | ⬜ |
 | 5 | Flutter temeli: tema, API istemcisi, ortak widget'lar | R01, R07 | ⬜ |
 | 6 | Auth modülü | R11-R13 | ⬜ |

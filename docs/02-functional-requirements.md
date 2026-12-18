@@ -8,7 +8,7 @@
 
 - **Roller:** A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`
 - **Öncelik:** **Z** = zorunlu, **İ** = zaman kalırsa
-- **Backend:** ✔ = API ucu kodda var · ➕ = Adım 4a'da eklenecek · — = yalnızca mobil iş
+- **Backend:** ✔ = API ucu kodda var (FR-06, FR-33, FR-44 Adım 4a'da eklendi) · — = yalnızca mobil iş
 - **Ekran:** `07-requirements-checklist.md` bölüm 3'teki ekran numarası
 - Numaralar sonradan değiştirilmez; silinen gereksinimin numarası yeniden kullanılmaz.
 
@@ -23,7 +23,7 @@
 | FR-03 | Kayıt sonrası "E-postanız kurumda kayıtlıysa yönetici onayından sonra giriş yapabilirsiniz" bilgisi gösterilir. | Hepsi | 2 | Z | — |
 | FR-04 | Geçici parolayla giren kullanıcı, parolasını değiştirmeden başka ekrana geçemez. | Hepsi | 3 | Z | ✔ |
 | FR-05 | Kullanıcı istediğinde parolasını değiştirir. | Hepsi | 3 | Z | ✔ |
-| FR-06 | Uygulama kapatılıp açıldığında geçerli oturum devam eder. | Hepsi | 1 | Z | ➕ |
+| FR-06 | Uygulama kapatılıp açıldığında geçerli oturum devam eder. | Hepsi | 1 | Z | ✔ |
 | FR-07 | Oturum süresi dolunca kullanıcı açıklama mesajıyla giriş ekranına döner. | Hepsi | 1 | Z | ✔ |
 | FR-08 | Çıkış yapılınca telefondaki oturum bilgisi silinir. | Hepsi | 21 | Z | ✔ |
 
@@ -70,7 +70,7 @@
 | FR-30 | Yeni talep açılır. Çalışan öncelik seçemez ve yalnızca kendi cihazını bağlayabilir. | Hepsi | 13 | Z | ✔ |
 | FR-31 | Talep detayında açıklama, yorumlar ve durum geçmişi görülür. | Hepsi | 12 | Z | ✔ |
 | FR-32 | Kapatılmamış talebe yorum yazılır. | Hepsi | 12 | Z | ✔ |
-| FR-33 | Kullanıcı kapatılmamış talepteki **kendi yorumunu siler**; Admin herkesin yorumunu silebilir. | Hepsi | 12 | Z | ➕ |
+| FR-33 | Kullanıcı kapatılmamış talepteki **kendi yorumunu siler**; Admin herkesin yorumunu silebilir. | Hepsi | 12 | Z | ✔ |
 | FR-34 | Talebin önceliği ve kategorisi değiştirilir. | A, B | 12 | Z | ✔ |
 | FR-35 | Talep bir BT personeline atanır. | A, B | 12 | Z | ✔ |
 | FR-36 | Talebin durumu değiştirilir; çözerken ve kapatırken açıklama zorunludur. Kapalı talep yeniden açılmaz. | A, B | 12 | Z | ✔ |
@@ -91,7 +91,7 @@
 | FR-41 | Kullanıcı yalnızca kendi bildirimlerini görür. | Hepsi | 16 | Z | ✔ |
 | FR-42 | Okunmamış bildirim sayısı menüde gösterilir. | Hepsi | 4 | Z | ✔ |
 | FR-43 | Bildirim tek tek veya topluca okundu yapılır. | Hepsi | 16 | Z | ✔ |
-| FR-44 | Kullanıcı **kendi bildirimini siler**. | Hepsi | 16 | Z | ➕ |
+| FR-44 | Kullanıcı **kendi bildirimini siler**. | Hepsi | 16 | Z | ✔ |
 | FR-45 | Bildirime dokununca ilgili talep, cihaz veya bakım açılır. | Hepsi | 16 | İ | ✔ |
 
 ### Raporlar

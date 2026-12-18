@@ -82,3 +82,27 @@ sürecini repodan takip edebilmesi gerekiyordu.
 - 21 ekran rota, rol ve FR ile eşlendi; 10 modül şablonu 11 başlığa tamamlandı.
 - Yapay zekâ ile yapılan ikinci kontrolde iki küçük düzeltme yapıldı (AC-10'un hata kodu, hatırlatma silme notu).
   Dokümanlar onaylandı, kod yazılmadı.
+
+## Kayıt 4: Yetki tablosunun üç rolle denenmesi (Adım 4a son iş)
+
+**Tarih:** 2026-12-18
+
+**Projenin durumu:** Backend bu repoya kopyalanmış, E1-E3 düzeltilmişti (180 test geçiyordu). `06`'daki yetki tablosu
+koddan çıkarılmıştı ama hiç çalıştırılarak denenmemişti.
+
+**Neden verildi:** Adım 4a'yı kapatmak ve tablonun gerçekten backend'in davranışıyla aynı olduğunu göstermek için (R15).
+
+**Prompt:**
+
+> Devam et.
+
+Kontrol listesine göre bu, `06`'daki tablonun her satırını ADMIN, IT_STAFF ve EMPLOYEE token'ıyla deneyen bir test yazmak
+anlamına geliyordu.
+
+**Sonuç:**
+
+- `PermissionMatrixIntegrationTest`: 46 satır × 3 rol. ✖ olan rol 403 almalı, ✔ olan rol rol katmanından geçmeli; her satırın
+  gerçekten bir Controller ucuna karşılık geldiği de kontrol edildi.
+- İlk çalıştırmada bir satır kaldı: EMPLOYEE'nin cihaz detayı Service'teki "kendi" kuralıyla 403 dönüyordu. Rol katmanı reddi
+  ile "kendi kaydın değil" reddinin farklı olduğu görüldü; test iki 403'ü mesajından ayıracak şekilde düzeltildi (K işareti).
+- Bir satır bilerek bozulunca testin yakaladığı görüldü. Tüm backend: 226 test geçti. Mobilden henüz denenmedi.
