@@ -72,4 +72,20 @@ Başarı ölçütü: `flutter analyze` 0 sorun, `flutter test` tamamı geçer. E
 
 ## Sonuç ve notlar
 
-_Kod yazıldıktan sonra doldurulacak._
+**Tarih:** 2026-12-22 · **Commit'ler:** `57c04a9`, `3b14d09`, `2fdfe74`, `b4cd77d`, `29d3135` (`main.dart`)
+
+- Beklenen dosyaların hepsi yazıldı. `flutter analyze`: 0 sorun. `flutter test`: tüm proje 85 test, hepsi geçti.
+- Plandan farklar:
+  - `async_view.dart`'a `StatusMessage` eklendi (ikon + mesaj + düğme). Boş/hata durumları ve açılış ekranı ortak kullanıyor.
+  - `permissions.dart`'ta `docs/06`'daki "öncelik seçemez" notu için ayrı bir işlem var: `ticketChoosePriority` (yalnızca personel).
+    Toplam 40 işlem; test, `docs/06` tablosunun bağımsız bir kopyasıyla karşılaştırıyor.
+  - Varsayılan `test/widget_test.dart` silindi, boş klasörlerdeki `.gitkeep` dosyaları kaldırıldı.
+- `async_view_test`: 360 dp genişlik ve %130 yazı büyütmede taşma olmadığı denendi (NFR-05).
+- **Emülatörde (2026-12-22, Pixel 8, Android 16 / API 36):**
+  - Uygulama açıldı; Material 3 indigo açık tema göründü.
+  - Koyu tema, tablet görünümü ve gerçek telefon denenmedi.
+- **İlk Gradle derlemesi 340 sn sürdü ve çok disk kullandı.**
+  - Gradle, Android NDK 28.2'yi (2,8 GB), SDK Platform 35/36'yı ve CMake'i kendisi indirdi.
+  - Boş alan 9,1 GB'tan 2,5 GB'a kadar düştü. Kullanıcının koyduğu 3 GB sınırı aşıldığı için durup soruldu.
+  - Kullanıcı yer açtı (76 GB), ondan sonra devam edildi.
+

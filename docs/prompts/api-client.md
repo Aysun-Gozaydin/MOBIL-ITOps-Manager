@@ -83,4 +83,36 @@ emülatör kurulunca ayrıca denenir; o zamana kadar "çalışıyor" denmez.
 
 ## Sonuç ve notlar
 
-_Kod yazıldıktan sonra doldurulacak._
+**Tarih:** 2026-12-22 · **Commit'ler:** `1b69edd`, `726c837`, `29d3135`
+
+- Beklenen dosyaların hepsi yazıldı. `flutter analyze`: 0 sorun. `flutter test`: tüm proje 85 test, hepsi geçti.
+- Testlerde gerçek sunucuya istek atılmadı; `test/fakes/` altındaki sahte bağlantı katmanı kullanıldı.
+- Testlerle denenenler:
+  - Token ekleme ve tokensız uçlar.
+  - Girişte gelen 401 (token silinmez) ile diğer 401'ler (token silinir, `onSessionExpired` çağrılır) ayrımı.
+  - 403'ün token'ı silmemesi.
+  - Bağlantı hatası ve zaman aşımının `network` hatasına çevrilmesi.
+  - 10/20 sn varsayılan süreler ve sağlık isteği için 120 sn.
+  - 5 sn / 120 sn açılış kuralı (provider ve ekran testleri).
+- Ek test dosyası: `health_repository_test.dart`.
+- Yazarken düzeltilenler:
+  - `flutter analyze` Dio'nun `transformTimeout` hata türünün atlandığını yakaladı. Artık o da `network` sayılıyor.
+  - Ekran testinde geçen saniye `Stopwatch` ile ölçülüyordu. `Stopwatch` gerçek saati okuduğu için testin sahte saatinde
+    "6 sn" görünmedi ve test kaldı. Sayaç, saniyede bir artan zamanlayıcıyla değiştirildi.
+- **Emülatörde, bulut backend'iyle (2026-12-22 15:46):**
+  - APK `flutter build apk --debug --dart-define-from-file=config/cloud.json` ile derlendi, `adb install` ile kuruldu.
+  - Render uyuyordu.
+  - Ekranda önce "Sunucuya bağlanılıyor..." çıktı, sonra "Sunucu uyanıyor, bu bir dakika kadar sürebilir" ile ilerleyen
+    saniye (görüntüde 16 sn).
+  - **76. saniyede** "Sunucu hazır" geldi: `neondb`, PostgreSQL `18.7 (70668ff2)`, 10 departman, 60 çalışan,
+    7 cihaz kategorisi. Bu süre, `docs/03`'teki 75,7 sn ölçümüyle uyumlu.
+  - Ekran görüntüleri: `docs/screenshots/adim5-sunucu-uyaniyor.png`, `adim5-sunucu-hazir.png`.
+  - "Yeniden kontrol et"e basılınca uyanık sunucu 1 sn'den kısa sürede cevap verdi (ekranda "0 sn").
+- Not: sürümün parantez içindeki kodu 2026-12-18'de `fc890652` idi, bugün `70668ff2`. Neon kendi tarafında güncellemiş;
+  sürüm hâlâ 18.7.
+- Henüz denenmeyenler:
+  - Yerel backend (`config/local.json`, HTTP).
+  - Release sürümünde HTTP'nin reddedilmesi. Yalnızca birim testi var.
+  - Emülatörde 120 sn'lik hata ekranı.
+  - Token'lı istekler. Bunlar Adım 6'da giriş ekranıyla denenecek.
+
