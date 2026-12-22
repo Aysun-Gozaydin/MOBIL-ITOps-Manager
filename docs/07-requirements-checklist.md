@@ -28,7 +28,7 @@
 | R15 | Yetkinin backend'de de uygulanması | 2.4 | 🔶 | `06`'daki 46 satır üç rolle testlendi (`PermissionMatrixIntegrationTest`, 2026-12-18). Canlıda denendi (2026-12-18): tokensız/bozuk token 401; üç rolle 18/18 (7 izinli 200, 8 rol reddi 403, "Kendi": kendi talebi 200, başkasınınki 403). Mobilden denenmedi |
 | R16 | Çoklu rol, role göre farklı menü/ekran | 2.5 | 🔶 | Backend'de `ADMIN`, `IT_STAFF`, `EMPLOYEE`; mobil menü yok |
 | R17 | Rol/yetki yönetiminin merkezi olması | 2.5 | 🔶 | Tek dosya `lib/core/permissions.dart`, `03`'te tanımlandı; kod yok |
-| R18 | Android veya iOS'ta sorunsuz çalışma | 2.6 | ⬜ | Emülatör veya gerçek cihaz; iki platform teşvik ediliyor |
+| R18 | Android veya iOS'ta sorunsuz çalışma | 2.6 | ⬜ | Hedef Android emülatörü (2026-12-22 kararı). iOS yalnızca disk yeri açılırsa projenin sonunda bir kez denenecek (Xcode kurulu değil) |
 | R19 | Kapsamlı PDD dokümantasyonu | 3 | 🔶 | `01`-`06` onaylandı; modül dokümanları Adım 6-13'te doldurulacak |
 | R20 | Her modül dokümanında 11 başlık | 3 | 🔶 | 10 şablonun hepsinde 11 başlık var; içerikler boş |
 | R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 7 | 🔶 | `prompts/PROMPT_LOG.md` tutulmaya başlandı |
@@ -89,7 +89,7 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 
 - Backend: mevcut Spring Boot + PostgreSQL.
 - Backend kodu bu repoya `backend/` olarak kopyalanır; diğer derslerin klasör ve repolarına dokunulmaz.
-- Platform: Android ve iOS birlikte hedeflenir; duyuruya göre biri yeterli.
+- Platform (2026-12-22): şimdilik yalnızca Android, emülatörde; duyuruya göre biri yeterli. iOS yer açılırsa sonda bir kez.
 - Oturum 8 saat sürer, refresh token yok.
 - Yorumu yazan kişi ve `ADMIN` silebilir; kapalı talepte silinemez.
 - Silinen hatırlatma bildirimi, iş hâlâ bekliyorsa günlük kontrolde yeniden oluşur.

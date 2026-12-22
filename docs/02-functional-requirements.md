@@ -128,7 +128,7 @@
 | NFR-04 | Sunucu hataları teknik ayrıntı olmadan, Türkçe mesajla gösterilir. |
 | NFR-05 | Ekranlar küçük telefonda (360 dp) ve tablette (800 dp) taşma olmadan çalışır. |
 | NFR-06 | Yayın sürümü backend ile yalnızca HTTPS üzerinden konuşur; token güvenli depoda saklanır, parola saklanmaz. |
-| NFR-07 | Uygulama Android'de çalışır; iOS da hedeflenir. |
+| NFR-07 | Uygulama Android'de çalışır. iOS şimdilik hedef dışı; disk yeri açılırsa projenin sonunda bir kez denenir. |
 | NFR-08 | Silme ve geri alınamayan işlemlerden önce onay istenir. |
 
 ## Rol bazlı özet

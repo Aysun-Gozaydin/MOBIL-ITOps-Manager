@@ -36,7 +36,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 
 ## Kesinleşen kararlar (2026-12-16)
 - Backend: mevcut Spring Boot + PostgreSQL (Firebase değil).
-- Platform: Android ve iOS birlikte hedeflenir (duyuruda biri yeterli). Günlük deneme Android'de, her modül sonunda iOS kontrolü.
+- Platform (2026-12-22 güncellendi): şimdilik **yalnızca Android** (duyuruda biri yeterli). Deneme Android emülatöründe. Xcode için disk yetmediğinden iOS, yer açılırsa projenin sonunda bir kez denenecek.
 - Mobil mimari (Adım 3): durum yönetimi Provider + ChangeNotifier, navigasyon `go_router`, HTTP `dio`, token `flutter_secure_storage`. Ayrıntı: `docs/03`.
 - Görünüm (Adım 3): Material 3, indigo (`#283593`) tohum renk, telefonda alt menü, tablette yan ray. Ayrıntı: `docs/05`.
 
