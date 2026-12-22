@@ -40,9 +40,12 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Mobil mimari (Adım 3): durum yönetimi Provider + ChangeNotifier, navigasyon `go_router`, HTTP `dio`, token `flutter_secure_storage`. Ayrıntı: `docs/03`.
 - Görünüm (Adım 3): Material 3, indigo (`#283593`) tohum renk, telefonda alt menü, tablette yan ray. Ayrıntı: `docs/05`.
 
-## Mevcut durum (2026-12-16)
-- Flutter iskeleti oluşturuldu (Flutter 3.47.5, Dart 3.13.4), repo açıldı.
-- Adım 0-3 tamam: `docs/01`-`06` onaylı. `docs/modules/` şablonları 11 başlıklı ama içerikleri boş; modül adımlarında doldurulacak.
-- Henüz Flutter kodu yazılmadı; uygulamada denenmiş bir ister yok.
-- Sıradaki iş her zaman `docs/07-requirements-checklist.md`'de yazar.
-- Açık konu: backend'in buluta alınması (Adım 4b).
+## Mevcut durum (2026-12-22)
+- Flutter iskeleti var (Flutter 3.47.5, Dart 3.13.4); henüz uygulama kodu yazılmadı, mobilde denenmiş bir ister yok.
+- Adım 0-4b tamam: `docs/01`-`06` onaylı. `docs/modules/` şablonları 11 başlıklı, içerikleri modül adımlarında doldurulacak.
+- Backend bu repoda (`backend/`, `database/`); 228 test geçiyor. Canlıda: `https://mobil-itops-manager.onrender.com`
+  (Render, Docker, ücretsiz plan) + Neon PostgreSQL 18.7 (Frankfurt, `neondb`), demo veriyle. Üç rolle canlıda denendi.
+- Ücretsiz planda servis 15 dk sonra uyur; uyanma 75,7 sn ölçüldü, mobil bekleme sınırı 120 sn (`docs/03`).
+- Gizli değerler yalnızca Render ortam değişkenlerinde ve yerelde `~/.itops-env`'de; sohbete ve repoya yazılmaz.
+- Her push Render'da yeni deploy başlatır (doküman commit'leri dahil).
+- Sıradaki iş: Adım 5 (Flutter temeli), önce Android emülatörü kurulumu. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
