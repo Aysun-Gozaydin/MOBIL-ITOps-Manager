@@ -1,0 +1,115 @@
+// Tek merkezi yetki dosyası (R17).
+// Kaynak: docs/06-authentication-authorization.md "Ekran ve işlem bazında yetki tablosu".
+// Tablo değişirse önce doküman, sonra bu dosya ve test/core/permissions_test.dart güncellenir.
+//
+// Son karar her zaman backend'indir. Buradaki kontrol yalnızca kullanıcının yapamayacağı
+// işlemi ekranda görmemesi içindir (menü, rota, düğme).
+//
+// "Kendi" yazan hücrelerde can() yalnızca rolün işlemi yapabildiğini söyler. Kaydın o kullanıcıya
+// ait olup olmadığını kontrol eden yardımcılar (örnek: canDeleteComment) ilgili modül adımında eklenir.
+
+import '../models/enums.dart';
+
+/// Uygulamadaki bütün işlemler. Her değer docs/06 tablosunda bir satıra karşılık gelir.
+enum AppAction {
+  // Cihazlar
+  assetListAll, // GET /assets (FR-13, FR-15)
+  assetListOwn, // GET /assets/my (FR-14)
+  assetView, // GET /assets/{id}: EMPLOYEE kendi, fiyatsız (FR-16)
+  assetCreate, // POST /assets (FR-17)
+  assetUpdate, // PUT /assets/{id} (FR-18)
+  assetChangeStatus, // PATCH /assets/{id}/status (FR-19)
+  assetChangeLocation, // POST /assets/{id}/locations (FR-20)
+  assetTimeline, // GET /assets/{id}/timeline (FR-21)
+  // Zimmet
+  assignmentListAll, // GET /assignments (FR-22)
+  assignmentListOwn, // GET /assignments/my (FR-23)
+  assignmentView, // GET /assignments/{id}: EMPLOYEE kendi (FR-23)
+  assignmentCreate, // POST /assignments (FR-24)
+  assignmentAcknowledge, // POST /assignments/{id}/acknowledge: herkes kendi (FR-25)
+  assignmentReturn, // POST /assignments/{id}/return (FR-26)
+  assignmentTransfer, // POST /assignments/{id}/transfer (FR-27)
+  // Destek talepleri
+  ticketList, // GET /tickets: EMPLOYEE kendi (FR-28, FR-29)
+  ticketView, // GET /tickets/{id}: EMPLOYEE kendi (FR-31)
+  ticketCreate, // POST /tickets (FR-30)
+  ticketChoosePriority, // Talep açarken öncelik seçmek: EMPLOYEE seçemez (FR-30)
+  commentCreate, // POST /tickets/{id}/comments: EMPLOYEE kendi talebine (FR-32)
+  commentDelete, // DELETE /tickets/{id}/comments/{cid}: ADMIN herkesinkini, diğerleri kendi yorumunu (FR-33)
+  ticketUpdate, // PATCH /tickets/{id}: öncelik / kategori (FR-34)
+  ticketAssign, // PATCH /tickets/{id}/assign (FR-35)
+  ticketChangeStatus, // PATCH /tickets/{id}/status (FR-36)
+  // Bakım
+  maintenanceView, // GET /maintenance, /{id} (FR-37)
+  maintenanceCreate, // POST /maintenance (FR-38)
+  maintenanceChangeStatus, // PATCH /maintenance/{id}/status (FR-39)
+  maintenanceUpdate, // PUT /maintenance/{id} (FR-40)
+  // Bildirimler (herkes yalnızca kendi bildirimleri)
+  notificationList, // GET /notifications, /unread-count (FR-41, FR-42)
+  notificationMarkRead, // PATCH /notifications/{id}/read, POST /read-all (FR-43)
+  notificationDelete, // DELETE /notifications/{id} (FR-44)
+  // Raporlar
+  reportOwn, // GET /reports/me (FR-10)
+  reportOverview, // GET /reports/overview, /inventory, /tickets, /maintenance (FR-11, FR-46)
+  reportCosts, // GET /reports/costs (FR-47)
+  // Kullanıcı, rol ve profil
+  userView, // GET /users, /{id} (FR-48)
+  userCreate, // POST /users (FR-52)
+  userChangeStatus, // PATCH /users/{id}/status (FR-49, FR-51)
+  userChangeRole, // PATCH /users/{id}/role (FR-50)
+  profileView, // GET /auth/me (FR-53)
+  profileUpdate, // PUT /auth/me (FR-53)
+}
+
+const _everyone = {UserRole.admin, UserRole.itStaff, UserRole.employee};
+const _staff = {UserRole.admin, UserRole.itStaff};
+const _adminOnly = {UserRole.admin};
+
+/// Bu işlemi hangi roller yapabilir? `switch` bütün değerleri kapsamak zorunda olduğu için
+/// yeni bir AppAction eklenip burası unutulursa kod derlenmez.
+Set<UserRole> allowedRoles(AppAction action) => switch (action) {
+  AppAction.assetListAll => _staff,
+  AppAction.assetListOwn => _everyone,
+  AppAction.assetView => _everyone,
+  AppAction.assetCreate => _staff,
+  AppAction.assetUpdate => _staff,
+  AppAction.assetChangeStatus => _staff,
+  AppAction.assetChangeLocation => _adminOnly,
+  AppAction.assetTimeline => _staff,
+  AppAction.assignmentListAll => _staff,
+  AppAction.assignmentListOwn => _everyone,
+  AppAction.assignmentView => _everyone,
+  AppAction.assignmentCreate => _staff,
+  AppAction.assignmentAcknowledge => _everyone,
+  AppAction.assignmentReturn => _staff,
+  AppAction.assignmentTransfer => _staff,
+  AppAction.ticketList => _everyone,
+  AppAction.ticketView => _everyone,
+  AppAction.ticketCreate => _everyone,
+  AppAction.ticketChoosePriority => _staff,
+  AppAction.commentCreate => _everyone,
+  AppAction.commentDelete => _everyone,
+  AppAction.ticketUpdate => _staff,
+  AppAction.ticketAssign => _staff,
+  AppAction.ticketChangeStatus => _staff,
+  AppAction.maintenanceView => _staff,
+  AppAction.maintenanceCreate => _staff,
+  AppAction.maintenanceChangeStatus => _staff,
+  AppAction.maintenanceUpdate => _staff,
+  AppAction.notificationList => _everyone,
+  AppAction.notificationMarkRead => _everyone,
+  AppAction.notificationDelete => _everyone,
+  AppAction.reportOwn => _everyone,
+  AppAction.reportOverview => _staff,
+  AppAction.reportCosts => _adminOnly,
+  AppAction.userView => _staff,
+  AppAction.userCreate => _adminOnly,
+  AppAction.userChangeStatus => _adminOnly,
+  AppAction.userChangeRole => _adminOnly,
+  AppAction.profileView => _everyone,
+  AppAction.profileUpdate => _everyone,
+};
+
+/// Rol bu işlemi yapabilir mi? Ekranlarda `role == ...` yazılmaz, bu fonksiyon kullanılır.
+bool can(UserRole role, AppAction action) =>
+    allowedRoles(action).contains(role);
