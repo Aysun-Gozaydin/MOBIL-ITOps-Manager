@@ -146,3 +146,29 @@ Düzenlenmiş hali:
   bağlanamıyor.
 - Ders: bir düzeltmeden sonra sorunun geçmesi, o düzeltmenin nedeni çözdüğünü kanıtlamaz; ölçmek gerekir. Spring Security'de
   `HttpMethod.GET` kuralı HEAD'i kapsamaz (bu doğru, ama bu sorunun nedeni değildi).
+
+## Kayıt 6: Flutter temeli ve buluta ilk bağlantı (Adım 5)
+
+**Tarih:** 2026-12-22
+
+**Projenin durumu:** Backend bulutta çalışıyordu (Render + Neon), uyanma süresi 75,7 sn ölçülmüştü. İki prompt dosyası
+(`project-setup.md`, `api-client.md`) onaylanmıştı. Mobilde henüz kod yoktu.
+
+**Neden verildi:** Uygulamanın temelini yazmak ve gerçekten bulut backend'ine bağlandığını cihazda görmek.
+
+**Prompt (düzenlenmiş):**
+
+> İki prompt dosyasını onaylıyorum, kodu yaz. Testler ve `flutter analyze` geçince küçük commit'lerle push et; her commit
+> mesajında FR/NFR numarası olsun. Bitince uygulamayı emülatörde `config/cloud.json` ile çalıştır ve açılış ekranında
+> backend'in cevabını gördüğümüzü ekran görüntüsüyle doğrula. İlk Gradle derlemesinden önce ve sonra boş disk alanını söyle;
+> 3 GB'ın altına düşerse dur ve bana sor.
+
+**Sonuç:**
+
+- 7 commit atıldı, 85 test geçti. Analiz, Dio'nun atlanan bir hata türünü (`transformTimeout`) yakaladı. Bir ekran testi,
+  sayacın gerçek saatle ölçüldüğünü ortaya çıkardı. İkisi de düzeltildi.
+- İlk Gradle derlemesi Android NDK dahil yaklaşık 6 GB indirdi ve boş alan 2,5 GB'a düştü. Kural gereği durulup soruldu;
+  yer açıldıktan sonra devam edildi.
+- Emülatörde Render uyuyordu: "Sunucu uyanıyor" mesajı göründü, 76. saniyede `neondb` / 18.7 / 10-60-7 geldi.
+- Ders: tasarım aşamasında ölçülen uyanma süresi (75,7 sn), uygulamada 120 saniyelik sınırın neden gerektiğini doğruladı.
+  Sınır bir tahmin değil, ölçümden geliyor.
