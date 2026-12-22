@@ -174,10 +174,13 @@ Spring Boot'un kendi açılışıyla bu süre 1 dakikayı geçebilir. Bu yüzden
 
 1. Uygulama açılırken (token kontrolünden önce) `GET /api/health` çağrılır.
 2. 5 sn içinde cevap gelmezse ekranda "Sunucu uyanıyor, bu bir dakika kadar sürebilir" mesajı ve ilerleme göstergesi çıkar.
-3. Bu kontrolde cevap süresi **90 sn**'ye kadar beklenir (normal isteklerin 20 sn'lik sınırı burada uygulanmaz).
-4. 90 sn içinde de cevap gelmezse `network` hatası gösterilir ("Tekrar dene").
+3. Bu kontrolde cevap süresi **120 sn**'ye kadar beklenir (normal isteklerin 20 sn'lik sınırı burada uygulanmaz).
+4. 120 sn içinde de cevap gelmezse `network` hatası gösterilir ("Tekrar dene").
 
-90 sn geçici bir değerdir: uyanma süresi Adım 4b'de canlıda ölçülüp buraya yazılacak ve sınır ölçüme göre ayarlanacak.
+**Ölçüm (2026-12-22, `curl`, `GET /api/health`):** servis birkaç gün kullanılmamışken (Render ve Neon ikisi de uykuda)
+ilk istek **75,7 sn**'de 200 döndü; hemen ardından uyanık istek **0,7 sn**. İlk tahmin olan 90 sn ölçülen sürenin üstünde
+ama pay dar (Neon'un uyanması ve yavaş mobil ağ eklenebilir), bu yüzden sınır **120 sn** yapıldı. Ölçüm tek seferliktir;
+mobil uygulama bağlanınca gerçek cihazda tekrar bakılacak.
 
 **İki sağlık ucu:**
 

@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen / hazır ama mobilde denenmedi · ✅ tamam ve denendi
 
-**Son güncelleme:** 2026-12-18 · **Sıradaki adım:** Adım 4b'nin kalanı (uyanma süresi ölçümü), sonra Adım 5
+**Son güncelleme:** 2026-12-22 · **Sıradaki adım:** Adım 5 (Flutter temeli)
 
 ## 1. İsterler
 
@@ -70,7 +70,7 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 | 2 | `04` veritabanı + `06` yetki tablosu | R02, R04, R14 | ✅ |
 | 3 | `03` mimari + `05` UI/UX ve ekran akışı | R06-R08, R17 | ✅ |
 | 4a | Backend'i bu repoya kopyalama, E1-E3'ü yerelde düzeltme, yetki tablosunu üç rolle doğrulama | R03, R15 | ✅ |
-| 4b | Backend'i buluta alma (E4) | R09, R10 | 🔶 Canlı, üç rolle denendi, geçici loglar kaldırıldı; kalan: uyanma süresi ölçümü |
+| 4b | Backend'i buluta alma (E4) | R09, R10 | ✅ Canlı (Render + Neon), üç rolle denendi, geçici loglar kaldırıldı, uyanma 75,7 sn ölçüldü (2026-12-22); mobil bekleme sınırı 120 sn |
 | 5 | Flutter temeli: tema, API istemcisi, ortak widget'lar | R01, R07 | ⬜ |
 | 6 | Auth modülü | R11-R13 | ⬜ |
 | 7 | Navigasyon, rol bazlı menü, dashboard | R06, R16, R17 | ⬜ |
