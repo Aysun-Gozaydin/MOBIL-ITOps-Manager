@@ -172,3 +172,28 @@ Düzenlenmiş hali:
 - Emülatörde Render uyuyordu: "Sunucu uyanıyor" mesajı göründü, 76. saniyede `neondb` / 18.7 / 10-60-7 geldi.
 - Ders: tasarım aşamasında ölçülen uyanma süresi (75,7 sn), uygulamada 120 saniyelik sınırın neden gerektiğini doğruladı.
   Sınır bir tahmin değil, ölçümden geliyor.
+
+## Kayıt 7: Giriş, kayıt ve oturum (Adım 6)
+
+**Tarih:** 2026-12-25
+
+**Projenin durumu:** Flutter temeli hazırdı ve uygulama buluta bağlanıyordu. Kullanıcı girişi ve korumalı ekran yoktu.
+
+**Neden verildi:** İlk modülü PDD sırasıyla (doküman, prompt, kod, test) baştan sona yapmak ve sonraki modüllere örnek olacak
+döngüyü kurmak.
+
+**Prompt (düzenlenmiş):**
+
+> Bu oturumda yalnızca Adım 6'yı yap: giriş, kayıt ve oturum (FR-01 - FR-08). Sırayı bozma: modül dokümanı, onayım, prompt
+> dosyası, onayım, kod, test, açıklama, kapanış. API alanlarını backend kodundan doğrula, tahmin etme. Önce model ve
+> repository, sonra AuthProvider, en son ekranlar. Sahte veri yok. Emülatörde üç rolle dene; parolayı ben gireceğim. Her aşama
+> ayrı commit olsun, denenmeyeni açıkça yaz.
+
+**Sonuç:**
+
+- Üç ekran, oturum yönetimi ve korumalı rotalar yazıldı. 146 test geçti; emülatörde bulutla üç rolle denendi.
+- Doküman aşamasında, giriş ekranında beklerken sunucunun uyuyabileceği fark edildi; giriş ve kayıt için 120 sn istisnası kod
+  yazılmadan eklendi.
+- Bir ekran testi, parola değişiminden sonra ekranın kapanmadığını yakaladı: gereksiz bir durum bildirimi router'ın kapanan
+  ekranı geri getirmesine yol açıyordu.
+- Ders: her parçayı ayrı test etmek yetmez; bu hata ancak ekran, oturum ve router birlikte çalıştırılınca göründü.
