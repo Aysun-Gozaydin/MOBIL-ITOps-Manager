@@ -1,0 +1,72 @@
+import '../models/asset.dart';
+import '../models/asset_category.dart';
+import '../models/enums.dart';
+import '../models/page_result.dart';
+import '../services/api_client.dart';
+import 'response_parser.dart';
+
+/// Cihaz uçları (`/api/v1/assets`) ve kategori seçim listesi.
+/// Silme yoktur: backend'de ucu bulunmaz, cihaz emekliye ayrılır (FR-19).
+class AssetRepository {
+  AssetRepository(this._api);
+
+  static const pageSize = 20;
+
+  final ApiClient _api;
+
+  /// Bütün cihazlar; yalnızca ADMIN ve IT_STAFF (FR-13, FR-15). Boş filtre gönderilmez.
+  Future<PageResult<AssetListItem>> fetchAssets({
+    int page = 0,
+    String query = '',
+    AssetStatus? status,
+    int? categoryId,
+  }) async {
+    final q = query.trim();
+    final data = await _api.get(
+      '/v1/assets',
+      query: {
+        'page': page,
+        'size': pageSize,
+        if (q.isNotEmpty) 'q': q,
+        'status': ?status?.apiValue,
+        'categoryId': ?categoryId,
+      },
+    );
+    return parseObject(
+      data,
+      (json) => PageResult.fromJson(json, AssetListItem.fromJson),
+    );
+  }
+
+  /// Oturumdaki kullanıcıya zimmetli cihazlar; sayfasız (FR-14).
+  Future<List<AssetListItem>> fetchMyAssets() async =>
+      parseList(await _api.get('/v1/assets/my'), AssetListItem.fromJson);
+
+  /// Cihaz detayı; EMPLOYEE başkasının cihazında 403 alır (FR-16).
+  Future<AssetDetail> fetchAsset(int id) async =>
+      _detail(await _api.get('/v1/assets/$id'));
+
+  /// Yeni cihaz her zaman "Müsait" başlar (FR-17).
+  Future<AssetDetail> createAsset(int categoryId, AssetInput input) async =>
+      _detail(
+        await _api.post('/v1/assets', data: input.toCreateJson(categoryId)),
+      );
+
+  /// Bütün alanların yerine geçer; kategori ve durum burada değişmez (FR-18).
+  Future<AssetDetail> updateAsset(int id, AssetInput input) async =>
+      _detail(await _api.put('/v1/assets/$id', data: input.toUpdateJson()));
+
+  /// Elle durum değiştirme: Müsait, Arızalı veya Emekli (FR-19).
+  Future<AssetDetail> changeStatus(int id, AssetStatus status) async => _detail(
+    await _api.patch(
+      '/v1/assets/$id/status',
+      data: {'status': status.apiValue},
+    ),
+  );
+
+  Future<List<AssetCategory>> fetchCategories() async =>
+      parseList(await _api.get('/v1/asset-categories'), AssetCategory.fromJson);
+
+  static AssetDetail _detail(Object? data) =>
+      parseObject(data, AssetDetail.fromJson);
+}

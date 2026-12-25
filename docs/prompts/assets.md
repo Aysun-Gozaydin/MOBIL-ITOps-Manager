@@ -233,6 +233,8 @@ _İş bitince doldurulur._
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):**
+  - Parça 1: `lib/repositories/response_parser.dart` eklendi. JSON okuma `ReportRepository` içindeydi; üç repository'de tekrar
+    yazılmasın diye ortak dosyaya alındı, `ReportRepository` de onu kullanıyor.
 - **Bulunan ve düzeltilen hatalar:**
 - **Öz denetim cevapları:**
 - **Denenmeyenler:**

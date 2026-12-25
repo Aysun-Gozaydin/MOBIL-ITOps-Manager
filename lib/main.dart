@@ -5,16 +5,20 @@ import 'package:provider/provider.dart';
 import 'core/app_config.dart';
 import 'core/app_router.dart';
 import 'core/app_theme.dart';
+import 'core/formatters.dart';
 import 'providers/auth_provider.dart';
 import 'providers/notification_badge_provider.dart';
+import 'repositories/asset_repository.dart';
 import 'repositories/auth_repository.dart';
+import 'repositories/department_repository.dart';
 import 'repositories/notification_repository.dart';
 import 'repositories/report_repository.dart';
 import 'services/api_client.dart';
 import 'services/token_storage.dart';
 
 /// Yalnızca servisleri oluşturur, genel provider'ları ağaca ekler ve uygulamayı başlatır (docs/03).
-void main() {
+Future<void> main() async {
+  await initializeFormatters();
   final config = AppConfig.fromEnvironment();
   final tokenStorage = SecureTokenStorage();
   final apiClient = ApiClient(config: config, tokenStorage: tokenStorage);
@@ -85,6 +89,12 @@ class _ItOpsAppState extends State<ItOpsApp> {
         Provider<AuthRepository>.value(value: widget.authRepository),
         Provider<ReportRepository>(
           create: (_) => ReportRepository(widget.apiClient),
+        ),
+        Provider<AssetRepository>(
+          create: (_) => AssetRepository(widget.apiClient),
+        ),
+        Provider<DepartmentRepository>(
+          create: (_) => DepartmentRepository(widget.apiClient),
         ),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.authProvider),
         ChangeNotifierProvider<NotificationBadgeProvider>.value(value: _badge),
