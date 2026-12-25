@@ -3,7 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_exception.dart';
-import '../../core/app_router.dart';
+import '../../core/app_menu.dart';
+import '../../core/permissions.dart';
 import '../../core/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/form_submit_provider.dart';
@@ -57,7 +58,7 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
     if (succeeded) {
       showMessage(context, 'Parolanız değiştirildi');
       // Zorunlu kipte altta ekran yoktur, ana sayfaya geçilir.
-      context.canPop() ? context.pop() : context.go(AppRoutes.home);
+      context.canPop() ? context.pop() : context.go(AppSection.home.route);
     } else if (form.error?.type != AppErrorType.sessionExpired) {
       showFormError(context, form.error);
     }

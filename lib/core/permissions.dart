@@ -113,3 +113,69 @@ Set<UserRole> allowedRoles(AppAction action) => switch (action) {
 /// Rol bu işlemi yapabilir mi? Ekranlarda `role == ...` yazılmaz, bu fonksiyon kullanılır.
 bool can(UserRole role, AppAction action) =>
     allowedRoles(action).contains(role);
+
+/// Menüdeki bölümler (docs/modules/dashboard.md "Yetkilendirme").
+/// Adı, ikonu ve rotası `app_menu.dart` içindedir; burada yalnızca yetkisi durur.
+enum AppSection {
+  home,
+  assets,
+  tickets,
+  notifications,
+  more,
+  assignments,
+  maintenance,
+  reports,
+  users,
+  profile,
+  settings,
+}
+
+/// Bölümü açmak için gereken işlem. Null: oturum açık olması yeterli.
+AppAction? requiredAction(AppSection section) => switch (section) {
+  AppSection.home => AppAction.reportOwn,
+  AppSection.assets => AppAction.assetListOwn,
+  AppSection.tickets => AppAction.ticketList,
+  AppSection.notifications => AppAction.notificationList,
+  AppSection.more => null,
+  AppSection.assignments => AppAction.assignmentListOwn,
+  AppSection.maintenance => AppAction.maintenanceView,
+  AppSection.reports => AppAction.reportOverview,
+  AppSection.users => AppAction.userView,
+  AppSection.profile => AppAction.profileView,
+  AppSection.settings => null,
+};
+
+/// Rol bu bölümü açabilir mi? Menü ve rota koruması aynı fonksiyonu kullanır (FR-09, R13).
+bool canOpen(UserRole role, AppSection section) {
+  final action = requiredAction(section);
+  return action == null || can(role, action);
+}
+
+/// Alt menüdeki sekmeler, sırasıyla.
+const tabSections = [
+  AppSection.home,
+  AppSection.assets,
+  AppSection.tickets,
+  AppSection.notifications,
+  AppSection.more,
+];
+
+/// "Diğer" sayfasındaki satırlar, sırasıyla.
+const moreSections = [
+  AppSection.assignments,
+  AppSection.maintenance,
+  AppSection.reports,
+  AppSection.users,
+  AppSection.profile,
+  AppSection.settings,
+];
+
+List<AppSection> bottomMenuFor(UserRole role) => [
+  for (final section in tabSections)
+    if (canOpen(role, section)) section,
+];
+
+List<AppSection> moreMenuFor(UserRole role) => [
+  for (final section in moreSections)
+    if (canOpen(role, section)) section,
+];

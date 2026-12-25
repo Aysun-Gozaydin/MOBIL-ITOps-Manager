@@ -7,6 +7,9 @@ import 'package:itops_mobile/core/app_exception.dart';
 import '../../fakes/pump_app.dart';
 import '../../fakes/sample_user.dart';
 
+/// Alt menüde de "Ana sayfa" yazdığı için başlık çubuğuna bakılır.
+final _homeTitle = find.widgetWithText(AppBar, 'Ana sayfa');
+
 Finder _field(String label) => find.widgetWithText(TextFormField, label);
 
 Future<void> _tap(WidgetTester tester, String text) async {
@@ -44,7 +47,8 @@ void main() {
         await app.pump(tester);
         await fillLogin(tester);
         await _tap(tester, 'Giriş yap');
-        expect(find.text('Ana sayfa'), findsOneWidget);
+        expect(_homeTitle, findsOneWidget);
+        await _tap(tester, 'Diğer');
         expect(find.text('Deneme Kişi'), findsOneWidget);
         expect(find.text('BT Personeli'), findsOneWidget);
 
@@ -105,7 +109,7 @@ void main() {
         expect(find.textContaining('Sunucu uyanıyor'), findsOneWidget);
         completer.complete('t');
         await tester.pumpAndSettle();
-        expect(find.text('Ana sayfa'), findsOneWidget);
+        expect(_homeTitle, findsOneWidget);
         expect(app.repo.calls.where((c) => c == 'login'), hasLength(1));
       },
     );
@@ -130,7 +134,7 @@ void main() {
   group('oturum', () {
     testWidgets('token geçerliyse doğrudan ana sayfa (FR-06)', (tester) async {
       await AppHarness(token: 't').pump(tester);
-      expect(find.text('Ana sayfa'), findsOneWidget);
+      expect(_homeTitle, findsOneWidget);
     });
 
     testWidgets('T07 süre dolmuşsa giriş ekranında açıklama (FR-07)', (
@@ -165,7 +169,7 @@ void main() {
 
       app.repo.onFetchMe = () async => sampleUser();
       await _tap(tester, 'Tekrar dene');
-      expect(find.text('Ana sayfa'), findsOneWidget);
+      expect(_homeTitle, findsOneWidget);
     });
   });
 
@@ -249,7 +253,7 @@ void main() {
       expect(find.textContaining('Geçici parolayla'), findsOneWidget);
       expect(find.byType(BackButton), findsNothing);
       await fill(tester);
-      expect(find.text('Ana sayfa'), findsOneWidget);
+      expect(_homeTitle, findsOneWidget);
       expect(find.text('Parolanız değiştirildi'), findsOneWidget);
     });
 
@@ -268,11 +272,12 @@ void main() {
       (tester) async {
         final app = AppHarness(token: 't');
         await app.pump(tester);
+        await _tap(tester, 'Diğer');
         await _tap(tester, 'Parolamı değiştir');
         expect(find.byType(BackButton), findsOneWidget);
         expect(find.text('Çıkış yap'), findsNothing);
         await fill(tester);
-        expect(find.text('Ana sayfa'), findsOneWidget);
+        expect(find.widgetWithText(AppBar, 'Diğer'), findsOneWidget);
         expect(find.text('Parolanız değiştirildi'), findsOneWidget);
       },
     );
@@ -280,6 +285,7 @@ void main() {
     testWidgets('eskisiyle aynı parola gönderilmez (FR-05)', (tester) async {
       final app = AppHarness(token: 't');
       await app.pump(tester);
+      await _tap(tester, 'Diğer');
       await _tap(tester, 'Parolamı değiştir');
       await fill(tester, next: 'eski-parola');
       expect(
@@ -298,6 +304,7 @@ void main() {
         'Mevcut parola hatalı',
       );
       await app.pump(tester);
+      await _tap(tester, 'Diğer');
       await _tap(tester, 'Parolamı değiştir');
       await fill(tester);
       expect(
@@ -333,7 +340,7 @@ void main() {
         expect(tester.takeException(), isNull);
 
         app.repo.onLogin = () async => 't';
-        await tester.pageBack();
+        await tester.tap(find.byTooltip('Geri'));
         await tester.pumpAndSettle();
         await fillLogin(tester);
         await _tap(tester, 'Giriş yap');

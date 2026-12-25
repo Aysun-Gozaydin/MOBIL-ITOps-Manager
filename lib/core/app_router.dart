@@ -1,27 +1,33 @@
 import 'package:go_router/go_router.dart';
 
+import '../models/enums.dart';
 import '../providers/auth_provider.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
+import '../screens/coming_soon_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/more/more_screen.dart';
 import '../screens/startup/startup_screen.dart';
+import '../widgets/app_scaffold.dart';
+import 'app_menu.dart';
+import 'permissions.dart';
 
-/// Rota adresleri (docs/05 "Ekran listesi").
+/// Menü dışındaki rota adresleri (docs/05 "Ekran listesi"). Bölümlerin rotası `app_menu.dart` içindedir.
 abstract final class AppRoutes {
   static const startup = '/';
   static const login = '/login';
   static const register = '/register';
   static const changePassword = '/change-password';
-  static const home = '/home';
 }
 
-/// Korumalı ekranların tek kontrol noktası (R13, docs/modules/auth.md "Yetkilendirme").
-/// Gidilmesi gereken adresi, istenen adres uygunsa null döner. Rol kontrolü Adım 7'de eklenecek.
+/// Korumalı ekranların tek kontrol noktası (R13; auth.md ve dashboard.md "Yetkilendirme").
+/// Gidilmesi gereken adresi, istenen adres uygunsa null döner. Önce oturuma, sonra role bakar.
 String? redirectFor({
   required AuthStatus status,
   required bool mustChangePassword,
   required String location,
+  UserRole? role,
 }) {
   String? unless(Set<String> allowed, String target) =>
       allowed.contains(location) ? null : target;
@@ -40,7 +46,12 @@ String? redirectFor({
         AppRoutes.login,
         AppRoutes.register,
       };
-      return beforeSignIn.contains(location) ? AppRoutes.home : null;
+      if (beforeSignIn.contains(location)) return AppSection.home.route;
+      final section = sectionOf(location);
+      if (section == null) return null;
+      return role != null && canOpen(role, section)
+          ? null
+          : AppSection.home.route;
   }
 }
 
@@ -52,7 +63,10 @@ GoRouter createRouter(AuthProvider auth) => GoRouter(
     status: auth.status,
     mustChangePassword: auth.mustChangePassword,
     location: state.matchedLocation,
+    role: auth.user?.role,
   ),
+  // Tanımsız adres: açılış adresi üzerinden ana sayfaya veya girişe gidilir.
+  onException: (context, state, router) => router.go(AppRoutes.startup),
   routes: [
     GoRoute(
       path: AppRoutes.startup,
@@ -70,9 +84,25 @@ GoRouter createRouter(AuthProvider auth) => GoRouter(
       path: AppRoutes.changePassword,
       builder: (context, state) => const ChangePasswordScreen(),
     ),
-    GoRoute(
-      path: AppRoutes.home,
-      builder: (context, state) => const HomeScreen(),
+    // Alt menüdeki kök sayfalar: her sekme kendi durumunu korur.
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => AppScaffold(shell: shell),
+      branches: [
+        for (final section in tabSections)
+          StatefulShellBranch(routes: [_sectionRoute(section)]),
+      ],
     ),
+    // "Diğer" sayfasındaki bölümler menünün üstünde tam ekran açılır.
+    for (final section in moreSections) _sectionRoute(section),
   ],
+);
+
+GoRoute _sectionRoute(AppSection section) => GoRoute(
+  path: section.route,
+  builder: (context, state) => switch (section) {
+    AppSection.home => const HomeScreen(),
+    AppSection.more => const MoreScreen(),
+    // Kalan bölümler Adım 8-13'te kendi ekranlarıyla değiştirilecek.
+    _ => ComingSoonScreen(section: section),
+  },
 );

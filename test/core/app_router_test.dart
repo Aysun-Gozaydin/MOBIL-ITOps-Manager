@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_router.dart';
+import 'package:itops_mobile/models/enums.dart';
 import 'package:itops_mobile/providers/auth_provider.dart';
 
 /// T10: docs/modules/auth.md "Yetkilendirme" tablosunun her satırı, her adres için.
@@ -18,6 +19,7 @@ void main() {
           status: status,
           mustChangePassword: mustChange,
           location: location,
+          role: status == AuthStatus.signedIn ? UserRole.employee : null,
         ),
         target,
         reason: '$status $location',
