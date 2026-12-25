@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_config.dart';
+import 'core/app_router.dart';
 import 'core/app_theme.dart';
 import 'providers/auth_provider.dart';
 import 'repositories/auth_repository.dart';
-import 'screens/startup/startup_screen.dart';
 import 'services/api_client.dart';
 import 'services/token_storage.dart';
 
@@ -14,43 +14,65 @@ void main() {
   final config = AppConfig.fromEnvironment();
   final tokenStorage = SecureTokenStorage();
   final apiClient = ApiClient(config: config, tokenStorage: tokenStorage);
+  final authRepository = AuthRepository(apiClient);
   final authProvider = AuthProvider(
-    repository: AuthRepository(apiClient),
+    repository: authRepository,
     tokenStorage: tokenStorage,
   )..attachTo(apiClient);
   runApp(
-    ItOpsApp(config: config, apiClient: apiClient, authProvider: authProvider),
+    ItOpsApp(
+      config: config,
+      apiClient: apiClient,
+      authRepository: authRepository,
+      authProvider: authProvider,
+    ),
   );
 }
 
-class ItOpsApp extends StatelessWidget {
+class ItOpsApp extends StatefulWidget {
   const ItOpsApp({
     super.key,
     required this.config,
     required this.apiClient,
+    required this.authRepository,
     required this.authProvider,
   });
 
   final AppConfig config;
   final ApiClient apiClient;
+  final AuthRepository authRepository;
   final AuthProvider authProvider;
+
+  @override
+  State<ItOpsApp> createState() => _ItOpsAppState();
+}
+
+class _ItOpsAppState extends State<ItOpsApp> {
+  // Router bir kez oluşturulur; her build'de yenilenseydi açık ekran kaybolurdu.
+  late final _router = createRouter(widget.authProvider);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<AppConfig>.value(value: config),
-        Provider<ApiClient>.value(value: apiClient),
-        ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+        Provider<AppConfig>.value(value: widget.config),
+        Provider<ApiClient>.value(value: widget.apiClient),
+        Provider<AuthRepository>.value(value: widget.authRepository),
+        ChangeNotifierProvider<AuthProvider>.value(value: widget.authProvider),
       ],
-      // Geçici: go_router (MaterialApp.router) Adım 7'de gelecek.
-      child: MaterialApp(
+      child: MaterialApp.router(
         title: 'ITOps Mobile',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.system,
-        home: const StartupScreen(),
+        routerConfig: _router,
       ),
     );
   }

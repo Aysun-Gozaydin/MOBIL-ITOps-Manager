@@ -69,6 +69,8 @@ class AuthProvider extends ChangeNotifier {
   /// Giriş yapar (FR-01): token alınır, saklanır, sahibi sorulur.
   /// Son adım başarısızsa token silinir; yarım oturum kalmaz.
   Future<void> login({required String email, required String password}) async {
+    _sessionMessage = null; // eski "süre doldu" mesajı yeni hatayla karışmasın
+    notifyListeners();
     final token = await _repo.login(email: email, password: password);
     try {
       await _storage.write(token);
@@ -89,6 +91,9 @@ class AuthProvider extends ChangeNotifier {
       currentPassword: currentPassword,
       newPassword: newPassword,
     );
+    // Oturumda bir şey değişmediyse bildirim gönderilmez: router sayfa yığınını yeniden kurar ve
+    // o sırada kapanan parola ekranını geri getirir.
+    if (!mustChangePassword) return;
     _user = _user?.withMustChangePassword(false);
     notifyListeners();
   }

@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+
+import '../core/app_exception.dart';
+import '../core/app_theme.dart';
+import '../providers/form_submit_provider.dart';
+import 'centered_content.dart';
+
+/// Kaydırılabilir form gövdesi: klavye açılınca taşmaz, geniş ekranda ortalanır (docs/05).
+class FormBody extends StatelessWidget {
+  const FormBody({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSizes.screenPadding),
+        child: CenteredContent(
+          maxWidth: AppSizes.maxFormWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSizes.lg,
+            children: children,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Formun içinde duran bilgi veya hata kutusu.
+class MessageBox extends StatelessWidget {
+  const MessageBox({super.key, required this.message, this.isError = false});
+
+  final String message;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final foreground = isError
+        ? colors.onErrorContainer
+        : colors.onSecondaryContainer;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(AppSizes.md),
+        decoration: BoxDecoration(
+          color: isError ? colors.errorContainer : colors.secondaryContainer,
+          borderRadius: BorderRadius.circular(AppSizes.radius),
+        ),
+        child: Row(
+          spacing: AppSizes.md,
+          children: [
+            Icon(
+              isError ? Icons.error_outline : Icons.info_outline,
+              color: foreground,
+            ),
+            Expanded(
+              child: Text(message, style: TextStyle(color: foreground)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Formun birincil düğmesi: gönderirken kilitli ve göstergeli; uzun sürerse uyanma mesajı çıkar.
+class SubmitButton extends StatelessWidget {
+  const SubmitButton({
+    super.key,
+    required this.form,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final FormSubmitProvider form;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSizes.sm,
+      children: [
+        FilledButton(
+          onPressed: form.isSubmitting ? null : onPressed,
+          child: form.isSubmitting
+              ? const SizedBox.square(
+                  dimension: AppSizes.xl,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(label),
+        ),
+        if (form.isWaking)
+          const Text(
+            'Sunucu uyanıyor, bu bir dakika kadar sürebilir',
+            textAlign: TextAlign.center,
+          ),
+      ],
+    );
+  }
+}
+
+/// Alanın altında gösterilemeyen form hatasını SnackBar ile gösterir.
+void showFormError(BuildContext context, AppException? error) {
+  if (error == null || error.fieldErrors.isNotEmpty) return;
+  showMessage(context, error.message);
+}
+
+void showMessage(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
