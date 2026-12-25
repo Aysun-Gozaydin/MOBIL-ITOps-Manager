@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_config.dart';
 import 'package:itops_mobile/core/app_exception.dart';
 import 'package:itops_mobile/models/asset.dart';
+import 'package:itops_mobile/models/asset_event.dart';
 import 'package:itops_mobile/models/enums.dart';
 import 'package:itops_mobile/repositories/asset_repository.dart';
 import 'package:itops_mobile/repositories/department_repository.dart';
@@ -41,6 +42,27 @@ void main() {
     physicalCondition: PhysicalCondition.good,
     specs: specs,
   );
+
+  test('T02 konum: boşluklar atılır, boş alan null gider (FR-20)', () async {
+    final repo = AssetRepository(api(<Object>[], 201));
+    var changes = 0;
+    repo.changes.addListener(() => changes++);
+    await repo.addLocation(5, building: ' B Blok ', floor: '3', note: '  ');
+    expect(expectRequest('POST', 'assets/5/locations').data, {
+      'building': 'B Blok',
+      'floor': '3',
+      'room': null,
+      'note': null,
+    });
+    expect(changes, 1);
+  });
+
+  test('T02 yaşam döngüsü (FR-21)', () async {
+    final events = await AssetRepository(api([assetEventJson('CREATED')]))
+        .fetchTimeline(5);
+    expectRequest('GET', 'assets/5/timeline');
+    expect(events.single.type, AssetEventType.created);
+  });
 
   test('T02 liste: boş arama ve filtre gönderilmez (FR-13)', () async {
     final page = await AssetRepository(

@@ -49,6 +49,11 @@ abstract interface class ApiEnum {
   String get apiValue;
 }
 
+/// Ekranda Türkçe adıyla gösterilen enum.
+abstract interface class LabeledEnum implements ApiEnum {
+  String get label;
+}
+
 /// Backend değerini enum'a çevirir. Bilinmeyen değer hatadır, varsayılan uydurulmaz.
 T enumFromApi<T extends ApiEnum>(List<T> values, Object? value) {
   for (final item in values) {
@@ -58,7 +63,7 @@ T enumFromApi<T extends ApiEnum>(List<T> values, Object? value) {
 }
 
 /// Cihaz durumu. "Zimmetli" ve "Bakımda" elle seçilmez, backend atar (FR-19).
-enum AssetStatus implements ApiEnum {
+enum AssetStatus implements LabeledEnum {
   available('AVAILABLE', 'Müsait'),
   assigned('ASSIGNED', 'Zimmetli'),
   inMaintenance('IN_MAINTENANCE', 'Bakımda'),
@@ -69,11 +74,12 @@ enum AssetStatus implements ApiEnum {
 
   @override
   final String apiValue;
+  @override
   final String label;
 }
 
 /// Cihazın fiziksel durumu.
-enum PhysicalCondition implements ApiEnum {
+enum PhysicalCondition implements LabeledEnum {
   isNew('NEW', 'Yeni'),
   good('GOOD', 'İyi'),
   fair('FAIR', 'Orta'),
@@ -84,11 +90,12 @@ enum PhysicalCondition implements ApiEnum {
 
   @override
   final String apiValue;
+  @override
   final String label;
 }
 
 /// Garanti durumu; backend bitiş tarihinden hesaplar.
-enum WarrantyState implements ApiEnum {
+enum WarrantyState implements LabeledEnum {
   active('ACTIVE', 'Garantili'),
   expiringSoon('EXPIRING_SOON', 'Garantisi bitiyor'),
   expired('EXPIRED', 'Garantisi bitti'),
@@ -98,6 +105,7 @@ enum WarrantyState implements ApiEnum {
 
   @override
   final String apiValue;
+  @override
   final String label;
 }
 
@@ -114,4 +122,93 @@ enum SpecType implements ApiEnum {
 
   @override
   final String apiValue;
+}
+
+/// Arıza önemi ve talep önceliği; ikisinin değerleri aynıdır.
+enum Severity implements LabeledEnum {
+  low('LOW', 'Düşük'),
+  medium('MEDIUM', 'Orta'),
+  high('HIGH', 'Yüksek'),
+  critical('CRITICAL', 'Kritik');
+
+  const Severity(this.apiValue, this.label);
+
+  @override
+  final String apiValue;
+  @override
+  final String label;
+}
+
+/// Arıza kaydının durumu.
+enum FaultStatus implements LabeledEnum {
+  open('OPEN', 'Açık'),
+  investigating('INVESTIGATING', 'İnceleniyor'),
+  resolved('RESOLVED', 'Çözüldü'),
+  unresolved('UNRESOLVED', 'Çözülemedi');
+
+  const FaultStatus(this.apiValue, this.label);
+
+  @override
+  final String apiValue;
+  @override
+  final String label;
+}
+
+/// Bakım türü.
+enum MaintenanceType implements LabeledEnum {
+  preventive('PREVENTIVE', 'Önleyici bakım'),
+  corrective('CORRECTIVE', 'Düzeltici bakım');
+
+  const MaintenanceType(this.apiValue, this.label);
+
+  @override
+  final String apiValue;
+  @override
+  final String label;
+}
+
+/// Bakım kaydının durumu.
+enum MaintenanceStatus implements LabeledEnum {
+  planned('PLANNED', 'Planlandı'),
+  inProgress('IN_PROGRESS', 'Devam ediyor'),
+  waiting('WAITING', 'Beklemede'),
+  completed('COMPLETED', 'Tamamlandı'),
+  cancelled('CANCELLED', 'İptal edildi');
+
+  const MaintenanceStatus(this.apiValue, this.label);
+
+  @override
+  final String apiValue;
+  @override
+  final String label;
+}
+
+/// Garanti servisinin sonucu.
+enum WarrantyServiceStatus implements LabeledEnum {
+  sent('SENT', 'Gönderildi'),
+  completed('COMPLETED', 'Tamamlandı'),
+  rejected('REJECTED', 'Reddedildi');
+
+  const WarrantyServiceStatus(this.apiValue, this.label);
+
+  @override
+  final String apiValue;
+  @override
+  final String label;
+}
+
+/// Destek talebinin durumu.
+enum TicketStatus implements LabeledEnum {
+  open('OPEN', 'Açık'),
+  inProgress('IN_PROGRESS', 'İşlemde'),
+  waiting('WAITING', 'Beklemede'),
+  resolved('RESOLVED', 'Çözüldü'),
+  closed('CLOSED', 'Kapalı');
+
+  const TicketStatus(this.apiValue, this.label);
+
+  @override
+  final String apiValue;
+  @override
+  final String label;
 }

@@ -7,7 +7,9 @@ import '../../core/app_menu.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../models/dashboard_summary.dart';
+import '../../models/enums.dart';
 import '../../models/user.dart';
+import '../../providers/asset_list_request.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/notification_badge_provider.dart';
@@ -176,7 +178,10 @@ class _OrgSummaryCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final openAssets = _opener(context, AppSection.assets);
+    VoidCallback openAssets(AssetStatus? status) => () {
+      context.read<AssetListRequest>().open(status);
+      context.go(AppSection.assets.route);
+    };
     final openTickets = _opener(context, AppSection.tickets);
     final openMaintenance = _opener(context, AppSection.maintenance);
 
@@ -192,32 +197,32 @@ class _OrgSummaryCards extends StatelessWidget {
               count: summary.totalAssets,
               title: 'Toplam cihaz',
               note: 'Emekli hariç',
-              onTap: openAssets,
+              onTap: openAssets(null),
             ),
             SummaryCard(
               icon: Icons.check_circle_outline,
               count: summary.availableAssets,
               title: 'Müsait',
-              onTap: openAssets,
+              onTap: openAssets(AssetStatus.available),
             ),
             SummaryCard(
               icon: Icons.assignment_ind_outlined,
               count: summary.assignedAssets,
               title: 'Zimmetli',
-              onTap: openAssets,
+              onTap: openAssets(AssetStatus.assigned),
             ),
             SummaryCard(
               icon: Icons.build_outlined,
               count: summary.maintenanceAssets,
               title: 'Bakımda',
-              onTap: openAssets,
+              onTap: openAssets(AssetStatus.inMaintenance),
             ),
             SummaryCard(
               icon: Icons.report_problem_outlined,
               count: summary.faultyAssets,
               title: 'Arızalı',
               isAlert: true,
-              onTap: openAssets,
+              onTap: openAssets(AssetStatus.faulty),
             ),
           ],
         ),

@@ -17,7 +17,9 @@ class AssetListProvider extends ChangeNotifier {
   AssetListProvider({
     required AssetRepository repository,
     required UserRole role,
+    AssetStatus? status,
   }) : _repo = repository,
+       _statusFilter = status,
        showsAll = can(role, AppAction.assetListAll) {
     _repo.changes.addListener(refresh);
   }
@@ -148,9 +150,12 @@ class AssetListProvider extends ChangeNotifier {
     load();
   }
 
-  void clearFilters() {
+  void clearFilters() => showOnly(null);
+
+  /// Arama ve kategoriyi temizler, yalnızca [status] durumundakileri gösterir; null ise hepsini.
+  void showOnly(AssetStatus? status) {
     _query = '';
-    _statusFilter = null;
+    _statusFilter = status;
     _categoryFilter = null;
     load();
   }

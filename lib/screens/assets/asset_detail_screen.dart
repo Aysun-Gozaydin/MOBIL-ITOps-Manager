@@ -9,6 +9,7 @@ import '../../core/permissions.dart';
 import '../../models/asset.dart';
 import '../../models/enums.dart';
 import '../../providers/asset_detail_provider.dart';
+import '../../providers/asset_timeline_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
 import '../../widgets/async_view.dart';
@@ -28,11 +29,22 @@ class AssetDetailScreen extends StatelessWidget {
     final role = context.select<AuthProvider, UserRole?>((a) => a.user?.role);
     // Çıkış anında, giriş ekranı açılmadan önceki kısa an.
     if (role == null) return const Scaffold();
-    return ChangeNotifierProvider(
-      create: (context) => AssetDetailProvider(
-        repository: context.read<AssetRepository>(),
-        assetId: assetId,
-      )..load(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (context) => AssetDetailProvider(
+            repository: context.read<AssetRepository>(),
+            assetId: assetId,
+          )..load(),
+        ),
+        // Yalnızca bölümü gösterilen rolde oluşur; EMPLOYEE'de istek hiç gitmez.
+        ChangeNotifierProvider(
+          create: (context) => AssetTimelineProvider(
+            repository: context.read<AssetRepository>(),
+            assetId: assetId,
+          )..load(),
+        ),
+      ],
       child: _AssetDetailView(role: role),
     );
   }
@@ -44,6 +56,9 @@ class _AssetDetailView extends StatelessWidget {
   final UserRole role;
 
   Future<void> _refresh(BuildContext context) async {
+    if (can(role, AppAction.assetTimeline)) {
+      context.read<AssetTimelineProvider>().refresh();
+    }
     final error = await context.read<AssetDetailProvider>().refresh();
     if (error == null || error.type == AppErrorType.sessionExpired) return;
     if (context.mounted) showMessage(context, error.message);
@@ -115,10 +130,7 @@ class _AssetDetailView extends StatelessWidget {
                         ),
                         if (can(role, AppAction.assetChangeStatus))
                           AssetStatusAction(role: role),
-                        AssetDetailSections(
-                          asset: asset,
-                          showCosts: canSeeAssetCosts(role),
-                        ),
+                        AssetDetailSections(asset: asset, role: role),
                       ],
                     ),
                   ),

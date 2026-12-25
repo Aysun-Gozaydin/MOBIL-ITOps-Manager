@@ -2,21 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
+import '../../../core/permissions.dart';
 import '../../../models/asset.dart';
 import '../../../models/asset_specs.dart';
+import '../../../models/enums.dart';
+import 'asset_location_action.dart';
+import 'asset_timeline_section.dart';
+import 'section_card.dart';
 
 /// Cihaz detayının bölümleri. Telefonda alt alta, 600 dp ve üstünde iki sütun (docs/05).
 class AssetDetailSections extends StatelessWidget {
   const AssetDetailSections({
     super.key,
     required this.asset,
-    required this.showCosts,
+    required this.role,
   });
 
   final AssetDetail asset;
 
-  /// Satın alma ve maliyet bölümü; EMPLOYEE görmez (FR-16).
-  final bool showCosts;
+  /// Satın alma, konum değiştirme ve yaşam döngüsü role göre görünür (FR-16, FR-20, FR-21).
+  final UserRole role;
 
   @override
   Widget build(BuildContext context) {
@@ -39,12 +44,19 @@ class AssetDetailSections extends StatelessWidget {
         ('Teslim onayı', _dateTime(asset.acknowledgedAt) ?? 'Bekliyor'),
     ], emptyText: 'Kimseye zimmetli değil');
     final location = asset.currentLocation;
-    final place = _Section('Konum', [
-      ('Bina', location?.building),
-      ('Kat', location?.floor),
-      ('Oda', location?.room),
-      ('Not', location?.note),
-    ], emptyText: 'Konum girilmemiş');
+    final place = _Section(
+      'Konum',
+      [
+        ('Bina', location?.building),
+        ('Kat', location?.floor),
+        ('Oda', location?.room),
+        ('Not', location?.note),
+      ],
+      emptyText: 'Konum girilmemiş',
+      action: can(role, AppAction.assetChangeLocation)
+          ? const AssetLocationAction()
+          : null,
+    );
     final warranty = _Section('Garanti', [
       ('Durum', asset.warrantyState.label),
       ('Başlangıç', _date(asset.warrantyStartDate)),
@@ -59,6 +71,8 @@ class AssetDetailSections extends StatelessWidget {
       ('Toplam bakım maliyeti', _money(asset.totalMaintenanceCost)),
     ], emptyText: 'Satın alma bilgisi girilmemiş');
 
+    final showCosts = canSeeAssetCosts(role);
+    final showTimeline = can(role, AppAction.assetTimeline);
     if (MediaQuery.sizeOf(context).width < AppSizes.tabletBreakpoint) {
       return _column([
         general,
@@ -67,6 +81,7 @@ class AssetDetailSections extends StatelessWidget {
         place,
         warranty,
         if (showCosts) purchase,
+        if (showTimeline) const AssetTimelineSection(),
       ]);
     }
     return Row(
@@ -76,7 +91,13 @@ class AssetDetailSections extends StatelessWidget {
         Expanded(
           child: _column([general, specs, warranty, if (showCosts) purchase]),
         ),
-        Expanded(child: _column([assignment, place])),
+        Expanded(
+          child: _column([
+            assignment,
+            place,
+            if (showTimeline) const AssetTimelineSection(),
+          ]),
+        ),
       ],
     );
   }
@@ -104,13 +125,14 @@ class AssetDetailSections extends StatelessWidget {
   };
 }
 
-/// Başlıklı kart. Yalnızca dolu satırlar görünür; hiçbiri dolu değilse [emptyText] yazar.
+/// Etiket-değer satırları. Yalnızca dolu satırlar görünür; hiçbiri dolu değilse [emptyText] yazar.
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.rows, {this.emptyText});
+  const _Section(this.title, this.rows, {this.emptyText, this.action});
 
   final String title;
   final List<(String, String?)> rows;
   final String? emptyText;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -119,39 +141,30 @@ class _Section extends StatelessWidget {
       for (final (label, value) in rows)
         if (value != null && value.isNotEmpty) (label, value),
     ];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSizes.sm,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(title, style: textTheme.titleMedium),
-            ),
-            if (filled.isEmpty && emptyText != null) Text(emptyText!),
-            for (final (label, value) in filled)
-              // Sesli okumada etiket ve değer tek cümle olarak okunur.
-              MergeSemantics(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSizes.sm,
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: Text(label, style: textTheme.bodySmall),
-                    ),
-                    Expanded(
-                      flex: 3,
-                      child: Text(value, style: textTheme.bodyMedium),
-                    ),
-                  ],
+    return SectionCard(
+      title: title,
+      children: [
+        if (filled.isEmpty && emptyText != null) Text(emptyText!),
+        for (final (label, value) in filled)
+          // Sesli okumada etiket ve değer tek cümle olarak okunur.
+          MergeSemantics(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSizes.sm,
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Text(label, style: textTheme.bodySmall),
                 ),
-              ),
-          ],
-        ),
-      ),
+                Expanded(
+                  flex: 3,
+                  child: Text(value, style: textTheme.bodyMedium),
+                ),
+              ],
+            ),
+          ),
+        ?action,
+      ],
     );
   }
 }

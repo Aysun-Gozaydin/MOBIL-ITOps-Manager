@@ -84,6 +84,25 @@ Map<String, dynamic> employeeAssetDetailJson() => {
     key: null,
 };
 
+/// `GET /assets/{id}/timeline` olayı (`InsightQueryRepository.timeline`).
+Map<String, dynamic> assetEventJson(
+  String type, {
+  String? subject,
+  String? from,
+  String? to,
+  String? actor = 'Deneme Yönetici',
+  String? note,
+}) => {
+  'eventTime': '2026-01-05T09:00:00Z',
+  'seq': 0,
+  'eventType': type,
+  'actorName': actor,
+  'subject': subject,
+  'fromValue': from,
+  'toValue': to,
+  'note': note,
+};
+
 Map<String, dynamic> pageJson(
   List<Map<String, dynamic>> content, {
   int page = 0,

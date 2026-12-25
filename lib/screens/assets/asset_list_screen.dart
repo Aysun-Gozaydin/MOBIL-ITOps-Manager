@@ -10,6 +10,7 @@ import '../../core/view_status.dart';
 import '../../models/asset.dart';
 import '../../models/enums.dart';
 import '../../providers/asset_list_provider.dart';
+import '../../providers/asset_list_request.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
 import '../../widgets/async_view.dart';
@@ -32,6 +33,8 @@ class AssetListScreen extends StatelessWidget {
       create: (context) => AssetListProvider(
         repository: context.read<AssetRepository>(),
         role: role,
+        // Ana sayfa kartıyla açıldıysa istenen filtre (FR-12).
+        status: context.read<AssetListRequest>().take(),
       )..load(),
       child: _AssetListView(
         title: AppSection.assets.label(role),
@@ -53,9 +56,23 @@ class _AssetListView extends StatefulWidget {
 
 class _AssetListViewState extends State<_AssetListView> {
   final _search = TextEditingController();
+  late final AssetListRequest _request;
+
+  @override
+  void initState() {
+    super.initState();
+    _request = context.read<AssetListRequest>()..addListener(_applyRequest);
+  }
+
+  /// Sekme açık kaldığı için ekran yeniden kurulmaz; yeni kart isteği burada uygulanır.
+  void _applyRequest() {
+    _search.clear();
+    context.read<AssetListProvider>().showOnly(_request.take());
+  }
 
   @override
   void dispose() {
+    _request.removeListener(_applyRequest);
     _search.dispose();
     super.dispose();
   }

@@ -233,6 +233,10 @@ _İş bitince doldurulur._
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):**
+  - Parça 4: Kart filtresi adresle değil `lib/providers/asset_list_request.dart` ile taşınır: `go_router`, açık sekmeye gelen
+    yeni parametreyi ekrana iletmedi (T13 buldu; bölüm 9'daki "sekme durumunu korur" riski).
+  - Parça 4: `lib/providers/asset_timeline_provider.dart` ile `widgets/` altında `section_card.dart`, `asset_timeline_section.dart`
+    ve `asset_location_action.dart` eklendi. Olay değerlerinin Türkçe adları `docs/modules/assets.md`'ye tablo olarak yazıldı.
   - Parça 3: Form `widgets/asset_form_fields.dart`, `asset_form_values.dart` ve `asset_spec_fields.dart` dosyalarına bölündü
     (300 satır kuralı). `lib/widgets/date_field.dart` eklendi. Ekleme ve değişiklikten sonra açık listenin yenilenmesi için
     `AssetRepository` değişikliği haber verir (`changes`).
@@ -244,6 +248,9 @@ _İş bitince doldurulur._
     yazılmasın diye ortak dosyaya alındı, `ReportRepository` de onu kullanıyor.
 - **Bulunan ve düzeltilen hatalar:**
   - Parça 3: "Kaydet"e aynı anda iki kez dokunulunca form çöküyordu (ikinci dokunuşta hata nesnesi yoktu). T11 buldu.
+    **Adım 8 günlük kaydı için not:** Gönderim kilidi vardı ve ikinci istek gitmiyordu, ama ekran "gönderilmedi" cevabını hata
+    sanıp olmayan hata nesnesini okuyordu. Elle denemede kolay görülmeyecek bu durum, prompt'ta istenen "çift dokunma" testi
+    sayesinde ilk çalıştırmada bulundu. Beklenti değiştirilmedi, uygulama kodu düzeltildi (`asset_form_screen.dart`, `fd22aed`).
 - **Öz denetim cevapları:**
 - **Denenmeyenler:**
 - **Güncellenen dokümanlar:**

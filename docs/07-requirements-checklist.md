@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen, sürüyor veya mobilde henüz denenmedi · ✅ tamam ve denendi (doküman isterlerinde: yazıldı ve onaylandı)
 
-**Son güncelleme:** 2026-12-25 · **Sıradaki adım:** Adım 8 (cihazlar), Parça 4 (DUR 1 onayından sonra) · **Teslim:** 2027-01-01
+**Son güncelleme:** 2026-12-25 · **Sıradaki adım:** Adım 8 (cihazlar), Parça 5 (QR / barkod) · **Teslim:** 2027-01-01
 
 ## 1. İsterler
 
@@ -33,7 +33,7 @@
 | R20 | Her modül dokümanında 11 başlık | 3 | "Modülün amacı ve kapsamı"<br>"Kodlama standartları ve mimari kurallar" | 🔶 | `docs/modules/auth.md`, `docs/modules/dashboard.md`, `docs/modules/assets.md`. Diğer 7 dosya Adım 9-13'te | 10 dosyanın hepsinde 11 başlık var; 3'ü dolu ve onaylı, 7'si boş şablon. Alıntılar 11 maddenin ilki ve sonuncusudur |
 | R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 5, 7 | "Yapay zekâya hangi aşamada, hangi komutların verildiğinin kayıt altına alınması."<br>"Proje boyunca kullanılan prompt'lar ve bunların geliştirme sürecindeki etkileri takip edilebilir olmalıdır." | 🔶 | `docs/prompts/PROMPT_LOG.md`, `docs/prompts/PROMPT_JOURNAL.md`, `docs/prompts/PROMPT_STANDARD.md` | 17 satır ve 10 günlük kaydı var; kayıt proje sonuna kadar sürer. Standart, her prompt'ta "Sonuç ve sapmalar" bölümünü zorunlu tutar |
 | R22 | Gereksinim → prompt → kod → test izi | 3 | "Gereksinimlerden prompt'lara, prompt'lardan kodlara ve testlere kadar geliştirme sürecinin takip edilebilmesi." | 🔶 | `docs/02-functional-requirements.md` (FR numaraları), `docs/prompts/authentication.md`, `git log` | Adım 5'ten beri kod commit'lerinde FR/NFR numarası var. Diğer modüller Adım 8-13'te |
-| R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | "Yapay zekâ tarafından üretilen kodlar mutlaka incelenmeli ve test edilmelidir."<br>"Geliştirilen ekranların, iş kurallarının ve kullanıcı senaryolarının test edilmesi." | 🔶 | `test/`, `backend/src/test/`, `docs/prompts/authentication.md` ve `docs/prompts/navigation-and-roles.md` ("Sonuç ve notlar") | Son çalıştırmalar: backend 228 test (2026-12-18), mobil 307 test (2026-12-25). Bütün kullanıcı senaryoları Adım 14'te |
+| R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | "Yapay zekâ tarafından üretilen kodlar mutlaka incelenmeli ve test edilmelidir."<br>"Geliştirilen ekranların, iş kurallarının ve kullanıcı senaryolarının test edilmesi." | 🔶 | `test/`, `backend/src/test/`, `docs/prompts/authentication.md` ve `docs/prompts/navigation-and-roles.md` ("Sonuç ve notlar") | Son çalıştırmalar: backend 228 test (2026-12-18), mobil 322 test (2026-12-25). Bütün kullanıcı senaryoları Adım 14'te |
 | R24 | Doküman ile kodun tutarlı kalması | 7 | "Prompt dokümanları ile uygulamanın gerçek durumu arasında tutarlılık korunmalıdır." | 🔶 | `test/core/permissions_test.dart` (yetki dokümanındaki tablonun testteki karşılığı), `docs/prompts/authentication.md` ("Sonuç ve notlar") | Her adımın sonunda kontrol edilir. Son kontrol Adım 14'te |
 | R25 | Excel'e ad, açıklama, GitHub linki (10 Aralık 23:59) | 7 | "BU BİLGİLER PROJENİZİN ADI, PROJENİZİN AÇIKLAMASI VE PROJENİZ İÇİN AÇTIĞINIZ GITHUB REPOSUNUN LİNKİNİ İÇERMEKTEDİR." | ✅ | Kullanıcı teyidi (2026-12-16); Excel repoda değil | Repo: `https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager` |
 | R26 | Konunun ve temel iş ihtiyacının belirlenmesi | 4 | "Geliştirilecek mobil uygulamanın konusunun ve temel iş ihtiyaçlarının belirlenmesi." | ✅ | `docs/01-project-overview.md` ("Problem ve çözüm", "Örnek senaryo") | Onaylı (2026-12-16) |
@@ -144,7 +144,7 @@ README, bağımsız denetim) ertelenmez.
 | 5 | Flutter temeli: tema, API istemcisi, ortak widget'lar | R01, R07 | ✅ 7 commit, 85 test; emülatörde bulut backend'ine bağlandı, uyanma mesajı ve sağlık cevabı görüldü (2026-12-22) |
 | 6 | Auth modülü | R11-R13 | ✅ 146 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/authentication.md` |
 | 7 | Navigasyon, rol bazlı menü, dashboard | R06, R07, R13, R14, R16, R17 | ✅ 202 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/navigation-and-roles.md` |
-| 8 | Cihazlar, QR / barkod | R03, R05-R08, R14, R17 | 🔶 Parça 1-3 tamam (modeller, repository, liste, detay, form, durum değiştirme; 2026-12-25), 307 test. Konum, yaşam döngüsü ve QR kaldı; emülatörde henüz denenmedi |
+| 8 | Cihazlar, QR / barkod | R03, R05-R08, R14, R17 | 🔶 Parça 1-4 tamam (modeller, repository, liste, detay, form, durum, konum, yaşam döngüsü, kart filtresi; 2026-12-25), 322 test. QR kaldı; emülatörde henüz denenmedi |
 | 9 | GitHub Actions; destek talepleri | R03, R05, R14, R23 | ⬜ |
 | 10 | Zimmet; ortak sayfalı liste | R05, R14, R27 | ⬜ |
 | 11 | Bildirim, profil, ayarlar | R03, R05 | ⬜ |

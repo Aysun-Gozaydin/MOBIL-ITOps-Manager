@@ -6,6 +6,7 @@ import 'core/app_config.dart';
 import 'core/app_router.dart';
 import 'core/app_theme.dart';
 import 'core/formatters.dart';
+import 'providers/asset_list_request.dart';
 import 'providers/auth_provider.dart';
 import 'providers/notification_badge_provider.dart';
 import 'repositories/asset_repository.dart';
@@ -98,6 +99,7 @@ class _ItOpsAppState extends State<ItOpsApp> {
         ),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.authProvider),
         ChangeNotifierProvider<NotificationBadgeProvider>.value(value: _badge),
+        ChangeNotifierProvider(create: (_) => AssetListRequest()),
       ],
       child: MaterialApp.router(
         title: 'ITOps Mobile',

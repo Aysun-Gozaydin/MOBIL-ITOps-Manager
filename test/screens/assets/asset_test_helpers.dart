@@ -65,6 +65,8 @@ Future<AppHarness> openAt(
   GoRouter.of(tester.element(find.byType(Scaffold).last)).go(location);
   if (settle) {
     await tester.pumpAndSettle();
+    // Üstteki ekranın altında kalan ekran isteğini son karede başlatabilir; cevabı da beklenir.
+    await tester.pumpAndSettle();
   } else {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

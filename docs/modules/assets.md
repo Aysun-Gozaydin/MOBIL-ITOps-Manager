@@ -222,16 +222,22 @@ Detay ve form menünün üstünde tam ekran açılır. Filtreler dar ekranda alt
    değerini de geri gönderir; yoksa düzenleme cihazın fatura bağını siler.
 7. Teknik özelliklerin hiçbiri girilmemişse `specs` `null` gönderilir. Girilen varsa türün zorunlu alanı da istenir. Yazıcıda
    `color: false` da değer sayılır; yazıcı türü seçilmeden gönderilmez.
-8. Var olan teknik özellik değiştirilir ama tamamen kaldırılamaz: backend boş `specs`'i "dokunma" sayar.
+8. Var olan teknik özellik değiştirilir ama tamamen kaldırılamaz (bkz. "Bilinen kısıtlar").
 9. Durum ve form işlemlerinden sonra detay ve liste yeniden yüklenir; ekranda tahmini değer gösterilmez.
 10. Ana sayfadaki Müsait, Zimmetli, Bakımda ve Arızalı kartları listeyi o durumla açar; "Toplam cihaz" filtreleri temizler.
+    Karta her dokunuşta önceki arama ve kategori filtresi de temizlenir.
 11. Notlar alanının altında "Cihazın sahibi bu notu görebilir" yazar; backend notu `EMPLOYEE`'ye de gönderir.
 12. **Kodla arama:** ayrı bir backend ucu yoktur. `ADMIN` ve `IT_STAFF` için `GET /assets?q={kod}&size=100`, `EMPLOYEE` için `/assets/my`
     çağrılır. Backend "içinde geçen" kayıtları döner, bu yüzden mobil yalnızca **tam eşleşeni** alır (büyük / küçük harf fark etmez;
     önce etiket, sonra seri numarası). `A-0001` kodu `A-00012` cihazını açmaz.
 13. Boş veya 100 karakterden uzun kod için istek gönderilmez (seri numarasının sınırı 100).
 
-**Bilinen sınır:** Cihaz değişince ana sayfadaki sayılar kendiliğinden değişmez; aşağı çekince yenilenir.
+**Bilinen kısıtlar**
+
+- **Teknik özellikler tamamen silinemez.** Backend boş gelen `specs`'i "değiştirme" sayar ve eski kaydı korur. Form boş kaydetmeye
+  izin verseydi kullanıcı sildiğini sanır, eski değerler ise kalırdı. Bu yüzden kayıtlı teknik özelliği olan cihazda türün
+  zorunlu alanı istenmeye devam eder; diğer alanlar tek tek boşaltılabilir.
+- Cihaz değişince ana sayfadaki sayılar kendiliğinden değişmez; aşağı çekince yenilenir.
 
 ## API uç noktaları
 
@@ -256,7 +262,18 @@ Detay ve form menünün üstünde tam ekran açılır. Filtreler dar ekranda alt
 **Yaşam döngüsü olayları:** `CREATED` Kaydedildi · `ASSIGNED` Zimmetlendi · `RETURNED` İade alındı · `TRANSFERRED` Devredildi ·
 `LOCATION` Konum değişti · `FAULT` Arıza bildirildi · `FAULT_CLOSED` Arıza kapandı · `MAINTENANCE` Bakım durumu değişti ·
 `WARRANTY_SENT` Garantiye gönderildi · `WARRANTY_RETURNED` Garantiden döndü · `TICKET` Talep açıldı. `fromValue` ve `toValue`
-olaya göre farklı enum'lardır; Türkçe karşılığıyla gösterilir, ham değer yazılmaz.
+olaya göre farklı enum'lardır; Türkçe karşılığıyla gösterilir, ham değer yazılmaz:
+
+| Olay | Değerin adı | Backend değeri → ekrandaki ad |
+|---|---|---|
+| `ASSIGNED`, `RETURNED`, `TRANSFERRED` | Fiziksel durum | `PhysicalCondition` ile aynı |
+| `FAULT` | Önem | `LOW` Düşük · `MEDIUM` Orta · `HIGH` Yüksek · `CRITICAL` Kritik |
+| `FAULT_CLOSED` | Durum | `OPEN` Açık · `INVESTIGATING` İnceleniyor · `RESOLVED` Çözüldü · `UNRESOLVED` Çözülemedi |
+| `MAINTENANCE` | Durum | `PLANNED` Planlandı · `IN_PROGRESS` Devam ediyor · `WAITING` Beklemede · `COMPLETED` Tamamlandı · `CANCELLED` İptal edildi |
+| `WARRANTY_RETURNED` | Sonuç | `SENT` Gönderildi · `COMPLETED` Tamamlandı · `REJECTED` Reddedildi |
+| `TICKET` | Durum | `OPEN` Açık · `IN_PROGRESS` İşlemde · `WAITING` Beklemede · `RESOLVED` Çözüldü · `CLOSED` Kapalı |
+
+`MAINTENANCE` olayının konusu bakım türüdür: `PREVENTIVE` Önleyici bakım · `CORRECTIVE` Düzeltici bakım.
 
 ## Yetkilendirme
 
@@ -282,7 +299,7 @@ Yetki üç yerde uygulanır:
 
 ## Hata yönetimi ve validasyon
 
-**Form kuralları** (backend ile aynı kural ve mesaj; hata alanın altında, NFR-03)
+**Form kuralları** (backend ile aynı kural ve mesaj; tek fark IP kontrolüdür. Hata alanın altında, NFR-03)
 
 | Alan | Zorunlu | Kural | Mesaj |
 |---|---|---|---|
@@ -315,7 +332,7 @@ Yetki üç yerde uygulanır:
 | `cpu` | En fazla 100 | "İşlemci en fazla 100 karakter" |
 | `osName`, `osVersion`, `firmwareVersion` | En fazla 50 | "İşletim sistemi...", "Sürüm...", "Firmware en fazla 50 karakter" |
 | `resolution` | En fazla 20 | "Çözünürlük en fazla 20 karakter" |
-| `ipAddress` | IPv4 veya IPv6 | "Geçersiz IP adresi" |
+| `ipAddress` | Gerçek bir IPv4 veya IPv6 adresi. **Mobil backend'den sıkıdır:** backend'in deseni yalnızca karakterlere baktığı için "abc" gibi değerleri de geçirir | "Geçersiz IP adresi" |
 | `macAddress` | `00:1A:2B:3C:4D:5E` veya `-` ile | "Geçersiz MAC adresi" |
 
 \* Backend mesajında alanın İngilizce adı da vardır ("(computerKind)"); mobil, kontrolü önceden yapıp sade halini gösterir.

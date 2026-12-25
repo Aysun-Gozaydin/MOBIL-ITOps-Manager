@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/asset.dart';
 import '../models/asset_category.dart';
+import '../models/asset_event.dart';
 import '../models/enums.dart';
 import '../models/page_result.dart';
 import '../services/api_client.dart';
@@ -71,6 +72,31 @@ class AssetRepository {
           data: {'status': status.apiValue},
         ),
       );
+
+  /// Yeni konum; öncekinin bitişini backend yazar (FR-20). Yalnızca ADMIN.
+  Future<void> addLocation(
+    int id, {
+    required String building,
+    String floor = '',
+    String room = '',
+    String note = '',
+  }) async {
+    String? orNull(String text) => text.trim().isEmpty ? null : text.trim();
+    await _api.post(
+      '/v1/assets/$id/locations',
+      data: {
+        'building': building.trim(),
+        'floor': orNull(floor),
+        'room': orNull(room),
+        'note': orNull(note),
+      },
+    );
+    _changes.value++;
+  }
+
+  /// Yaşam döngüsü olayları, en yeni üstte; ADMIN ve IT_STAFF (FR-21).
+  Future<List<AssetEvent>> fetchTimeline(int id) async =>
+      parseList(await _api.get('/v1/assets/$id/timeline'), AssetEvent.fromJson);
 
   Future<List<AssetCategory>> fetchCategories() async =>
       parseList(await _api.get('/v1/asset-categories'), AssetCategory.fromJson);

@@ -38,6 +38,10 @@ class AppHarness {
         jsonResponse(pageJson([assetListItemJson()]), 200),
     '/v1/assets/my': () async => jsonResponse([assetListItemJson()], 200),
     '/v1/assets/1': () async => jsonResponse(assetDetailJson(), 200),
+    '/v1/assets/1/timeline': () async => jsonResponse([
+      assetEventJson('LOCATION', subject: 'A Blok / 2 / 201'),
+      assetEventJson('CREATED', subject: 'Deneme Tedarik', actor: null),
+    ], 200),
     '/v1/departments': () async => jsonResponse([
       {'departmentId': 2, 'name': 'Muhasebe', 'active': true},
     ], 200),
