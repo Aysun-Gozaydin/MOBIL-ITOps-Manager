@@ -128,7 +128,7 @@ Ekran bu alanları ortak `AsyncView` widget'ına verir; Loading/Error/Empty gös
 | Ana adres | `--dart-define=API_BASE_URL=...` ile verilir, `core/app_config.dart` okur. Adres kodda sabit yazılmaz |
 | Geliştirme adresi | Android emülatörü: `http://10.0.2.2:8080`. HTTP yalnızca debug sürümünde açıktır |
 | Yayın adresi | Render (`https://...onrender.com`), yalnızca `https://` (NFR-06). Kesin adres Adım 4b'de servis açılınca yazılacak |
-| Zaman aşımı | Normal istek: bağlanma 10 sn, cevap 20 sn. Uyanma kontrolü için ayrı kural: aşağıdaki "Sunucunun uyanması" |
+| Zaman aşımı | Normal istek: bağlanma 10 sn, cevap 20 sn. Uyanma kontrolü, giriş ve kayıt için ayrı kural: aşağıdaki "Sunucunun uyanması" |
 | Ön ek | Bütün uçlar `/api/v1/...` |
 | Token | Interceptor her isteğe `Authorization: Bearer <token>` ekler (giriş ve kayıt hariç) |
 | Sayfalama | Liste uçları `PageResponse` döner: `content`, `page`, `size`, `totalElements`, `totalPages`. Mobilde `PageResult<T>` modeline çevrilir; liste sonuna gelince sonraki sayfa yüklenir |
@@ -176,6 +176,10 @@ Spring Boot'un kendi açılışıyla bu süre 1 dakikayı geçebilir. Bu yüzden
 2. 5 sn içinde cevap gelmezse ekranda "Sunucu uyanıyor, bu bir dakika kadar sürebilir" mesajı ve ilerleme göstergesi çıkar.
 3. Bu kontrolde cevap süresi **120 sn**'ye kadar beklenir (normal isteklerin 20 sn'lik sınırı burada uygulanmaz).
 4. 120 sn içinde de cevap gelmezse `network` hatası gösterilir ("Tekrar dene").
+
+**İstisna, giriş ve kayıt (2026-12-25):** Kullanıcı giriş ekranında 15 dakikadan uzun beklerse sunucu yeniden uyuyabilir. Bu
+yüzden `POST /auth/login` ve `POST /auth/register` de 120 sn'ye kadar beklenir; 5 sn'yi geçerse aynı "Sunucu uyanıyor" mesajı
+formda gösterilir. Diğer isteklerde 20 sn sınırı sürer. Ayrıntı: `modules/auth.md`.
 
 **Ölçüm (2026-12-22, `curl`, `GET /api/health`):** servis birkaç gün kullanılmamışken (Render ve Neon ikisi de uykuda)
 ilk istek **75,7 sn**'de 200 döndü; hemen ardından uyanık istek **0,7 sn**. İlk tahmin olan 90 sn ölçülen sürenin üstünde
