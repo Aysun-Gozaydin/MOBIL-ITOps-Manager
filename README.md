@@ -15,7 +15,7 @@ Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven D
 
 ## Teknolojiler
 
-- **Mobil:** Flutter, Dart (Android; iOS projenin sonunda, disk yeri açılırsa denenecek)
+- **Mobil:** Flutter, Dart (Android)
 - **Backend:** Java, Spring Boot REST API, JWT
 - **Veritabanı:** PostgreSQL
 

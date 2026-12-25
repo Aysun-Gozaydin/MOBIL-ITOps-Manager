@@ -2,7 +2,7 @@
 
 > Bu prompt PROMPT_STANDARD.md'ye uyar. Dayandığı modül dokümanı: `docs/modules/assets.md`
 
-**Durum:** Onaylandı · **Tarih:** 2026-12-25 · **Adım:** 8
+**Durum:** Onaylandı (Ek A dahil) · **Tarih:** 2026-12-25 · **Adım:** 8
 
 ## 1. Rol ve bağlam
 
@@ -172,6 +172,59 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 | Testteki ekranın çentiği yok (Adım 7'nin dersi) | Yatayda kayma testte görünmez | E8'de yatay ekrana bakılır; ortak iskelet değişirse çentikli test |
 | Test cihazı silinemez | Bulutta kalıcı kayıt oluşur | Yalnızca `MOB-TEST-001`; sonunda "Emekli" yapılır |
 | `docs/06`'ya eklenen kategori ve departman satırlarının `AppAction`'ı yok | "Tablo ile test aynı" ifadesi eksik kalır | İki uç yalnızca yetkili ekranların seçim listesidir, ayrı işlem eklenmez; neden `permissions_test.dart`'ta yorumla yazılır |
+
+## Ek A. QR / barkod ile cihaz bulma (2026-12-25)
+
+Kapsam, prompt onaylandıktan sonra ve kod başlamadan genişletildi. Standart gereği 1-9. bölümlerin metni değiştirilmedi; farklar
+buradadır ve çelişkide bu ek geçerlidir.
+
+**Değişenler**
+
+| Bölüm | Önce | Şimdi |
+|---|---|---|
+| 2 | FR-12, FR-20, FR-21 zaman kalırsa | Zorunlu. FR-62, K9 ve AC-16 eklendi |
+| 4 | Yeni paket yalnızca `intl` | `intl` ve `mobile_scanner` |
+| 4 | Barkod yok | Barkod Parça 5'te var; uygulama etiket üretmez. Diğer kapsam dışı işler aynıdır |
+| 5, DUR 1 | Parça 4'ün yapılıp yapılmayacağı sorulur | Parça 4 yapılır; DUR 1'de yalnızca test sayısı ve sapmalar bildirilip onay beklenir |
+| 5, DUR 2 | E1-E8 | Parça 5'ten sonra, E1-E10 |
+| 7 | T01-T14 | T01-T17 |
+
+**Girdiler:** `docs/modules/assets.md` ("22. QR / barkod okutma", iş kuralı 12 ve 13), `docs/03` (paket gerekçesi),
+`backend/src/main/java/com/itops/manager/repository/query/AssetQueryRepository.java` (`q` hangi alanlarda arıyor),
+`mobile_scanner` 7.5.1'in README'si (yalnızca kurulu sürümün belgesi kullanılır).
+
+**Parça 5: QR / barkod okutma (FR-62)**
+
+1. `mobile_scanner` eklenir. Kamera iznini paket bildirir; `AndroidManifest.xml`'e ikinci kez yazılmaz.
+2. `asset_repository.dart`: `findByCode`. Tam eşleşme mobilde aranır; yeni backend ucu istenmez.
+3. `asset_scan_provider.dart`, `asset_scan_screen.dart`; `/assets/scan` rotası `/assets/:id`'den önce tanımlanır.
+4. Okuyucu widget'ı ekrana dışarıdan verilir; testte yerine sahtesi konur.
+5. Liste üst çubuğuna "QR / barkod okut" düğmesi, sesli okuma etiketiyle.
+6. Test: T15, T16, T17. Ardından debug APK derlenir; boş disk alanı önce kontrol edilir.
+
+**Dosyalar:** `pubspec.yaml`, `lib/repositories/asset_repository.dart`, `lib/providers/asset_scan_provider.dart`,
+`lib/screens/assets/asset_scan_screen.dart`, `lib/screens/assets/asset_list_screen.dart`, `lib/core/app_router.dart`,
+`lib/core/permissions.dart`; `test/` altında karşılıkları.
+
+| Gereksinim | Kriter | Otomatik test | Emülatör |
+|---|---|---|---|
+| FR-62 | K9, AC-16 | T15, T16, T17 | E9, E10 |
+
+**Öz denetim (bölüm 8'e ek)**
+
+- [ ] Kod bir başka etiketin içinde geçiyorsa yanlış cihaz açılıyor mu? (Beklenen cevap: hayır; T15)
+- [ ] `EMPLOYEE` okutunca `GET /assets` çağrılıyor mu? (Beklenen cevap: hayır; T15)
+- [ ] Kamera izni reddedilince cihaz elle yazılarak bulunabiliyor mu? (T16, E10)
+- [ ] Ekrandan çıkınca ve arka planda kamera kapanıyor mu? Hangi deneme gösteriyor?
+
+**Riskler (bölüm 9'a ek)**
+
+| Risk | Etkisi | Önlemi |
+|---|---|---|
+| Kamera aynı kodu saniyede birkaç kez bildirir | Birden çok istek, üst üste açılan detay | İlk koddan sonra okuyucu durur; T16 |
+| Backend araması "içinde geçen" kaydı da döner | Yanlış cihaz açılır | Mobilde tam eşleşme; T15 |
+| Emülatörün kamerası sanaldır | Okutma emülatörde çalışmayabilir | Sanal sahneye QR görseli konur; olmazsa "denenmedi" yazılır, elle yazma denenir |
+| Paket ilk derlemede kütüphane indirir | Derleme uzar, disk dolar | Boş alan kontrolü; hata alınırsa Parça 1-4 etkilenmez, ayrı commit'tir |
 
 ## 10. Sonuç ve sapmalar
 

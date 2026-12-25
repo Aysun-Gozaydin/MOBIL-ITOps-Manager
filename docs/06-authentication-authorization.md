@@ -152,6 +152,26 @@ Talep yalnızca `IT_STAFF` rolündeki aktif birine atanabilir. Atama listesi `GE
 | R: Kurum özeti ve istatistikler | `GET /api/v1/reports/overview`, `/inventory`, `/tickets`, `/maintenance` | ✔ | ✔ | ✖ | FR-11, FR-46 |
 | R: Maliyet | `GET /api/v1/reports/costs` | ✔ | ✖ | ✖ | FR-47 |
 
+### Kategori, departman, denetim kaydı ve arıza
+
+2026-12-25'te `SecurityConfig`'ten okunarak eklendi. Kategori, departman ve denetim kaydı satırları
+`PermissionMatrixIntegrationTest`'e Adım 13'te eklenecek (yalnızca test dosyası değişir). Son sütun, kuralı şu an hangi backend
+testinin denediğini gösterir.
+
+| İşlem | API | `ADMIN` | `IT_STAFF` | `EMPLOYEE` | Gereksinim | Backend testi |
+|---|---|---|---|---|---|---|
+| C / U: Kategori ekle, güncelle | `POST /api/v1/asset-categories`, `PUT /{id}` | ✔ | ✔ | ✖ | FR-56 | `InventoryIntegrationTest`, `AssetWebMvcTest` |
+| C / U: Departman ekle, güncelle | `POST /api/v1/departments`, `PUT /{id}` | ✔ | ✖ | ✖ | FR-58 | `EmployeeDepartmentWebMvcTest` |
+| U: Departmanı pasife al, aç | `PATCH /api/v1/departments/{id}/status` | ✔ | ✖ | ✖ | FR-59 | `EmployeeDepartmentWebMvcTest` |
+| R: Denetim kaydı | `GET /api/v1/audit-logs`, `/entity-types` | ✔ | ✖ | ✖ | FR-60, FR-61 | `NotificationAuditIntegrationTest` (`/entity-types` hariç) |
+| C / R / U: Arıza kaydı (zaman kalırsa) | `GET`, `POST /api/v1/faults`, `GET`, `PUT /{id}` | ✔ | ✔ | ✖ | FR-65, FR-66 | `MaintenanceIntegrationTest` (`EMPLOYEE` için yalnızca liste) |
+
+Okuma uçları (`GET /asset-categories`, `GET /departments`) üç role de açıktır, çünkü seçim listesi olarak kullanılır. Yönetim
+ekranlarını görme yetkisi ise yazma yetkisiyle aynıdır. Bu tablolarda silme ucu yoktur.
+
+**Bilinen eksik:** Backend, departman ve parola değişikliklerini `audit_logs` tablosuna yazmaz (`DepartmentService`,
+`AuthService.changePassword`). Bu işlemler denetim kaydı ekranında görünmez.
+
 ### Kullanıcı, rol ve profil
 
 | İşlem | API | `ADMIN` | `IT_STAFF` | `EMPLOYEE` | Gereksinim |

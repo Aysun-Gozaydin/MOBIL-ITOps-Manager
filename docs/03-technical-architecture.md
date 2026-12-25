@@ -251,6 +251,24 @@ güncellenir → router role göre yönlendirir.
 **Çıkış (FR-08):** `POST /auth/logout` çağrılır (cevap beklenmeden veya hata alınsa bile) → token silinir → ekran
 provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
 
+## Telefonda saklanan veriler (FR-63, FR-64)
+
+2026-12-25'te eklendi. Verinin asıl kaynağı her zaman backend'dir; telefondaki kopya yalnızca okunur.
+
+| Konu | Son görülen listeler (FR-63) | Form taslağı (FR-64) |
+|---|---|---|
+| Ne saklanır? | Cihaz, zimmet, talep ve bildirim listesinin filtresiz ilk sayfası ve alındığı zaman | Cihaz, talep ve bakım formunda yazılanlar |
+| Ne saklanmaz? | Kullanıcı listesi, denetim kaydı, raporlar, cihaz fiyatı | Parola formları |
+| Ne zaman yazılır? | Liste başarıyla geldiğinde | Uygulama arka plana geçtiğinde |
+| Ne zaman kullanılır? | Yalnızca `network` hatasında. 401 veya 403'te kullanılmaz | Aynı form yeniden açıldığında |
+| Ne zaman silinir? | Çıkışta ve oturum bitince | Kaydedince, "Değişiklikler kaybolacak" onaylanınca, çıkışta ve oturum bitince |
+
+- Anahtar kullanıcı numarasını içerir; başka kullanıcının kopyası gösterilmez.
+- Yazma işlemleri sıraya alınmaz: internet yoksa düğme kapalıdır.
+- **Bilinen sınır:** Uygulama internetsiz **sıfırdan** açılırsa oturum doğrulanamaz ve bugünkü gibi hata ekranı çıkar. Liste,
+  uygulama açıkken internet kesilirse okunur. Bu bilinçli bir karardır (FR-63): doğrulanmamış oturumda saklı veri gösterilirse,
+  oturumu kapanmış ya da rolü değişmiş bir kullanıcı eski ve yetkisiz veriyi görebilir.
+
 ## Tek merkezi yetki dosyası
 
 Hangi rolün neyi yapabildiği yalnızca `lib/core/permissions.dart` içinde tanımlanır (R17). Ekranlarda
@@ -301,6 +319,9 @@ yapamayacağı işlemi görmemesi içindir.
 - Commit mesajı ve test adı ilgili FR numarasını içerir (örnek: `FR-13 cihaz listesi eklendi`) (R22).
 - Gizli bilgi (token, parola, sunucu parolası) koda, log'a ve repoya yazılmaz.
 
+**Otomatik kontrol:** GitHub Actions her push'ta `flutter analyze` ve `flutter test` çalıştırır, sonucu README'deki rozet gösterir.
+`integration_test` orada çalışmaz: emülatör ve demo parolası ister, parola repoya yazılmaz. Yerelde çalıştırılır.
+
 **Test:** Modeller (`fromJson`) ve `permissions.dart` için birim testi; provider'lar için sahte (fake) repository ile
 birim testi; önemli ekranlar için widget testi. Testler `test/` altında `lib/` ile aynı klasör yapısındadır.
 
@@ -314,12 +335,14 @@ Sürümler Adım 5'te `flutter pub add` ile o günkü kararlı sürüm alınarak
 | `go_router` | Rotalar, rota koruması, adresle ekran açma (bildirimden ilgili kayda gitme) | R06, R13, FR-45 |
 | `dio` | HTTP istekleri; token ekleme ve hata yakalama için interceptor | R09, R10 |
 | `flutter_secure_storage` | Token'ı Keystore/Keychain'de saklama | R12, NFR-06 |
-| `shared_preferences` | Tema tercihini saklama | FR-54 |
+| `shared_preferences` | Tema tercihi, son görülen listeler ve form taslağı. Gizli bilgi yazılmaz. Birkaç küçük JSON metni için yeterli; yerel veritabanı (`sqflite`, `hive`) eklenmez | FR-54, FR-63, FR-64 |
+| `mobile_scanner` | Kamerayla QR ve barkod okuma. 7.5.1 incelendi (2026-12-25): Android 6.0 (API 23) ve üstü ister, bizim sınırımız API 24; kamera iznini kendi bildirir. Okuyucu uygulamanın içinde gelir, uygulamayı 3-10 MB büyütür | FR-62 |
 | `flutter_localizations` (Flutter SDK) | Hazır widget metinlerinin Türkçesi ("Back" yerine "Geri") | NFR-04 |
 | `intl` | Türkçe tarih ve para biçimi | NFR-04 |
 | `fl_chart` | Raporlardaki grafikler | FR-46 |
 | `flutter_lints` (geliştirme, mevcut) | Kod standartlarının otomatik kontrolü | R23 |
 | `flutter_test` (geliştirme, mevcut) | Birim ve widget testleri | R23 |
+| `integration_test` (geliştirme, Flutter SDK) | Emülatörde üç rolün uçtan uca senaryosu | R18, R23 |
 
 **Bilerek eklenmeyenler:** Kod üreten paketler (`json_serializable`, `freezed`) eklenmez; `fromJson` elle yazılır, böylece
 her satır anlatılabilir. Bağlantı kontrolü için ayrı paket eklenmez; internet yokluğu Dio'nun bağlantı hatasından anlaşılır.

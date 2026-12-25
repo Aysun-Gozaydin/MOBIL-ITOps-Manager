@@ -2,7 +2,8 @@
 
 > Bu modülün PDD tanımı. Prompt'lar bu dosyaya dayanır.
 
-**Durum:** Onaylandı · **Tarih:** 2026-12-25 · **Adım:** 8 · **Gereksinimler:** FR-13 - FR-21, FR-12'nin filtreli kısmı ·
+**Durum:** Onaylandı (QR eki FR-62 dahil) · **Tarih:** 2026-12-25 · **Adım:** 8 ·
+**Gereksinimler:** FR-13 - FR-21, FR-62, FR-12'nin filtreli kısmı ·
 **İsterler:** R03, R05, R06, R07, R08, R14
 
 API alanları ve kurallar `backend/` kaynak kodundan okundu (`AssetController`, `AssetDtos`, `AssetService`, `AssetValidation`,
@@ -23,11 +24,12 @@ kendisine zimmetli cihazları görür; ekranın adı onda "Cihazlarım"dır.
 | FR-16 | Cihaz detayı; `EMPLOYEE` fiyat ve maliyeti görmez | Z |
 | FR-17, FR-18 | Ekleme ve düzenleme formu | Z |
 | FR-19 | Durumu elle değiştirme; emekliye ayırma onayı | Z |
-| FR-12 | Ana sayfadaki durum kartından filtreli listeye gitme (Adım 7'den kalan) | İ |
-| FR-20 | Konum değiştirme (`ADMIN`) | İ |
-| FR-21 | Yaşam döngüsü | İ |
+| FR-12 | Ana sayfadaki durum kartından filtreli listeye gitme (Adım 7'den kalan) | Z |
+| FR-20 | Konum değiştirme (`ADMIN`) | Z |
+| FR-21 | Yaşam döngüsü | Z |
+| FR-62 | QR / barkod ile cihaz bulma | F |
 
-FR-20 ve FR-21 son parçada yazılır; takvim sıkışırsa ilk ertelenecek olanlar bunlardır.
+FR-12, FR-20 ve FR-21 2026-12-25'te zorunlu oldu, ertelenmez.
 
 **Silme yok, emekliye ayırma var.** Cihazın silme ucu yoktur ve veritabanı silmeyi reddeder (`02`, `04`); zimmet, bakım ve
 arıza geçmişi kaybolmamalıdır. Onun yerine durum "Emekli" yapılır. Bu **geri alınamaz**, bu yüzden silme onayı gibi açık bir
@@ -38,8 +40,9 @@ onay istenir (NFR-08). Duyurudaki gerçek silme isteri (R03) yorum ve bildirim s
 - Zimmet verme, iade, devir ve teslim onayı (Adım 10). Detayda cihazın sahibi yalnızca okunur.
 - Bakım ve arıza işlemleri (Adım 12). Yalnızca yaşam döngüsünde görünürler.
 - Satın alma kaydı seçme. Var olan bağ gösterilir ve düzenlemede korunur (iş kuralı 6).
-- Kategori, departman ve tedarikçi yönetimi; departmana veya kişiye göre filtre; sıralama seçimi. Gereksinimlerde yok.
-- Fotoğraf, QR / barkod okuma, dışa aktarma, çevrimdışı kayıt.
+- Kategori ve departman yönetimi (Adım 13), son görülen listenin çevrimdışı okunması ve form taslağı (Adım 14a).
+- Tedarikçi yönetimi; departmana veya kişiye göre filtre; sıralama seçimi. Gereksinimlerde yok.
+- Fotoğraf, dışa aktarma, uygulamanın QR etiketi üretmesi.
 
 ## Veri modelleri
 
@@ -179,6 +182,22 @@ ve bu işlem geri alınamaz. Geçmiş kayıtları korunur.", düğmeler "Vazgeç
 | Error | Yükleme: mesaj ve "Tekrar dene". Gönderme: girilenler korunur (bkz. "Hata yönetimi") |
 | Empty | Kategori listesi boşsa "Önce kategori tanımlanmalı"; form açılmaz |
 
+### 22. QR / barkod okutma (`/assets/scan`)
+
+Cihaz listesinin üst çubuğundaki "QR / barkod okut" düğmesiyle açılır; üç rolde de vardır.
+
+- **Kodun içeriği:** düz metin olarak cihazın demirbaş etiketi veya seri numarasıdır (örnek: `A-0001`). Adres (URL) gibi başka
+  içerikler çözümlenmez, "bulunamadı" sayılır.
+- **Akış:** kod okununca kamera durur ve cihaz aranır. Bulununca okutma ekranının yerine cihaz detayı açılır; geri tuşu listeye döner.
+- **Elle yazma:** "Kodu elle yaz" her zaman vardır; etiketi yıpranmış cihaz ve kamerası olmayan telefon içindir.
+- Uygulama arka plana geçince kamera kapanır.
+
+| Durum | Görünüm |
+|---|---|
+| Loading | Kamera açılırken ve cihaz aranırken gösterge |
+| Error | Kamera izni yok: "Kamera izni verilmedi. İzni telefonun ayarlarından açabilir veya kodu elle yazabilirsiniz." Arama hatası: mesaj ve "Tekrar dene" |
+| Empty | `ADMIN`, `IT_STAFF`: "Bu koda ait cihaz bulunamadı". `EMPLOYEE`: "Üzerinize zimmetli cihazlar arasında bu kod yok". İkisinde de okunan kod ve "Yeniden okut" |
+
 ### Yerleşim
 
 | Ekran | 600 dp altı | 600 dp ve üstü |
@@ -187,6 +206,7 @@ ve bu işlem geri alınamaz. Geçmiş kayıtları korunur.", düğmeler "Vazgeç
 | Detay | Bölümler alt alta | İki sütun: solda genel, teknik, garanti, satın alma; sağda zimmet, konum, yaşam döngüsü |
 | Form | Tam genişlik | En fazla 560 dp, ortada |
 | Onay | Ekrana yakın genişlik | En fazla 480 dp |
+| QR okutma | Kamera tam genişlik, elle yazma altta | Kamera en fazla 560 dp, ortada |
 
 Detay ve form menünün üstünde tam ekran açılır. Filtreler dar ekranda alt satıra geçer. 360 dp'de ve %130 yazıda taşma olmaz.
 
@@ -206,6 +226,10 @@ Detay ve form menünün üstünde tam ekran açılır. Filtreler dar ekranda alt
 9. Durum ve form işlemlerinden sonra detay ve liste yeniden yüklenir; ekranda tahmini değer gösterilmez.
 10. Ana sayfadaki Müsait, Zimmetli, Bakımda ve Arızalı kartları listeyi o durumla açar; "Toplam cihaz" filtreleri temizler.
 11. Notlar alanının altında "Cihazın sahibi bu notu görebilir" yazar; backend notu `EMPLOYEE`'ye de gönderir.
+12. **Kodla arama:** ayrı bir backend ucu yoktur. `ADMIN` ve `IT_STAFF` için `GET /assets?q={kod}&size=100`, `EMPLOYEE` için `/assets/my`
+    çağrılır. Backend "içinde geçen" kayıtları döner, bu yüzden mobil yalnızca **tam eşleşeni** alır (büyük / küçük harf fark etmez;
+    önce etiket, sonra seri numarası). `A-0001` kodu `A-00012` cihazını açmaz.
+13. Boş veya 100 karakterden uzun kod için istek gönderilmez (seri numarasının sınırı 100).
 
 **Bilinen sınır:** Cihaz değişince ana sayfadaki sayılar kendiliğinden değişmez; aşağı çekince yenilenir.
 
@@ -251,7 +275,7 @@ olaya göre farklı enum'lardır; Türkçe karşılığıyla gösterilir, ham de
 Yetki üç yerde uygulanır:
 
 1. **Ekran:** düğme `can()` ile gösterilir veya gizlenir.
-2. **Rota:** `/assets/new` `assetCreate`, `/assets/:id/edit` `assetUpdate` ister; yetkisi olmayan `/home`'a yönlenir (R13).
+2. **Rota:** `/assets/new` `assetCreate`, `/assets/:id/edit` `assetUpdate`, `/assets/scan` `assetView` ister; yetkisi olmayan `/home`'a yönlenir (R13).
 3. **Backend:** düğme gizli olsa da istek elle gönderilirse `SecurityConfig` 403 döner. Tablodaki sekiz satırın her biri
    `PermissionMatrixIntegrationTest`'te üç rolle deneniyor. Başkasının cihazını istemek `AssetIntegrationTest`'te,
    silme ucunun olmadığı `AssetWebMvcTest`'te deneniyor.
@@ -344,6 +368,7 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 | K6 | Durum yalnızca izin verilen geçişlerle değişir; emekliye ayırma onay ister ve geri alınamaz | FR-19, NFR-08 |
 | K7 | Konumu yalnızca `ADMIN` değiştirir; yaşam döngüsünde görünür | FR-20, FR-21 |
 | K8 | Dört ekran durumu, 360 ve 800 dp'de taşmasız çalışır | NFR-01, NFR-05 |
+| K9 | Okutulan veya elle yazılan kodla doğru cihaz açılır; `EMPLOYEE` yalnızca kendi cihazını bulur; kamera izni yoksa ekran kullanılabilir kalır | FR-62, AC-16 |
 
 **Otomatik testler** (sahte HTTP cevabı veya sahte repository; yalnızca `test/` altında)
 
@@ -363,6 +388,9 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 | T12 | Ekran | Emekliye ayırma: "Vazgeç" istek göndermez, onay bir istek gönderir; 409'da detay yenilenir | K6 |
 | T13 | Ekran | Ana sayfa kartından filtreli liste; filtre elle değiştirildikten sonra aynı karta yeniden dokununca kartın filtresi yine uygulanır | FR-12 |
 | T14 | Ekran | 360, 599, 600 ve 800 dp; 360 dp'de %130 yazı | K8 |
+| T15 | Birim | Kodla arama: tam eşleşme, "içinde geçen" kaydın atlanması, büyük / küçük harf, seri numarası, boş ve uzun kodda istek gitmemesi; `EMPLOYEE`'de yalnızca `/assets/my` | K9 |
+| T16 | Ekran | Okutma: sahte okuyucuyla bulundu, bulunamadı, arama hatası, izin yok, elle yazma; art arda gelen aynı kod tek istek gönderir | K9 |
+| T17 | Birim | Rota: `/assets/scan` × 3 rol; "scan" cihaz numarası sanılmaz | K9 |
 
 **Emülatörde, bulut backend'iyle** (parolaları kullanıcı girer)
 
@@ -376,12 +404,15 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 | E6 | `EMPLOYEE`: "Cihazlarım" ve detay; fiyat ve düğme yok | K2, K3 |
 | E7 | İnternet kapalıyken liste, sonra "Tekrar dene" | AC-14 |
 | E8 | 800 dp ve yatay ekran | K8 |
+| E9 | `ADMIN`: emülatörün sanal kamerasına konan `A-0001` QR görselini okutma; kayıtlı olmayan kod | K9, AC-16 |
+| E10 | `EMPLOYEE`: kendi cihazının ve başkasının cihazının kodunu elle yazma; kamera iznini reddetme | K9 |
 
 **Dikkat:** Cihaz silinemediği için E2'deki test cihazı bulut veritabanında "Emekli" olarak **kalıcı** durur. Bu yüzden tek test
 cihazı açılır; demo cihazların değeri değiştirilmez.
 
 **Gerçek ortamda denenemeyebilecekler:** boş cihaz listesi, iki kişinin aynı anda işlem yapması (409) ve `EMPLOYEE`'nin
-başkasının cihazını istemesi (ekran bu cihazlara götürmez). Bunlar otomatik testle denenir.
+başkasının cihazını istemesi (ekran bu cihazlara götürmez). Bunlar otomatik testle denenir. Gerçek kâğıt etiket ve
+loş ışık, gerçek telefon olmadan denenemez.
 
 ## Kodlama standartları ve mimari kurallar
 
@@ -393,13 +424,14 @@ Genel kurallar: `03-technical-architecture.md`. Bu modüle özel olanlar:
 | `models/enums.dart` | Yeni enum'lar ve Türkçe adları |
 | `core/formatters.dart` | Tarih ve para biçimi |
 | `core/permissions.dart` | Alt rotaların yetkisi; duruma göre seçilebilen durumlar |
-| `core/app_router.dart` | `/assets/new`, `/assets/:id`, `/assets/:id/edit` |
+| `core/app_router.dart` | `/assets/new`, `/assets/scan`, `/assets/:id`, `/assets/:id/edit` |
 | `repositories/asset_repository.dart` | Cihaz uçları ve kategori listesi |
 | `repositories/department_repository.dart` | Departman listesi |
 | `providers/asset_list_provider.dart`, `asset_detail_provider.dart`, `asset_form_provider.dart` | Ekranların durumu |
-| `screens/assets/` | Üç ekran ve `widgets/` altında parçaları |
+| `providers/asset_scan_provider.dart` | Kodla arama ve okutma ekranının durumu |
+| `screens/assets/` | Dört ekran ve `widgets/` altında parçaları |
 | `widgets/status_chip.dart`, `widgets/confirm_dialog.dart` | Ortak durum etiketi ve onay diyaloğu |
 
-- Yeni paket yalnızca `intl` (`03`'te planlıydı).
-- Kod dört parçada yazılır, her biri kendi testleri ve commit'iyle: (1) modeller, repository, biçimlendirme; (2) liste ve detay;
-  (3) form ve durum değiştirme; (4) konum, yaşam döngüsü ve ana sayfa kartları.
+- Yeni paketler `intl` ve `mobile_scanner` (gerekçeleri `03`'te).
+- Kod beş parçada yazılır, her biri kendi testleri ve commit'iyle: (1) modeller, repository, biçimlendirme; (2) liste ve detay;
+  (3) form ve durum değiştirme; (4) konum, yaşam döngüsü ve ana sayfa kartları; (5) QR / barkod okutma.

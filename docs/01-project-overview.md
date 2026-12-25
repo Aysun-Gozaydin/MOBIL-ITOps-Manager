@@ -43,17 +43,25 @@ Bu senaryo, son testte ve sunumda uçtan uca gösterilecek ana akıştır.
 ## Kapsam (var / yok)
 
 **Var:** Giriş, kayıt ve oturum · Role göre ana sayfa · Cihazlar · Zimmet · Destek talepleri · Bakım · Bildirimler ·
-Raporlar · Kullanıcı ve rol yönetimi · Profil ve ayarlar
+Raporlar · Kullanıcı ve rol yönetimi · Kategori ve departman yönetimi · Denetim kaydı · QR / barkod ile cihaz bulma ·
+Profil ve ayarlar
 
 **Yok (bu sürümde):**
 
 | Konu | Neden |
 |---|---|
-| Çevrimdışı çalışma | Duyuru online çalışmayı istiyor |
+| Çevrimdışı ekleme ve değiştirme | Duyuru online çalışmayı istiyor. İnternet yokken yalnızca son görülen listeler okunur (FR-63) |
 | Telefona anlık (push) bildirim ve e-posta | Bildirimler uygulama içinde listelenir; ek servis gerektirir |
 | Dosya ve fotoğraf yükleme | Backend'de dosya saklama yok |
 | Parolamı unuttum | E-posta gönderimi gerektirir |
-| Satın alma, tedarikçi, garanti servisi, denetim kaydı ekranları | Masaüstü işleri; tabloları veritabanında var, mobil ekranı yapılmayacak |
+| Satın alma ve tedarikçi ekranları | Fatura başında, masaüstünde yapılan işler. Cihaz detayı fatura ve tedarikçiyi yine gösterir |
+| Garanti servisi ekranı | Seyrek kullanılır; garantiye gönderme ve dönüş, cihazın yaşam döngüsünde görünür |
+| Çalışan ekleme ve düzenleme | İnsan kaynakları işi; mobil, kayıtlı çalışana hesap açar (FR-52) |
+
+Bu üç satırın uçları backend'de vardır; mobil ekranları süre kısıtlı olduğu için yapılmaz (karar: 2026-12-25).
+
+**Zaman kalırsa:** Arıza kaydı listesi ve formu (FR-65, FR-66), 31 Aralık'ta. İlk ertelenecek iş budur; yapılamazsa **kapsam dışıdır**
+ve bu satır "Yok" tablosuna taşınır. Arızalar o durumda da cihazın yaşam döngüsünde okunur.
 
 ## Backend ilişkisi (ITOps Manager REST API)
 

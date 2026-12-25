@@ -9,7 +9,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Proje: ITOps Manager backend'ine (Spring Boot REST API, PostgreSQL, JWT, 3 rol) bağlanan Flutter mobil uygulaması.
 - Repo: https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager
 - Excel bilgileri girildi (kullanıcı teyidi, 2026-12-16).
-- Teslim: yaklaşık 3 hafta sonra, 2027-01-06 civarı (kesin gün hocadan teyit edilecek).
+- Teslim: **2027-01-01**.
 
 ## Hocanın şartları (özet)
 - Flutter + Dart, Android veya iOS'ta çalışır.
@@ -39,7 +39,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 
 ## Kesinleşen kararlar (2026-12-16)
 - Backend: mevcut Spring Boot + PostgreSQL (Firebase değil).
-- Platform (2026-12-22 güncellendi): şimdilik **yalnızca Android** (duyuruda biri yeterli). Deneme Android emülatöründe. Xcode için disk yetmediğinden iOS, yer açılırsa projenin sonunda bir kez denenecek.
+- Platform (2026-12-22 güncellendi): şimdilik **yalnızca Android** (duyuruda biri yeterli). Deneme Android emülatöründe. iOS süre nedeniyle kapsam dışı (2026-12-25).
 - Mobil mimari (Adım 3): durum yönetimi Provider + ChangeNotifier, navigasyon `go_router`, HTTP `dio`, token `flutter_secure_storage`. Ayrıntı: `docs/03`.
 - Görünüm (Adım 3): Material 3, indigo (`#283593`) tohum renk, telefonda alt menü, tablette yan ray. Ayrıntı: `docs/05`.
 
@@ -57,4 +57,10 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım 7 (navigasyon, role göre menü, ana sayfa) tamam: 202 test, emülatörde bulutla üç rolle denendi. Yapılmamış bölümler
   `ComingSoonScreen` gösterir; her modül kendi ekranını `app_router.dart` içindeki `_sectionRoute`'a bağlar.
 - `flutter test` aynı anda iki süreçte çalıştırılmaz (`build/` içinde çakışır); tek süreçte `-j` kullanılır.
-- Sıradaki iş: Adım 8 (cihazlar), önce modül dokümanı. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- **Teslim 2027-01-01.** Kapsam üç katman: **A** zorunlu (bütün modüller, kategori / departman yönetimi, denetim kaydı),
+  **B** fark yaratan (QR, yenileme ve sonsuz kaydırma, kalıcı tema, form taslağı, çevrimdışı okuma), **C** kalite (CI,
+  `integration_test`, erişilebilirlik, APK, video, README, bağımsız denetim). Günlük takvim: `docs/07` bölüm 4.
+- **Risk kuralı:** gün kayarsa ilk ertelenen iş arıza kaydıdır (FR-65, FR-66; yapılamazsa kapsam dışı), sonra çevrimdışı okuma ve
+  form taslağı; A katmanı ve teslim paketi ertelenmez.
+- Her modül `docs/07`'deki "Modül bitiş kontrolü" tamamlanmadan bitmiş sayılmaz.
+- Sıradaki iş: Adım 8 (cihazlar), Parça 1; doküman ve prompt hazır. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

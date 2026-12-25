@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen, sürüyor veya mobilde henüz denenmedi · ✅ tamam ve denendi (doküman isterlerinde: yazıldı ve onaylandı)
 
-**Son güncelleme:** 2026-12-25 · **Sıradaki adım:** Adım 8 (cihazlar), önce `modules/assets.md`
+**Son güncelleme:** 2026-12-25 · **Sıradaki adım:** Adım 8 (cihazlar), Parça 1 · **Teslim:** 2027-01-01
 
 ## 1. İsterler
 
@@ -15,7 +15,7 @@
 | R02 | En az 15 anlamlı, ilişkili tablo | 2.1, 4, 5 | "En az 15 tablo veya koleksiyon tasarlanması"<br>"Tablolar veya koleksiyonlar arasındaki ilişkilerin belirlenmesi" | 🔶 | `docs/04-database-design.md` (ER şeması), `database/01_schema.sql` | 22 tablo tasarlandı, bulutta kurulu. Tabloları kullanan mobil ekranların çoğu Adım 8-13'te |
 | R03 | CRUD işlemleri (silme dahil) online | 2.1, 2.3 | "Veri oluşturma, okuma, güncelleme ve silme işlemleri online olarak gerçekleştirilmelidir." | 🔶 | Backend: `backend/src/test/java/com/itops/manager/integration/TicketIntegrationTest.java`, `backend/src/test/java/com/itops/manager/integration/NotificationAuditIntegrationTest.java`. Mobil: Adım 8-13'te | Backend'de yorum ve bildirim silme var, testli (E1). Mobilden yalnızca kayıt başvurusu oluşturma ve kendi kullanıcısını, özetleri okuma denendi |
 | R04 | Veri modelinin PDD dokümanında tanımı | 2.1 | "Veri modellerinin ve alanlarının tanımlanması"<br>"Veri modelinin PDD dokümanlarında tanımlanması" | ✅ | `docs/04-database-design.md` ("Tabloların alanları") | Onaylı (2026-12-16) |
-| R05 | En az 15 farklı ekran | 2.2, 4, 5 | "En az 15 farklı ekran geliştirilmesi" | 🔶 | `docs/05-ui-ux-guidelines.md`, `lib/screens/auth/`, `lib/screens/home/home_screen.dart`. Kalanlar Adım 8-13'te | 21 ekran planlı, 4'ü yazıldı (giriş, kayıt, parola, ana sayfa). Açılış, "Diğer" ve boş bölüm sayfaları sayılmaz |
+| R05 | En az 15 farklı ekran | 2.2, 4, 5 | "En az 15 farklı ekran geliştirilmesi" | 🔶 | `docs/05-ui-ux-guidelines.md`, `lib/screens/auth/`, `lib/screens/home/home_screen.dart`. Kalanlar Adım 8-13'te | 27 ekran planlı (+2 zaman kalırsa), 4'ü yazıldı (giriş, kayıt, parola, ana sayfa). Açılış, "Diğer" ve boş bölüm sayfaları sayılmaz |
 | R06 | Anlamlı navigasyon akışı | 2.2, 4 | "Ekranlar arasında anlamlı navigasyon akışının oluşturulması" | 🔶 | `docs/05-ui-ux-guidelines.md` (akış şeması), `lib/core/app_router.dart`, `lib/widgets/app_scaffold.dart`, `test/core/app_router_test.dart`, `test/screens/navigation_test.dart`, `docs/screenshots/adim7-admin-diger.png` | Oturum akışı, alt menü, yan ray ve "Diğer" emülatörde denendi. Liste → detay → form akışı Adım 8-13'te |
 | R07 | Loading / Error / Empty durumları | 2.2 | "Loading, Error ve Empty State durumlarının ele alınması" | 🔶 | `lib/widgets/async_view.dart`, `test/widgets/async_view_test.dart`, `test/screens/home/home_screen_test.dart`, `docs/screenshots/adim5-sunucu-uyaniyor.png`, `docs/screenshots/adim7-internetsiz-yenileme.png` | Emülatörde açılışın bekleme ve hata durumları görüldü. Ana sayfanın dört durumu testli; Empty yalnızca testle denendi. Liste ekranları Adım 8'den itibaren |
 | R08 | Responsive tasarım, UX ve görsel kalite | 2.2, 2.6 | "Farklı ekran boyutlarına uygun responsive tasarım yaklaşımının benimsenmesi"<br>"Kullanıcı deneyimine (UX) ve görsel tasarıma önem verilmesi"<br>"Mobil cihazların ekran boyutları ve kullanım alışkanlıkları dikkate alınmalıdır." | 🔶 | `docs/05-ui-ux-guidelines.md`, `lib/core/app_theme.dart`, `test/screens/auth/auth_screens_test.dart`, `test/screens/navigation_test.dart`, `test/screens/home/home_screen_test.dart`, `docs/screenshots/adim7-tablet-800dp.png`, `docs/screenshots/adim7-yatay.png` | Auth ekranları, menü ve ana sayfa 360 - 1000 dp arasında testli. Menü ve ana sayfa emülatörde 800 dp ve yatayda denendi; gerçek tablet denenmedi, son kontrol Adım 14'te |
@@ -31,7 +31,7 @@
 | R18 | Android veya iOS'ta sorunsuz çalışma | 1, 2.6, 4, 5 | "Uygulama gerçek cihazda veya uygun bir emülatörde çalıştırılabilmelidir."<br>"Uygulamanın temel fonksiyonları hedef platformda sorunsuz çalışmalıdır." | 🔶 | `android/`, `docs/screenshots/adim5-sunucu-hazir.png` | Hedef Android. Pixel 8, API 36 emülatöründe açıldı. Temel fonksiyonların tamamı Adım 14'te denenecek |
 | R19 | Kapsamlı PDD dokümantasyonu | 3, 5 | "Projenin analiz, mimari ve modül gereksinimlerini içeren kapsamlı PDD dokümantasyonu" | 🔶 | `docs/01-project-overview.md`, `docs/02-functional-requirements.md`, `docs/03-technical-architecture.md`, `docs/04-database-design.md`, `docs/05-ui-ux-guidelines.md`, `docs/06-authentication-authorization.md`, `docs/modules/` | `01`-`06` onaylı. Kalan modül dokümanları Adım 8-13'te |
 | R20 | Her modül dokümanında 11 başlık | 3 | "Modülün amacı ve kapsamı"<br>"Kodlama standartları ve mimari kurallar" | 🔶 | `docs/modules/auth.md`, `docs/modules/dashboard.md`, `docs/modules/assets.md`. Diğer 7 dosya Adım 9-13'te | 10 dosyanın hepsinde 11 başlık var; 3'ü dolu ve onaylı, 7'si boş şablon. Alıntılar 11 maddenin ilki ve sonuncusudur |
-| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 5, 7 | "Yapay zekâya hangi aşamada, hangi komutların verildiğinin kayıt altına alınması."<br>"Proje boyunca kullanılan prompt'lar ve bunların geliştirme sürecindeki etkileri takip edilebilir olmalıdır." | 🔶 | `docs/prompts/PROMPT_LOG.md`, `docs/prompts/PROMPT_JOURNAL.md`, `docs/prompts/PROMPT_STANDARD.md` | 16 satır ve 10 günlük kaydı var; kayıt proje sonuna kadar sürer. Standart, her prompt'ta "Sonuç ve sapmalar" bölümünü zorunlu tutar |
+| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 5, 7 | "Yapay zekâya hangi aşamada, hangi komutların verildiğinin kayıt altına alınması."<br>"Proje boyunca kullanılan prompt'lar ve bunların geliştirme sürecindeki etkileri takip edilebilir olmalıdır." | 🔶 | `docs/prompts/PROMPT_LOG.md`, `docs/prompts/PROMPT_JOURNAL.md`, `docs/prompts/PROMPT_STANDARD.md` | 17 satır ve 10 günlük kaydı var; kayıt proje sonuna kadar sürer. Standart, her prompt'ta "Sonuç ve sapmalar" bölümünü zorunlu tutar |
 | R22 | Gereksinim → prompt → kod → test izi | 3 | "Gereksinimlerden prompt'lara, prompt'lardan kodlara ve testlere kadar geliştirme sürecinin takip edilebilmesi." | 🔶 | `docs/02-functional-requirements.md` (FR numaraları), `docs/prompts/authentication.md`, `git log` | Adım 5'ten beri kod commit'lerinde FR/NFR numarası var. Diğer modüller Adım 8-13'te |
 | R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | "Yapay zekâ tarafından üretilen kodlar mutlaka incelenmeli ve test edilmelidir."<br>"Geliştirilen ekranların, iş kurallarının ve kullanıcı senaryolarının test edilmesi." | 🔶 | `test/`, `backend/src/test/`, `docs/prompts/authentication.md` ve `docs/prompts/navigation-and-roles.md` ("Sonuç ve notlar") | Son çalıştırmalar: backend 228 test (2026-12-18), mobil 202 test (2026-12-25). Bütün kullanıcı senaryoları Adım 14'te |
 | R24 | Doküman ile kodun tutarlı kalması | 7 | "Prompt dokümanları ile uygulamanın gerçek durumu arasında tutarlılık korunmalıdır." | 🔶 | `test/core/permissions_test.dart` (yetki dokümanındaki tablonun testteki karşılığı), `docs/prompts/authentication.md` ("Sonuç ve notlar") | Her adımın sonunda kontrol edilir. Son kontrol Adım 14'te |
@@ -41,10 +41,10 @@
 | R28 | Duyurudaki örnek ekran türleri (örnek, zorunlu değil) | 2.2 | "Örnek ekran türleri:" | 🔶 | `docs/05-ui-ux-guidelines.md` ("Ekran listesi"), `lib/screens/auth/`, `lib/screens/home/home_screen.dart` | 10 türün hepsi planda. Login/Register ve Dashboard yazıldı, diğerleri Adım 8-13'te |
 | R29 | Önce gereksinim, sonra kod | 4, 7 | "Önce gereksinimler netleştirilmeli, sonra kod üretimine geçilmelidir." | 🔶 | `git log`: `b1ea3ef` (doküman) → `1ee2545` (prompt) → `e7814a9` (kod) | Auth'ta uygulandı. Adım 7'de de aynı sıra izlendi: `70e8d38` → `5930083` → `2bef878`. Adım 8-13'te sürecek |
 | R30 | Düzenli ve sürdürülebilir doküman yapısı (.md / .txt) | 1, 3, 5 | "düzenli ve sürdürülebilir bir dokümantasyon yapısı oluşturulmalıdır"<br>"Bu dokümanlar Markdown (.md) veya Text (.txt) formatında hazırlanabilir." | 🔶 | `docs/`, `docs/modules/`, `docs/prompts/`, `README.md` | Klasör yapısı duyurudaki örneğe uyuyor. 7 modül şablonu ve `docs/prompts/testing.md` boş |
-| R31 | Modül bazında ayrıntılı prompt dokümanı | 3, 4, 7 | "Her modülün prompt dokümanı ilgili modülün kapsamını açıkça tanımlamalıdır."<br>"Modül ve özellik bazında AI prompt dokümanlarının oluşturulması." | 🔶 | `docs/prompts/project-setup.md`, `docs/prompts/api-client.md`, `docs/prompts/authentication.md`, `docs/prompts/navigation-and-roles.md`, `docs/prompts/PROMPT_STANDARD.md` | 4 prompt dosyası dolu. Adım 8'den itibaren her modül prompt'u standarda uyar. Diğer modüllerinki Adım 8-13'te, `testing.md` Adım 14'te. Backend kopyalandığı için veritabanı prompt'u yok |
+| R31 | Modül bazında ayrıntılı prompt dokümanı | 3, 4, 7 | "Her modülün prompt dokümanı ilgili modülün kapsamını açıkça tanımlamalıdır."<br>"Modül ve özellik bazında AI prompt dokümanlarının oluşturulması." | 🔶 | `docs/prompts/project-setup.md`, `docs/prompts/api-client.md`, `docs/prompts/authentication.md`, `docs/prompts/navigation-and-roles.md`, `docs/prompts/assets.md`, `docs/prompts/PROMPT_STANDARD.md` | 5 prompt dosyası dolu. Adım 8'den itibaren her modül prompt'u standarda uyar. Diğer modüllerinki Adım 8-13'te, `testing.md` Adım 14'te. Backend kopyalandığı için veritabanı prompt'u yok |
 | R32 | Modüllerin aynı mimari ve kod standardında olması | 3 | "Farklı modüllerin aynı mimari ve kodlama standartlarına göre geliştirilmesinin sağlanması."<br>"Projeye yeni özellikler eklendiğinde mevcut mimarinin ve gereksinimlerin korunabilmesi." | 🔶 | `docs/03-technical-architecture.md` ("Kodlama standartları"), `CLAUDE.md`, `analysis_options.yaml`, `lib/` | İki modül (Auth, ana sayfa) aynı katmanlarla yazıldı. Her modülde kontrol edilir |
 | R33 | Mimariyi etkileyen değişiklikte dokümanın güncellenmesi | 7 | "Mevcut mimariyi etkileyen değişikliklerde ilgili dokümanlar güncellenmelidir." | 🔶 | `docs/03-technical-architecture.md`; `git log`: `52bf383` (120 sn sınırı), `70e8d38` (menü yapısı) | Şimdiye kadar uygulandı, proje sonuna kadar sürer |
-| R34 | iOS desteği (teşvik ediliyor, zorunlu değil) | 2.6 | "her iki platformun da desteklenmesi teşvik edilmektedir"<br>"Her iki platformu desteklemek zorunlu değildir." | ⬜ | `ios/` (Flutter'ın oluşturduğu iskelet). Deneme: disk yeri açılırsa Adım 14'te | Hiç derlenmedi, Xcode kurulu değil. Karar: önce Android (2026-12-22) |
+| R34 | iOS desteği (teşvik ediliyor, zorunlu değil) | 2.6 | "her iki platformun da desteklenmesi teşvik edilmektedir"<br>"Her iki platformu desteklemek zorunlu değildir." | ⬜ | `ios/` (Flutter'ın oluşturduğu iskelet) | Süre nedeniyle kapsam dışı, Android'de teslim edilecek (2026-12-25). Hiç derlenmedi; zorunlu ister değildir |
 
 ### Duyurudan isterlere (ters kontrol)
 
@@ -65,7 +65,8 @@ Duyurunun her bölümünün hangi satırlarda karşılandığı. Duyuru 2026-12-
 | 6 | Kazanılacak yetkinlikler | İster değil, projenin öğrenme hedefi |
 | 7 | Çalışma yaklaşımı ve Excel kaydı | R21, R23, R24, R25, R29, R31, R33 |
 
-Duyuruda proje teslim tarihi **yazmıyor**; tek tarih Excel kaydı içindir. Teslim günü hocadan teyit edilecek (bölüm 5).
+Duyuruda proje teslim tarihi **yazmıyor**; tek tarih Excel kaydı içindir. Teslim günü 2027-01-01 (kullanıcı
+bildirdi, 2026-12-25).
 
 Commit geçmişi duyuruda yazmıyor, hocanın ayrıca bakacağı söylendi: her küçük adım yapıldığı gün,
 kendi commit'iyle gönderilir; tarih değiştirilmez.
@@ -81,17 +82,56 @@ kendi commit'iyle gönderilir; tarih değiştirilmez.
 - ✅ **E3 Oturum** (düzeltildi: 8 saat): Token 30 dakika geçerli, yenileme (refresh token) yok. Mobil için kısa.
 - ✅ **E4 Dağıtım** (düzeltildi: `backend/Dockerfile`, Render + Neon; kurulum README'de): Dockerfile ve bulut ayarı yoktu.
 
-## 3. Planlanan ekranlar (21)
+## 3. Planlanan ekranlar (27 + 2)
 
 1 Giriş · 2 Kayıt · 3 Parola değiştirme · 4 Dashboard (role göre) · 5 Cihaz listesi (arama/filtre) · 6 Cihaz detayı ·
 7 Cihaz ekle/düzenle · 8 Zimmet listesi · 9 Zimmet detayı ve teslim onayı · 10 Zimmet ver/iade/devir · 11 Talep listesi ·
 12 Talep detayı ve yorumlar · 13 Yeni talep · 14 Bakım listesi · 15 Bakım detayı/formu · 16 Bildirimler · 17 Raporlar ·
-18 Kullanıcı listesi · 19 Kullanıcı detayı ve rol değiştirme · 20 Profil · 21 Ayarlar
+18 Kullanıcı listesi · 19 Kullanıcı detayı ve rol değiştirme · 20 Profil · 21 Ayarlar · 22 QR / barkod okutma · 23 Kategori listesi ·
+24 Kategori ekle/düzenle · 25 Departman listesi · 26 Departman ekle/düzenle · 27 Denetim kaydı
+
+**Zaman kalırsa (+2):** 28 Arıza listesi · 29 Arıza ekle/düzenle
+
+| Adım | Ekranlar | Toplam |
+|---|---|---|
+| 6, 7 (yazıldı) | 1, 2, 3, 4 | 4 |
+| 8 | 5, 6, 7, 22 | 8 |
+| 9 | 11, 12, 13 | 11 |
+| 10 | 8, 9, 10 | 14 |
+| 11 | 16, 20, 21 | 17 |
+| 12 | 14, 15, 17 | 20 |
+| 13 | 18, 19, 23, 24, 25, 26, 27 | 27 |
+| 14b, zaman kalırsa | 28, 29 | 27 + 2 |
 
 ## 4. Yol haritası
 
-Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 · **2. hafta** (23-29 Aralık) Adım 6-10 ·
-**3. hafta** (30 Aralık - 5 Ocak) Adım 11-14. Gecikirse önce ekstra ekranlar kısılır, en az 15 ekran korunur.
+**Teslim: 2027-01-01.** Takvim 2026-12-25'te yeniden yapıldı ve onaylandı.
+
+**Kapsam katmanları**
+
+| Katman | İçerik |
+|---|---|
+| **A, zorunlu** | Cihazlar · talepler ve yorumlar · zimmet ve teslim onayı · bildirimler · profil ve parola · bakım · grafikli raporlar · kullanıcı onaylama ve rol atama · kategori ve departman yönetimi · denetim kaydı |
+| **B, fark yaratan** | QR / barkod (FR-62) · aşağı çekip yenileme ve sonsuz kaydırma (NFR-02, NFR-09) · kalıcı koyu tema (FR-54) · form taslağı (FR-64) · son görülen listelerin çevrimdışı okunması (FR-63) |
+| **C, kalite** | GitHub Actions ve rozet · üç rolün `integration_test` senaryosu · erişilebilirlik (NFR-10) · GitHub Release'te APK · rol başına ekran görüntüleri · demo videosu · README · bağımsız denetim |
+| **Zaman kalırsa** | Arıza kaydı listesi ve formu (FR-65, FR-66) |
+
+**Risk kuralı:** Gün kayarsa ilk ertelenen iş arıza kaydıdır (FR-65, FR-66); yapılamazsa **kapsam dışıdır** ve teslimde böyle yazılır.
+Sonra çevrimdışı okuma (FR-63) ve form taslağı (FR-64) ertelenir. A katmanı ve teslim paketi (APK, video,
+README, bağımsız denetim) ertelenmez.
+
+**Takvim**
+
+| Gün | İş |
+|---|---|
+| 25 Aralık | Kapsam dokümanı, Adım 8 ve QR |
+| 26 Aralık | GitHub Actions, Adım 9 |
+| 27 Aralık | Adım 10; yenileme ve sonsuz kaydırmanın ortak sınıfa alınması |
+| 28 Aralık | Adım 11 (tema dahil), Adım 12 |
+| 29 Aralık | Adım 13 (kategori, departman, denetim kaydı dahil). Bu üçünün uçları `PermissionMatrixIntegrationTest`'e eklenir; backend'de yalnızca test dosyası değişir |
+| 30 Aralık | Adım 14a: çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik |
+| 31 Aralık | Adım 14b: bağımsız denetim, APK, video, README. **Zaman kalırsa:** arıza kaydı (FR-65, FR-66) |
+| 1 Ocak | Teslim |
 
 | Adım | İş | İlgili isterler | Durum |
 |---|---|---|---|
@@ -104,24 +144,40 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 | 5 | Flutter temeli: tema, API istemcisi, ortak widget'lar | R01, R07 | ✅ 7 commit, 85 test; emülatörde bulut backend'ine bağlandı, uyanma mesajı ve sağlık cevabı görüldü (2026-12-22) |
 | 6 | Auth modülü | R11-R13 | ✅ 146 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/authentication.md` |
 | 7 | Navigasyon, rol bazlı menü, dashboard | R06, R07, R13, R14, R16, R17 | ✅ 202 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/navigation-and-roles.md` |
-| 8 | Cihazlar | R03, R05, R14 | ⬜ |
-| 9 | Destek talepleri | R03, R05, R14 | ⬜ |
-| 10 | Zimmet | R05, R14 | ⬜ |
+| 8 | Cihazlar, QR / barkod | R03, R05-R08, R14, R17 | ⬜ Doküman ve prompt onaylı, kod başlamadı |
+| 9 | GitHub Actions; destek talepleri | R03, R05, R14, R23 | ⬜ |
+| 10 | Zimmet; ortak sayfalı liste | R05, R14, R27 | ⬜ |
 | 11 | Bildirim, profil, ayarlar | R03, R05 | ⬜ |
-| 12 | Bakım ve raporlar | R05 | ⬜ |
-| 13 | Kullanıcı ve rol yönetimi | R05, R16 | ⬜ |
-| 14 | Rol senaryoları, gerçek cihaz denemesi, son doküman kontrolü, sunum | R08, R18, R23, R24 | ⬜ |
+| 12 | Bakım ve grafikli raporlar | R05, R28 | ⬜ |
+| 13 | Kullanıcı ve rol yönetimi; kategori, departman, denetim kaydı ve bunların yetki testi | R05, R15, R16, R17, R28 | ⬜ |
+| 14a | Çevrimdışı okuma, form taslağı, üç rolün `integration_test` senaryosu, erişilebilirlik | R08, R12, R15, R18, R23 | ⬜ |
+| 14b | Bağımsız denetim, release APK, video, README, son doküman kontrolü, teslim | R01, R02, R09, R10, R13, R18-R24, R30-R33 | ⬜ |
+
+R19-R24 ve R29-R33 (doküman, prompt, iz, kod standardı) her modülün döngüsünde uygulanır, 14b'de son kez kontrol edilir. Dokümanlarda
+geçen "Adım 14", 14a ve 14b'nin ikisidir. R04, R11, R25 ve R26 tamamlandı; R34 kapsam dışıdır.
 
 **Adım 6-13'te her modülün döngüsü:** modül dokümanı → kullanıcı onayı → prompt dosyası → kod → inceleme ve test →
 `PROMPT_LOG` satırı → bu listenin güncellenmesi.
+
+**Modül bitiş kontrolü.** Bir adım, sütunundaki altı satırın hepsi ✅ olmadan "tamam" sayılmaz.
+
+| Kontrol | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|
+| `flutter test` ve `flutter analyze` geçti | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Emülatörde üç rolle, bulut verisiyle denendi | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Ekran görüntüleri `docs/screenshots/` altında | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Doküman ile kod karşılaştırıldı, sapmalar yazıldı | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Bu dosyanın "Kanıt" sütunu güncellendi | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Günlük kaydı önerildi | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 
 ## 5. Kararlar (2026-12-16)
 
 - Backend: mevcut Spring Boot + PostgreSQL.
 - Backend kodu bu repoya `backend/` olarak kopyalanır; diğer derslerin klasör ve repolarına dokunulmaz.
-- Platform (2026-12-22): şimdilik yalnızca Android, emülatörde; duyuruya göre biri yeterli. iOS yer açılırsa sonda bir kez.
+- Platform (2026-12-22): şimdilik yalnızca Android, emülatörde; duyuruya göre biri yeterli. iOS süre nedeniyle
+  kapsam dışı (2026-12-25).
 - Oturum 8 saat sürer, refresh token yok.
 - Yorumu yazan kişi ve `ADMIN` silebilir; kapalı talepte silinemez.
 - Silinen hatırlatma bildirimi, iş hâlâ bekliyorsa günlük kontrolde yeniden oluşur.
 - Mobil: Provider + ChangeNotifier, `go_router`, `dio`, Material 3, indigo tohum renk, alt menü (tablette yan ray).
-- Teslim: yaklaşık 3 hafta sonra. [ ] Kesin gün hocadan teyit edilecek.
+- Teslim: 2027-01-01 (2026-12-25).
