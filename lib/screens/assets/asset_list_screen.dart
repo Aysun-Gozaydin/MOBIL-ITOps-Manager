@@ -95,7 +95,16 @@ class _AssetListViewState extends State<_AssetListView> {
   Widget build(BuildContext context) {
     final list = context.watch<AssetListProvider>();
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          IconButton(
+            tooltip: 'QR / barkod okut',
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () => context.push('${AppSection.assets.route}/scan'),
+          ),
+        ],
+      ),
       floatingActionButton: widget.canCreate
           ? FloatingActionButton.extended(
               onPressed: _openForm,

@@ -195,7 +195,7 @@ Cihaz listesinin üst çubuğundaki "QR / barkod okut" düğmesiyle açılır; �
 | Durum | Görünüm |
 |---|---|
 | Loading | Kamera açılırken ve cihaz aranırken gösterge |
-| Error | Kamera izni yok: "Kamera izni verilmedi. İzni telefonun ayarlarından açabilir veya kodu elle yazabilirsiniz." Arama hatası: mesaj ve "Tekrar dene" |
+| Error | Kamera izni yok: "Kamera izni verilmedi. İzni telefonun ayarlarından açabilir veya kodu elle yazabilirsiniz." Kamera başka nedenle açılamazsa "Kamera açılamadı. Kodu elle yazabilirsiniz." İkisinde de "Kamerayı yeniden dene". Arama hatası: mesaj ve "Tekrar dene" |
 | Empty | `ADMIN`, `IT_STAFF`: "Bu koda ait cihaz bulunamadı". `EMPLOYEE`: "Üzerinize zimmetli cihazlar arasında bu kod yok". İkisinde de okunan kod ve "Yeniden okut" |
 
 ### Yerleşim
@@ -237,6 +237,8 @@ Detay ve form menünün üstünde tam ekran açılır. Filtreler dar ekranda alt
 - **Teknik özellikler tamamen silinemez.** Backend boş gelen `specs`'i "değiştirme" sayar ve eski kaydı korur. Form boş kaydetmeye
   izin verseydi kullanıcı sildiğini sanır, eski değerler ise kalırdı. Bu yüzden kayıtlı teknik özelliği olan cihazda türün
   zorunlu alanı istenmeye devam eder; diğer alanlar tek tek boşaltılabilir.
+- **Çok kısa kod:** kodla arama en fazla 100 kayıt çeker. Yazılan kod 100'den fazla cihazda geçiyorsa (örnek: yalnızca "A") tam
+  eşleşen kayıt bu sayfaya girmeyebilir. Gerçek etiket ve seri numaraları bundan uzundur.
 - Cihaz değişince ana sayfadaki sayılar kendiliğinden değişmez; aşağı çekince yenilenir.
 
 ## API uç noktaları

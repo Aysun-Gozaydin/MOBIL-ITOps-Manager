@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import '../screens/assets/asset_detail_screen.dart';
 import '../screens/assets/asset_form_screen.dart';
 import '../screens/assets/asset_list_screen.dart';
+import '../screens/assets/asset_scan_screen.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
@@ -125,6 +126,11 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
             path: 'new',
             parentNavigatorKey: rootKey,
             builder: (context, state) => const AssetFormScreen(),
+          ),
+          GoRoute(
+            path: 'scan',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => const AssetScanScreen(),
           ),
           GoRoute(
             path: r':id(\d+)',

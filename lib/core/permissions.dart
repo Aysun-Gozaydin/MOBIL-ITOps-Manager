@@ -118,6 +118,7 @@ bool can(UserRole role, AppAction action) =>
 /// Null: ayrı bir yetki gerekmez, bölümün kendi yetkisi yeterlidir.
 AppAction? actionForPath(String location) {
   if (location == '/assets/new') return AppAction.assetCreate;
+  if (location == '/assets/scan') return AppAction.assetView;
   if (RegExp(r'^/assets/\d+/edit$').hasMatch(location)) {
     return AppAction.assetUpdate;
   }

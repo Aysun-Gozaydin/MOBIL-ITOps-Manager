@@ -44,6 +44,7 @@ class FakeAssetRepository implements AssetRepository {
   @override
   Future<PageResult<AssetListItem>> fetchAssets({
     int page = 0,
+    int size = 20,
     String query = '',
     AssetStatus? status,
     int? categoryId,

@@ -233,6 +233,8 @@ _İş bitince doldurulur._
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):**
+  - Parça 5: Kamera `lib/widgets/camera_code_reader.dart` içindedir ve `lib/main.dart`'ta verilir; testte yerine sahtesi konur.
+    Uygulama arka plana geçince kamerayı paket kendisi kapatır, bunun için ayrı kod yazılmadı.
   - Parça 4: Kart filtresi adresle değil `lib/providers/asset_list_request.dart` ile taşınır: `go_router`, açık sekmeye gelen
     yeni parametreyi ekrana iletmedi (T13 buldu; bölüm 9'daki "sekme durumunu korur" riski).
   - Parça 4: `lib/providers/asset_timeline_provider.dart` ile `widgets/` altında `section_card.dart`, `asset_timeline_section.dart`

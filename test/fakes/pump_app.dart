@@ -6,6 +6,7 @@ import 'package:itops_mobile/providers/auth_provider.dart';
 import 'package:itops_mobile/services/api_client.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_code_reader.dart';
 import 'fake_http_adapter.dart';
 import 'in_memory_token_storage.dart';
 import 'sample_assets.dart';
@@ -80,6 +81,7 @@ class AppHarness {
         apiClient: api,
         authRepository: repo,
         authProvider: auth,
+        codeReader: ({required onCode}) => FakeCodeReader(onCode: onCode),
       ),
     );
     if (settle) {

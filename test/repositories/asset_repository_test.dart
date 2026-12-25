@@ -43,6 +43,47 @@ void main() {
     specs: specs,
   );
 
+  group('T15 kodla arama (FR-62)', () {
+    List<Map<String, dynamic>> assets() => [
+      {...assetListItemJson(id: 1, tag: 'A-00012'), 'serialNumber': 'SN-9'},
+      {...assetListItemJson(id: 2, tag: 'B-7'), 'serialNumber': 'A-0001'},
+      {...assetListItemJson(id: 3, tag: 'A-0001'), 'serialNumber': null},
+    ];
+
+    Future<int?> find(String code) async => (await AssetRepository(
+      api(pageJson(assets())),
+    ).findByCode(code, inAllAssets: true))?.id;
+
+    test('tam eşleşen alınır, önce etiket sonra seri no', () async {
+      expect(await find('A-0001'), 3);
+      final query = expectRequest('GET', 'assets').uri.queryParameters;
+      expect(query, {'page': '0', 'size': '100', 'q': 'A-0001'});
+      expect(await find(' a-0001 '), 3);
+      expect(await find('sn-9'), 1);
+    });
+
+    test('içinde geçen kayıt açılmaz', () async {
+      expect(await find('A-000'), isNull);
+      expect(await find('https://x/A-0001'), isNull);
+    });
+
+    test('boş ve 100 karakterden uzun kodda istek gitmez', () async {
+      for (final code in ['', '   ', 'a' * 101]) {
+        expect(await find(code), isNull);
+        expect(adapter.requests, isEmpty);
+      }
+      await find('a' * 100);
+      expect(adapter.requests, hasLength(1));
+    });
+
+    test('EMPLOYEE için yalnızca kendi cihazlarına bakılır', () async {
+      final asset = await AssetRepository(api(assets()))
+          .findByCode('A-0001', inAllAssets: false);
+      expect(asset!.id, 3);
+      expectRequest('GET', 'assets/my');
+    });
+  });
+
   test('T02 konum: boşluklar atılır, boş alan null gider (FR-20)', () async {
     final repo = AssetRepository(api(<Object>[], 201));
     var changes = 0;

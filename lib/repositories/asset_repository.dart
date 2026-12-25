@@ -15,6 +15,12 @@ class AssetRepository {
 
   static const pageSize = 20;
 
+  /// Backend'in izin verdiği en büyük sayfa.
+  static const _maxPageSize = 100;
+
+  /// Seri numarasının sınırı; daha uzun kod hiçbir cihaza ait olamaz.
+  static const maxCodeLength = 100;
+
   final ApiClient _api;
 
   final _changes = ValueNotifier<int>(0);
@@ -25,6 +31,7 @@ class AssetRepository {
   /// Bütün cihazlar; yalnızca ADMIN ve IT_STAFF (FR-13, FR-15). Boş filtre gönderilmez.
   Future<PageResult<AssetListItem>> fetchAssets({
     int page = 0,
+    int size = pageSize,
     String query = '',
     AssetStatus? status,
     int? categoryId,
@@ -34,7 +41,7 @@ class AssetRepository {
       '/v1/assets',
       query: {
         'page': page,
-        'size': pageSize,
+        'size': size,
         if (q.isNotEmpty) 'q': q,
         'status': ?status?.apiValue,
         'categoryId': ?categoryId,
@@ -49,6 +56,26 @@ class AssetRepository {
   /// Oturumdaki kullanıcıya zimmetli cihazlar; sayfasız (FR-14).
   Future<List<AssetListItem>> fetchMyAssets() async =>
       parseList(await _api.get('/v1/assets/my'), AssetListItem.fromJson);
+
+  /// Etiketi veya seri numarası [code] olan cihaz; yoksa null (FR-62, iş kuralı 12 ve 13).
+  /// Backend "içinde geçen" kayıtları döner, tam eşleşen burada seçilir. [inAllAssets] false ise
+  /// yalnızca kullanıcının kendi cihazlarına bakılır.
+  Future<AssetListItem?> findByCode(
+    String code, {
+    required bool inAllAssets,
+  }) async {
+    final wanted = code.trim().toLowerCase();
+    if (wanted.isEmpty || wanted.length > maxCodeLength) return null;
+    final assets = inAllAssets
+        ? (await fetchAssets(query: code, size: _maxPageSize)).content
+        : await fetchMyAssets();
+    return assets
+            .where((a) => a.assetTag.toLowerCase() == wanted)
+            .firstOrNull ??
+        assets
+            .where((a) => a.serialNumber?.toLowerCase() == wanted)
+            .firstOrNull;
+  }
 
   /// Cihaz detayı; EMPLOYEE başkasının cihazında 403 alır (FR-16).
   Future<AssetDetail> fetchAsset(int id) async =>

@@ -16,6 +16,7 @@ import 'repositories/notification_repository.dart';
 import 'repositories/report_repository.dart';
 import 'services/api_client.dart';
 import 'services/token_storage.dart';
+import 'widgets/camera_code_reader.dart';
 
 /// Yalnızca servisleri oluşturur, genel provider'ları ağaca ekler ve uygulamayı başlatır (docs/03).
 Future<void> main() async {
@@ -45,12 +46,16 @@ class ItOpsApp extends StatefulWidget {
     required this.apiClient,
     required this.authRepository,
     required this.authProvider,
+    this.codeReader = CameraCodeReader.new,
   });
 
   final AppConfig config;
   final ApiClient apiClient;
   final AuthRepository authRepository;
   final AuthProvider authProvider;
+
+  /// QR / barkod okuyucu; testte kamera olmadığı için yerine sahtesi verilir.
+  final CodeReaderBuilder codeReader;
 
   @override
   State<ItOpsApp> createState() => _ItOpsAppState();
@@ -97,6 +102,7 @@ class _ItOpsAppState extends State<ItOpsApp> {
         Provider<DepartmentRepository>(
           create: (_) => DepartmentRepository(widget.apiClient),
         ),
+        Provider<CodeReaderBuilder>.value(value: widget.codeReader),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.authProvider),
         ChangeNotifierProvider<NotificationBadgeProvider>.value(value: _badge),
         ChangeNotifierProvider(create: (_) => AssetListRequest()),
