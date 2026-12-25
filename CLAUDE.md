@@ -63,4 +63,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - **Risk kuralı:** gün kayarsa ilk ertelenen iş arıza kaydıdır (FR-65, FR-66; yapılamazsa kapsam dışı), sonra çevrimdışı okuma ve
   form taslağı; A katmanı ve teslim paketi ertelenmez.
 - Her modül `docs/07`'deki "Modül bitiş kontrolü" tamamlanmadan bitmiş sayılmaz.
-- Sıradaki iş: Adım 8 (cihazlar), Parça 1; doküman ve prompt hazır. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 8 (cihazlar) Parça 1-5 bitti ve push'landı (338 test). Yeni ekranlar emülatörde henüz denenmedi.
+- Sıradaki iş: DUR 2 emülatör denemesi (Kerem → BT personeli → yönetici sırasıyla), sonra Adım 8 kapanışı ve günlük kaydı,
+  ardından Adım 8.5 tasarım sistemi, GitHub Actions ve Adım 9. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
