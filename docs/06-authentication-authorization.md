@@ -97,6 +97,8 @@ oturum yeterli.
 | U: Durum değiştir | `PATCH /api/v1/assets/{id}/status` | ✔ | ✔ | ✖ | FR-19 |
 | U: Konum değiştir | `POST /api/v1/assets/{id}/locations` | ✔ | ✖ | ✖ | FR-20 |
 | R: Yaşam döngüsü | `GET /api/v1/assets/{id}/timeline` | ✔ | ✔ | ✖ | FR-21 |
+| R: Kategori listesi (seçim listesi) | `GET /api/v1/asset-categories` | ✔ | ✔ | ✔ | FR-15, FR-17 |
+| R: Departman listesi (seçim listesi) | `GET /api/v1/departments` | ✔ | ✔ | ✔ | FR-17, FR-18 |
 
 ### Zimmet
 

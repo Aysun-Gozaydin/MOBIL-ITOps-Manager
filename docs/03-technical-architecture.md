@@ -143,12 +143,12 @@ Backend bütün hataları aynı JSON biçiminde döner (`GlobalExceptionHandler`
   "status": 409,
   "error": "Conflict",
   "message": "Bu seri numarası başka bir cihaza kayıtlı",
-  "path": "/api/v1/assets",
-  "fieldErrors": { "serialNumber": "..." }
+  "path": "/api/v1/assets"
 }
 ```
 
-`message` zaten Türkçe ve kullanıcıya gösterilebilir. `fieldErrors` yalnızca 400 doğrulama hatalarında gelir.
+`message` zaten Türkçe ve kullanıcıya gösterilebilir. `fieldErrors` yalnızca 400 doğrulama hatalarında gelir
+(örnek: `"fieldErrors": { "brand": "Marka zorunludur" }`); diğer hatalarda cevapta bulunmaz.
 
 ### Bulut ortamı ve veritabanı bağlantısı
 
@@ -209,7 +209,7 @@ veya HTTP kodlarını bilmez, yalnızca `AppException.type`'a bakar.
 | 403, parola değişimi zorunlu | `mustChangePassword` | Parola değiştirme ekranına yönlendirilir | FR-04 |
 | 403, diğer | `forbidden` | "Bu işlem için yetkiniz yok." SnackBar; kullanıcı aynı ekranda kalır, uygulama kapanmaz | AC-06, AC-07 |
 | 404 | `notFound` | Detay ekranında "Kayıt bulunamadı veya kaldırılmış." + geri dön | |
-| 409 | `conflict` | Backend'in mesajı diyalogda gösterilir (örnek: "Cihaz zaten zimmetli"). Veri başkası tarafından değişmiş olabileceği için ekran `refresh()` edilir | AC-08, AC-13 |
+| 409 | `conflict` | Backend'in mesajı diyalogda gösterilir (örnek: "Cihaz zaten zimmetli"). Veri başkası tarafından değişmiş olabileceği için ekran `refresh()` edilir. **Formda** ekran yenilenmez, form açık kalır ve girilenler korunur | AC-08, AC-13 |
 | 5xx, bilinmeyen | `server` | "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin." Teknik ayrıntı gösterilmez | NFR-04 |
 
 **401 ayrımı:** Backend, hatalı giriş için de 401 döner. Bu yüzden interceptor, istek `/auth/login` ise oturum kapatma
@@ -267,6 +267,7 @@ Bu dosya üç yerde kullanılır:
 
 1. **Router (`app_router.dart`):** Her rota gereken `AppAction`'ı belirtir. `redirect` fonksiyonu sırasıyla bakar:
    oturum yoksa → `/login`; parola değişimi zorunluysa → `/change-password`; `can()` hayır diyorsa → `/home` (R13).
+   Alt rotalar kendi yetkisini ister (`/assets/new` → `assetCreate`, `/assets/:id/edit` → `assetUpdate`).
 2. **Menü:** Yalnızca `can()` evet dediği öğeler gösterilir (FR-09).
 3. **Düğmeler:** Örnek `if (can(role, AppAction.assetCreate))` "Ekle" düğmesini gösterir.
 

@@ -93,6 +93,7 @@ flowchart TD
 - Alt menüdeki 4 sekme ve "Diğer" kök sayfalardır; aralarında geçiş geri yığınına (back stack) eklenmez.
   Her sekme kendi kaydırma konumunu korur.
 - Liste → detay → form ileri gidiştir; Android geri tuşu ve sol üstteki geri oku bir önceki ekrana döner.
+- Detay ve form ekranları menünün üstünde tam ekran açılır.
 - Form kaydedilince form kapanır, önceki ekran yenilenir ve "Kaydedildi" SnackBar'ı gösterilir.
 - Kaydedilmemiş değişiklik varken geri basılırsa "Değişiklikler kaybolacak" onayı istenir.
 - Oturum süresi dolarsa (401) bütün yığın temizlenir ve giriş ekranı açılır (FR-07).
@@ -163,8 +164,9 @@ Ana sayfadaki kartlar da role göre değişir: `EMPLOYEE` kendi cihaz (aktif zim
 | Köşe | Kart ve giriş alanları 12 |
 | Dokunma alanı | En az 48 × 48 dp |
 | Liste öğesi | `ListTile` / kart: başlık, alt satırda ikincil bilgi, sağda `StatusChip` |
+| Arama ve filtre | Arama kutusu listenin üstünde, filtreler hemen altında. Etkin filtre görünür ve tek tek kaldırılır |
 | Birincil işlem | Listede sağ altta `FloatingActionButton` (örnek: "Yeni talep"); formda en altta tam genişlik `FilledButton` |
-| Geri bildirim | Başarı ve kısa hata: `SnackBar`. Silme ve geri alınamaz işlem: onay diyaloğu (NFR-08). Hatırlatma bildirimi silinirken "İş tamamlanmadıysa bu hatırlatma yeniden gelebilir" notu eklenir |
+| Geri bildirim | Başarı ve kısa hata: `SnackBar`. Silme ve geri alınamaz işlem (örnek: cihazı emekliye ayırma): onay diyaloğu (NFR-08). 409 çakışma mesajı: diyalog. Hatırlatma bildirimi silinirken "İş tamamlanmadıysa bu hatırlatma yeniden gelebilir" notu eklenir |
 | Form | Hata alanın altında (NFR-03); zorunlu alan `*` ile; gönderilirken düğme kilitli ve içinde küçük gösterge |
 | İkonlar | Yalnızca Material Icons |
 
