@@ -1,0 +1,95 @@
+/// Ana sayfadaki özet sayıları (docs/modules/dashboard.md "Veri modelleri").
+/// Eksik alan 0 sayılmaz, hata olur: kullanıcı yanlış bir "0" görmesin.
+int _count(Map<String, dynamic> json, String key) => (json[key] as num).toInt();
+
+/// Kullanıcının kendi özeti: `GET /reports/me` (FR-10).
+class MySummary {
+  const MySummary({
+    required this.assets,
+    required this.pendingAcknowledgements,
+    required this.openTickets,
+    required this.totalTickets,
+  });
+
+  factory MySummary.fromJson(Map<String, dynamic> json) => MySummary(
+    assets: _count(json, 'myAssets'),
+    pendingAcknowledgements: _count(json, 'pendingAcknowledgements'),
+    openTickets: _count(json, 'myOpenTickets'),
+    totalTickets: _count(json, 'myTotalTickets'),
+  );
+
+  /// İade edilmemiş zimmetlerim.
+  final int assets;
+
+  /// Teslimini henüz onaylamadığım zimmetler ([assets] içindedir).
+  final int pendingAcknowledgements;
+
+  /// Açtığım, henüz çözülmemiş talepler.
+  final int openTickets;
+
+  /// Açtığım bütün talepler.
+  final int totalTickets;
+
+  bool get isEmpty => assets == 0 && totalTickets == 0;
+}
+
+/// Kurum özeti: `GET /reports/overview` cevabındaki `summary` nesnesi (FR-11).
+class OrgSummary {
+  const OrgSummary({
+    required this.totalAssets,
+    required this.availableAssets,
+    required this.assignedAssets,
+    required this.maintenanceAssets,
+    required this.faultyAssets,
+    required this.openTickets,
+    required this.urgentOpenTickets,
+    required this.unassignedTickets,
+    required this.overdueMaintenance,
+    required this.upcomingMaintenance,
+  });
+
+  factory OrgSummary.fromJson(Map<String, dynamic> json) => OrgSummary(
+    totalAssets: _count(json, 'totalAssets'),
+    availableAssets: _count(json, 'availableAssets'),
+    assignedAssets: _count(json, 'assignedAssets'),
+    maintenanceAssets: _count(json, 'maintenanceAssets'),
+    faultyAssets: _count(json, 'faultyAssets'),
+    openTickets: _count(json, 'openTickets'),
+    urgentOpenTickets: _count(json, 'urgentOpenTickets'),
+    unassignedTickets: _count(json, 'unassignedTickets'),
+    overdueMaintenance: _count(json, 'overdueMaintenance'),
+    upcomingMaintenance: _count(json, 'upcomingMaintenance'),
+  );
+
+  /// Emekli cihazlar hariç.
+  final int totalAssets;
+  final int availableAssets;
+  final int assignedAssets;
+  final int maintenanceAssets;
+  final int faultyAssets;
+
+  final int openTickets;
+
+  /// Önceliği yüksek veya kritik olan açık talepler.
+  final int urgentOpenTickets;
+  final int unassignedTickets;
+
+  /// Planlanan tarihi geçmiş bakımlar.
+  final int overdueMaintenance;
+
+  /// Önümüzdeki 30 günde planlanan bakımlar.
+  final int upcomingMaintenance;
+
+  bool get isEmpty => [
+    totalAssets,
+    availableAssets,
+    assignedAssets,
+    maintenanceAssets,
+    faultyAssets,
+    openTickets,
+    urgentOpenTickets,
+    unassignedTickets,
+    overdueMaintenance,
+    upcomingMaintenance,
+  ].every((count) => count == 0);
+}
