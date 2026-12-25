@@ -5,35 +5,35 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen / hazır ama mobilde denenmedi · ✅ tamam ve denendi
 
-**Son güncelleme:** 2026-12-22 · **Sıradaki adım:** Adım 6 (Auth modülü), önce `modules/` auth dokümanı
+**Son güncelleme:** 2026-12-25 · **Sıradaki adım:** Adım 7 (navigasyon, rol bazlı menü, dashboard), önce `modules/dashboard.md`
 
 ## 1. İsterler
 
 | No | İster | Duyuru bölümü | Durum | Not / kanıt |
 |---|---|---|---|---|
-| R01 | Flutter + Dart ile mobil uygulama | 1 | 🔶 | Flutter temeli yazıldı (tema, API istemcisi, ortak widget'lar, geçici açılış ekranı); emülatörde açıldı (2026-12-22). Modül ekranları yok |
+| R01 | Flutter + Dart ile mobil uygulama | 1 | 🔶 | Flutter temeli ve Auth modülü emülatörde çalışıyor (2026-12-25). Diğer modül ekranları yok |
 | R02 | En az 15 anlamlı, ilişkili tablo | 2.1 | 🔶 | 22 tablo, `04-database-design.md`. Şema test veritabanına hatasız kuruldu |
 | R03 | CRUD işlemleri (silme dahil) online | 2.1, 2.3 | 🔶 | Backend'e iki DELETE ucu eklendi ve testlendi (yorum, bildirim; E1). Mobilden denenmedi |
 | R04 | Veri modelinin PDD dokümanında tanımı | 2.1 | ✅ | `04-database-design.md` |
-| R05 | En az 15 farklı ekran | 2.2 | 🔶 | 21 ekran rota, rol ve FR ile tanımlandı (`05`); kod yok |
-| R06 | Anlamlı navigasyon akışı | 2.2 | 🔶 | Akış şeması ve geçiş kuralları `05`'te; kod yok |
+| R05 | En az 15 farklı ekran | 2.2 | 🔶 | 21 ekran tanımlı (`05`); 3'ü yazıldı: giriş, kayıt, parola değiştirme |
+| R06 | Anlamlı navigasyon akışı | 2.2 | 🔶 | Akış şeması `05`'te. `go_router` ile açılış, giriş, kayıt, parola ve geçici ana sayfa bağlandı; menü Adım 7'de |
 | R07 | Loading / Error / Empty durumları | 2.2 | 🔶 | `AsyncView` + `StatusMessage` yazıldı, dört durum widget testiyle denendi. Emülatörde yalnızca açılış ekranının bekleme ve uyanma durumları görüldü (2026-12-22) |
 | R08 | Responsive tasarım, UX ve görsel kalite | 2.2 | 🔶 | 360 / 800 dp, renk ve yazı kuralları `05`'te; denenmedi |
 | R09 | Online backend, mock/statik veri yok | 2.3 | 🔶 | Backend canlıda: `https://mobil-itops-manager.onrender.com` (Render, Docker) + Neon PostgreSQL 18.7 (Frankfurt), demo veriyle. Dışarıdan denendi (2026-12-18). Mobil uygulama emülatörden bağlandı, sağlık cevabını (`neondb`, 18.7, 10/60/7) ekranda gösterdi (2026-12-22, `docs/screenshots/`) |
 | R10 | Güvenli iletişim | 2.3 | 🔶 | Canlıda denendi (2026-12-18): HTTPS sertifikası geçerli, `http://` → 301 `https://`; tokensız ve bozuk token 401. Backend → Neon: `sslmode=verify-full` + `channelBinding=require`. Mobil: buluta HTTPS ile bağlandı (2026-12-22); release'de yalnızca HTTPS (`AppConfig`, birim testi), HTTP izni yalnızca debug manifest'inde |
-| R11 | Kayıt, giriş, çıkış | 2.4 | 🔶 | Backend uçları var, kayıt cevabı FR-03 cümlesiyle düzeltildi (E2); mobil ekran yok |
-| R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | 🔶 | `SecureTokenStorage` (`flutter_secure_storage`) ve 401'de token silen interceptor yazıldı, birim testli (2026-12-22). Açılışta `/auth/me` ve girişe dönüş Adım 6'da. Backend'de oturum 8 saat (E3, testli) |
-| R13 | Korumalı ekranlara yetkisiz erişimin engellenmesi | 2.4 | 🔶 | `go_router` `redirect` kuralları `03`'te; kod yok |
+| R11 | Kayıt, giriş, çıkış | 2.4 | ✅ | Emülatörde bulutla denendi (2026-12-25): üç rolle giriş, hatalı parola, kayıt başvurusu, onaysız girişin reddi, çıkış |
+| R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | 🔶 | Token `flutter_secure_storage`'da; uygulama kapanıp açılınca oturum sürdü, internetsiz açılışta silinmedi, çıkışta silindi (emülatör, 2026-12-25). 8 saatlik sürenin dolması yalnızca otomatik testle denendi |
+| R13 | Korumalı ekranlara yetkisiz erişimin engellenmesi | 2.4 | 🔶 | `redirect` kuralları yazıldı, tablonun her satırı testli; çıkıştan sonra açılışta giriş ekranı geldi (2026-12-25). Rol bazlı rota kontrolü Adım 7'de |
 | R14 | Ekran/modül ve CRUD bazında yetki | 2.4, 2.5 | 🔶 | Yetki tablosu `06-authentication-authorization.md`; mobilde uygulanmadı |
 | R15 | Yetkinin backend'de de uygulanması | 2.4 | 🔶 | `06`'daki 46 satır üç rolle testlendi (`PermissionMatrixIntegrationTest`, 2026-12-18). Canlıda denendi (2026-12-18): tokensız/bozuk token 401; üç rolle 18/18 (7 izinli 200, 8 rol reddi 403, "Kendi": kendi talebi 200, başkasınınki 403). Mobilden denenmedi |
 | R16 | Çoklu rol, role göre farklı menü/ekran | 2.5 | 🔶 | Backend'de `ADMIN`, `IT_STAFF`, `EMPLOYEE`; mobil menü yok |
 | R17 | Rol/yetki yönetiminin merkezi olması | 2.5 | 🔶 | `lib/core/permissions.dart` yazıldı: 40 işlem, `can(rol, işlem)`; `docs/06` tablosuyla testli (2026-12-22). Ekranlarda henüz kullanılmadı |
 | R18 | Android veya iOS'ta sorunsuz çalışma | 2.6 | 🔶 | Android emülatöründe (Pixel 8, API 36) açıldı ve buluta bağlandı (2026-12-22). Hedef Android (2026-12-22 kararı). iOS yalnızca disk yeri açılırsa projenin sonunda bir kez denenecek (Xcode kurulu değil) |
 | R19 | Kapsamlı PDD dokümantasyonu | 3 | 🔶 | `01`-`06` onaylandı; modül dokümanları Adım 6-13'te doldurulacak |
-| R20 | Her modül dokümanında 11 başlık | 3 | 🔶 | 10 şablonun hepsinde 11 başlık var; içerikler boş |
-| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 7 | 🔶 | `prompts/PROMPT_LOG.md` 12 satır; Adım 5'ten itibaren prompt dosyaları (`project-setup.md`, `api-client.md`) sonuçlarıyla dolduruluyor |
+| R20 | Her modül dokümanında 11 başlık | 3 | 🔶 | `auth.md` dolu ve onaylı (2026-12-25); kalan 9 şablonda 11 başlık var, içerikleri boş |
+| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 7 | 🔶 | `prompts/PROMPT_LOG.md` 13 satır; `project-setup.md`, `api-client.md`, `authentication.md` sonuçlarıyla dolu |
 | R22 | Gereksinim → prompt → kod → test izi | 3 | 🔶 | Adım 5'ten itibaren her commit mesajında FR/NFR numarası var; testlerde de geçiyor (örnek: FR-07, NFR-05) |
-| R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | 🔶 | Backend: 228 test geçti (2026-12-18). Mobil: 85 birim + widget testi geçti, `flutter analyze` 0 sorun (2026-12-22). Rol senaryoları sonra |
+| R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | 🔶 | Backend: 228 test geçti (2026-12-18). Mobil: 146 birim + widget testi geçti, `flutter analyze` 0 sorun (2026-12-25). Rol senaryoları sonra |
 | R24 | Doküman ile kodun tutarlı kalması | 7 | ⬜ | Her adımın son kontrolü |
 | R25 | Excel'e ad, açıklama, GitHub linki (10 Aralık 23:59) | 7 | ✅ | Kullanıcı girdiğini söyledi (2026-12-16) |
 
@@ -72,7 +72,7 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 | 4a | Backend'i bu repoya kopyalama, E1-E3'ü yerelde düzeltme, yetki tablosunu üç rolle doğrulama | R03, R15 | ✅ |
 | 4b | Backend'i buluta alma (E4) | R09, R10 | ✅ Canlı (Render + Neon), üç rolle denendi, geçici loglar kaldırıldı, uyanma 75,7 sn ölçüldü (2026-12-22); mobil bekleme sınırı 120 sn |
 | 5 | Flutter temeli: tema, API istemcisi, ortak widget'lar | R01, R07 | ✅ 7 commit, 85 test; emülatörde bulut backend'ine bağlandı, uyanma mesajı ve sağlık cevabı görüldü (2026-12-22) |
-| 6 | Auth modülü | R11-R13 | ⬜ |
+| 6 | Auth modülü | R11-R13 | ✅ 146 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/authentication.md` |
 | 7 | Navigasyon, rol bazlı menü, dashboard | R06, R16, R17 | ⬜ |
 | 8 | Cihazlar | R03, R05, R14 | ⬜ |
 | 9 | Destek talepleri | R03, R05, R14 | ⬜ |

@@ -40,7 +40,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Mobil mimari (Adım 3): durum yönetimi Provider + ChangeNotifier, navigasyon `go_router`, HTTP `dio`, token `flutter_secure_storage`. Ayrıntı: `docs/03`.
 - Görünüm (Adım 3): Material 3, indigo (`#283593`) tohum renk, telefonda alt menü, tablette yan ray. Ayrıntı: `docs/05`.
 
-## Mevcut durum (2026-12-22)
+## Mevcut durum (2026-12-25)
 - Flutter 3.47.5, Dart 3.13.4. Adım 5 (Flutter temeli) tamam: tema, API istemcisi, token deposu, ortak widget'lar,
   geçici açılış ekranı; 85 test. Emülatörde (Pixel_8, API 36) buluta bağlandığı görüldü (2026-12-22).
 - İlk Gradle derlemesi ~6 GB indirdi (NDK vb.); disk dar, derleme öncesi boş alan kontrol edilir.
@@ -50,4 +50,5 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Ücretsiz planda servis 15 dk sonra uyur; uyanma 75,7 sn ölçüldü, mobil bekleme sınırı 120 sn (`docs/03`).
 - Gizli değerler yalnızca Render ortam değişkenlerinde ve yerelde `~/.itops-env`'de; sohbete ve repoya yazılmaz.
 - Her push Render'da yeni deploy başlatır (doküman commit'leri dahil).
-- Sıradaki iş: Adım 6 (Auth modülü), önce modül dokümanı. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 6 (Auth modülü) tamam: giriş, kayıt, parola, oturum, `go_router`; 146 test, emülatörde bulutla denendi. `/home` geçici.
+- Sıradaki iş: Adım 7 (navigasyon, rol bazlı menü, dashboard), önce modül dokümanı. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

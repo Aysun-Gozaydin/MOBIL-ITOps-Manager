@@ -86,4 +86,38 @@ backend'iyle denenir; parolaları kullanıcı girer. Denenene kadar "çalışıy
 
 ## Sonuç ve notlar
 
-_Kod ve testlerden sonra doldurulacak._
+**Tarih:** 2026-12-25 · **Commit'ler:** `e7814a9` (Parça 1), `4658365` (Parça 2), `41b53e1` (Parça 3)
+
+- Beklenen dosyaların hepsi yazıldı. `flutter analyze`: 0 sorun. `flutter test`: tüm proje 146 test, hepsi geçti (önceden 85).
+- T01-T14'ün hepsinin testi var. Ekran testleri uygulamanın tamamını sahte sunucuyla açar; açılış ve router gerçek kodla çalışır.
+- **Testin yakaladığı hata:** İsteğe bağlı parola değişiminden sonra ekran kapanmıyordu. `AuthProvider`, oturumda bir şey
+  değişmediği halde bildirim gönderiyordu; router da yığını yeniden kurup kapanan ekranı geri getiriyordu. Artık yalnızca
+  parola zorunluluğu kalktığında bildirim gidiyor.
+- Prompt'ta olmayan iki dosya eklendi: `register_provider.dart` (backend cümlesini tutar) ve `form_widgets.dart` (ortak form
+  parçaları). `modules/auth.md`'ye yazıldı.
+
+**Emülatörde, bulut backend'iyle (2026-12-25, Pixel 8, API 36).** Parolaları kullanıcı girdi.
+
+| Senaryo | Sonuç | Deneyen |
+|---|---|---|
+| E1 Üç rolle giriş (Yönetici, BT Personeli, Çalışan) | Rol doğru göründü | Kullanıcı |
+| E2 Hatalı parola | Mesaj formda, parola alanı boşaldı | Kullanıcı; kayıtsız e-postayla Claude |
+| E3 Kayıt, sonra onaysız giriş | FR-03 cümlesi göründü; giriş aynı genel mesajla reddedildi | Kullanıcı |
+| E4 Uygulama durdurulup yeniden açıldı | Oturum devam etti | Claude |
+| E5 Çıkış, sonra yeniden açılış | Giriş ekranı açıldı | Kullanıcı ve Claude |
+| İnternetsiz açılış (uçak modu) | Hata ve "Tekrar dene"; bağlantı gelince oturum devam etti | Claude |
+| Yanlış mevcut parola | "Mevcut parola hatalı" SnackBar'ı, ekran açık kaldı | Claude |
+
+Ekran görüntüleri: `docs/screenshots/adim6-*.png`.
+
+**Gerçek sunucuyla denenmeyenler** (ilk altısının yalnızca otomatik testi var)
+
+- 8 saatlik oturumun dolması (AC-04).
+- Zorunlu parola değişimi (FR-04); geçici parolalı hesap yoktu.
+- Parolanın başarıyla değiştirilmesi (FR-05); demo parolası bozulmasın diye yapılmadı.
+- Giriş ekranında "Sunucu uyanıyor" mesajı.
+- İnternetsizken çıkış.
+- 800 dp genişlik.
+- Onaydan sonra giriş (AC-02'nin ikinci yarısı); onay ekranı Adım 13'te. Otomatik testi de yok.
+
+**Bilinen eksik:** Geri düğmesinin ekran okuyucu metni İngilizce ("Back"). Flutter'ın Türkçe dil desteği eklenince düzelir.
