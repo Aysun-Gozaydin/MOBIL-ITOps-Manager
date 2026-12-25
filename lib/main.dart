@@ -6,7 +6,10 @@ import 'core/app_config.dart';
 import 'core/app_router.dart';
 import 'core/app_theme.dart';
 import 'providers/auth_provider.dart';
+import 'providers/notification_badge_provider.dart';
 import 'repositories/auth_repository.dart';
+import 'repositories/notification_repository.dart';
+import 'repositories/report_repository.dart';
 import 'services/api_client.dart';
 import 'services/token_storage.dart';
 
@@ -51,9 +54,24 @@ class ItOpsApp extends StatefulWidget {
 class _ItOpsAppState extends State<ItOpsApp> {
   // Router bir kez oluşturulur; her build'de yenilenseydi açık ekran kaybolurdu.
   late final _router = createRouter(widget.authProvider);
+  late final NotificationBadgeProvider _badge;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _badge = NotificationBadgeProvider(
+      repository: NotificationRepository(widget.apiClient),
+      auth: widget.authProvider,
+    );
+    // Uygulama arka plandan dönünce okunmamış sayısı tazelenir (FR-42).
+    _lifecycle = AppLifecycleListener(onResume: _badge.refresh);
+  }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _badge.dispose();
     _router.dispose();
     super.dispose();
   }
@@ -65,7 +83,11 @@ class _ItOpsAppState extends State<ItOpsApp> {
         Provider<AppConfig>.value(value: widget.config),
         Provider<ApiClient>.value(value: widget.apiClient),
         Provider<AuthRepository>.value(value: widget.authRepository),
+        Provider<ReportRepository>(
+          create: (_) => ReportRepository(widget.apiClient),
+        ),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.authProvider),
+        ChangeNotifierProvider<NotificationBadgeProvider>.value(value: _badge),
       ],
       child: MaterialApp.router(
         title: 'ITOps Mobile',

@@ -256,7 +256,7 @@ Genel kurallar: `03-technical-architecture.md`. Bu modüle özel olanlar:
 | `widgets/form_widgets.dart` | Ortak form gövdesi, mesaj kutusu, gönder düğmesi (sonraki modüller de kullanacak) |
 | `core/validators.dart` | Form kuralları (saf fonksiyonlar) |
 | `screens/auth/` | `login_screen.dart`, `register_screen.dart`, `change_password_screen.dart` |
-| `screens/home/home_screen.dart` | Geçici ana sayfa |
+| `screens/home/home_screen.dart` | Geçici ana sayfa (Adım 7'de gerçek ana sayfayla değiştirildi; parola ve çıkış "Diğer" sayfasına taşındı, `dashboard.md`) |
 
 - Token'ı `AuthProvider` yazar; silme `AuthProvider` ve 401 durumunda `ApiClient` tarafından yapılır. Ekranlar token'a dokunmaz.
 - Ekranlar giriş veya çıkıştan sonra elle yönlendirme yapmaz; oturum durumu değişince `redirect` çalışır.

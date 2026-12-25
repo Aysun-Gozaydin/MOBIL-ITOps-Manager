@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_config.dart';
 import 'package:itops_mobile/main.dart';
@@ -7,6 +8,7 @@ import 'package:itops_mobile/services/api_client.dart';
 import 'fake_auth_repository.dart';
 import 'fake_http_adapter.dart';
 import 'in_memory_token_storage.dart';
+import 'sample_summaries.dart';
 
 /// Uygulamanın tamamını sahte sunucuyla açar: açılış kontrolü ve router gerçek kodla çalışır.
 class AppHarness {
@@ -16,21 +18,38 @@ class AppHarness {
   final repo = FakeAuthRepository();
   late final AuthProvider auth;
 
-  Future<void> pump(WidgetTester tester) async {
+  /// Auth dışındaki uçların cevapları (`/api` sonrası yol); test değiştirebilir.
+  final Map<String, Future<ResponseBody> Function()> responses = {
+    '/health': () async => jsonResponse({
+      'status': 'UP',
+      'database': 'test',
+      'serverVersion': '18',
+      'departmentCount': 1,
+      'employeeCount': 1,
+      'assetCategoryCount': 1,
+    }, 200),
+    '/v1/reports/me': () async => jsonResponse(mySummaryJson(), 200),
+    '/v1/reports/overview': () async =>
+        jsonResponse({'summary': orgSummaryJson()}, 200),
+    '/v1/notifications/unread-count': () async =>
+        jsonResponse({'unread': 0}, 200),
+  };
+
+  /// Sahte sunucuya giden istekler, sırasıyla.
+  final List<String> requests = [];
+
+  int requestCount(String path) => requests.where((r) => r == path).length;
+
+  /// [settle] false ise bitmeyen isteklerde beklenmez, yalnızca birkaç kare çizilir.
+  Future<void> pump(WidgetTester tester, {bool settle = true}) async {
     const config = AppConfig(apiBaseUrl: 'https://x', isRelease: false);
     final api = ApiClient(
       config: config,
       tokenStorage: storage,
-      httpClientAdapter: FakeHttpAdapter(
-        (_) async => jsonResponse({
-          'status': 'UP',
-          'database': 'test',
-          'serverVersion': '18',
-          'departmentCount': 1,
-          'employeeCount': 1,
-          'assetCategoryCount': 1,
-        }, 200),
-      ),
+      httpClientAdapter: FakeHttpAdapter((options) {
+        requests.add(options.path);
+        return responses[options.path]!();
+      }),
     );
     auth = AuthProvider(repository: repo, tokenStorage: storage)..attachTo(api);
     await tester.pumpWidget(
@@ -41,6 +60,12 @@ class AppHarness {
         authProvider: auth,
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+      return;
+    }
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 }

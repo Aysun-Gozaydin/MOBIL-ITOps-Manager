@@ -7,6 +7,7 @@ import '../core/app_theme.dart';
 import '../core/permissions.dart';
 import '../models/enums.dart';
 import '../providers/auth_provider.dart';
+import '../providers/notification_badge_provider.dart';
 
 /// Kök sayfaların çerçevesi: telefonda alt menü, 600 dp ve üstünde sol yan ray (FR-09, docs/05).
 class AppScaffold extends StatelessWidget {
@@ -24,6 +25,9 @@ class AppScaffold extends StatelessWidget {
     final sections = bottomMenuFor(role);
     final selectedIndex = sections.indexOf(tabSections[shell.currentIndex]);
     void open(int index) {
+      if (sections[index] == AppSection.notifications) {
+        context.read<NotificationBadgeProvider>().refresh();
+      }
       final branch = tabSections.indexOf(sections[index]);
       // Açık sekmeye yeniden dokunulursa sekmenin ilk sayfasına dönülür.
       shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
@@ -38,8 +42,8 @@ class AppScaffold extends StatelessWidget {
           destinations: [
             for (final section in sections)
               NavigationDestination(
-                icon: Icon(section.icon),
-                selectedIcon: Icon(section.selectedIcon),
+                icon: _MenuIcon(section, section.icon),
+                selectedIcon: _MenuIcon(section, section.selectedIcon),
                 label: section.label(role),
               ),
           ],
@@ -58,8 +62,8 @@ class AppScaffold extends StatelessWidget {
             destinations: [
               for (final section in sections)
                 NavigationRailDestination(
-                  icon: Icon(section.icon),
-                  selectedIcon: Icon(section.selectedIcon),
+                  icon: _MenuIcon(section, section.icon),
+                  selectedIcon: _MenuIcon(section, section.selectedIcon),
                   label: Text(section.label(role)),
                 ),
             ],
@@ -68,6 +72,28 @@ class AppScaffold extends StatelessWidget {
           Expanded(child: shell),
         ],
       ),
+    );
+  }
+}
+
+/// Menü ikonu; Bildirimler'de okunmamış sayısını rozetle gösterir (FR-42).
+class _MenuIcon extends StatelessWidget {
+  const _MenuIcon(this.section, this.icon);
+
+  final AppSection section;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    if (section != AppSection.notifications) return Icon(icon);
+    final unread = context.watch<NotificationBadgeProvider>().unread;
+    return Badge(
+      isLabelVisible: unread > 0,
+      label: Text(
+        unread > 99 ? '99+' : '$unread',
+        semanticsLabel: '$unread okunmamış bildirim',
+      ),
+      child: Icon(icon),
     );
   }
 }

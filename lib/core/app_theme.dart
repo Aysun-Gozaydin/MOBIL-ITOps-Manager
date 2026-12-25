@@ -22,6 +22,16 @@ abstract final class AppSizes {
   /// Bu genişlik ve üstü tablet sayılır (alt menü yerine yan ray).
   static const double tabletBreakpoint = 600;
 
+  /// Bu genişlik ve üstünde ana sayfa kartları 4 sütundur.
+  static const double wideBreakpoint = 900;
+
+  /// Ana sayfa kartlarının sütun sayısı: telefonda 2, tablette 3, geniş ekranda 4.
+  static int cardColumns(double screenWidth) => screenWidth < tabletBreakpoint
+      ? 2
+      : screenWidth < wideBreakpoint
+      ? 3
+      : 4;
+
   /// Geniş ekranda liste içeriğinin en fazla genişliği.
   static const double maxListWidth = 720;
 
