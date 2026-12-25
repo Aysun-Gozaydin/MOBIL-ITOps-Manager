@@ -1,7 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/enums.dart';
 import '../providers/auth_provider.dart';
+import '../screens/assets/asset_detail_screen.dart';
+import '../screens/assets/asset_list_screen.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
@@ -49,60 +52,80 @@ String? redirectFor({
       if (beforeSignIn.contains(location)) return AppSection.home.route;
       final section = sectionOf(location);
       if (section == null) return null;
-      return role != null && canOpen(role, section)
+      final action = actionForPath(location);
+      return role != null &&
+              canOpen(role, section) &&
+              (action == null || can(role, action))
           ? null
           : AppSection.home.route;
   }
 }
 
 /// Oturum durumu değişince [redirectFor] yeniden çalışır; ekranlar elle yönlendirme yapmaz.
-GoRouter createRouter(AuthProvider auth) => GoRouter(
-  initialLocation: AppRoutes.startup,
-  refreshListenable: auth,
-  redirect: (context, state) => redirectFor(
-    status: auth.status,
-    mustChangePassword: auth.mustChangePassword,
-    location: state.matchedLocation,
-    role: auth.user?.role,
-  ),
-  // Tanımsız adres: açılış adresi üzerinden ana sayfaya veya girişe gidilir.
-  onException: (context, state, router) => router.go(AppRoutes.startup),
-  routes: [
-    GoRoute(
-      path: AppRoutes.startup,
-      builder: (context, state) => const StartupScreen(),
+GoRouter createRouter(AuthProvider auth) {
+  // Detay ve form ekranları alt menünün üstünde, bu en dış gezginde açılır.
+  final rootKey = GlobalKey<NavigatorState>();
+  return GoRouter(
+    navigatorKey: rootKey,
+    initialLocation: AppRoutes.startup,
+    refreshListenable: auth,
+    redirect: (context, state) => redirectFor(
+      status: auth.status,
+      mustChangePassword: auth.mustChangePassword,
+      location: state.matchedLocation,
+      role: auth.user?.role,
     ),
-    GoRoute(
-      path: AppRoutes.login,
-      builder: (context, state) => const LoginScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.register,
-      builder: (context, state) => const RegisterScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.changePassword,
-      builder: (context, state) => const ChangePasswordScreen(),
-    ),
-    // Alt menüdeki kök sayfalar: her sekme kendi durumunu korur.
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => AppScaffold(shell: shell),
-      branches: [
-        for (final section in tabSections)
-          StatefulShellBranch(routes: [_sectionRoute(section)]),
-      ],
-    ),
-    // "Diğer" sayfasındaki bölümler menünün üstünde tam ekran açılır.
-    for (final section in moreSections) _sectionRoute(section),
-  ],
-);
+    // Tanımsız adres: açılış adresi üzerinden ana sayfaya veya girişe gidilir.
+    onException: (context, state, router) => router.go(AppRoutes.startup),
+    routes: [
+      GoRoute(
+        path: AppRoutes.startup,
+        builder: (context, state) => const StartupScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      // Alt menüdeki kök sayfalar: her sekme kendi durumunu korur.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppScaffold(shell: shell),
+        branches: [
+          for (final section in tabSections)
+            StatefulShellBranch(routes: [_sectionRoute(section, rootKey)]),
+        ],
+      ),
+      // "Diğer" sayfasındaki bölümler menünün üstünde tam ekran açılır.
+      for (final section in moreSections) _sectionRoute(section, rootKey),
+    ],
+  );
+}
 
-GoRoute _sectionRoute(AppSection section) => GoRoute(
-  path: section.route,
-  builder: (context, state) => switch (section) {
-    AppSection.home => const HomeScreen(),
-    AppSection.more => const MoreScreen(),
-    // Kalan bölümler Adım 8-13'te kendi ekranlarıyla değiştirilecek.
-    _ => ComingSoonScreen(section: section),
-  },
-);
+GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
+    GoRoute(
+      path: section.route,
+      builder: (context, state) => switch (section) {
+        AppSection.home => const HomeScreen(),
+        AppSection.assets => const AssetListScreen(),
+        AppSection.more => const MoreScreen(),
+        // Kalan bölümler Adım 8-13'te kendi ekranlarıyla değiştirilecek.
+        _ => ComingSoonScreen(section: section),
+      },
+      routes: [
+        if (section == AppSection.assets)
+          GoRoute(
+            path: r':id(\d+)',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => AssetDetailScreen(
+              assetId: int.parse(state.pathParameters['id']!),
+            ),
+          ),
+      ],
+    );

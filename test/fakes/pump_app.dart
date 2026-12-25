@@ -8,6 +8,7 @@ import 'package:itops_mobile/services/api_client.dart';
 import 'fake_auth_repository.dart';
 import 'fake_http_adapter.dart';
 import 'in_memory_token_storage.dart';
+import 'sample_assets.dart';
 import 'sample_summaries.dart';
 
 /// Uygulamanın tamamını sahte sunucuyla açar: açılış kontrolü ve router gerçek kodla çalışır.
@@ -33,10 +34,23 @@ class AppHarness {
         jsonResponse({'summary': orgSummaryJson()}, 200),
     '/v1/notifications/unread-count': () async =>
         jsonResponse({'unread': 0}, 200),
+    '/v1/assets': () async =>
+        jsonResponse(pageJson([assetListItemJson()]), 200),
+    '/v1/assets/my': () async => jsonResponse([assetListItemJson()], 200),
+    '/v1/assets/1': () async => jsonResponse(assetDetailJson(), 200),
+    '/v1/asset-categories': () async => jsonResponse([
+      {'categoryId': 1, 'name': 'Dizüstü Bilgisayar', 'specType': 'COMPUTER'},
+      {'categoryId': 4, 'name': 'Monitör', 'specType': 'MONITOR'},
+    ], 200),
   };
 
   /// Sahte sunucuya giden istekler, sırasıyla.
   final List<String> requests = [];
+
+  /// Aynı isteklerin tamamı: metot, parametre ve gövde kontrolü için.
+  final List<RequestOptions> sent = [];
+
+  RequestOptions lastTo(String path) => sent.lastWhere((r) => r.path == path);
 
   int requestCount(String path) => requests.where((r) => r == path).length;
 
@@ -48,6 +62,7 @@ class AppHarness {
       tokenStorage: storage,
       httpClientAdapter: FakeHttpAdapter((options) {
         requests.add(options.path);
+        sent.add(options);
         return responses[options.path]!();
       }),
     );

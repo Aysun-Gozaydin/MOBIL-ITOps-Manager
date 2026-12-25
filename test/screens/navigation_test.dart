@@ -96,7 +96,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, 'EMPLOYEE');
-    for (final label in ['Cihazlarım', 'Taleplerim', 'Bildirimler']) {
+    for (final label in ['Taleplerim', 'Bildirimler']) {
       await _tap(tester, _tab(label));
       expect(_title(label), findsOneWidget);
       expect(find.text(_comingSoon), findsOneWidget);

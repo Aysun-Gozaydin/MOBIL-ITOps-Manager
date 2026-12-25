@@ -233,6 +233,8 @@ _İş bitince doldurulur._
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):**
+  - Parça 2: `lib/models/asset_specs.dart` eklendi; teknik alanların adı ve seçenekleri detay ile formda ortak. T06'nın form
+    satırları da bu parçada yazıldı. Arama ve filtreler listeyle birlikte kayar (yatayda klavye açılınca taşmasın diye).
   - Parça 1: `lib/repositories/response_parser.dart` eklendi. JSON okuma `ReportRepository` içindeydi; üç repository'de tekrar
     yazılmasın diye ortak dosyaya alındı, `ReportRepository` de onu kullanıyor.
 - **Bulunan ve düzeltilen hatalar:**

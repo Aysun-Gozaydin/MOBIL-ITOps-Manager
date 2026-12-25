@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/app_exception.dart';
+import '../../core/app_menu.dart';
+import '../../core/app_theme.dart';
+import '../../core/permissions.dart';
+import '../../models/enums.dart';
+import '../../providers/asset_detail_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../repositories/asset_repository.dart';
+import '../../widgets/async_view.dart';
+import '../../widgets/form_widgets.dart';
+import '../../widgets/status_chip.dart';
+import 'widgets/asset_detail_sections.dart';
+
+/// Ekran 6: Cihaz detayı. Çalışan yalnızca kendi cihazını, fiyat bilgisi olmadan görür (FR-16).
+class AssetDetailScreen extends StatelessWidget {
+  const AssetDetailScreen({super.key, required this.assetId});
+
+  final int assetId;
+
+  @override
+  Widget build(BuildContext context) {
+    final role = context.select<AuthProvider, UserRole?>((a) => a.user?.role);
+    // Çıkış anında, giriş ekranı açılmadan önceki kısa an.
+    if (role == null) return const Scaffold();
+    return ChangeNotifierProvider(
+      create: (context) => AssetDetailProvider(
+        repository: context.read<AssetRepository>(),
+        assetId: assetId,
+      )..load(),
+      child: _AssetDetailView(role: role),
+    );
+  }
+}
+
+class _AssetDetailView extends StatelessWidget {
+  const _AssetDetailView({required this.role});
+
+  final UserRole role;
+
+  Future<void> _refresh(BuildContext context) async {
+    final error = await context.read<AssetDetailProvider>().refresh();
+    if (error == null || error.type == AppErrorType.sessionExpired) return;
+    if (context.mounted) showMessage(context, error.message);
+  }
+
+  void _goBack(BuildContext context) =>
+      context.canPop() ? context.pop() : context.go(AppSection.assets.route);
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = context.watch<AssetDetailProvider>();
+    final asset = detail.asset;
+    return Scaffold(
+      appBar: AppBar(title: Text(asset?.assetTag ?? 'Cihaz')),
+      body: detail.error?.type == AppErrorType.notFound
+          ? StatusMessage(
+              icon: Icons.search_off,
+              message: detail.error!.message,
+              isError: true,
+              action: FilledButton.tonal(
+                onPressed: () => _goBack(context),
+                child: const Text('Geri dön'),
+              ),
+            )
+          : AsyncView(
+              status: detail.status,
+              error: detail.error,
+              onRetry: detail.load,
+              builder: (context) => RefreshIndicator(
+                onRefresh: () => _refresh(context),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(AppSizes.screenPadding),
+                  child: SafeArea(
+                    top: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSizes.lg,
+                      children: [
+                        Wrap(
+                          spacing: AppSizes.md,
+                          runSpacing: AppSizes.sm,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              asset!.title,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            StatusChip.asset(asset.status),
+                          ],
+                        ),
+                        AssetDetailSections(
+                          asset: asset,
+                          showCosts: canSeeAssetCosts(role),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+}

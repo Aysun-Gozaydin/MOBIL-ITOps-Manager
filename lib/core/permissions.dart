@@ -114,6 +114,21 @@ Set<UserRole> allowedRoles(AppAction action) => switch (action) {
 bool can(UserRole role, AppAction action) =>
     allowedRoles(action).contains(role);
 
+/// Bölümün alt adresinin gerektirdiği işlem (docs/03 "Tek merkezi yetki dosyası").
+/// Null: ayrı bir yetki gerekmez, bölümün kendi yetkisi yeterlidir.
+AppAction? actionForPath(String location) {
+  if (location == '/assets/new') return AppAction.assetCreate;
+  if (RegExp(r'^/assets/\d+/edit$').hasMatch(location)) {
+    return AppAction.assetUpdate;
+  }
+  if (RegExp(r'^/assets/\d+$').hasMatch(location)) return AppAction.assetView;
+  return null;
+}
+
+/// Cihazın fiyat, fatura ve maliyet bilgisini görebilir mi? Backend bu alanları EMPLOYEE'ye boş
+/// gönderir; bütün cihazları görebilen roller bunları da görür (FR-16).
+bool canSeeAssetCosts(UserRole role) => can(role, AppAction.assetListAll);
+
 /// Menüdeki bölümler (docs/modules/dashboard.md "Yetkilendirme").
 /// Adı, ikonu ve rotası `app_menu.dart` içindedir; burada yalnızca yetkisi durur.
 enum AppSection {

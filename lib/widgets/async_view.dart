@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../core/app_exception.dart';
@@ -95,7 +97,10 @@ class StatusMessage extends StatelessWidget {
           padding: const EdgeInsets.all(AppSizes.screenPadding),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: constraints.maxHeight - 2 * AppSizes.screenPadding,
+              minHeight: math.max(
+                0,
+                constraints.maxHeight - 2 * AppSizes.screenPadding,
+              ),
             ),
             child: CenteredContent(
               maxWidth: AppSizes.maxFormWidth,

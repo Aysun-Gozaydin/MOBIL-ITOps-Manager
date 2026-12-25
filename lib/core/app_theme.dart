@@ -42,6 +42,47 @@ abstract final class AppSizes {
   static const double maxDialogWidth = 480;
 }
 
+/// Durum etiketinin anlamı (docs/05 "Renkler" tablosu).
+enum StatusTone { positive, active, warning, danger, neutral }
+
+/// Durum etiketlerinin zemin ve yazı renkleri. Yeşil ve turuncu Material şemasında olmadığı için
+/// temaya buradan eklenir; ekranda renk kodu yazılmaz.
+class StatusColors extends ThemeExtension<StatusColors> {
+  StatusColors(ColorScheme scheme)
+    : this._({
+        StatusTone.positive: _tone(const Color(0xFF2E7D32), scheme.brightness),
+        StatusTone.active: (scheme.primaryContainer, scheme.onPrimaryContainer),
+        StatusTone.warning: _tone(const Color(0xFFEF6C00), scheme.brightness),
+        StatusTone.danger: (scheme.errorContainer, scheme.onErrorContainer),
+        StatusTone.neutral: (
+          scheme.surfaceContainerHighest,
+          scheme.onSurfaceVariant,
+        ),
+      });
+
+  const StatusColors._(this._colors);
+
+  final Map<StatusTone, (Color, Color)> _colors;
+
+  /// (zemin, yazı)
+  (Color, Color) of(StatusTone tone) => _colors[tone]!;
+
+  static (Color, Color) _tone(Color seed, Brightness brightness) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: brightness,
+    );
+    return (scheme.primaryContainer, scheme.onPrimaryContainer);
+  }
+
+  @override
+  StatusColors copyWith() => this;
+
+  @override
+  StatusColors lerp(StatusColors? other, double t) =>
+      t < 0.5 ? this : other ?? this;
+}
+
 /// Açık ve koyu tema. Bütün renkler indigo tohum renkten üretilir (docs/05 "Renkler").
 abstract final class AppTheme {
   /// Tohum renk: indigo #283593.
@@ -63,6 +104,7 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      extensions: [StatusColors(colorScheme)],
       cardTheme: CardThemeData(shape: rounded, margin: EdgeInsets.zero),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(
