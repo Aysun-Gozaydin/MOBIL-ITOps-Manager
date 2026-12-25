@@ -350,7 +350,7 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 | No | Tür | Senaryo | Kriter |
 |---|---|---|---|
 | T01 | Birim | Modeller: tam cevap, boş alanlar, eksik zorunlu alan, bilinmeyen enum, metin gelen `screenSizeInch` | K1, K3 |
-| T02 | Birim | Repository: yol, parametre ve gövde; boş `q` ve filtre gönderilmez; `purchaseId` korunur; boş `specs` `null` | K1, K5 |
+| T02 | Birim | Repository: yol, parametre ve gövde; boş `q` ve filtre gönderilmez; güncelleme gövdesi bütün düzenlenebilir alanları ve `purchaseId`'yi içerir; boş `specs` `null` | K1, K5 |
 | T03 | Birim | Form kuralları: her alanın sınırı ve bir fazlası, garanti çifti, ondalık virgül, IP, MAC | K4 |
 | T04 | Birim | Durum geçişleri: 5 durumun seçenekleri; `EMPLOYEE` için hiçbiri | K6 |
 | T05 | Birim | Liste: sonraki sayfa, son sayfa, tekrar eden kayıt, filtrede başa dönme, geç gelen eski cevap | K1 |
@@ -358,10 +358,10 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 | T07 | Birim | Tarih ve para biçimi | K3 |
 | T08 | Ekran | Liste: dört durum, arama boş sonucu, sonraki sayfa hatası, yenileme hatası | K8 |
 | T09 | Ekran | "Cihazlarım": yalnızca `/assets/my` çağrılır; arama, filtre ve ekleme yok | K2 |
-| T10 | Ekran | Detay: üç rolün bölümleri ve düğmeleri; 403 ve 404; yaşam döngüsü hatası sayfayı bozmaz | K2, K3, K7 |
+| T10 | Ekran | Detay: üç rolün bölümleri ve düğmeleri; 403 ve 404; yaşam döngüsü hatası sayfayı bozmaz; konum formunda bina boşken istek gitmez; konum düğmesi emekli cihazda ve `IT_STAFF`'ta yoktur | K2, K3, K7 |
 | T11 | Ekran | Form: kategoriye göre alanlar, alan hatası, 409'da girilenlerin kalması, çift dokunma, kaydetmeden çıkma onayı | K4, K5 |
 | T12 | Ekran | Emekliye ayırma: "Vazgeç" istek göndermez, onay bir istek gönderir; 409'da detay yenilenir | K6 |
-| T13 | Ekran | Ana sayfa kartından filtreli liste | FR-12 |
+| T13 | Ekran | Ana sayfa kartından filtreli liste; filtre elle değiştirildikten sonra aynı karta yeniden dokununca kartın filtresi yine uygulanır | FR-12 |
 | T14 | Ekran | 360, 599, 600 ve 800 dp; 360 dp'de %130 yazı | K8 |
 
 **Emülatörde, bulut backend'iyle** (parolaları kullanıcı girer)
