@@ -219,3 +219,25 @@ karşılandığı yazmıyordu.
 - Alıntılar ve dosya yolları betikle doğrulandı.
 - Duyurunun her bölümünü R satırlarına bağlayan ters kontrol tablosu eklendi.
 - Çelişen karar bulunmadı. Teslim tarihinin duyuruda yazmadığı ortaya çıktı.
+
+## Kayıt 9: Navigasyon, role göre menü ve ana sayfa (Adım 7)
+
+**Tarih:** 2026-12-25
+
+**Projenin durumu:** Giriş ve oturum çalışıyordu. Girişten sonra bütün roller aynı geçici sayfayı görüyordu.
+
+**Neden verildi:** Her rolün yalnızca kendi menüsünü ve sayılarını görmesi, yetkisiz sayfaya gidememesi için.
+
+**Prompt (düzenlenmiş):**
+
+> Yalnızca Adım 7'yi yap (FR-09 - FR-12, FR-42). Sıra: modül dokümanı, onayım, prompt, onayım, kod, test, açıklama, kapanış.
+> Rapor alanlarını backend kodundan doğrula. Menüyü `permissions.dart`'tan üret, yetkisiz rotayı ana sayfaya yönlendir. Sahte
+> veri yok. Emülatörde üç rolle dene; parolayı ben gireceğim.
+
+**Sonuç:**
+
+- Menü, rota koruması, ana sayfa ve rozet yazıldı. 202 test geçti, bulutla üç rolle denendi.
+- Emülatör, testlerin görmediği bir yatay ekran kaymasını gösterdi; önce testi yazılıp düzeltildi.
+- Ekran testleri prompt'taki sahte depo yerine sahte HTTP cevabı kullandı; böylece gerçek repository kodu da teste girdi, bu
+  sapma prompt dokümanına not edildi.
+- Ders: testteki ekranın çentiği yoktu, bu yüzden gerçek cihaz görünümüne ayrıca bakmak gerekiyor.
