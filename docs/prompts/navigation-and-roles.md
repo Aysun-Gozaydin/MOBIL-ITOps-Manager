@@ -82,4 +82,34 @@ backend'iyle denenir; parolaları kullanıcı girer. Denenene kadar "çalışıy
 
 ## Sonuç ve notlar
 
-_Kod ve denemelerden sonra doldurulacak._
+**Tarih:** 2026-12-25 · **Commit'ler:** `2bef878` (Parça 1), `958b747` (Parça 2), `83a5978` (Parça 3), `db9fd9d` (yatay ekran düzeltmesi)
+
+- Beklenen dosyaların hepsi yazıldı. `flutter analyze`: 0 sorun. `flutter test`: tüm proje 202 test, hepsi geçti (önceden 146).
+- T01-T14'ün hepsinin testi var. Üç rolün beklenen menüsü testte elle yazıldı.
+- **Prompt'tan sapma:** Ekran testlerinde sahte rapor deposu yerine sahte HTTP cevabı kullanıldı; böylece gerçek repository kodu
+  da testten geçiyor. Sahte bildirim deposu yalnızca rozet testinde var.
+- **Emülatörün yakaladığı hata:** Yatay ekranda "Ana sayfa" başlığı içeriğe göre sağa kayıyordu; çentik boşluğu hem yan rayda
+  hem başlık çubuğunda uygulanıyordu. Önceki testler çentiksiz ekran kullandığı için görmemişti. Önce hatayı gösteren test
+  yazıldı (50 dp kayma), sonra düzeltildi ve emülatörde doğrulandı.
+
+**Emülatörde, bulut backend'iyle (2026-12-25, Pixel 8, API 36).** Parolaları kullanıcı girdi, ekranları Claude denedi.
+
+| Senaryo | Sonuç |
+|---|---|
+| E1 Üç rolle menü | `ADMIN` ve `IT_STAFF`: "Diğer"de 6 satır. `EMPLOYEE`: "Cihazlarım", "Taleplerim" ve "Diğer"de 3 satır |
+| E2 Buluttan gelen sayılar | Kurum özeti 137 cihaz (59 + 62 + 7 + 9), 16 açık talep, 9 geciken bakım; çalışan özeti 1 cihaz, 0 açık, 1 toplam talep |
+| E3 Karta dokunma | Yöneticide "Toplam cihaz" sekmeyi, "Geciken bakım" tam ekran sayfayı açtı; geri tuşu ana sayfaya döndü |
+| E4 Rozet | Yöneticide 5, BT personelinde 1, çalışanda yok |
+| E5 İnternetsiz | Yenilemede eski sayılar kaldı ve mesaj çıktı; açılışta hata ekranı, bağlantı gelince "Tekrar dene" çalıştı |
+| E6 Genişlik | Emülatör 800 dp'ye ayarlandı: yan ray, 3 sütun. Yatay telefon (914 dp): yan ray, 4 sütun |
+
+Ekran görüntüleri: `docs/screenshots/adim7-*.png`.
+
+**Gerçek sunucuyla denenmeyenler** (hepsinin otomatik testi var)
+
+- Teslim onayı uyarı kartı; denenen çalışanın bekleyen teslimi yoktu.
+- Boş durum ve 99'dan büyük rozet.
+- Yetkisiz veya tanımsız adrese gitme; menü bu bölümleri göstermediği için emülatörde elle gidilemedi.
+- Ana sayfanın kendi hata ekranı ve "Tekrar dene" düğmesi; emülatörde açılış ekranınınki görüldü.
+- Rozetin uygulama ön plana dönünce ve Bildirimler'e girince değişmesi; denemede sayı değişmedi.
+- Gerçek tablet; yalnızca emülatörün genişliği değiştirildi.

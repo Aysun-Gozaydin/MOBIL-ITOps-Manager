@@ -51,5 +51,8 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Ücretsiz planda servis 15 dk sonra uyur; uyanma 75,7 sn ölçüldü, mobil bekleme sınırı 120 sn (`docs/03`).
 - Gizli değerler yalnızca Render ortam değişkenlerinde ve yerelde `~/.itops-env`'de; sohbete ve repoya yazılmaz.
 - Her push Render'da yeni deploy başlatır (doküman commit'leri dahil).
-- Adım 6 (Auth modülü) tamam: giriş, kayıt, parola, oturum, `go_router`; 146 test, emülatörde bulutla denendi. `/home` geçici.
-- Sıradaki iş: Adım 7 (navigasyon, rol bazlı menü, dashboard), önce modül dokümanı. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 6 (Auth modülü) tamam: giriş, kayıt, parola, oturum, `go_router`; 146 test, emülatörde bulutla denendi.
+- Adım 7 (navigasyon, role göre menü, ana sayfa) tamam: 202 test, emülatörde bulutla üç rolle denendi. Yapılmamış bölümler
+  `ComingSoonScreen` gösterir; her modül kendi ekranını `app_router.dart` içindeki `_sectionRoute`'a bağlar.
+- `flutter test` aynı anda iki süreçte çalıştırılmaz (`build/` içinde çakışır); tek süreçte `-j` kullanılır.
+- Sıradaki iş: Adım 8 (cihazlar), önce modül dokümanı. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

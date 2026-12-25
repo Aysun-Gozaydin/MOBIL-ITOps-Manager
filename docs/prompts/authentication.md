@@ -120,4 +120,5 @@ Ekran görüntüleri: `docs/screenshots/adim6-*.png`.
 - 800 dp genişlik.
 - Onaydan sonra giriş (AC-02'nin ikinci yarısı); onay ekranı Adım 13'te. Otomatik testi de yok.
 
-**Bilinen eksik:** Geri düğmesinin ekran okuyucu metni İngilizce ("Back"). Flutter'ın Türkçe dil desteği eklenince düzelir.
+**Bilinen eksik:** Geri düğmesinin ekran okuyucu metni İngilizce ("Back"). Flutter'ın Türkçe dil desteği eklenince düzelir. **Adım 7'de
+düzeltildi** (`navigation-and-roles.md`).
