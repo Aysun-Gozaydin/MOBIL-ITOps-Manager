@@ -197,3 +197,25 @@ döngüyü kurmak.
 - Bir ekran testi, parola değişiminden sonra ekranın kapanmadığını yakaladı: gereksiz bir durum bildirimi router'ın kapanan
   ekranı geri getirmesine yol açıyordu.
 - Ders: her parçayı ayrı test etmek yetmez; bu hata ancak ekran, oturum ve router birlikte çalıştırılınca göründü.
+
+## Kayıt 8: Kontrol listesini duyuruya birebir bağlama
+
+**Tarih:** 2026-12-25
+
+**Projenin durumu:** `docs/07`'de 25 ister vardı. Her isterin duyurunun hangi maddesine dayandığı ve projede nerede
+karşılandığı yazmıyordu.
+
+**Neden verildi:** Hoca her isterin kendi duyurusundan geldiğini ve kanıtının nerede olduğunu tek tabloda görebilmeli.
+
+**Prompt (düzenlenmiş):**
+
+> `docs/00`'ı baştan sona oku. Eksik maddeleri yeni R satırı olarak ekle. Her satıra "Duyurudaki dayanak" ve "Kanıt"
+> sütunlarını ekle. Durumları gerçek duruma göre güncelle, yapılmamış bir şeyi tamam gösterme. `CLAUDE.md`'ye "her adımın
+> başında ve sonunda docs/00 ve docs/07 karşılaştırılır" kuralını ekle.
+
+**Sonuç:**
+
+- 9 yeni ister eklendi (R26 - R34), toplam 34 oldu ([07-requirements-checklist.md](../07-requirements-checklist.md)).
+- Alıntılar ve dosya yolları betikle doğrulandı.
+- Duyurunun her bölümünü R satırlarına bağlayan ters kontrol tablosu eklendi.
+- Çelişen karar bulunmadı. Teslim tarihinin duyuruda yazmadığı ortaya çıktı.
