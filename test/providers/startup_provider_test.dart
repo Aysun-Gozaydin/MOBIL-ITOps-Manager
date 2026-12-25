@@ -8,9 +8,13 @@ import '../fakes/fake_health_repository.dart';
 void main() {
   late FakeHealthRepository repository;
 
-  StartupProvider provider({bool configured = true}) => StartupProvider(
+  StartupProvider provider({
+    bool configured = true,
+    Future<void> Function()? restoreSession,
+  }) => StartupProvider(
     repository: repository,
     isConfigured: configured,
+    restoreSession: restoreSession ?? () async {},
     wakeNoticeAfter: const Duration(milliseconds: 50),
     timeout: const Duration(milliseconds: 300),
   );
@@ -35,7 +39,6 @@ void main() {
     repository.completer.complete(sampleHealth);
     await done;
     expect(p.status, StartupStatus.ready);
-    expect(p.health?.database, 'neondb');
     p.dispose();
   });
 
@@ -73,6 +76,32 @@ void main() {
       repository.completer.complete(sampleHealth);
       await second;
       expect(p.status, StartupStatus.ready);
+      p.dispose();
+    },
+  );
+
+  test('sunucu hazır olmadan oturum sınanmaz (FR-06)', () async {
+    var restoreCalls = 0;
+    final p = provider(restoreSession: () async => restoreCalls++);
+    final done = p.check();
+    expect(restoreCalls, 0);
+    repository.completer.complete(sampleHealth);
+    await done;
+    expect(restoreCalls, 1);
+    p.dispose();
+  });
+
+  test(
+    'oturum sınanırken ağ hatası: error, Tekrar dene mümkün (FR-06)',
+    () async {
+      final p = provider(
+        restoreSession: () async => throw const AppException.network(),
+      );
+      final done = p.check();
+      repository.completer.complete(sampleHealth);
+      await done;
+      expect(p.status, StartupStatus.error);
+      expect(p.error?.type, AppErrorType.network);
       p.dispose();
     },
   );

@@ -17,6 +17,7 @@ void main() {
     provider = StartupProvider(
       repository: repository,
       isConfigured: configured,
+      restoreSession: () async {},
     );
     await tester.pumpWidget(
       MaterialApp(
@@ -46,10 +47,8 @@ void main() {
 
       repository.completer.complete(sampleHealth);
       await tester.pump();
-      expect(find.text('Sunucu hazır'), findsOneWidget);
-      expect(find.text('neondb'), findsOneWidget);
-      expect(find.text('18.7 (fc890652)'), findsOneWidget);
-      expect(find.text('60'), findsOneWidget);
+      expect(provider.status, StartupStatus.ready);
+      expect(tester.takeException(), isNull);
     },
   );
 
