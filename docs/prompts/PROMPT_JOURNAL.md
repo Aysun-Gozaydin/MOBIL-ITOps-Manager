@@ -241,3 +241,31 @@ karşılandığı yazmıyordu.
 - Ekran testleri prompt'taki sahte depo yerine sahte HTTP cevabı kullandı; böylece gerçek repository kodu da teste girdi, bu
   sapma prompt dokümanına not edildi.
 - Ders: testteki ekranın çentiği yoktu, bu yüzden gerçek cihaz görünümüne ayrıca bakmak gerekiyor.
+
+## Kayıt 10: Prompt standardının yazılması
+
+**Tarih:** 2026-12-25
+
+**Projenin durumu:** Adım 0-7 bitmişti. Modül prompt'ları vardı ama ortak bir kalıba göre yazılmamıştı.
+
+**Neden verildi:** Hoca dersin en önemli kısmı olarak prompt'ları değerlendiriyor. Prompt'ların ölçülebilir, karşılaştırılabilir
+ve duyuruya dayalı olması gerekiyordu.
+
+**Prompt (düzenlenmiş):**
+
+> `docs/00`'daki prompt maddelerine dayanan 10 bölümlük bir standart yaz. Her bölüm için projeden iyi ve kötü örnek ver. Mevcut
+> prompt'ları değiştirmeden standarda göre değerlendir, boşluk tablosu çıkar, boş şablonu ekle. Bitirmeden öz denetim yap.
+
+**Sonuç:**
+
+- 26 duyuru alıntısına dayanan bir standart, 8 yazım kuralı ve şablon yazıldı ([PROMPT_STANDARD.md](PROMPT_STANDARD.md)).
+- Boşluk tablosu en büyük eksiği gösterdi: eski prompt'ların ve günlük kayıtlarının hiçbirinde öz denetim yoktu.
+- Eski dosyalar kullanıldıkları haliyle bırakıldı, standart Adım 8'den itibaren uygulanıyor.
+
+**Öz denetim:**
+
+- Her bölümün duyuruda dayanağı var mı? Evet; alıntılar ve bölüm eşleşmeleri betikle doğrulandı.
+- Örnekler projeden mi? İyi örneklerin 7'si mevcut prompt'lardan birebir, 3'ü Adım 8'e göre yazıldı. Kötü örneklerden yalnızca
+  biri gerçekten kullanılmıştı ("continue", Kayıt 4).
+- Boşluk tablosu dosyalar okunarak mı çıkarıldı? Evet. "Var" ile "kısmen" ayrımı yoruma dayanır.
+- Denenmeyen: bu kayıt yazılırken standartla henüz bir modül prompt'u yazılmamıştı.

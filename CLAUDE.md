@@ -33,6 +33,8 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Her adımın başında ve sonunda docs/00 ve docs/07 karşılaştırılır; duyuruyla çelişen bir karar olursa kullanıcıya sorulur.
 - Kullanıcının yerel veritabanlarına (`iots_manager`, `iots_manager_test`, `boutique_db`, `butiksite`, `cms`, `lms`) dokunulmaz; mobil proje ayrı bir veritabanı kullanır.
 - **Prompt günlüğü:** Sonuç getiren önemli bir prompt'tan sonra prompt'un düzenlenmiş hali (durum, neden, prompt, sonuç) kullanıcıya gösterilir ve "ekleyeyim mi?" diye sorulur. Yalnızca onaylanırsa `docs/prompts/PROMPT_JOURNAL.md`'ye eklenir. Kısa onay mesajları için sorulmaz.
+- **Prompt standardı:** Adım 8'den itibaren her modül prompt'u `docs/prompts/PROMPT_STANDARD.md`'ye uyar; uyulmayan bölüm
+  gerekçesiyle belirtilir.
 - Gizli bilgi (token, parola, .env) commit edilmez.
 
 ## Kesinleşen kararlar (2026-12-16)

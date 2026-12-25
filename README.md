@@ -32,7 +32,7 @@ Her özellik şu sırayla geliştirilir: gereksinim → modül dokümanı → pr
 - [Hocanın duyurusu](docs/00-hoca-duyurusu.md)
 - [Analiz ve tasarım dokümanları](docs/)
 - [Modül dokümanları](docs/modules/)
-- [Prompt'lar](docs/prompts/) · [Prompt günlüğü](docs/prompts/PROMPT_JOURNAL.md) · [Prompt kayıt defteri](docs/prompts/PROMPT_LOG.md)
+- [Prompt'lar](docs/prompts/) · [Prompt standardı](docs/prompts/PROMPT_STANDARD.md) · [Prompt günlüğü](docs/prompts/PROMPT_JOURNAL.md) · [Prompt kayıt defteri](docs/prompts/PROMPT_LOG.md)
 
 ## Backend kurulumu
 
