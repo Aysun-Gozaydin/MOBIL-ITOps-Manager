@@ -32,7 +32,7 @@ flowchart TD
 
 | Klasör | Görevi | Örnek dosyalar |
 |---|---|---|
-| `core/` | Uygulamanın tamamında kullanılan temel parçalar. İş mantığı içermez | `app_config.dart` (API adresi), `app_theme.dart`, `app_router.dart`, `permissions.dart`, `app_exception.dart`, `formatters.dart` |
+| `core/` | Uygulamanın tamamında kullanılan temel parçalar. İş mantığı içermez | `app_config.dart` (API adresi), `app_theme.dart`, `app_router.dart`, `permissions.dart`, `app_menu.dart`, `app_exception.dart`, `formatters.dart` |
 | `models/` | Backend'den gelen verinin Dart sınıfları. `fromJson` / `toJson` elle yazılır | `user.dart`, `asset.dart`, `ticket.dart`, `page_result.dart`, `enums.dart` |
 | `services/` | Modülden bağımsız teknik servisler | `api_client.dart`, `token_storage.dart`, `settings_storage.dart` |
 | `repositories/` | Her modülün API uçları. Uç adresi yalnızca burada yazılır | `auth_repository.dart`, `asset_repository.dart`, `ticket_repository.dart` |
@@ -261,7 +261,7 @@ Hangi rolün neyi yapabildiği yalnızca `lib/core/permissions.dart` içinde tan
 | `enum AppAction` | Bütün işlemler: `assetListAll`, `assetCreate`, `assetChangeLocation`, `ticketAssign`, `commentDelete`, `userChangeRole`, `reportCosts`... |
 | `can(role, action)` | Rol bu işlemi yapabilir mi? İçindeki tablo `06-authentication-authorization.md` ile birebir aynıdır |
 | Sahiplik yardımcıları | "Kendi" kuralları için: örnek `canDeleteComment(user, comment, ticket)` (yazan kişi veya `ADMIN`, talep kapalı değilse) |
-| Menü tanımı | Alt menü ve "Diğer" sayfasındaki öğeler; her öğe bir `AppAction`'a bağlıdır (`05-ui-ux-guidelines.md`) |
+| Menü tanımı | Alt menü ve "Diğer" sayfasındaki bölümler (`AppSection`); yetki isteyen her bölüm bir `AppAction`'a bağlıdır (`05-ui-ux-guidelines.md`). Bölümün adı, ikonu ve rotası `core/app_menu.dart` içindedir |
 
 Bu dosya üç yerde kullanılır:
 
@@ -314,6 +314,7 @@ Sürümler Adım 5'te `flutter pub add` ile o günkü kararlı sürüm alınarak
 | `dio` | HTTP istekleri; token ekleme ve hata yakalama için interceptor | R09, R10 |
 | `flutter_secure_storage` | Token'ı Keystore/Keychain'de saklama | R12, NFR-06 |
 | `shared_preferences` | Tema tercihini saklama | FR-54 |
+| `flutter_localizations` (Flutter SDK) | Hazır widget metinlerinin Türkçesi ("Back" yerine "Geri") | NFR-04 |
 | `intl` | Türkçe tarih ve para biçimi | NFR-04 |
 | `fl_chart` | Raporlardaki grafikler | FR-46 |
 | `flutter_lints` (geliştirme, mevcut) | Kod standartlarının otomatik kontrolü | R23 |

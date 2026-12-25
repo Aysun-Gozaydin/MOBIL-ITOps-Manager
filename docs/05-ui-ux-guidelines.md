@@ -125,8 +125,8 @@ tablette aynı öğelerle sol yan ray (NavigationRail) kullanılır.
 | Profil | ✔ | ✔ | ✔ |
 | Ayarlar | ✔ | ✔ | ✔ |
 
-Ana sayfadaki kartlar da role göre değişir: `EMPLOYEE` kendi cihaz, aktif zimmet ve açık talep sayısını; `ADMIN` ve
-`IT_STAFF` kurumdaki cihaz durumları, açık talepler ve geciken bakımları görür. Teslim onayı bekleyen zimmet varsa
+Ana sayfadaki kartlar da role göre değişir: `EMPLOYEE` kendi cihaz (aktif zimmet), açık talep ve toplam talep sayısını; `ADMIN` ve
+`IT_STAFF` kurumdaki cihaz durumları, açık talepler, geciken ve yaklaşan bakımları görür (ayrıntı: `modules/dashboard.md`). Teslim onayı bekleyen zimmet varsa
 `EMPLOYEE` ana sayfasının en üstünde uyarı kartı çıkar (FR-25).
 
 ## Renk, yazı tipi ve bileşenler
@@ -196,7 +196,7 @@ Genişlik `MediaQuery.sizeOf(context).width` ile okunur; eşik değeri `core/app
 |---|---|---|
 | Ana menü | Alt menü (`NavigationBar`) | Sol yan ray (`NavigationRail`) |
 | Listeler | Tek sütun | Tek sütun, içerik en fazla 720 dp genişlikte ortalanır |
-| Ana sayfa kartları | 2 sütun ızgara | 3-4 sütun ızgara |
+| Ana sayfa kartları | 2 sütun ızgara | 600-899 dp: 3 sütun, 900 dp ve üstü: 4 sütun |
 | Formlar | Tam genişlik | En fazla 560 dp genişlikte ortalanır |
 | Detay ekranları | Bölümler alt alta | Bölümler iki sütunda (örnek: cihaz bilgisi solda, zimmet/bakım geçmişi sağda) |
 | Raporlar | Grafikler alt alta | Grafikler iki sütunda |
