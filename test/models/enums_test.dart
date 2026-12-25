@@ -19,4 +19,12 @@ void main() {
     expect(() => UserRole.fromApi('SUPER_ADMIN'), throwsFormatException);
     expect(() => UserRole.fromApi('admin'), throwsFormatException);
   });
+
+  test('hesap durumları çevrilir, bilinmeyen değer hata verir', () {
+    for (final status in AccountStatus.values) {
+      expect(AccountStatus.fromApi(status.apiValue), status);
+      expect(status.label, isNotEmpty);
+    }
+    expect(() => AccountStatus.fromApi('REJECTED'), throwsFormatException);
+  });
 }

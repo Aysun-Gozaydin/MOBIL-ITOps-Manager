@@ -7,7 +7,8 @@ import 'token_storage.dart';
 /// Backend ile konuşan tek HTTP istemcisi (docs/03 "API istemcisi").
 ///
 /// - Her isteğe `Authorization: Bearer <token>` ekler (giriş, kayıt ve sağlık kontrolü hariç).
-/// - Giriş dışındaki bir istekte 401 gelirse token'ı siler ve [onSessionExpired]'ı çağırır (FR-07).
+/// - Giriş ve çıkış dışındaki bir istekte 401 gelirse token'ı siler ve [onSessionExpired]'ı çağırır (FR-07).
+/// - Backend "önce parolanızı değiştirin" derse [onPasswordChangeRequired]'ı çağırır (FR-04).
 /// - Her hatayı [AppException]'a çevirir; çağıran hiçbir zaman DioException görmez.
 /// - Log interceptor'ı yoktur: token ve parola log'a yazılmaz.
 class ApiClient {
@@ -15,6 +16,7 @@ class ApiClient {
     required AppConfig config,
     required TokenStorage tokenStorage,
     this.onSessionExpired,
+    this.onPasswordChangeRequired,
     HttpClientAdapter? httpClientAdapter,
   }) : _storage = tokenStorage,
        _dio = Dio(
@@ -28,7 +30,7 @@ class ApiClient {
        ) {
     if (httpClientAdapter != null) _dio.httpClientAdapter = httpClientAdapter;
     _dio.interceptors.add(
-      InterceptorsWrapper(onRequest: _addToken, onError: _handleUnauthorized),
+      InterceptorsWrapper(onRequest: _addToken, onError: _handleAuthErrors),
     );
   }
 
@@ -46,8 +48,11 @@ class ApiClient {
   final Dio _dio;
   final TokenStorage _storage;
 
-  /// Oturum düştüğünde çağrılır. AuthProvider Adım 6'da buraya bağlanacak.
+  /// Oturum düştüğünde çağrılır (AuthProvider bağlanır).
   void Function()? onSessionExpired;
+
+  /// Parola değişimi zorunluyken başka bir uç çağrılırsa çalışır (AuthProvider bağlanır).
+  void Function()? onPasswordChangeRequired;
 
   Future<dynamic> get(
     String path, {
@@ -55,8 +60,8 @@ class ApiClient {
     Duration? receiveTimeout,
   }) => _send('GET', path, query: query, receiveTimeout: receiveTimeout);
 
-  Future<dynamic> post(String path, {Object? data}) =>
-      _send('POST', path, data: data);
+  Future<dynamic> post(String path, {Object? data, Duration? receiveTimeout}) =>
+      _send('POST', path, data: data, receiveTimeout: receiveTimeout);
 
   Future<dynamic> put(String path, {Object? data}) =>
       _send('PUT', path, data: data);
@@ -88,29 +93,56 @@ class ApiClient {
 
   static bool _isPublic(String path) => _publicPaths.contains(path);
 
-  static bool _isLogin(String path) => path == '/v1/auth/login';
+  /// 401'i oturum sonu sayılmayan uçlar: hatalı giriş de 401 döner (docs/03 "401 ayrımı"),
+  /// çıkışta ise oturum zaten kapanıyordur.
+  static bool _ignoresUnauthorized(String path) =>
+      path == '/v1/auth/login' || path == '/v1/auth/logout';
+
+  /// Depo okunamıyorsa token yok sayılır; istek askıda kalmaz.
+  Future<String?> _readToken() async {
+    try {
+      final token = await _storage.read();
+      return token == null || token.isEmpty ? null : token;
+    } on Object {
+      return null;
+    }
+  }
+
+  static String? _authorization(String? token) =>
+      token == null ? null : 'Bearer $token';
 
   Future<void> _addToken(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
     if (!_isPublic(options.path)) {
-      final token = await _storage.read();
-      if (token != null && token.isNotEmpty) {
-        options.headers['Authorization'] = 'Bearer $token';
-      }
+      final value = _authorization(await _readToken());
+      if (value != null) options.headers['Authorization'] = value;
     }
     handler.next(options);
   }
 
-  Future<void> _handleUnauthorized(
+  Future<void> _handleAuthErrors(
     DioException e,
     ErrorInterceptorHandler handler,
   ) async {
-    // Hatalı giriş de 401 döner; o bir oturum sonu değildir (docs/03 "401 ayrımı").
-    if (e.response?.statusCode == 401 && !_isLogin(e.requestOptions.path)) {
-      await _storage.delete();
-      onSessionExpired?.call();
+    final request = e.requestOptions;
+    final statusCode = e.response?.statusCode;
+    if (statusCode == 401 && !_ignoresUnauthorized(request.path)) {
+      // Eski bir istekten geç gelen 401 yeni oturumu kapatmasın: yalnızca isteği gönderen
+      // token hâlâ kullanılıyorsa oturum düşer.
+      final current = _authorization(await _readToken());
+      if (request.headers['Authorization'] == current) {
+        try {
+          await _storage.delete();
+        } on Object {
+          // Silinemese de oturum kapatılır; açılışta token yeniden sınanır.
+        }
+        onSessionExpired?.call();
+      }
+    } else if (statusCode == 403 &&
+        _toAppException(e).type == AppErrorType.mustChangePassword) {
+      onPasswordChangeRequired?.call();
     }
     handler.next(e);
   }

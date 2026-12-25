@@ -17,16 +17,19 @@ void main() {
   late FakeHttpAdapter adapter;
   late ApiClient client;
   late int expiredCalls;
+  late int passwordCalls;
 
   void setUpClient(Future<ResponseBody> Function(RequestOptions) handler) {
     storage = InMemoryTokenStorage('gizli-token');
     adapter = FakeHttpAdapter(handler);
     expiredCalls = 0;
+    passwordCalls = 0;
     client = ApiClient(
       config: _config,
       tokenStorage: storage,
       httpClientAdapter: adapter,
       onSessionExpired: () => expiredCalls++,
+      onPasswordChangeRequired: () => passwordCalls++,
     );
   }
 
@@ -152,6 +155,52 @@ void main() {
       expect(adapter.requests[0].connectTimeout, const Duration(seconds: 10));
       expect(adapter.requests[0].receiveTimeout, const Duration(seconds: 20));
       expect(adapter.requests[1].receiveTimeout, const Duration(seconds: 120));
+    },
+  );
+
+  test('çıkış isteğinde 401 oturum sonu sayılmaz (FR-08)', () async {
+    setUpClient((_) async => jsonResponse({'status': 401}, 401));
+    await expectAppException(client.post('/v1/auth/logout'));
+    expect(storage.token, 'gizli-token');
+    expect(expiredCalls, 0);
+  });
+
+  test(
+    'T08 eski token ile geç gelen 401 yeni oturumu kapatmaz (FR-07)',
+    () async {
+      setUpClient((_) async {
+        storage.token = 'yeni-token'; // istek yoldayken yeniden giriş yapıldı
+        return jsonResponse({'status': 401}, 401);
+      });
+      await expectAppException(client.get('/v1/assets'));
+      expect(storage.token, 'yeni-token');
+      expect(expiredCalls, 0);
+    },
+  );
+
+  test('aynı anda gelen iki 401 oturumu bir kez kapatır (FR-07)', () async {
+    setUpClient((_) async => jsonResponse({'status': 401}, 401));
+    await Future.wait([
+      expectAppException(client.get('/v1/assets')),
+      expectAppException(client.get('/v1/tickets')),
+    ]);
+    expect(storage.token, isNull);
+    expect(expiredCalls, 1);
+  });
+
+  test(
+    'parola değişimi zorunlu 403: bildirilir, token silinmez (FR-04)',
+    () async {
+      setUpClient(
+        (_) async => jsonResponse({
+          'status': 403,
+          'message': 'Devam etmeden önce parolanızı değiştirmelisiniz',
+        }, 403),
+      );
+      final e = await expectAppException(client.get('/v1/assets'));
+      expect(e.type, AppErrorType.mustChangePassword);
+      expect(passwordCalls, 1);
+      expect(storage.token, 'gizli-token');
     },
   );
 }
