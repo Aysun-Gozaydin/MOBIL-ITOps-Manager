@@ -250,6 +250,7 @@ Genel kurallar: `03-technical-architecture.md`. Bu modüle özel olanlar:
 | `models/user.dart`, `models/enums.dart` | `User`, `AccountStatus` |
 | `repositories/auth_repository.dart` | Beş auth ucu. Token saklamayı bilmez |
 | `providers/auth_provider.dart` | Oturumun tek sahibi: kullanıcı, `AuthStatus`, token yazma ve silme |
+| `providers/form_submit_provider.dart` | Üç formun ortak gönderim durumu: kilitli düğme, uyanma mesajı, hata |
 | `core/app_router.dart` | Rotalar ve `redirect` |
 | `core/validators.dart` | Form kuralları (saf fonksiyonlar) |
 | `screens/auth/` | `login_screen.dart`, `register_screen.dart`, `change_password_screen.dart` |
