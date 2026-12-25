@@ -3,39 +3,69 @@
 > Projeye her devam edildiğinde önce bu dosya okunur, adım bitince güncellenir.
 > Kaynak: `docs/00-hoca-duyurusu.md`. Bir ister yalnızca **çalıştığı denenmişse** ✅ olur.
 
-**Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen / hazır ama mobilde denenmedi · ✅ tamam ve denendi
+**Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen, sürüyor veya mobilde henüz denenmedi · ✅ tamam ve denendi (doküman isterlerinde: yazıldı ve onaylandı)
 
-**Son güncelleme:** 2026-12-25 · **Sıradaki adım:** Adım 7 (navigasyon, rol bazlı menü, dashboard), önce `modules/dashboard.md`
+**Son güncelleme:** 2026-12-25 · **Sıradaki adım:** Adım 7 sürüyor: doküman ve prompt onaylı, sırada kod (Parça 1)
 
 ## 1. İsterler
 
-| No | İster | Duyuru bölümü | Durum | Not / kanıt |
-|---|---|---|---|---|
-| R01 | Flutter + Dart ile mobil uygulama | 1 | 🔶 | Flutter temeli ve Auth modülü emülatörde çalışıyor (2026-12-25). Diğer modül ekranları yok |
-| R02 | En az 15 anlamlı, ilişkili tablo | 2.1 | 🔶 | 22 tablo, `04-database-design.md`. Şema test veritabanına hatasız kuruldu |
-| R03 | CRUD işlemleri (silme dahil) online | 2.1, 2.3 | 🔶 | Backend'e iki DELETE ucu eklendi ve testlendi (yorum, bildirim; E1). Mobilden denenmedi |
-| R04 | Veri modelinin PDD dokümanında tanımı | 2.1 | ✅ | `04-database-design.md` |
-| R05 | En az 15 farklı ekran | 2.2 | 🔶 | 21 ekran tanımlı (`05`); 3'ü yazıldı: giriş, kayıt, parola değiştirme |
-| R06 | Anlamlı navigasyon akışı | 2.2 | 🔶 | Akış şeması `05`'te. `go_router` ile açılış, giriş, kayıt, parola ve geçici ana sayfa bağlandı; menü Adım 7'de |
-| R07 | Loading / Error / Empty durumları | 2.2 | 🔶 | `AsyncView` + `StatusMessage` yazıldı, dört durum widget testiyle denendi. Emülatörde yalnızca açılış ekranının bekleme ve uyanma durumları görüldü (2026-12-22) |
-| R08 | Responsive tasarım, UX ve görsel kalite | 2.2 | 🔶 | 360 / 800 dp, renk ve yazı kuralları `05`'te; denenmedi |
-| R09 | Online backend, mock/statik veri yok | 2.3 | 🔶 | Backend canlıda: `https://mobil-itops-manager.onrender.com` (Render, Docker) + Neon PostgreSQL 18.7 (Frankfurt), demo veriyle. Dışarıdan denendi (2026-12-18). Mobil uygulama emülatörden bağlandı, sağlık cevabını (`neondb`, 18.7, 10/60/7) ekranda gösterdi (2026-12-22, `docs/screenshots/`) |
-| R10 | Güvenli iletişim | 2.3 | 🔶 | Canlıda denendi (2026-12-18): HTTPS sertifikası geçerli, `http://` → 301 `https://`; tokensız ve bozuk token 401. Backend → Neon: `sslmode=verify-full` + `channelBinding=require`. Mobil: buluta HTTPS ile bağlandı (2026-12-22); release'de yalnızca HTTPS (`AppConfig`, birim testi), HTTP izni yalnızca debug manifest'inde |
-| R11 | Kayıt, giriş, çıkış | 2.4 | ✅ | Emülatörde bulutla denendi (2026-12-25): üç rolle giriş, hatalı parola, kayıt başvurusu, onaysız girişin reddi, çıkış |
-| R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | 🔶 | Token `flutter_secure_storage`'da; uygulama kapanıp açılınca oturum sürdü, internetsiz açılışta silinmedi, çıkışta silindi (emülatör, 2026-12-25). 8 saatlik sürenin dolması yalnızca otomatik testle denendi |
-| R13 | Korumalı ekranlara yetkisiz erişimin engellenmesi | 2.4 | 🔶 | `redirect` kuralları yazıldı, tablonun her satırı testli; çıkıştan sonra açılışta giriş ekranı geldi (2026-12-25). Rol bazlı rota kontrolü Adım 7'de |
-| R14 | Ekran/modül ve CRUD bazında yetki | 2.4, 2.5 | 🔶 | Yetki tablosu `06-authentication-authorization.md`; mobilde uygulanmadı |
-| R15 | Yetkinin backend'de de uygulanması | 2.4 | 🔶 | `06`'daki 46 satır üç rolle testlendi (`PermissionMatrixIntegrationTest`, 2026-12-18). Canlıda denendi (2026-12-18): tokensız/bozuk token 401; üç rolle 18/18 (7 izinli 200, 8 rol reddi 403, "Kendi": kendi talebi 200, başkasınınki 403). Mobilden denenmedi |
-| R16 | Çoklu rol, role göre farklı menü/ekran | 2.5 | 🔶 | Backend'de `ADMIN`, `IT_STAFF`, `EMPLOYEE`; mobil menü yok |
-| R17 | Rol/yetki yönetiminin merkezi olması | 2.5 | 🔶 | `lib/core/permissions.dart` yazıldı: 40 işlem, `can(rol, işlem)`; `docs/06` tablosuyla testli (2026-12-22). Ekranlarda henüz kullanılmadı |
-| R18 | Android veya iOS'ta sorunsuz çalışma | 2.6 | 🔶 | Android emülatöründe (Pixel 8, API 36) açıldı ve buluta bağlandı (2026-12-22). Hedef Android (2026-12-22 kararı). iOS yalnızca disk yeri açılırsa projenin sonunda bir kez denenecek (Xcode kurulu değil) |
-| R19 | Kapsamlı PDD dokümantasyonu | 3 | 🔶 | `01`-`06` onaylandı; modül dokümanları Adım 6-13'te doldurulacak |
-| R20 | Her modül dokümanında 11 başlık | 3 | 🔶 | `auth.md` dolu ve onaylı (2026-12-25); kalan 9 şablonda 11 başlık var, içerikleri boş |
-| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 7 | 🔶 | `prompts/PROMPT_LOG.md` 13 satır; `project-setup.md`, `api-client.md`, `authentication.md` sonuçlarıyla dolu |
-| R22 | Gereksinim → prompt → kod → test izi | 3 | 🔶 | Adım 5'ten itibaren her commit mesajında FR/NFR numarası var; testlerde de geçiyor (örnek: FR-07, NFR-05) |
-| R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | 🔶 | Backend: 228 test geçti (2026-12-18). Mobil: 146 birim + widget testi geçti, `flutter analyze` 0 sorun (2026-12-25). Rol senaryoları sonra |
-| R24 | Doküman ile kodun tutarlı kalması | 7 | ⬜ | Her adımın son kontrolü |
-| R25 | Excel'e ad, açıklama, GitHub linki (10 Aralık 23:59) | 7 | ✅ | Kullanıcı girdiğini söyledi (2026-12-16) |
+| No | İster | Duyuru bölümü | Duyurudaki dayanak | Durum | Kanıt | Not |
+|---|---|---|---|---|---|---|
+| R01 | Flutter + Dart ile mobil uygulama | 1, 5 | "Flutter ile geliştirilmiş çalışan bir mobil uygulama" | 🔶 | `lib/`, `pubspec.yaml`, `docs/screenshots/adim6-gecici-ana-sayfa.png` | Temel ve Auth modülü emülatörde çalışıyor (2026-12-25). Diğer modüller Adım 7-13'te |
+| R02 | En az 15 anlamlı, ilişkili tablo | 2.1, 4, 5 | "En az 15 tablo veya koleksiyon tasarlanması"<br>"Tablolar veya koleksiyonlar arasındaki ilişkilerin belirlenmesi" | 🔶 | `docs/04-database-design.md` (ER şeması), `database/01_schema.sql` | 22 tablo tasarlandı, bulutta kurulu. Tabloları kullanan mobil ekranların çoğu Adım 8-13'te |
+| R03 | CRUD işlemleri (silme dahil) online | 2.1, 2.3 | "Veri oluşturma, okuma, güncelleme ve silme işlemleri online olarak gerçekleştirilmelidir." | 🔶 | Backend: `backend/src/test/java/com/itops/manager/integration/TicketIntegrationTest.java`, `backend/src/test/java/com/itops/manager/integration/NotificationAuditIntegrationTest.java`. Mobil: Adım 8-13'te | Backend'de yorum ve bildirim silme var, testli (E1). Mobilden yalnızca kayıt başvurusu oluşturma ve kendi kullanıcısını okuma denendi |
+| R04 | Veri modelinin PDD dokümanında tanımı | 2.1 | "Veri modellerinin ve alanlarının tanımlanması"<br>"Veri modelinin PDD dokümanlarında tanımlanması" | ✅ | `docs/04-database-design.md` ("Tabloların alanları") | Onaylı (2026-12-16) |
+| R05 | En az 15 farklı ekran | 2.2, 4, 5 | "En az 15 farklı ekran geliştirilmesi" | 🔶 | `docs/05-ui-ux-guidelines.md`, `lib/screens/auth/`. Kalanlar Adım 7-13'te | 21 ekran planlı, 3'ü yazıldı (giriş, kayıt, parola). Açılış ve geçici ana sayfa sayılmaz |
+| R06 | Anlamlı navigasyon akışı | 2.2, 4 | "Ekranlar arasında anlamlı navigasyon akışının oluşturulması" | 🔶 | `docs/05-ui-ux-guidelines.md` (akış şeması), `lib/core/app_router.dart`, `test/core/app_router_test.dart` | Oturum akışı çalışıyor. Menü Adım 7'de |
+| R07 | Loading / Error / Empty durumları | 2.2 | "Loading, Error ve Empty State durumlarının ele alınması" | 🔶 | `lib/widgets/async_view.dart`, `test/widgets/async_view_test.dart`, `docs/screenshots/adim5-sunucu-uyaniyor.png` | Emülatörde açılışın bekleme ve hata durumları görüldü. Empty yalnızca testle denendi; veri ekranları Adım 7'den itibaren |
+| R08 | Responsive tasarım, UX ve görsel kalite | 2.2, 2.6 | "Farklı ekran boyutlarına uygun responsive tasarım yaklaşımının benimsenmesi"<br>"Kullanıcı deneyimine (UX) ve görsel tasarıma önem verilmesi"<br>"Mobil cihazların ekran boyutları ve kullanım alışkanlıkları dikkate alınmalıdır." | 🔶 | `docs/05-ui-ux-guidelines.md`, `lib/core/app_theme.dart`, `test/screens/auth/auth_screens_test.dart` | Auth ekranları 360 ve 800 dp'de testli. Emülatörde tablet genişliği denenmedi; son kontrol Adım 14'te |
+| R09 | Online backend, merkezi veri, mock/statik veri yok | 1, 2.2, 2.3, 4, 5 | "uygulamanın yalnızca mock data veya statik verilerle çalışmaması ve gerçek bir backend entegrasyonuna sahip olmasıdır"<br>"API veya backend entegrasyonlarının gerçekleştirilmesi"<br>"Kullanıcıya ait veriler merkezi bir veri kaynağında tutulmalıdır." | 🔶 | `backend/Dockerfile`, `config/cloud.json`, `lib/services/api_client.dart`, `docs/screenshots/adim5-sunucu-hazir.png` | Canlı: Render (`https://mobil-itops-manager.onrender.com`) + Neon. Auth buluttan çalışıyor; diğer modüller Adım 7-13'te |
+| R10 | Güvenli iletişim | 2.3 | "Backend ile mobil uygulama arasındaki iletişim uygun güvenlik standartlarına göre gerçekleştirilmelidir." | 🔶 | `docs/03-technical-architecture.md`, `lib/core/app_config.dart`, `test/core/app_config_test.dart`, `backend/src/test/java/com/itops/manager/controller/SecurityWebMvcTest.java` | HTTPS canlıda denendi: geçerli sertifika, `http` → `https`, tokensız istek 401. Backend → Neon `verify-full`. Release sürümü henüz cihazda denenmedi (Adım 14) |
+| R11 | Kayıt, giriş, çıkış | 1, 2.4, 4, 5 | "Kullanıcı kayıt işlemleri"<br>"Kullanıcı giriş ve çıkış işlemleri" | ✅ | `docs/modules/auth.md`, `lib/screens/auth/`, `test/screens/auth/auth_screens_test.dart`, `docs/screenshots/adim6-giris-hatali.png`, `docs/screenshots/adim6-kayit-kurallari.png` | Emülatörde bulutla üç rolle denendi (2026-12-25). Başvuruyu onaylama ekranı Adım 13'te |
+| R12 | Oturum yönetimi, kimlik bilgisinin güvenli saklanması | 2.4 | "Oturum yönetimi"<br>"Kullanıcı kimlik bilgilerinin güvenli şekilde yönetilmesi" | 🔶 | `lib/providers/auth_provider.dart`, `lib/services/token_storage.dart`, `test/providers/auth_provider_test.dart` | Oturumun sürmesi ve çıkışta silinmesi emülatörde denendi. 8 saatlik sürenin dolması yalnızca otomatik testle denendi |
+| R13 | Korumalı ekranlara yetkisiz erişimin engellenmesi | 2.4 | "Yetkisiz kullanıcıların uygulama içerisindeki korumalı alanlara erişiminin engellenmesi" | 🔶 | `lib/core/app_router.dart` (`redirectFor`), `test/core/app_router_test.dart` | Oturumu olmayan girişe yönleniyor. Rol bazlı rota kontrolü Adım 7'de |
+| R14 | Ekran/modül ve CRUD bazında yetki | 1, 2.4, 2.5, 4, 5 | "Ekran ve modül bazında erişim kontrolü"<br>"İşlem bazında yetkilendirme (Create, Read, Update, Delete)"<br>"Yetkisiz işlemlerin engellenmesi" | 🔶 | `docs/06-authentication-authorization.md`, `lib/core/permissions.dart`, `test/core/permissions_test.dart` | Yetki tablosu hazır ve testli. Ekranlarda Adım 7'de, işlem düğmelerinde Adım 8-13'te kullanılacak |
+| R15 | Yetkinin backend'de de uygulanması | 2.4 | "Yetkilendirme kurallarının backend tarafında da uygulanması"<br>"yalnızca mobil uygulamada buton veya ekran gizleyerek yetkilendirme yapılmamasıdır" | 🔶 | `backend/src/main/java/com/itops/manager/config/SecurityConfig.java`, `backend/src/test/java/com/itops/manager/integration/PermissionMatrixIntegrationTest.java` | 46 satır × 3 rol testli; canlıda 18/18 denendi (2026-12-18). Mobilden denenmesi Adım 14'te |
+| R16 | Çoklu rol, role göre farklı menü/ekran | 2.5, 4, 5 | "Birden fazla kullanıcı rolünün tanımlanması"<br>"Her rol için farklı erişim yetkilerinin belirlenmesi"<br>"Kullanıcıların rollerine göre farklı ekran veya menüler görmesi" | 🔶 | `docs/06-authentication-authorization.md` ("Roller"), `lib/models/enums.dart`. Menü Adım 7'de | Üç rol var: `ADMIN`, `IT_STAFF`, `EMPLOYEE`. Duyurudaki "yalnızca görüntüleyen" rol örnektir, zorunlu değildir |
+| R17 | Rol/yetki yönetiminin merkezi olması | 2.5 | "Rol ve yetki yönetiminin merkezi bir yapı üzerinden gerçekleştirilmesi" | 🔶 | `lib/core/permissions.dart`, `test/core/permissions_test.dart` | Tek dosya, 40 işlem. Menü ve rotada Adım 7'de kullanılacak; rol değiştirme ekranı Adım 13'te |
+| R18 | Android veya iOS'ta sorunsuz çalışma | 1, 2.6, 4, 5 | "Uygulama gerçek cihazda veya uygun bir emülatörde çalıştırılabilmelidir."<br>"Uygulamanın temel fonksiyonları hedef platformda sorunsuz çalışmalıdır." | 🔶 | `android/`, `docs/screenshots/adim5-sunucu-hazir.png` | Hedef Android. Pixel 8, API 36 emülatöründe açıldı. Temel fonksiyonların tamamı Adım 14'te denenecek |
+| R19 | Kapsamlı PDD dokümantasyonu | 3, 5 | "Projenin analiz, mimari ve modül gereksinimlerini içeren kapsamlı PDD dokümantasyonu" | 🔶 | `docs/01-project-overview.md`, `docs/02-functional-requirements.md`, `docs/03-technical-architecture.md`, `docs/04-database-design.md`, `docs/05-ui-ux-guidelines.md`, `docs/06-authentication-authorization.md`, `docs/modules/` | `01`-`06` onaylı. Kalan modül dokümanları Adım 8-13'te |
+| R20 | Her modül dokümanında 11 başlık | 3 | "Modülün amacı ve kapsamı"<br>"Kodlama standartları ve mimari kurallar" | 🔶 | `docs/modules/auth.md`, `docs/modules/dashboard.md`. Diğer 8 dosya Adım 8-13'te | 10 dosyanın hepsinde 11 başlık var; 2'si dolu ve onaylı, 8'i boş şablon. Alıntılar 11 maddenin ilki ve sonuncusudur |
+| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 5, 7 | "Yapay zekâya hangi aşamada, hangi komutların verildiğinin kayıt altına alınması."<br>"Proje boyunca kullanılan prompt'lar ve bunların geliştirme sürecindeki etkileri takip edilebilir olmalıdır." | 🔶 | `docs/prompts/PROMPT_LOG.md`, `docs/prompts/PROMPT_JOURNAL.md` | 13 satır ve 7 günlük kaydı var. Adım 7'nin satırı adım kapanışında; kayıt proje sonuna kadar sürer |
+| R22 | Gereksinim → prompt → kod → test izi | 3 | "Gereksinimlerden prompt'lara, prompt'lardan kodlara ve testlere kadar geliştirme sürecinin takip edilebilmesi." | 🔶 | `docs/02-functional-requirements.md` (FR numaraları), `docs/prompts/authentication.md`, `git log` | Adım 5'ten beri kod commit'lerinde FR/NFR numarası var. Diğer modüller Adım 7-13'te |
+| R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | "Yapay zekâ tarafından üretilen kodlar mutlaka incelenmeli ve test edilmelidir."<br>"Geliştirilen ekranların, iş kurallarının ve kullanıcı senaryolarının test edilmesi." | 🔶 | `test/`, `backend/src/test/`, `docs/prompts/authentication.md` ("Sonuç ve notlar") | Son çalıştırmalar: backend 228 test (2026-12-18), mobil 146 test (2026-12-25). Bütün kullanıcı senaryoları Adım 14'te |
+| R24 | Doküman ile kodun tutarlı kalması | 7 | "Prompt dokümanları ile uygulamanın gerçek durumu arasında tutarlılık korunmalıdır." | 🔶 | `test/core/permissions_test.dart` (yetki dokümanındaki tablonun testteki karşılığı), `docs/prompts/authentication.md` ("Sonuç ve notlar") | Her adımın sonunda kontrol edilir. Son kontrol Adım 14'te |
+| R25 | Excel'e ad, açıklama, GitHub linki (10 Aralık 23:59) | 7 | "BU BİLGİLER PROJENİZİN ADI, PROJENİZİN AÇIKLAMASI VE PROJENİZ İÇİN AÇTIĞINIZ GITHUB REPOSUNUN LİNKİNİ İÇERMEKTEDİR." | ✅ | Kullanıcı teyidi (2026-12-16); Excel repoda değil | Repo: `https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager` |
+| R26 | Konunun ve temel iş ihtiyacının belirlenmesi | 4 | "Geliştirilecek mobil uygulamanın konusunun ve temel iş ihtiyaçlarının belirlenmesi." | ✅ | `docs/01-project-overview.md` ("Problem ve çözüm", "Örnek senaryo") | Onaylı (2026-12-16) |
+| R27 | Veri bütünlüğü ve tutarlılığı | 2.1 | "Veri bütünlüğünün ve tutarlılığının gözetilmesi" | 🔶 | `docs/04-database-design.md` ("Veri bütünlüğü kuralları"), `database/01_schema.sql`, `database/05_triggers.sql`, `backend/src/test/java/com/itops/manager/integration/AssignmentIntegrationTest.java` | Kısıt ve trigger'lar kurulu, backend testli. Mobilden çakışma denemesi (AC-08) Adım 10'da |
+| R28 | Duyurudaki örnek ekran türleri (örnek, zorunlu değil) | 2.2 | "Örnek ekran türleri:" | 🔶 | `docs/05-ui-ux-guidelines.md` ("Ekran listesi"), `lib/screens/auth/` | 10 türün hepsi planda. Yalnızca Login/Register yazıldı; Dashboard Adım 7'de, diğerleri Adım 8-13'te |
+| R29 | Önce gereksinim, sonra kod | 4, 7 | "Önce gereksinimler netleştirilmeli, sonra kod üretimine geçilmelidir." | 🔶 | `git log`: `b1ea3ef` (doküman) → `1ee2545` (prompt) → `e7814a9` (kod) | Auth'ta uygulandı. Adım 7'de doküman ve prompt onaylı, kod başlamadı. Adım 8-13'te sürecek |
+| R30 | Düzenli ve sürdürülebilir doküman yapısı (.md / .txt) | 1, 3, 5 | "düzenli ve sürdürülebilir bir dokümantasyon yapısı oluşturulmalıdır"<br>"Bu dokümanlar Markdown (.md) veya Text (.txt) formatında hazırlanabilir." | 🔶 | `docs/`, `docs/modules/`, `docs/prompts/`, `README.md` | Klasör yapısı duyurudaki örneğe uyuyor. 8 modül şablonu ve `docs/prompts/testing.md` boş |
+| R31 | Modül bazında ayrıntılı prompt dokümanı | 3, 4, 7 | "Her modülün prompt dokümanı ilgili modülün kapsamını açıkça tanımlamalıdır."<br>"Modül ve özellik bazında AI prompt dokümanlarının oluşturulması." | 🔶 | `docs/prompts/project-setup.md`, `docs/prompts/api-client.md`, `docs/prompts/authentication.md`, `docs/prompts/navigation-and-roles.md` | 4 prompt dosyası dolu. Diğer modüllerinki Adım 8-13'te, `testing.md` Adım 14'te. Backend kopyalandığı için veritabanı prompt'u yok |
+| R32 | Modüllerin aynı mimari ve kod standardında olması | 3 | "Farklı modüllerin aynı mimari ve kodlama standartlarına göre geliştirilmesinin sağlanması."<br>"Projeye yeni özellikler eklendiğinde mevcut mimarinin ve gereksinimlerin korunabilmesi." | 🔶 | `docs/03-technical-architecture.md` ("Kodlama standartları"), `CLAUDE.md`, `analysis_options.yaml`, `lib/` | Şimdilik tek iş modülü (Auth) var. Her modülde kontrol edilir |
+| R33 | Mimariyi etkileyen değişiklikte dokümanın güncellenmesi | 7 | "Mevcut mimariyi etkileyen değişikliklerde ilgili dokümanlar güncellenmelidir." | 🔶 | `docs/03-technical-architecture.md`; `git log`: `52bf383` (120 sn sınırı), `70e8d38` (menü yapısı) | Şimdiye kadar uygulandı, proje sonuna kadar sürer |
+| R34 | iOS desteği (teşvik ediliyor, zorunlu değil) | 2.6 | "her iki platformun da desteklenmesi teşvik edilmektedir"<br>"Her iki platformu desteklemek zorunlu değildir." | ⬜ | `ios/` (Flutter'ın oluşturduğu iskelet). Deneme: disk yeri açılırsa Adım 14'te | Hiç derlenmedi, Xcode kurulu değil. Karar: önce Android (2026-12-22) |
+
+### Duyurudan isterlere (ters kontrol)
+
+Duyurunun her bölümünün hangi satırlarda karşılandığı. Duyuru 2026-12-25'te baştan sona yeniden okundu.
+
+| Duyuru bölümü | İçeriği | İster |
+|---|---|---|
+| 1 | Teknolojiler, online çalışma | R01, R09, R11, R14, R18, R30 |
+| 2.1 | Tablo, alan, ilişki, bütünlük, CRUD, dokümanda tanım | R02, R03, R04, R27 |
+| 2.2 | Ekran sayısı ve türleri, navigasyon, backend, ekran durumları, responsive, UX | R05, R06, R07, R08, R09, R28 |
+| 2.3 | Online backend, merkezi veri, CRUD, güvenli iletişim | R03, R09, R10 |
+| 2.4 | Kayıt, giriş, oturum, erişim engeli, CRUD yetkisi, backend kontrolü | R11, R12, R13, R14, R15 |
+| 2.5 | Çoklu rol, role göre menü, merkezi yetki | R14, R16, R17 |
+| 2.6 | Platform, cihaz veya emülatör, ekran boyutları, iOS teşviki | R08, R18, R34 |
+| 3 | PDD dokümanları, 11 başlık, prompt'lar, kayıt, iz, ortak standart | R19, R20, R21, R22, R30, R31, R32 |
+| 4 | Önerilen geliştirme sırası | R02, R05, R06, R09, R11, R14, R16, R18, R23, R26, R29, R31 |
+| 5 | Nihai hedef (önceki maddelerin özeti) | R01, R02, R05, R09, R11, R14, R16, R18, R19, R21, R30 |
+| 6 | Kazanılacak yetkinlikler | İster değil, projenin öğrenme hedefi |
+| 7 | Çalışma yaklaşımı ve Excel kaydı | R21, R23, R24, R25, R29, R31, R33 |
+
+Duyuruda proje teslim tarihi **yazmıyor**; tek tarih Excel kaydı içindir. Teslim günü hocadan teyit edilecek (bölüm 5).
 
 Commit geçmişi duyuruda yazmıyor, hocanın ayrıca bakacağı söylendi: her küçük adım yapıldığı gün,
 kendi commit'iyle gönderilir; tarih değiştirilmez.
@@ -73,7 +103,7 @@ Teslim 2027-01-06 civarı varsayılarak: **1. hafta** (16-22 Aralık) Adım 0-5 
 | 4b | Backend'i buluta alma (E4) | R09, R10 | ✅ Canlı (Render + Neon), üç rolle denendi, geçici loglar kaldırıldı, uyanma 75,7 sn ölçüldü (2026-12-22); mobil bekleme sınırı 120 sn |
 | 5 | Flutter temeli: tema, API istemcisi, ortak widget'lar | R01, R07 | ✅ 7 commit, 85 test; emülatörde bulut backend'ine bağlandı, uyanma mesajı ve sağlık cevabı görüldü (2026-12-22) |
 | 6 | Auth modülü | R11-R13 | ✅ 146 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/authentication.md` |
-| 7 | Navigasyon, rol bazlı menü, dashboard | R06, R16, R17 | ⬜ |
+| 7 | Navigasyon, rol bazlı menü, dashboard | R06, R07, R13, R14, R16, R17 | 🔶 Doküman ve prompt onaylı, kod başlamadı |
 | 8 | Cihazlar | R03, R05, R14 | ⬜ |
 | 9 | Destek talepleri | R03, R05, R14 | ⬜ |
 | 10 | Zimmet | R05, R14 | ⬜ |

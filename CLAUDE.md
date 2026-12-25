@@ -30,6 +30,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Kullanıcıya ait kararlar soru olarak, seçeneklerle sorulur (önerilen seçenek belirtilir).
 - Commit ve push yalnızca kullanıcı onayıyla, küçük ve anlamlı parçalar halinde yapılır. Commit tarihi değiştirilmez.
 - Denenmemiş bir şey "çalışıyor" diye yazılmaz.
+- Her adımın başında ve sonunda docs/00 ve docs/07 karşılaştırılır; duyuruyla çelişen bir karar olursa kullanıcıya sorulur.
 - Kullanıcının yerel veritabanlarına (`iots_manager`, `iots_manager_test`, `boutique_db`, `butiksite`, `cms`, `lms`) dokunulmaz; mobil proje ayrı bir veritabanı kullanır.
 - **Prompt günlüğü:** Sonuç getiren önemli bir prompt'tan sonra prompt'un düzenlenmiş hali (durum, neden, prompt, sonuç) kullanıcıya gösterilir ve "ekleyeyim mi?" diye sorulur. Yalnızca onaylanırsa `docs/prompts/PROMPT_JOURNAL.md`'ye eklenir. Kısa onay mesajları için sorulmaz.
 - Gizli bilgi (token, parola, .env) commit edilmez.
