@@ -178,6 +178,21 @@ void main() {
     expect(_tab('Cihazlar'), findsNothing);
   });
 
+  testWidgets('T11 yatayda çentik boşluğu içerikte ikinci kez uygulanmaz '
+      '(NFR-05)', (tester) async {
+    tester.view.padding = const FakeViewPadding(left: 50);
+    tester.view.viewPadding = const FakeViewPadding(left: 50);
+    await _open(tester, 'ADMIN', size: const Size(914, 411));
+    final title = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.text('Ana sayfa'),
+    );
+    expect(
+      tester.getTopLeft(title).dx,
+      tester.getTopLeft(find.textContaining('Merhaba')).dx,
+    );
+  });
+
   for (final (size, isRail) in const [
     (Size(360, 640), false),
     (Size(599, 800), false),
