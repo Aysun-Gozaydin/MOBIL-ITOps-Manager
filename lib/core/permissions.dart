@@ -129,6 +129,24 @@ AppAction? actionForPath(String location) {
 /// gönderir; bütün cihazları görebilen roller bunları da görür (FR-16).
 bool canSeeAssetCosts(UserRole role) => can(role, AppAction.assetListAll);
 
+/// Elle seçilebilen yeni durumlar (FR-19). "Zimmetli" ve "Bakımda"yı yalnızca sistem atar.
+List<AssetStatus> selectableStatuses(UserRole role, AssetStatus current) {
+  if (!can(role, AppAction.assetChangeStatus)) return const [];
+  return switch (current) {
+    AssetStatus.available => const [AssetStatus.faulty, AssetStatus.retired],
+    AssetStatus.faulty => const [AssetStatus.available, AssetStatus.retired],
+    _ => const [],
+  };
+}
+
+/// Durum elle değiştirilemiyorsa nedeni; değiştirilebiliyorsa null.
+String? statusLockReason(AssetStatus current) => switch (current) {
+  AssetStatus.assigned => 'Zimmetli cihazın durumu, iade alınınca değişir',
+  AssetStatus.inMaintenance => 'Durum, bakım kaydı kapatılınca değişir',
+  AssetStatus.retired => 'Emekli cihazın durumu değiştirilemez',
+  AssetStatus.available || AssetStatus.faulty => null,
+};
+
 /// Menüdeki bölümler (docs/modules/dashboard.md "Yetkilendirme").
 /// Adı, ikonu ve rotası `app_menu.dart` içindedir; burada yalnızca yetkisi durur.
 enum AppSection {

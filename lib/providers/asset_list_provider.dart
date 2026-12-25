@@ -18,7 +18,9 @@ class AssetListProvider extends ChangeNotifier {
     required AssetRepository repository,
     required UserRole role,
   }) : _repo = repository,
-       showsAll = can(role, AppAction.assetListAll);
+       showsAll = can(role, AppAction.assetListAll) {
+    _repo.changes.addListener(refresh);
+  }
 
   /// Yazma bu kadar durunca arama isteği gider.
   static const searchDelay = Duration(milliseconds: 400);
@@ -201,6 +203,7 @@ class AssetListProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _repo.changes.removeListener(refresh);
     _searchTimer?.cancel();
     super.dispose();
   }

@@ -21,5 +21,9 @@ String formatMoney(num amount) => NumberFormat.currency(
   customPattern: '#,##0.00 ¤',
 ).format(amount);
 
+/// Düzenlenebilir sayı metni: 23,8 veya 27 (binlik ayırıcı ve gereksiz ",0" yok).
+String formatNumber(num value) =>
+    (value % 1 == 0 ? '${value.toInt()}' : '$value').replaceAll('.', ',');
+
 /// Backend'in beklediği tarih biçimi: 2026-12-16. Ekranda gösterilmez.
 String formatApiDate(DateTime date) => DateFormat('yyyy-MM-dd').format(date);

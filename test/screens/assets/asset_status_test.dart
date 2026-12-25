@@ -1,0 +1,116 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../fakes/pump_app.dart';
+import '../../fakes/sample_assets.dart';
+import 'asset_test_helpers.dart';
+
+const _detail = '/v1/assets/1';
+const _status = '/v1/assets/1/status';
+
+Map<String, dynamic> _asset(String status) => {
+  ...assetDetailJson(),
+  'status': status,
+  if (status != 'ASSIGNED') ...{
+    'holderName': null,
+    'activeAssignmentId': null,
+    'assignedAt': null,
+  },
+};
+
+Finder _button() => find.widgetWithText(OutlinedButton, 'Durum değiştir');
+
+Future<AppHarness> _open(
+  WidgetTester tester,
+  String status, {
+  Future<ResponseBody> Function()? answer,
+}) => openAt(
+  tester,
+  'IT_STAFF',
+  '/assets/1',
+  responses: {_detail: ok(_asset(status)), _status: ?answer},
+);
+
+void main() {
+  testWidgets('T12 arızalı yapma: istek gider, yeni durum görünür (FR-19)', (
+    tester,
+  ) async {
+    final app = await _open(tester, 'AVAILABLE', answer: ok(_asset('FAULTY')));
+    await tap(tester, _button());
+    await tap(tester, find.text('Arızalı'));
+    final request = app.lastTo(_status);
+    expect(request.method, 'PATCH');
+    expect(request.data, {'status': 'FAULTY'});
+    expect(find.text('Arızalı'), findsOneWidget);
+    expect(find.widgetWithText(SnackBar, 'Kaydedildi'), findsOneWidget);
+  });
+
+  testWidgets('T12 emekliye ayırma: "Vazgeç" istek göndermez, onay bir istek '
+      'gönderir (FR-19, NFR-08)', (tester) async {
+    final app = await _open(tester, 'FAULTY', answer: ok(_asset('RETIRED')));
+    await tap(tester, _button());
+    await tap(tester, find.text('Emekli'));
+    expect(find.text('Cihaz emekliye ayrılsın mı?'), findsOneWidget);
+    await tap(tester, find.text('Vazgeç'));
+    expect(app.requestCount(_status), 0);
+
+    await tap(tester, _button());
+    await tap(tester, find.text('Emekli'));
+    await tap(tester, find.text('Emekliye ayır'));
+    expect(app.requestCount(_status), 1);
+    expect(find.text('Emekli cihazın durumu değiştirilemez'), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(_button()).onPressed, isNull);
+  });
+
+  testWidgets('T12 409: mesaj gösterilir, detay yenilenir (FR-19)', (
+    tester,
+  ) async {
+    const message = 'Zimmetli cihazın durumu elle değiştirilemez';
+    final app = await _open(tester, 'AVAILABLE', answer: failure(409, message));
+    await tap(tester, _button());
+    app.responses[_detail] = ok(_asset('ASSIGNED'));
+    await tap(tester, find.text('Arızalı'));
+    expect(find.widgetWithText(AlertDialog, message), findsOneWidget);
+    await tap(tester, find.text('Kapat'));
+    expect(app.requestCount(_detail), 2);
+    expect(find.text('Zimmetli'), findsOneWidget);
+  });
+
+  testWidgets('T12 ağ hatasında durum değişmez, SnackBar çıkar (NFR-01)', (
+    tester,
+  ) async {
+    await _open(tester, 'AVAILABLE', answer: networkError);
+    await tap(tester, _button());
+    await tap(tester, find.text('Arızalı'));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Müsait'), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(_button()).onPressed, isNotNull);
+  });
+
+  for (final (status, reason) in const [
+    ('ASSIGNED', 'Zimmetli cihazın durumu, iade alınınca değişir'),
+    ('IN_MAINTENANCE', 'Durum, bakım kaydı kapatılınca değişir'),
+  ]) {
+    testWidgets('T12 $status cihazda düğme kapalı, nedeni yazar (FR-19)', (
+      tester,
+    ) async {
+      await _open(tester, status);
+      expect(tester.widget<OutlinedButton>(_button()).onPressed, isNull);
+      expect(find.text(reason), findsOneWidget);
+    });
+  }
+
+  testWidgets('T10 EMPLOYEE düzenleme ve durum düğmesi görmez (FR-16, R14)', (
+    tester,
+  ) async {
+    await openAt(
+      tester,
+      'EMPLOYEE',
+      '/assets/1',
+      responses: {_detail: ok(employeeAssetDetailJson())},
+    );
+    expect(find.byTooltip('Düzenle'), findsNothing);
+    expect(_button(), findsNothing);
+  });
+}

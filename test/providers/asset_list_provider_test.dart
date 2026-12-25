@@ -151,6 +151,21 @@ void main() {
     expect(list.status, ViewStatus.data);
   });
 
+  test('T05 cihaz değişince liste kendini yeniler, kapanınca dinlemez '
+      '(FR-17, FR-18)', () async {
+    await list.load();
+    repo.onFetchAssets = (_) async => FakeAssetRepository.page([1, 2]);
+    repo.changes.value++;
+    await pumpEventQueue();
+    expect(ids(), [1, 2]);
+
+    final sent = repo.pageRequests.length;
+    list.dispose();
+    repo.changes.value++;
+    await pumpEventQueue();
+    expect(repo.pageRequests, hasLength(sent));
+  });
+
   test('T05 ekran kapandıktan sonra gelen cevap hata vermez', () async {
     final slow = Completer<PageResult<AssetListItem>>();
     repo.onFetchAssets = (_) => slow.future;

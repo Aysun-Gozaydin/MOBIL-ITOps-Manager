@@ -233,11 +233,17 @@ _İş bitince doldurulur._
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):**
+  - Parça 3: Form `widgets/asset_form_fields.dart`, `asset_form_values.dart` ve `asset_spec_fields.dart` dosyalarına bölündü
+    (300 satır kuralı). `lib/widgets/date_field.dart` eklendi. Ekleme ve değişiklikten sonra açık listenin yenilenmesi için
+    `AssetRepository` değişikliği haber verir (`changes`).
+  - Parça 3: IP kontrolü backend'den sıkıdır: backend deseni "abc" gibi değerleri de geçirir, mobil gerçek IPv4 / IPv6 ister.
+    Kayıtlı teknik özellik tamamen silinemez, çünkü backend boş isteği "dokunma" sayar; form zorunlu alanı istemeye devam eder.
   - Parça 2: `lib/models/asset_specs.dart` eklendi; teknik alanların adı ve seçenekleri detay ile formda ortak. T06'nın form
     satırları da bu parçada yazıldı. Arama ve filtreler listeyle birlikte kayar (yatayda klavye açılınca taşmasın diye).
   - Parça 1: `lib/repositories/response_parser.dart` eklendi. JSON okuma `ReportRepository` içindeydi; üç repository'de tekrar
     yazılmasın diye ortak dosyaya alındı, `ReportRepository` de onu kullanıyor.
 - **Bulunan ve düzeltilen hatalar:**
+  - Parça 3: "Kaydet"e aynı anda iki kez dokunulunca form çöküyordu (ikinci dokunuşta hata nesnesi yoktu). T11 buldu.
 - **Öz denetim cevapları:**
 - **Denenmeyenler:**
 - **Güncellenen dokümanlar:**

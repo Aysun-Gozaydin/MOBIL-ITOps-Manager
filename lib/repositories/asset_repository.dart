@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../models/asset.dart';
 import '../models/asset_category.dart';
 import '../models/enums.dart';
@@ -13,6 +15,11 @@ class AssetRepository {
   static const pageSize = 20;
 
   final ApiClient _api;
+
+  final _changes = ValueNotifier<int>(0);
+
+  /// Bir cihaz eklenince veya değişince haber verir; açık olan liste kendini yeniler (iş kuralı 9).
+  Listenable get changes => _changes;
 
   /// Bütün cihazlar; yalnızca ADMIN ve IT_STAFF (FR-13, FR-15). Boş filtre gönderilmez.
   Future<PageResult<AssetListItem>> fetchAssets({
@@ -48,24 +55,31 @@ class AssetRepository {
 
   /// Yeni cihaz her zaman "Müsait" başlar (FR-17).
   Future<AssetDetail> createAsset(int categoryId, AssetInput input) async =>
-      _detail(
+      _changed(
         await _api.post('/v1/assets', data: input.toCreateJson(categoryId)),
       );
 
   /// Bütün alanların yerine geçer; kategori ve durum burada değişmez (FR-18).
   Future<AssetDetail> updateAsset(int id, AssetInput input) async =>
-      _detail(await _api.put('/v1/assets/$id', data: input.toUpdateJson()));
+      _changed(await _api.put('/v1/assets/$id', data: input.toUpdateJson()));
 
   /// Elle durum değiştirme: Müsait, Arızalı veya Emekli (FR-19).
-  Future<AssetDetail> changeStatus(int id, AssetStatus status) async => _detail(
-    await _api.patch(
-      '/v1/assets/$id/status',
-      data: {'status': status.apiValue},
-    ),
-  );
+  Future<AssetDetail> changeStatus(int id, AssetStatus status) async =>
+      _changed(
+        await _api.patch(
+          '/v1/assets/$id/status',
+          data: {'status': status.apiValue},
+        ),
+      );
 
   Future<List<AssetCategory>> fetchCategories() async =>
       parseList(await _api.get('/v1/asset-categories'), AssetCategory.fromJson);
+
+  AssetDetail _changed(Object? data) {
+    // Cevap okunamasa bile kayıt değişmiştir.
+    _changes.value++;
+    return _detail(data);
+  }
 
   static AssetDetail _detail(Object? data) =>
       parseObject(data, AssetDetail.fromJson);

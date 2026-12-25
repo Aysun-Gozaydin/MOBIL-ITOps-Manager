@@ -6,6 +6,7 @@ import '../../core/app_exception.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
+import '../../models/asset.dart';
 import '../../models/enums.dart';
 import '../../providers/asset_detail_provider.dart';
 import '../../providers/auth_provider.dart';
@@ -14,6 +15,7 @@ import '../../widgets/async_view.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/status_chip.dart';
 import 'widgets/asset_detail_sections.dart';
+import 'widgets/asset_status_action.dart';
 
 /// Ekran 6: Cihaz detayı. Çalışan yalnızca kendi cihazını, fiyat bilgisi olmadan görür (FR-16).
 class AssetDetailScreen extends StatelessWidget {
@@ -47,6 +49,14 @@ class _AssetDetailView extends StatelessWidget {
     if (context.mounted) showMessage(context, error.message);
   }
 
+  Future<void> _edit(BuildContext context) async {
+    final detail = context.read<AssetDetailProvider>();
+    final updated = await context.push<AssetDetail>(
+      '${AppSection.assets.route}/${detail.assetId}/edit',
+    );
+    if (updated != null) detail.show(updated);
+  }
+
   void _goBack(BuildContext context) =>
       context.canPop() ? context.pop() : context.go(AppSection.assets.route);
 
@@ -55,7 +65,17 @@ class _AssetDetailView extends StatelessWidget {
     final detail = context.watch<AssetDetailProvider>();
     final asset = detail.asset;
     return Scaffold(
-      appBar: AppBar(title: Text(asset?.assetTag ?? 'Cihaz')),
+      appBar: AppBar(
+        title: Text(asset?.assetTag ?? 'Cihaz'),
+        actions: [
+          if (asset != null && can(role, AppAction.assetUpdate))
+            IconButton(
+              tooltip: 'Düzenle',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => _edit(context),
+            ),
+        ],
+      ),
       body: detail.error?.type == AppErrorType.notFound
           ? StatusMessage(
               icon: Icons.search_off,
@@ -93,6 +113,8 @@ class _AssetDetailView extends StatelessWidget {
                             StatusChip.asset(asset.status),
                           ],
                         ),
+                        if (can(role, AppAction.assetChangeStatus))
+                          AssetStatusAction(role: role),
                         AssetDetailSections(
                           asset: asset,
                           showCosts: canSeeAssetCosts(role),

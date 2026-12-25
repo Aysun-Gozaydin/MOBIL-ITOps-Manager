@@ -33,15 +33,19 @@ class AssetListScreen extends StatelessWidget {
         repository: context.read<AssetRepository>(),
         role: role,
       )..load(),
-      child: _AssetListView(title: AppSection.assets.label(role)),
+      child: _AssetListView(
+        title: AppSection.assets.label(role),
+        canCreate: can(role, AppAction.assetCreate),
+      ),
     );
   }
 }
 
 class _AssetListView extends StatefulWidget {
-  const _AssetListView({required this.title});
+  const _AssetListView({required this.title, required this.canCreate});
 
   final String title;
+  final bool canCreate;
 
   @override
   State<_AssetListView> createState() => _AssetListViewState();
@@ -63,6 +67,8 @@ class _AssetListViewState extends State<_AssetListView> {
     if (mounted) showMessage(context, error.message);
   }
 
+  void _openForm() => context.push('${AppSection.assets.route}/new');
+
   void _clearFilters() {
     _search.clear();
     context.read<AssetListProvider>().clearFilters();
@@ -73,6 +79,13 @@ class _AssetListViewState extends State<_AssetListView> {
     final list = context.watch<AssetListProvider>();
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
+      floatingActionButton: widget.canCreate
+          ? FloatingActionButton.extended(
+              onPressed: _openForm,
+              icon: const Icon(Icons.add),
+              label: const Text('Cihaz ekle'),
+            )
+          : null,
       body: RefreshIndicator(
         onRefresh: _refresh,
         // Arama ve filtreler listeyle birlikte kayar: yatay ekranda klavye açılınca taşma olmaz.
@@ -135,6 +148,10 @@ class _AssetListViewState extends State<_AssetListView> {
       ),
     SliverSafeArea(
       top: false,
+      // Son satır "Cihaz ekle" düğmesinin altında kalmasın.
+      minimum: EdgeInsets.only(
+        bottom: widget.canCreate ? AppSizes.fabClearance : 0,
+      ),
       sliver: SliverList.builder(
         itemCount: list.items.length + (list.hasMore ? 1 : 0),
         itemBuilder: (context, index) => CenteredContent(

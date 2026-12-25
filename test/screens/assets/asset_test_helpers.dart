@@ -21,6 +21,14 @@ Future<ResponseBody> Function() ok(Object? body) =>
 Future<ResponseBody> Function() failure(int status, String message) =>
     () async => jsonResponse({'status': status, 'message': message}, status);
 
+Future<ResponseBody> jsonResponseWithFields(
+  Map<String, String> fieldErrors,
+) async => jsonResponse({
+  'status': 400,
+  'message': 'Geçersiz istek',
+  'fieldErrors': fieldErrors,
+}, 400);
+
 Finder title(String text) => find.widgetWithText(AppBar, text);
 
 Future<void> tap(WidgetTester tester, Finder finder) async {

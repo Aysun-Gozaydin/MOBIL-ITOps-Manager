@@ -38,6 +38,9 @@ class AppHarness {
         jsonResponse(pageJson([assetListItemJson()]), 200),
     '/v1/assets/my': () async => jsonResponse([assetListItemJson()], 200),
     '/v1/assets/1': () async => jsonResponse(assetDetailJson(), 200),
+    '/v1/departments': () async => jsonResponse([
+      {'departmentId': 2, 'name': 'Muhasebe', 'active': true},
+    ], 200),
     '/v1/asset-categories': () async => jsonResponse([
       {'categoryId': 1, 'name': 'Dizüstü Bilgisayar', 'specType': 'COMPUTER'},
       {'categoryId': 4, 'name': 'Monitör', 'specType': 'MONITOR'},

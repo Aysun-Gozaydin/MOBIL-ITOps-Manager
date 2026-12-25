@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:itops_mobile/models/asset.dart';
 import 'package:itops_mobile/models/asset_category.dart';
 import 'package:itops_mobile/models/enums.dart';
@@ -15,6 +16,9 @@ typedef AssetPageRequest = ({
 
 /// Cevapları testin verdiği cihaz repository'si.
 class FakeAssetRepository implements AssetRepository {
+  @override
+  final ValueNotifier<int> changes = ValueNotifier(0);
+
   Future<PageResult<AssetListItem>> Function(AssetPageRequest request)
   onFetchAssets = (request) async => page([1]);
   Future<List<AssetListItem>> Function() onFetchMyAssets = () async => [];

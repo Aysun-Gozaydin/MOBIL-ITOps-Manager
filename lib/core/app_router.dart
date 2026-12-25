@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../models/enums.dart';
 import '../providers/auth_provider.dart';
 import '../screens/assets/asset_detail_screen.dart';
+import '../screens/assets/asset_form_screen.dart';
 import '../screens/assets/asset_list_screen.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -119,13 +120,28 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
         _ => ComingSoonScreen(section: section),
       },
       routes: [
-        if (section == AppSection.assets)
+        if (section == AppSection.assets) ...[
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => const AssetFormScreen(),
+          ),
           GoRoute(
             path: r':id(\d+)',
             parentNavigatorKey: rootKey,
-            builder: (context, state) => AssetDetailScreen(
-              assetId: int.parse(state.pathParameters['id']!),
-            ),
+            builder: (context, state) => AssetDetailScreen(assetId: _id(state)),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                parentNavigatorKey: rootKey,
+                builder: (context, state) =>
+                    AssetFormScreen(assetId: _id(state)),
+              ),
+            ],
           ),
+        ],
       ],
     );
+
+/// Adresteki kayıt numarası; rota yalnızca rakam kabul eder.
+int _id(GoRouterState state) => int.parse(state.pathParameters['id']!);

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../core/app_exception.dart';
 import '../core/view_status.dart';
 import '../models/asset.dart';
+import '../models/enums.dart';
 import '../repositories/asset_repository.dart';
 
 /// Cihaz detayının durumu (FR-16).
@@ -47,6 +48,33 @@ class AssetDetailProvider extends ChangeNotifier {
     } on AppException catch (e) {
       return e;
     }
+  }
+
+  bool _isChanging = false;
+
+  /// Durum isteği sürüyor: düğme kilitlidir, ikinci istek gitmez.
+  bool get isChanging => _isChanging;
+
+  /// Elle durum değiştirme (FR-19). Başarılıysa ekranda sunucunun döndürdüğü kayıt gösterilir.
+  Future<AppException?> changeStatus(AssetStatus status) async {
+    if (_isChanging) return null;
+    _isChanging = true;
+    _notify();
+    try {
+      _asset = await _repo.changeStatus(assetId, status);
+      return null;
+    } on AppException catch (e) {
+      return e;
+    } finally {
+      _isChanging = false;
+      _notify();
+    }
+  }
+
+  /// Düzenleme formunun döndürdüğü güncel kayıt.
+  void show(AssetDetail updated) {
+    _asset = updated;
+    _notify();
   }
 
   void _notify() {
