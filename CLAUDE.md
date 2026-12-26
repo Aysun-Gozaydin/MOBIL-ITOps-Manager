@@ -67,4 +67,4 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   olarak kalıcıdır.
 - Emülatör denemesi profile sürümüyle yapılır (`flutter build apk --profile`, bulut ayarıyla); debug sürümü bu Mac'te
   emülatörü takıyor.
-- Sıradaki iş: Adım 8 günlük kaydının onayı, ardından Adım 8.5 tasarım sistemi, GitHub Actions ve Adım 9. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Sıradaki iş: Adım 8.5 tasarım sistemi (önce doküman), ardından GitHub Actions ve Adım 9. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

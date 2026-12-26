@@ -269,3 +269,31 @@ ve duyuruya dayalı olması gerekiyordu.
   biri gerçekten kullanılmıştı ("continue", Kayıt 4).
 - Boşluk tablosu dosyalar okunarak mı çıkarıldı? Evet. "Var" ile "kısmen" ayrımı yoruma dayanır.
 - Denenmeyen: bu kayıt yazılırken standartla henüz bir modül prompt'u yazılmamıştı.
+
+## Kayıt 11: Cihaz modülü ve QR (Adım 8)
+
+**Tarih:** 2026-12-25 / 2026-12-26
+
+**Projenin durumu:** Navigasyon ve ana sayfa vardı. Cihaz sekmesi boş bir sayfaydı, 202 test geçiyordu.
+
+**Neden verildi:** FR-13 - FR-21 ve QR (FR-62) yazılacaktı. Testlerin geçmesi, uygulamanın gerçek ekranda ve bulut verisiyle
+doğru çalıştığını göstermiyordu.
+
+**Prompt (düzenlenmiş):**
+
+> `docs/prompts/assets.md`'ye birebir uy. Beş parçayı sırayla yaz, her parça testleri ve analyze geçince commit'lensin. Sonra
+> emülatörde E1-E10'u bulutla dene: önce çalışan, sonra BT personeli, sonra yönetici. Parolayı yalnızca gizli dosyadan değişken
+> olarak kullan, hiçbir yere yazma. Giriş iki denemede olmazsa dur ve sor.
+
+**Sonuç:**
+
+- 8 ekran ve 341 test.
+- Kod aşamasında testler iki hata buldu: çift dokunmada formun çökmesi ve açık listeye yeni filtrenin uygulanmaması.
+- Emülatör, testlerin göremediği üç arayüz hatasını gösterdi. Her biri için önce hatayı gösteren test yazıldı, sonra düzeltildi.
+- Debug sürümde görülen "yanıt vermiyor" uyarısı incelendi: emülatörün belleği dolmuştu, profile sürümde tekrarlanmadı.
+- Ders: Test verisi gerçeğe benzemeli. Kısa liste, kaydırma hatasını gizlemişti.
+
+**Öz denetim:**
+
+- Parola repoya girdi mi? Hayır, arandı.
+- Her şey denendi mi? Hayır, gerçek telefon ve arka planda kamera denenmedi.
