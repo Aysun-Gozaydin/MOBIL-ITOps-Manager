@@ -57,6 +57,8 @@ void main() {
         'Kullanıcılar',
         'Profil',
         'Ayarlar',
+        'Yardım',
+        'Hakkında',
       ],
     ),
     'IT_STAFF': (
@@ -68,11 +70,13 @@ void main() {
         'Kullanıcılar',
         'Profil',
         'Ayarlar',
+        'Yardım',
+        'Hakkında',
       ],
     ),
     'EMPLOYEE': (
       ['Ana sayfa', 'Cihazlarım', 'Taleplerim', 'Bildirimler', 'Diğer'],
-      ['Zimmetlerim', 'Profil', 'Ayarlar'],
+      ['Zimmetlerim', 'Profil', 'Ayarlar', 'Yardım', 'Hakkında'],
     ),
   };
 

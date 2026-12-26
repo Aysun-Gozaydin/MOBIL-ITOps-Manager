@@ -140,6 +140,12 @@ farklar buradadır. Ayrıntı: `docs/modules/design-system.md` "Premium eki".
 - **Onayla gelen üç madde:** avatar kontrastı, Türkçe baş harf testi, koyu temada düşük doygunluklu çizim (K21, K28, T30).
 - **Pano onayıyla gelen iki düzeltme:** uzun cihaz adı iki satıra iner; mini grafiği olmayan istatistik kartında açıklama ve
   "Listeyi gör ›" vardır (K29, T19). DUR 1 böylece onaylandı (2026-12-26).
+- **Parça 3 (2026-12-26):** değişen beklentiler yalnızca menü listeleridir: "Diğer"e Yardım ve Hakkında eklendiği için
+  `app_menu_test`, `navigation_test` ve `app_theme_test` listelerine bu iki satır yazıldı. Testlerin bulduğu iki hata düzeltildi:
+  son tanıtım sayfasında gizlenen "Atla" ekran okuyucuda kalıyordu; açılışın hata durumunda uygulama adı 360 dp ve %130 yazıda
+  taşıyordu. Android 12 ve üstü kendi açılış ekranını gösterdiği için `values-v31` ve `values-night-v31` eklendi.
+- **Parça 2 beklentileri:** `CircularProgressIndicator` arayan dört test iskeleti arar oldu.
+- **Kare süresi:** kod öncesi ölçüm yapılmadı; "önce" değeri eski commit'ten derlenip E6'da yenisiyle birlikte ölçülecek.
 - **Yeni kriterler:** K16 - K29, AC-29 - AC-31, E7. FR-72 → T25 · FR-73 → T26 · FR-74 → T27 · FR-75 → T20, T21 · FR-76 → T19
 - **Yeni risk:** Android'in kenardan geri hareketi ile satır kaydırması karışabilir; kenardan başlayan hareket sisteme bırakılır, E7'de
   denenir.

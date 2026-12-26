@@ -28,6 +28,7 @@ class AppIllustration extends StatelessWidget {
     this.icon,
     this.module = AppModule.general,
     this.isError = false,
+    this.size = AppSizes.illustration,
   });
 
   final IllustrationKind kind;
@@ -36,6 +37,7 @@ class AppIllustration extends StatelessWidget {
   final IconData? icon;
   final AppModule module;
   final bool isError;
+  final double size;
 
   /// Şekillerin içi: nötr, düşük doygunluklu yüzey tonu.
   static Color fillOf(ColorScheme colors) => AppSurfaces.card(colors);
@@ -53,7 +55,7 @@ class AppIllustration extends StatelessWidget {
 
     return ExcludeSemantics(
       child: SizedBox.square(
-        dimension: AppSizes.illustration,
+        dimension: size,
         child: CustomPaint(
           painter: IllustrationPainter(
             kind: kind,

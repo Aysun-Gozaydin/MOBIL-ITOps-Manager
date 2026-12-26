@@ -10,17 +10,20 @@ import 'core/formatters.dart';
 import 'providers/asset_list_request.dart';
 import 'providers/auth_provider.dart';
 import 'providers/notification_badge_provider.dart';
+import 'providers/settings_provider.dart';
 import 'repositories/asset_repository.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/department_repository.dart';
 import 'repositories/notification_repository.dart';
 import 'repositories/report_repository.dart';
 import 'services/api_client.dart';
+import 'services/settings_storage.dart';
 import 'services/token_storage.dart';
 import 'widgets/camera_code_reader.dart';
 
 /// Yalnızca servisleri oluşturur, genel provider'ları ağaca ekler ve uygulamayı başlatır (docs/03).
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   AppInfo.registerLicenses();
   await initializeFormatters();
   final config = AppConfig.fromEnvironment();
@@ -31,12 +34,16 @@ Future<void> main() async {
     repository: authRepository,
     tokenStorage: tokenStorage,
   )..attachTo(apiClient);
+  final settings = SettingsProvider(PrefsSettingsStorage());
+  // Telefondan okunur, ağ beklenmez; ilk yönlendirme bu değere bakar.
+  await settings.load();
   runApp(
     ItOpsApp(
       config: config,
       apiClient: apiClient,
       authRepository: authRepository,
       authProvider: authProvider,
+      settings: settings,
     ),
   );
 }
@@ -48,6 +55,7 @@ class ItOpsApp extends StatefulWidget {
     required this.apiClient,
     required this.authRepository,
     required this.authProvider,
+    required this.settings,
     this.codeReader = CameraCodeReader.new,
   });
 
@@ -55,6 +63,7 @@ class ItOpsApp extends StatefulWidget {
   final ApiClient apiClient;
   final AuthRepository authRepository;
   final AuthProvider authProvider;
+  final SettingsProvider settings;
 
   /// QR / barkod okuyucu; testte kamera olmadığı için yerine sahtesi verilir.
   final CodeReaderBuilder codeReader;
@@ -65,7 +74,7 @@ class ItOpsApp extends StatefulWidget {
 
 class _ItOpsAppState extends State<ItOpsApp> {
   // Router bir kez oluşturulur; her build'de yenilenseydi açık ekran kaybolurdu.
-  late final _router = createRouter(widget.authProvider);
+  late final _router = createRouter(widget.authProvider, widget.settings);
   late final NotificationBadgeProvider _badge;
   late final AppLifecycleListener _lifecycle;
 
@@ -106,6 +115,7 @@ class _ItOpsAppState extends State<ItOpsApp> {
         ),
         Provider<CodeReaderBuilder>.value(value: widget.codeReader),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.authProvider),
+        ChangeNotifierProvider<SettingsProvider>.value(value: widget.settings),
         ChangeNotifierProvider<NotificationBadgeProvider>.value(value: _badge),
         ChangeNotifierProvider(create: (_) => AssetListRequest()),
       ],

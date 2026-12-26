@@ -19,6 +19,8 @@ extension AppSectionMenu on AppSection {
     AppSection.users => '/users',
     AppSection.profile => '/profile',
     AppSection.settings => '/settings',
+    AppSection.help => '/help',
+    AppSection.about => '/about',
   };
 
   /// Yalnızca kendi kayıtlarını gören rolde ad da bunu söyler ("Cihazlarım").
@@ -38,6 +40,8 @@ extension AppSectionMenu on AppSection {
     AppSection.users => 'Kullanıcılar',
     AppSection.profile => 'Profil',
     AppSection.settings => 'Ayarlar',
+    AppSection.help => 'Yardım',
+    AppSection.about => 'Hakkında',
   };
 
   IconData get icon => switch (this) {
@@ -52,6 +56,8 @@ extension AppSectionMenu on AppSection {
     AppSection.users => AppIcons.group,
     AppSection.profile => AppIcons.person,
     AppSection.settings => AppIcons.settings,
+    AppSection.help => AppIcons.help,
+    AppSection.about => AppIcons.info,
   };
 }
 

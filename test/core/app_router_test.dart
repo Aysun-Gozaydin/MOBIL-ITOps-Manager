@@ -57,6 +57,40 @@ void main() {
     });
   });
 
+  test('T12 tanıtım yönlendirmesi (FR-68)', () {
+    String? go(
+      AuthStatus status,
+      String location, {
+      required bool seen,
+      bool mustChange = false,
+    }) => redirectFor(
+      status: status,
+      mustChangePassword: mustChange,
+      location: location,
+      role: status == AuthStatus.signedIn ? UserRole.employee : null,
+      introSeen: seen,
+    );
+
+    for (final location in all) {
+      expect(go(AuthStatus.signedOut, location, seen: false), '/intro');
+    }
+    expect(go(AuthStatus.signedOut, '/intro', seen: false), isNull);
+    expect(go(AuthStatus.signedOut, '/intro', seen: true), '/login');
+    expect(go(AuthStatus.unknown, '/intro', seen: false), '/');
+    // Oturum varken tanıtım zorlanmaz, Yardım'dan açılabilir.
+    expect(go(AuthStatus.signedIn, '/home', seen: false), isNull);
+    expect(go(AuthStatus.signedIn, '/intro', seen: true), isNull);
+    for (final location in ['/intro', '/help', '/about']) {
+      expect(
+        go(AuthStatus.signedIn, location, seen: true, mustChange: true),
+        '/change-password',
+      );
+      if (location != '/intro') {
+        expect(go(AuthStatus.signedOut, location, seen: true), '/login');
+      }
+    }
+  });
+
   test('T10 oturum açıkken giriş ekranlarına dönülmez (FR-06)', () {
     expectTargets(AuthStatus.signedIn, {
       '/': '/home',

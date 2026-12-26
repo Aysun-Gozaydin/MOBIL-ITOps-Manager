@@ -26,7 +26,9 @@ enum AppModule {
     AppSection.notifications ||
     AppSection.more ||
     AppSection.profile ||
-    AppSection.settings => general,
+    AppSection.settings ||
+    AppSection.help ||
+    AppSection.about => general,
   };
 }
 

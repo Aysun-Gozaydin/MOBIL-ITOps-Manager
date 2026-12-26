@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../models/enums.dart';
 import '../providers/auth_provider.dart';
+import '../providers/settings_provider.dart';
+import '../screens/about/about_screen.dart';
 import '../screens/assets/asset_detail_screen.dart';
 import '../screens/assets/asset_form_screen.dart';
 import '../screens/assets/asset_list_screen.dart';
@@ -11,7 +13,9 @@ import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/coming_soon_screen.dart';
+import '../screens/help/help_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/intro/intro_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/startup/startup_screen.dart';
 import '../widgets/app_scaffold.dart';
@@ -21,6 +25,7 @@ import 'permissions.dart';
 /// Menü dışındaki rota adresleri (docs/05 "Ekran listesi"). Bölümlerin rotası `app_menu.dart` içindedir.
 abstract final class AppRoutes {
   static const startup = '/';
+  static const intro = '/intro';
   static const login = '/login';
   static const register = '/register';
   static const changePassword = '/change-password';
@@ -33,6 +38,7 @@ String? redirectFor({
   required bool mustChangePassword,
   required String location,
   UserRole? role,
+  bool introSeen = true,
 }) {
   String? unless(Set<String> allowed, String target) =>
       allowed.contains(location) ? null : target;
@@ -41,6 +47,8 @@ String? redirectFor({
     case AuthStatus.unknown:
       return unless({AppRoutes.startup}, AppRoutes.startup);
     case AuthStatus.signedOut:
+      // Tanıtım girişten önce bir kez gösterilir (FR-68).
+      if (!introSeen) return unless({AppRoutes.intro}, AppRoutes.intro);
       return unless({AppRoutes.login, AppRoutes.register}, AppRoutes.login);
     case AuthStatus.signedIn:
       if (mustChangePassword) {
@@ -64,7 +72,10 @@ String? redirectFor({
 }
 
 /// Oturum durumu değişince [redirectFor] yeniden çalışır; ekranlar elle yönlendirme yapmaz.
-GoRouter createRouter(AuthProvider auth) {
+///
+/// Tercihler dinlenmez, yalnızca okunur: tanıtım bitince ekran girişi kendisi açar. Dinlenseydi
+/// yığın yeniden kurulur, Yardım'dan açılan tanıtım kapanırken geri gelirdi.
+GoRouter createRouter(AuthProvider auth, SettingsProvider settings) {
   // Detay ve form ekranları alt menünün üstünde, bu en dış gezginde açılır.
   final rootKey = GlobalKey<NavigatorState>();
   return GoRouter(
@@ -76,6 +87,7 @@ GoRouter createRouter(AuthProvider auth) {
       mustChangePassword: auth.mustChangePassword,
       location: state.matchedLocation,
       role: auth.user?.role,
+      introSeen: settings.introSeen,
     ),
     // Tanımsız adres: açılış adresi üzerinden ana sayfaya veya girişe gidilir.
     onException: (context, state, router) => router.go(AppRoutes.startup),
@@ -83,6 +95,10 @@ GoRouter createRouter(AuthProvider auth) {
       GoRoute(
         path: AppRoutes.startup,
         builder: (context, state) => const StartupScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.intro,
+        builder: (context, state) => const IntroScreen(),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -117,6 +133,8 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
         AppSection.home => const HomeScreen(),
         AppSection.assets => const AssetListScreen(),
         AppSection.more => const MoreScreen(),
+        AppSection.help => const HelpScreen(),
+        AppSection.about => const AboutScreen(),
         // Kalan bölümler Adım 8-13'te kendi ekranlarıyla değiştirilecek.
         _ => ComingSoonScreen(section: section),
       },

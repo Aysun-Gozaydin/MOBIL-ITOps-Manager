@@ -42,6 +42,12 @@ abstract final class AppSizes {
   /// Boş ve hata durumlarındaki çizimin kenarı.
   static const double illustration = 144;
 
+  /// Tanıtım sayfasındaki çizim.
+  static const double illustrationLarge = 200;
+
+  /// Açılış ve Hakkında'daki uygulama işareti.
+  static const double mark = 96;
+
   /// İnce çizgi ve küçük göstergenin kalınlığı.
   static const double hairline = 1;
   static const double stroke = 2;

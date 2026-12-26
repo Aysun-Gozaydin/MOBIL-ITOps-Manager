@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_theme.dart';
 import 'package:itops_mobile/providers/startup_provider.dart';
 import 'package:itops_mobile/screens/startup/startup_screen.dart';
+import 'package:itops_mobile/widgets/app_mark.dart';
 import 'package:provider/provider.dart';
 
 import '../../fakes/fake_health_repository.dart';
@@ -37,6 +38,9 @@ void main() {
     (tester) async {
       await pumpView(tester);
       expect(find.text('Sunucuya bağlanılıyor...'), findsOneWidget);
+      expect(find.byType(AppMark), findsOneWidget);
+      expect(find.text('ITOps Mobile'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
 
       await tester.pump(const Duration(seconds: 6));
       expect(
@@ -44,6 +48,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('6 sn'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
       repository.completer.complete(sampleHealth);
       await tester.pump();
@@ -58,6 +63,26 @@ void main() {
     await tester.pump();
     expect(find.text('Tekrar dene'), findsOneWidget);
   });
+
+  for (final size in const [Size(360, 640), Size(640, 360), Size(800, 1000)]) {
+    testWidgets('T16 ${size.width.toInt()} dp, %130 yazı: dört durumda taşma '
+        'yok (NFR-05)', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpView(tester);
+      await tester.pump(const Duration(seconds: 6)); // uyanıyor
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 121)); // hata
+      await tester.pump();
+      await tester.ensureVisible(find.text('Tekrar dene'));
+      expect(tester.takeException(), isNull);
+      await pumpView(tester, configured: false);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('adres yoksa nasıl çalıştırılacağı anlatılır', (tester) async {
     await pumpView(tester, configured: false);

@@ -20,13 +20,15 @@ const _staffMore = [
   'Kullanıcılar',
   'Profil',
   'Ayarlar',
+  'Yardım',
+  'Hakkında',
 ];
 const _expected = {
   UserRole.admin: (_staffTabs, _staffMore),
   UserRole.itStaff: (_staffTabs, _staffMore),
   UserRole.employee: (
     ['Ana sayfa', 'Cihazlarım', 'Taleplerim', 'Bildirimler', 'Diğer'],
-    ['Zimmetlerim', 'Profil', 'Ayarlar'],
+    ['Zimmetlerim', 'Profil', 'Ayarlar', 'Yardım', 'Hakkında'],
   ),
 };
 
@@ -43,6 +45,8 @@ const _access = {
   '/users': (true, true, false),
   '/profile': (true, true, true),
   '/settings': (true, true, true),
+  '/help': (true, true, true),
+  '/about': (true, true, true),
 };
 
 void main() {

@@ -3,20 +3,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_config.dart';
 import 'package:itops_mobile/main.dart';
 import 'package:itops_mobile/providers/auth_provider.dart';
+import 'package:itops_mobile/providers/settings_provider.dart';
 import 'package:itops_mobile/services/api_client.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_code_reader.dart';
 import 'fake_http_adapter.dart';
+import 'fake_settings_storage.dart';
 import 'in_memory_token_storage.dart';
 import 'sample_assets.dart';
 import 'sample_summaries.dart';
 
 /// Uygulamanın tamamını sahte sunucuyla açar: açılış kontrolü ve router gerçek kodla çalışır.
 class AppHarness {
-  AppHarness({String? token}) : storage = InMemoryTokenStorage(token);
+  /// Tanıtım varsayılan olarak görülmüş sayılır; ilk açılışı [introSeen] ile deneyin.
+  AppHarness({String? token, bool introSeen = true})
+    : storage = InMemoryTokenStorage(token),
+      settingsStorage = FakeSettingsStorage(introSeen: introSeen);
 
   final InMemoryTokenStorage storage;
+  final FakeSettingsStorage settingsStorage;
   final repo = FakeAuthRepository();
   late final AuthProvider auth;
 
@@ -75,12 +81,15 @@ class AppHarness {
       }),
     );
     auth = AuthProvider(repository: repo, tokenStorage: storage)..attachTo(api);
+    final settings = SettingsProvider(settingsStorage);
+    await settings.load();
     await tester.pumpWidget(
       ItOpsApp(
         config: config,
         apiClient: api,
         authRepository: repo,
         authProvider: auth,
+        settings: settings,
         codeReader: ({required onCode}) => FakeCodeReader(onCode: onCode),
       ),
     );

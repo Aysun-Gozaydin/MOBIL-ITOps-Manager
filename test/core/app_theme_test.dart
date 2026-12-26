@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_colors.dart';
@@ -105,6 +107,32 @@ void main() {
     });
   }
 
+  test('T11 açılışın koyu zemininde yazılar en az 4,5:1 (K3)', () {
+    final scheme = AppTheme.dark.colorScheme;
+    final gradient = AppTheme.dark
+        .extension<ModuleColors>()!
+        .of(AppModule.general)
+        .gradient;
+    for (final background in gradient) {
+      for (final text in [
+        ModulePalette.onGradient,
+        scheme.onSurface,
+        scheme.onSurfaceVariant,
+        scheme.error,
+      ]) {
+        expect(_contrast(background, text), greaterThanOrEqualTo(4.5));
+      }
+    }
+    // Android'in ilk karesi aynı renktir.
+    final xml = File('android/app/src/main/res/values/colors.xml')
+        .readAsStringSync();
+    final first = gradient.first.toARGB32() & 0xFFFFFF;
+    expect(
+      xml.toUpperCase(),
+      contains('#${first.toRadixString(16)}'.toUpperCase()),
+    );
+  });
+
   test('T03 açık temada ana renk #283593', () {
     expect(AppTheme.light.colorScheme.primary, const Color(0xFF283593));
   });
@@ -124,6 +152,8 @@ void main() {
         AppSection.users: AppModule.management,
         AppSection.profile: AppModule.general,
         AppSection.settings: AppModule.general,
+        AppSection.help: AppModule.general,
+        AppSection.about: AppModule.general,
       },
     );
   });

@@ -162,6 +162,8 @@ enum AppSection {
   users,
   profile,
   settings,
+  help,
+  about,
 }
 
 /// Bölümü açmak için gereken işlem. Null: oturum açık olması yeterli.
@@ -177,6 +179,8 @@ AppAction? requiredAction(AppSection section) => switch (section) {
   AppSection.users => AppAction.userView,
   AppSection.profile => AppAction.profileView,
   AppSection.settings => null,
+  AppSection.help => null,
+  AppSection.about => null,
 };
 
 /// Rol bu bölümü açabilir mi? Menü ve rota koruması aynı fonksiyonu kullanır (FR-09, R13).
@@ -202,6 +206,8 @@ const moreSections = [
   AppSection.users,
   AppSection.profile,
   AppSection.settings,
+  AppSection.help,
+  AppSection.about,
 ];
 
 List<AppSection> bottomMenuFor(UserRole role) => [

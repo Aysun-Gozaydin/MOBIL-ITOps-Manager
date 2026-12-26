@@ -87,8 +87,8 @@ Yok. Bu modül hiçbir tabloyu okumaz ve hiçbir tabloya yazmaz.
 | Hata | Mevcut mesaj ve "Tekrar dene" |
 | Ayar yok | Mevcut geliştirici açıklaması |
 
-Kontrol biter bitmez geçilir; ekran güzel görünsün diye **bekletilmez**. Android'in ilk karesi (`launch_background.xml`) aynı indigo
-olur, böylece açılışta beyaz parlama görünmez.
+Kontrol biter bitmez geçilir; ekran güzel görünsün diye **bekletilmez**. Android'in ilk karesi (`launch_background.xml`, Android 12 ve
+üstünde `values-v31`) aynı indigo olur, böylece açılışta beyaz parlama görünmez.
 
 ### 31. Tanıtım (`/intro`)
 

@@ -11,6 +11,10 @@ abstract final class AppInfo {
   static const String developer = 'Aysun Gözaydın';
   static const String course = 'Mobil Yazılım Geliştirme dönem projesi';
 
+  static const String purpose =
+      'Bir kurumun bilgisayar, yazıcı ve ağ cihazlarını, bunların kimde '
+      'olduğunu ve destek taleplerini telefondan yönetmek için geliştirildi.';
+
   static const String fontLicenseAsset = 'assets/fonts/OFL.txt';
   static const String iconLicenseAsset =
       'assets/fonts/MaterialSymbols-LICENSE.txt';
