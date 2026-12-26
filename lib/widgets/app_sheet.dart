@@ -11,6 +11,8 @@ Future<T?> showAppSheet<T>({
   required String title,
   required WidgetBuilder builder,
 }) {
+  // Odak sayfadaki alanda kalırsa panel kapanınca klavye yeniden açılır.
+  FocusManager.instance.primaryFocus?.unfocus();
   final duration = AppMotion.of(context, AppMotion.medium);
   return showModalBottomSheet<T>(
     context: context,

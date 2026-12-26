@@ -25,8 +25,6 @@ class FilterMenu<T extends Object> extends StatelessWidget {
   final ValueChanged<T?> onChanged;
 
   Future<void> _choose(BuildContext context) async {
-    // Odak aramada kalırsa panel kapanınca klavye yeniden açılır.
-    FocusManager.instance.primaryFocus?.unfocus();
     final chosen = await showOptionSheet<T>(
       context: context,
       title: name,

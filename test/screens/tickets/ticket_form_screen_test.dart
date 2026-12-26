@@ -105,6 +105,47 @@ void main() {
     expect(find.text('Üzerinize zimmetli cihaz yok'), findsOneWidget);
   });
 
+  testWidgets('T14 cihaz paneli kapanınca klavye geri açılmaz (E1)', (
+    tester,
+  ) async {
+    await open(tester, 'EMPLOYEE');
+    await tap(tester, _field('Açıklama'));
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tap(tester, find.text('Cihaz seç (isteğe bağlı)'));
+    await tap(tester, find.widgetWithText(ListTile, 'Dell Latitude 5440'));
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('T10 detayda panel kapanınca klavye yorum alanına dönmez (E2)', (
+    tester,
+  ) async {
+    await openAt(
+      tester,
+      'IT_STAFF',
+      '/tickets/12',
+      responses: {'/v1/tickets/12': ok(ticketDetailJson())},
+    );
+    await tap(tester, find.widgetWithText(TextField, 'Yorum yaz'));
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tap(tester, find.text('İşlemler'));
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+    expect(find.text('Önceliği değiştir'), findsNothing);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('T14 seçili kategoride onay işareti ikonun üstüne binmez (E1)', (
+    tester,
+  ) async {
+    await open(tester, 'EMPLOYEE');
+    ChoiceChip chip(String label) =>
+        tester.widget(find.widgetWithText(ChoiceChip, label));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Donanım'));
+    expect(chip('Donanım').selected, isTrue);
+    expect(chip('Donanım').avatar, isNull);
+    expect(chip('Yazılım').avatar, isNotNull);
+  });
+
   testWidgets('T14 cihaz listesi gelmezse panelde yeniden denenir (NFR-01)', (
     tester,
   ) async {

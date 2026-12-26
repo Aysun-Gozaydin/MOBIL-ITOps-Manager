@@ -318,7 +318,10 @@ class _TicketFormState extends State<_TicketForm> {
         children: [
           for (final option in options)
             ChoiceChip(
-              avatar: iconOf == null ? null : Icon(iconOf(option)),
+              // Seçili olanda ikonun yerini onay işareti alır; ikisi üst üste binmez.
+              avatar: iconOf == null || option == selected
+                  ? null
+                  : Icon(iconOf(option)),
               label: Text(option.label),
               selected: option == selected,
               onSelected: (_) => _change(() => select(option)),
