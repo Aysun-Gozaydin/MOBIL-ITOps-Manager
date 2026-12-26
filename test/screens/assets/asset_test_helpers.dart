@@ -7,6 +7,7 @@ import 'package:itops_mobile/core/formatters.dart';
 import '../../fakes/fake_http_adapter.dart';
 import '../../fakes/pump_app.dart';
 import '../../fakes/sample_user.dart';
+import '../../fakes/screen_helpers.dart';
 
 typedef Responses = Map<String, Future<ResponseBody> Function()>;
 
@@ -29,7 +30,7 @@ Future<ResponseBody> jsonResponseWithFields(
   'fieldErrors': fieldErrors,
 }, 400);
 
-Finder title(String text) => find.widgetWithText(AppBar, text);
+Finder title(String text) => pageTitle(text);
 
 Future<void> tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);

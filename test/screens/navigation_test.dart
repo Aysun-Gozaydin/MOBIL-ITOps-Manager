@@ -5,6 +5,7 @@ import 'package:itops_mobile/widgets/gradient_header.dart';
 
 import '../fakes/pump_app.dart';
 import '../fakes/sample_user.dart';
+import '../fakes/screen_helpers.dart';
 
 const _comingSoon = 'Bu bölüm sonraki adımda eklenecek';
 
@@ -21,7 +22,7 @@ Finder _tab(String label) => find.descendant(
   matching: find.text(label),
 );
 
-Finder _title(String text) => find.widgetWithText(AppBar, text);
+Finder _title(String text) => pageTitle(text);
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -188,13 +189,11 @@ void main() {
     tester.view.padding = const FakeViewPadding(left: 50);
     tester.view.viewPadding = const FakeViewPadding(left: 50);
     await _open(tester, 'ADMIN', size: const Size(914, 411));
-    final title = find.descendant(
-      of: find.byType(AppBar),
-      matching: find.text('Ana sayfa'),
-    );
+    // Başlık kartı ile ray arasında yalnızca kenar boşluğu vardır, 50'lik çentik yoktur.
     expect(
-      tester.getTopLeft(title).dx,
-      tester.getTopLeft(find.byType(GradientHeader)).dx,
+      tester.getTopLeft(find.byType(GradientHeader)).dx -
+          tester.getTopRight(find.byType(NavigationRail)).dx,
+      inInclusiveRange(16, 17),
     );
   });
 

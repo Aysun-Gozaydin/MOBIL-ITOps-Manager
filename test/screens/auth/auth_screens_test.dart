@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/widgets/app_mark.dart';
 import 'package:itops_mobile/widgets/form_widgets.dart';
+import 'package:itops_mobile/widgets/gradient_header.dart';
 
 import '../../fakes/pump_app.dart';
 import '../../fakes/sample_user.dart';
+import '../../fakes/screen_helpers.dart';
 
-/// Alt menüde de "Ana sayfa" yazdığı için başlık çubuğuna bakılır.
-final _homeTitle = find.widgetWithText(AppBar, 'Ana sayfa');
+/// Alt menüde de "Ana sayfa" yazdığı için sayfanın adına bakılır.
+final _homeTitle = pageTitle('Ana sayfa');
 
 Finder _field(String label) => find.widgetWithText(TextFormField, label);
 
@@ -343,6 +346,8 @@ void main() {
         expect(tester.takeException(), isNull);
 
         app.repo.onLogin = () async => 't';
+        // Geri düğmesi marka alanındadır, sayfayla birlikte kayar.
+        await tester.ensureVisible(find.byTooltip('Geri'));
         await tester.tap(find.byTooltip('Geri'));
         await tester.pumpAndSettle();
         await fillLogin(tester);
@@ -353,4 +358,52 @@ void main() {
       },
     );
   }
+
+  group('T31 K32 giriş ve kayıt düzeni', () {
+    void setPhone(WidgetTester tester) =>
+        setScreen(tester, const Size(360, 800));
+
+    testWidgets('marka alanı büyük, içerik ekranı doldurur, ad okunur (K31)', (
+      tester,
+    ) async {
+      setPhone(tester);
+      await AppHarness().pump(tester);
+      expect(find.byType(AppBar), findsNothing);
+      expect(pageTitle('Giriş'), findsOneWidget);
+      expect(tester.getSize(find.byType(AppMark)).height, 96);
+      expect(
+        tester.getTopLeft(find.byType(GradientSurface)).dy,
+        lessThanOrEqualTo(48),
+      );
+      final last = find.text('Hesabım yok, kayıt ol');
+      expect(tester.getBottomLeft(last).dy, greaterThan(720));
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final (name, open) in [('giriş', false), ('kayıt', true)]) {
+      testWidgets('klavye açılınca $name formu kaymadan görünür', (
+        tester,
+      ) async {
+        setPhone(tester);
+        await AppHarness().pump(tester);
+        if (open) await _tap(tester, 'Hesabım yok, kayıt ol');
+        await tester.tap(_field('E-posta *'));
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await tester.pumpAndSettle();
+        final scroll = tester.state<ScrollableState>(
+          find.byType(Scrollable).first,
+        );
+        expect(scroll.position.pixels, 0);
+        final button = find.byType(FilledButton);
+        expect(
+          tester.getBottomLeft(button).dy,
+          lessThanOrEqualTo(open ? 540 : 500),
+        );
+        // Yazarken alan yerinden sökülmez, odak kalır.
+        await tester.enterText(_field('E-posta *'), 'a@b.c');
+        expect(_textOf(tester, 'E-posta *'), 'a@b.c');
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }

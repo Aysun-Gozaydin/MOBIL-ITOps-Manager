@@ -57,6 +57,12 @@ abstract final class AppSizes {
   /// Tanıtım sayfasındaki çizim.
   static const double illustrationLarge = 200;
 
+  /// Giriş ekranındaki marka alanının en fazla yüksekliği.
+  static const double maxBrandHeight = 440;
+
+  /// Bundan alçak ekranda (klavye açık, yatay) marka alanı tek satıra iner.
+  static const double compactHeight = 560;
+
   /// Açılış ve Hakkında'daki uygulama işareti.
   static const double mark = 96;
 

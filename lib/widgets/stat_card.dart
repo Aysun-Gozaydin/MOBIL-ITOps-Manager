@@ -9,7 +9,7 @@ import 'module_badge.dart';
 import 'sparkline.dart';
 
 /// İstatistik kartı: modül renginde ikon, sayı, başlık; altta mini grafik ya da
-/// kısa açıklama ve "Listeyi gör ›". Kartın tamamı aynı listeyi açar.
+/// kısa açıklama. Kartın tamamı düğmedir; sağ alttaki ok bunu gösterir.
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
@@ -18,6 +18,8 @@ class StatCard extends StatelessWidget {
     required this.count,
     required this.title,
     required this.onTap,
+    required this.openLabel,
+    this.tone,
     this.note,
     this.isAlert = false,
     this.trend = const [],
@@ -30,10 +32,16 @@ class StatCard extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
 
+  /// Ekran okuyucunun okuduğu işlem: "Arızalı cihazların listesini aç".
+  final String openLabel;
+
+  /// Bir durumu sayan kartta ikon kutusu durum etiketinin rengindedir; yoksa modül renginde.
+  final StatusTone? tone;
+
   /// Mini grafik yokken görünen kısa açıklama.
   final String? note;
 
-  /// Sorun bildiren kart; yalnızca sayı 0'dan büyükse uyarı ikonu ve rengi alır.
+  /// Sorun bildiren kart; yalnızca sayı 0'dan büyükse uyarı rengi alır.
   final bool isAlert;
 
   /// Backend'den gelen gerçek zaman serisi; yoksa boş bırakılır.
@@ -46,73 +54,69 @@ class StatCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final palette = context.moduleColors(module);
     final highlighted = isAlert && count > 0;
+    final iconColors = tone != null
+        ? theme.extension<StatusColors>()!.of(tone!)
+        : highlighted
+        ? (colors.errorContainer, colors.onErrorContainer)
+        : (palette.container, palette.onContainer);
 
     return MergeSemantics(
-      child: AppCard(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.lg),
-          // Yan yana kartlar aynı boya uzayınca alt kısım tabana oturur.
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      IconBox(
-                        icon: icon,
-                        colors: highlighted
-                            ? (colors.errorContainer, colors.onErrorContainer)
-                            : (palette.container, palette.onContainer),
+      child: Semantics(
+        button: true,
+        child: AppCard(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.lg),
+            // Yan yana kartlar aynı boya uzayınca alt kısım tabana oturur.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    IconBox(icon: icon, colors: iconColors),
+                    const SizedBox(height: AppSizes.lg),
+                    AnimatedCount(
+                      value: count,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: highlighted ? colors.error : null,
                       ),
-                      if (highlighted)
-                        Icon(AppIcons.error, color: colors.error),
+                    ),
+                    Text(title, style: theme.textTheme.titleSmall),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSizes.sm),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: AppSizes.sm,
+                    children: [
+                      Expanded(
+                        child: Sparkline.canDraw(trend)
+                            ? Sparkline(
+                                values: trend,
+                                label: trendLabel,
+                                color: palette.accent,
+                              )
+                            : Text(
+                                note ?? '',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                      ),
+                      Icon(
+                        AppIcons.chevronRight,
+                        size: AppSizes.iconSmall,
+                        color: colors.onSurfaceVariant,
+                        semanticLabel: openLabel,
+                      ),
                     ],
                   ),
-                  const SizedBox(height: AppSizes.lg),
-                  AnimatedCount(
-                    value: count,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: highlighted ? colors.error : null,
-                    ),
-                  ),
-                  Text(title, style: theme.textTheme.titleSmall),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: AppSizes.sm),
-                child: Sparkline.canDraw(trend)
-                    ? Sparkline(
-                        values: trend,
-                        label: trendLabel,
-                        color: palette.accent,
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: AppSizes.xs,
-                        children: [
-                          if (note != null)
-                            Text(
-                              note!,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                          Text(
-                            'Listeyi gör ›',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: palette.accent,
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

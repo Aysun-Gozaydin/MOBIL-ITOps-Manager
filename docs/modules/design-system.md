@@ -144,9 +144,9 @@ Sürüm için paket eklenmez: `core/app_info.dart` içindeki sabit, testte `pubs
 
 | Ekran | Değişen | Değişmeyen |
 |---|---|---|
-| 1 Giriş, 2 Kayıt | Üstte `GradientHeader` ve işaret; form kartta; hata kutusu ikonlu | Alanlar, doğrulama, mesajlar, `autofill` |
+| 1 Giriş, 2 Kayıt | Başlık çubuğu yok (`TitlelessPage`). Üstte büyük marka alanı: ortada işaret, ad, karşılama cümlesi; altında form kartı. Marka alanı boş yeri doldurur (en çok 440 dp). Yükseklik 560 dp'den azsa (klavye açık, yatay) tek satıra iner, form kaymadan görünür. Kayıtta geri oku marka alanındadır | Alanlar, doğrulama, mesajlar, `autofill` |
 | 3 Parola değiştirme | Zorunlu değişimde nedenini anlatan başlık kartı | Kurallar, yönlendirme |
-| 4 Ana sayfa | Karşılama `GradientHeader` + avatar ve rol; kartlar kendi modülünün renginde; sayılar `AnimatedCount`; iskelet yükleme. Sorun kartında kırmızı zemine uyarı ikonu eklenir | Kartlar, sayılar, filtreli listeye gitme. Satırda tek kalan kart satırı doldurur; teslim onayı uyarısı zimmet renginde |
+| 4 Ana sayfa | Karşılama `GradientHeader` + avatar ve rol; başlık çubuğu yok, başlık kartı en üstte. Cihaz durum kartlarının ikon kutusu durum etiketiyle aynı renkte, diğer kartlar modül renginde; sayılar `AnimatedCount`; iskelet yükleme | Kartlar, sayılar, filtreli listeye gitme. Satırda tek kalan kart satırı doldurur; teslim onayı uyarısı zimmet renginde |
 | "Diğer" | Avatarlı kullanıcı kartı; satırlarda `ModuleBadge`; Yardım ve Hakkında satırları | Role göre içerik, çıkış |
 | 5 Cihaz listesi | Satır solunda `ModuleBadge`, ikonlu durum etiketi, `SkeletonList`, `ModuleFab`; kategori ve durum seçimi `showAppSheet` ile; etkin filtreler çip olarak kalır | Arama, sonsuz kaydırma, kartla gelen filtre, klavye ve kaydırma düzeltmeleri |
 | 6 Cihaz detayı | Başlıkta Hero'lu `ModuleBadge`; bölümler ikonlu; yaşam döngüsü `AppTimeline`; "Müsait" ve "Arızalı" geçişinde "Geri al"; `SkeletonDetail` | Bölümlerin rolü, kilit nedenleri, 409 ve 404 davranışı |
@@ -173,7 +173,7 @@ Sürüm için paket eklenmez: `core/app_info.dart` içindeki sabit, testte `pubs
 | No | Bileşen | Davranış |
 |---|---|---|
 | P3 | Kart yüzeyi | `AppCard`: çerçeve yok; katmanlı gölge ve yüzey tonu. Flutter'ın `Card`'ı kendi gölgesini çizdiği için yerine geçer |
-| P3 | `StatCard` | Modül renginde ikon kutusu, sayı, başlık. Altta seri varsa `Sparkline`, yoksa kısa açıklama ve "Listeyi gör ›"; ikisi de tabana oturur, yan yana kartlar dengelenir. Kartın tamamına dokununca o filtreyle liste açılır ("Arızalı" → durumu Arızalı olan cihazlar). `SummaryCard`'ın yerini alır |
+| P3 | `StatCard` | Modül renginde ikon kutusu, sayı, başlık. Altta seri varsa `Sparkline`, yoksa kısa açıklama; sağ altta küçük ok. İkisi de tabana oturur, yan yana kartlar dengelenir. Kart bütünüyle düğmedir: basınca %97, dokununca o filtreyle liste açılır ("Arızalı" → durumu Arızalı olan cihazlar). `SummaryCard`'ın yerini alır |
 | P3 | `Sparkline` | Verilen sayıların çizgisi; eksen ve sayı yok, altında ne olduğu yazar. İkiden az nokta varsa çizilmez. Ekran okuyucuya ilk ve son değer okunur |
 | P6 | `AppListRow` | Solda tür renginde ikon kutusu, başlık, gri ayrıntı satırı, sağda durum etiketi. Uzun ad iki satıra iner. İsteğe bağlı sola kaydırma işlemi. Yazı büyüyünce etiket alta geçer |
 | P8 | `Pressable` | Basınca %97. Kart, satır ve hızlı işlemde kullanılır |
@@ -272,7 +272,10 @@ Onaylı planda `models/`, `repositories/` ve mevcut provider'lar değişmiyordu.
 | K21 | Sekiz çizimde renkli zemin yok, çizgi 2 dp; koyu temada dolgunun doygunluğu en fazla %15 | NFR-01 | T23, G1 |
 | K22 | `lib/` içinde `Icons.` sayısı 0; `AppIcons`'taki her kod fontta var; Apache 2.0 metni lisans sayfasında | NFR-11, FR-70 | T24 |
 | K28 | Avatar harflerinin kontrastı iki temada ve gradyan üzerinde en az 4,5:1; "Işıl İnce" → "Iİ" | NFR-10, NFR-11 | T30 |
-| K29 | Mini grafiği olmayan istatistik kartında kısa açıklama ve "Listeyi gör ›" var; dokununca liste kartın filtresiyle açılır | FR-12, NFR-11 | T19, T28 |
+| K29 | İstatistik kartının tamamı düğmedir ve sağ altında ok vardır; dokununca liste kartın filtresiyle açılır. Ekran okuyucu sayıyı ve "Arızalı cihazların listesini aç" gibi işlemi okur | FR-12, NFR-10 | T19, T28 |
+| K30 | Müsait, Zimmetli, Bakımda ve Arızalı kartının ikon kutusu durum etiketiyle aynı renkte (en düşük kontrast 7,22), Toplam cihaz modül renginde; kartta ayrı ünlem yok | NFR-10, NFR-11 | T03, T19, T28 |
+| K31 | Ana sayfa, giriş ve kayıtta başlık çubuğu yok; güvenli alan korunur, sayfa adı ekran okuyucuda okunur | NFR-10 | T28, T31 |
+| K32 | Giriş ve kayıtta içerik ekranı doldurur; klavye açılınca form kaydırılmadan görünür | NFR-05 | T31 |
 | K23 | Arama çubuğu üç rolde doğru yazıyı gösterir ve doğru yere gider; QR simgesi okutmayı açar | FR-72 | T25 |
 | K24 | 04.59, 05.00, 11.59, 12.00, 17.59, 18.00'de doğru selamlama; özet yalnızca gelen sayılarla; hatada özet yok | FR-73 | T26 |
 | K25 | Hızlı işlemler rol tablosuyla aynı; yapılmamış ekranın düğmesi yok | FR-74, R14 | T27 |
@@ -300,7 +303,7 @@ dokunmak olur.
 4. **"Geri al" yalnızca backend'in gerçekten geri alabildiği işlemde çıkar:** cihazın "Müsait" ↔ "Arızalı" geçişi ve filtre
    temizleme. Cihazda "Geri al" ikinci bir istektir; denetim kaydında iki satır oluşur ve bu gizlenmez. "Emekli" ve silme geri
    alınamaz; onlarda onay diyaloğu sürer (NFR-08).
-5. Renk tek başına bilgi taşımaz: durum etiketinde ikon ve yazı, sorun kartında ikon ve başlık vardır.
+5. Renk tek başına bilgi taşımaz: durum etiketinde ikon ve yazı, sorun kartında ikon kutusu ve başlık vardır.
 6. Hero ve FAB etiketleri modül adını içerir (`assets-12`). Sekmeler aynı anda bellekte durduğu için iki sekmede aynı etiket olursa
    Flutter detay açılırken hata verir.
 7. Hero yalnızca `ModuleBadge` üzerindedir. Detay yüklenmeden hedefin hazır olması için cihaz türü listeden
@@ -352,7 +355,7 @@ Yardım aramasından başka giriş alanı yoktur; doğrulama gerekmez.
 - **Zimmet, bakım, raporlar, yönetim (Adım 10-13):** aynı bileşenler, kendi vurgu renkleri. Grafik renkleri Adım 12'de
   `ModuleColors`'tan seçilir ve ayrıca denetlenir.
 - **Ayarlar (Adım 11):** tema seçimi aynı `SettingsStorage`'ı kullanır.
-- **Son cila turu (Adım 14b):** her ekran bu dosyadaki K1-K29 ile tek tek gözden geçirilir.
+- **Son cila turu (Adım 14b):** her ekran bu dosyadaki K1-K32 ile tek tek gözden geçirilir.
 
 ## Test senaryoları
 

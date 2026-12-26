@@ -11,6 +11,7 @@ import '../../fakes/fake_http_adapter.dart';
 import '../../fakes/pump_app.dart';
 import '../../fakes/sample_summaries.dart';
 import '../../fakes/sample_user.dart';
+import '../../fakes/screen_helpers.dart';
 
 const _me = '/v1/reports/me';
 const _overview = '/v1/reports/overview';
@@ -21,7 +22,7 @@ Future<ResponseBody> _networkError() async => throw DioException(
   type: DioExceptionType.connectionError,
 );
 
-Finder _title(String text) => find.widgetWithText(AppBar, text);
+Finder _title(String text) => pageTitle(text);
 
 /// Karttaki sayı; başlığı [title] olan kart yoksa test kalır.
 int _count(WidgetTester tester, String title) => tester

@@ -22,6 +22,8 @@ import '../../widgets/async_view.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/stat_card.dart';
+import '../../widgets/status_chip.dart';
+import '../../widgets/titleless_page.dart';
 import 'widgets/home_header.dart';
 import 'widgets/stat_card_grid.dart';
 
@@ -69,37 +71,39 @@ class _HomeView extends StatelessWidget {
     final organization = dashboard.organization;
 
     return Scaffold(
-      appBar: AppBar(title: Text(AppSection.home.label(user.role))),
-      body: AppRefresh(
-        onRefresh: () => _refresh(context),
-        child: SingleChildScrollView(
-          // İçerik ekrana sığsa da aşağı çekilebilsin.
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(AppSizes.screenPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              HomeHeader(user: user),
-              HomeQuickActions(user: user),
-              const SizedBox(height: AppSizes.xl),
-              AsyncView(
-                status: dashboard.status,
-                error: dashboard.error,
-                onRetry: () => _reload(context),
-                loading: const StatCardGridSkeleton(),
-                emptyMessage: organization != null
-                    ? 'Kurumda henüz kayıt yok'
-                    : 'Üzerinize kayıtlı cihaz veya talep yok',
-                emptyAction: FilledButton.tonalIcon(
-                  onPressed: () => _reload(context),
-                  icon: const Icon(AppIcons.refresh),
-                  label: const Text('Yenile'),
+      body: TitlelessPage(
+        name: AppSection.home.label(user.role),
+        child: AppRefresh(
+          onRefresh: () => _refresh(context),
+          child: SingleChildScrollView(
+            // İçerik ekrana sığsa da aşağı çekilebilsin.
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(AppSizes.screenPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HomeHeader(user: user),
+                HomeQuickActions(user: user),
+                const SizedBox(height: AppSizes.xl),
+                AsyncView(
+                  status: dashboard.status,
+                  error: dashboard.error,
+                  onRetry: () => _reload(context),
+                  loading: const StatCardGridSkeleton(),
+                  emptyMessage: organization != null
+                      ? 'Kurumda henüz kayıt yok'
+                      : 'Üzerinize kayıtlı cihaz veya talep yok',
+                  emptyAction: FilledButton.tonalIcon(
+                    onPressed: () => _reload(context),
+                    icon: const Icon(AppIcons.refresh),
+                    label: const Text('Yenile'),
+                  ),
+                  builder: (context) => mine != null
+                      ? _MySummaryCards(summary: mine)
+                      : _OrgSummaryCards(summary: organization!),
                 ),
-                builder: (context) => mine != null
-                    ? _MySummaryCards(summary: mine)
-                    : _OrgSummaryCards(summary: organization!),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -148,6 +152,7 @@ class _MySummaryCards extends StatelessWidget {
               icon: AppIcons.devices,
               count: summary.assets,
               title: 'Cihazlarım',
+              openLabel: 'Cihazlarımın listesini aç',
               note: 'Üzerinize zimmetli',
               onTap: _opener(context, AppSection.assets),
             ),
@@ -156,6 +161,7 @@ class _MySummaryCards extends StatelessWidget {
               icon: AppIcons.confirmationNumber,
               count: summary.openTickets,
               title: 'Açık taleplerim',
+              openLabel: 'Açık taleplerimin listesini aç',
               note: 'Henüz çözülmemiş',
               onTap: _opener(context, AppSection.tickets),
             ),
@@ -164,6 +170,7 @@ class _MySummaryCards extends StatelessWidget {
               icon: AppIcons.history,
               count: summary.totalTickets,
               title: 'Tüm taleplerim',
+              openLabel: 'Bütün taleplerimin listesini aç',
               note: 'Açtığınız bütün talepler',
               onTap: _opener(context, AppSection.tickets),
             ),
@@ -207,6 +214,7 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.devices,
               count: summary.totalAssets,
               title: 'Toplam cihaz',
+              openLabel: 'Bütün cihazların listesini aç',
               note: 'Emekli hariç',
               onTap: openAssets(null),
             ),
@@ -215,6 +223,8 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.checkCircle,
               count: summary.availableAssets,
               title: 'Müsait',
+              openLabel: 'Müsait cihazların listesini aç',
+              tone: StatusChip.toneOf(AssetStatus.available),
               note: 'Zimmete hazır',
               onTap: openAssets(AssetStatus.available),
             ),
@@ -223,6 +233,8 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.assignmentInd,
               count: summary.assignedAssets,
               title: 'Zimmetli',
+              openLabel: 'Zimmetli cihazların listesini aç',
+              tone: StatusChip.toneOf(AssetStatus.assigned),
               note: 'Kullanımda olan cihazlar',
               onTap: openAssets(AssetStatus.assigned),
             ),
@@ -231,6 +243,8 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.build,
               count: summary.maintenanceAssets,
               title: 'Bakımda',
+              openLabel: 'Bakımdaki cihazların listesini aç',
+              tone: StatusChip.toneOf(AssetStatus.inMaintenance),
               note: 'Bakımı süren cihazlar',
               onTap: openAssets(AssetStatus.inMaintenance),
             ),
@@ -239,6 +253,8 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.report,
               count: summary.faultyAssets,
               title: 'Arızalı',
+              openLabel: 'Arızalı cihazların listesini aç',
+              tone: StatusChip.toneOf(AssetStatus.faulty),
               note: 'Onarım bekleyen cihazlar',
               isAlert: true,
               onTap: openAssets(AssetStatus.faulty),
@@ -253,6 +269,7 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.confirmationNumber,
               count: summary.openTickets,
               title: 'Açık talep',
+              openLabel: 'Açık taleplerin listesini aç',
               note: 'Henüz çözülmemiş',
               trend: summary.openedPerMonth,
               trendLabel: 'Son 6 ayda açılan',
@@ -263,6 +280,7 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.priorityHigh,
               count: summary.urgentOpenTickets,
               title: 'Acil talep',
+              openLabel: 'Acil taleplerin listesini aç',
               note: 'Yüksek veya kritik öncelikli',
               isAlert: true,
               onTap: openTickets,
@@ -272,6 +290,7 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.personSearch,
               count: summary.unassignedTickets,
               title: 'Atanmamış talep',
+              openLabel: 'Atanmamış taleplerin listesini aç',
               note: 'Sorumlusu belli değil',
               onTap: openTickets,
             ),
@@ -285,6 +304,7 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.eventBusy,
               count: summary.overdueMaintenance,
               title: 'Geciken bakım',
+              openLabel: 'Geciken bakımların listesini aç',
               note: 'Planlanan tarihi geçmiş',
               isAlert: true,
               onTap: openMaintenance,
@@ -294,6 +314,7 @@ class _OrgSummaryCards extends StatelessWidget {
               icon: AppIcons.event,
               count: summary.upcomingMaintenance,
               title: 'Yaklaşan bakım',
+              openLabel: 'Yaklaşan bakımların listesini aç',
               note: '30 gün içinde',
               onTap: openMaintenance,
             ),

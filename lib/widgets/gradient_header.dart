@@ -30,6 +30,67 @@ class GradientHeader extends StatelessWidget {
   final double bottomInset;
   final AppModule module;
 
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    const color = ModulePalette.onGradient;
+    return GradientSurface(
+      module: module,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSizes.lg)
+            .copyWith(bottom: AppSizes.lg + bottomInset),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSizes.lg,
+          children: [
+            Row(
+              spacing: AppSizes.lg,
+              children: [
+                ?leading,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: AppSizes.xs,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: text.titleLarge?.copyWith(color: color),
+                        ),
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: text.bodyMedium?.copyWith(color: color),
+                        ),
+                    ],
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+            ?footer,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Modül gradyanı, gölgesi ve sağ üstteki hafif ışık.
+/// Işık en çok %8 beyazdır; yazı kontrastı bununla ölçüldü (docs/05).
+class GradientSurface extends StatelessWidget {
+  const GradientSurface({
+    super.key,
+    required this.child,
+    this.module = AppModule.general,
+  });
+
+  final Widget child;
+  final AppModule module;
+
   static final _light = RadialGradient(
     center: Alignment.topRight,
     radius: 1.2,
@@ -41,10 +102,8 @@ class GradientHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    const color = ModulePalette.onGradient;
     final radius = BorderRadius.circular(AppSizes.radius);
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -54,47 +113,9 @@ class GradientHeader extends StatelessWidget {
         borderRadius: radius,
         boxShadow: AppShadows.low,
       ),
-      // Işık en çok %8 beyazdır; yazı kontrastı bununla ölçüldü (docs/05).
       child: DecoratedBox(
         decoration: BoxDecoration(borderRadius: radius, gradient: _light),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.lg)
-              .copyWith(bottom: AppSizes.lg + bottomInset),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSizes.lg,
-            children: [
-              Row(
-                spacing: AppSizes.lg,
-                children: [
-                  ?leading,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: AppSizes.xs,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            title,
-                            style: text.titleLarge?.copyWith(color: color),
-                          ),
-                        ),
-                        if (subtitle != null)
-                          Text(
-                            subtitle!,
-                            style: text.bodyMedium?.copyWith(color: color),
-                          ),
-                      ],
-                    ),
-                  ),
-                  ?trailing,
-                ],
-              ),
-              ?footer,
-            ],
-          ),
-        ),
+        child: child,
       ),
     );
   }

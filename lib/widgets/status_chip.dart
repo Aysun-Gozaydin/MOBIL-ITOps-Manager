@@ -11,16 +11,19 @@ class StatusChip extends StatelessWidget {
 
   StatusChip.asset(AssetStatus status, {super.key})
     : label = status.label,
-      tone = switch (status) {
-        AssetStatus.available => StatusTone.positive,
-        AssetStatus.assigned => StatusTone.active,
-        AssetStatus.inMaintenance => StatusTone.warning,
-        AssetStatus.faulty => StatusTone.danger,
-        AssetStatus.retired => StatusTone.neutral,
-      };
+      tone = toneOf(status);
 
   final String label;
   final StatusTone tone;
+
+  /// Cihaz durumunun tonu; ana sayfadaki kartlar da bunu kullanır.
+  static StatusTone toneOf(AssetStatus status) => switch (status) {
+    AssetStatus.available => StatusTone.positive,
+    AssetStatus.assigned => StatusTone.active,
+    AssetStatus.inMaintenance => StatusTone.warning,
+    AssetStatus.faulty => StatusTone.danger,
+    AssetStatus.retired => StatusTone.neutral,
+  };
 
   /// Renkleri ayırt edemeyen kullanıcı için her tonun ikonu farklıdır (NFR-10).
   static IconData iconOf(StatusTone tone) => switch (tone) {

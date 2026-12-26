@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:itops_mobile/core/app_colors.dart';
+import 'package:itops_mobile/core/app_icons.dart';
 import 'package:itops_mobile/core/app_menu.dart';
 import 'package:itops_mobile/models/dashboard_summary.dart';
 import 'package:itops_mobile/models/enums.dart';
@@ -11,6 +13,7 @@ import 'package:itops_mobile/widgets/quick_actions.dart';
 import 'package:itops_mobile/widgets/search_pill.dart';
 import 'package:itops_mobile/widgets/sparkline.dart';
 import 'package:itops_mobile/widgets/stat_card.dart';
+import 'package:itops_mobile/widgets/titleless_page.dart';
 
 import '../../fakes/fake_http_adapter.dart';
 import '../../fakes/sample_summaries.dart';
@@ -197,19 +200,67 @@ void main() {
     expect(title('Cihazlar'), findsOneWidget);
   });
 
-  testWidgets('T28 "Listeyi gör ›" kartın filtresiyle açar (K29)', (
-    tester,
-  ) async {
+  testWidgets('T28 kartın tamamı listeyi filtresiyle açar, okuyucu işlemi '
+      'söyler (K29)', (tester) async {
     final app = await openAt(tester, 'ADMIN', '/home');
+    final semantics = tester.ensureSemantics();
+    final card = find.widgetWithText(StatCard, 'Arızalı');
+    expect(
+      tester.getSemantics(card),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(card).label,
+      allOf(contains('6'), contains('Arızalı cihazların listesini aç')),
+    );
+    semantics.dispose();
     await tap(
       tester,
-      find.descendant(
-        of: find.widgetWithText(StatCard, 'Arızalı'),
-        matching: find.text('Listeyi gör ›'),
-      ),
+      find.descendant(of: card, matching: find.byIcon(AppIcons.chevronRight)),
     );
     expect(app.lastTo('/v1/assets').queryParameters['status'], 'FAULTY');
     expect(find.text('Durum: Arızalı'), findsOneWidget);
+  });
+
+  testWidgets('T28 durum kartları etiketle aynı tonda, toplam modül renginde '
+      '(K30)', (tester) async {
+    await openAt(tester, 'ADMIN', '/home');
+    StatusTone? tone(String name) =>
+        tester.widget<StatCard>(find.widgetWithText(StatCard, name)).tone;
+    expect(
+      {
+        for (final name in [
+          'Toplam cihaz',
+          'Müsait',
+          'Zimmetli',
+          'Bakımda',
+          'Arızalı',
+        ])
+          name: tone(name),
+      },
+      {
+        'Toplam cihaz': null,
+        'Müsait': StatusTone.positive,
+        'Zimmetli': StatusTone.active,
+        'Bakımda': StatusTone.warning,
+        'Arızalı': StatusTone.danger,
+      },
+    );
+    // Başlık çubuğu yok, sayfa adını okuyucu yine duyar (K31).
+    final semantics = tester.ensureSemantics();
+    expect(find.byType(AppBar), findsNothing);
+    expect(
+      tester.getSemantics(
+        find
+            .descendant(
+              of: find.byType(TitlelessPage),
+              matching: find.byType(SafeArea),
+            )
+            .first,
+      ),
+      isSemantics(label: 'Ana sayfa', namesRoute: true),
+    );
+    semantics.dispose();
   });
 
   group('T19 FR-76 mini grafik (K17, AC-31)', () {

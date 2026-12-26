@@ -442,6 +442,7 @@ void main() {
       icon: AppIcons.confirmationNumber,
       count: count,
       title: 'Açık talep',
+      openLabel: 'Açık talep listesini aç',
       isAlert: true,
       trend: trend,
       trendLabel: 'Son 6 ayda açılan',
@@ -485,7 +486,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('grafiksiz kartta açıklama ve "Listeyi gör ›" var (K29)', (
+    testWidgets('kartın tamamı dokunulur, ok ve açıklama görünür (K29)', (
       tester,
     ) async {
       var opened = 0;
@@ -494,24 +495,36 @@ void main() {
         icon: AppIcons.devices,
         count: 3,
         title: 'Arızalı',
+        openLabel: 'Arızalı listesini aç',
         note: 'Onarım bekleyen cihazlar',
         trend: trend,
         onTap: () => opened++,
       );
       await tester.pumpWidget(_app(card()));
       expect(find.text('Onarım bekleyen cihazlar'), findsOneWidget);
-      await tester.tap(find.text('Listeyi gör ›'));
+      expect(find.byIcon(AppIcons.chevronRight), findsOneWidget);
+      await tester.tap(find.text('Arızalı'));
       expect(opened, 1);
       await tester.pumpWidget(_app(card(trend: const [1, 2])));
-      expect(find.text('Listeyi gör ›'), findsNothing);
+      expect(find.text('Onarım bekleyen cihazlar'), findsNothing);
+      expect(find.byIcon(AppIcons.chevronRight), findsOneWidget);
       expect(find.byType(Sparkline), findsOneWidget);
     });
 
-    testWidgets('uyarı ikonu yalnızca sayı 0 değilse (NFR-10)', (tester) async {
+    testWidgets('uyarı rengi yalnızca sayı 0 değilse; ayrı ünlem yok (K30)', (
+      tester,
+    ) async {
+      Color? number() => tester
+          .widget<Text>(find.textContaining(RegExp(r'^\d+$')))
+          .style
+          ?.color;
+      final error = AppTheme.light.colorScheme.error;
       await tester.pumpWidget(_app(card(count: 0)));
-      expect(find.byIcon(AppIcons.error), findsNothing);
+      expect(number(), isNot(error));
       await tester.pumpWidget(_app(card(count: 2)));
-      expect(find.byIcon(AppIcons.error), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(number(), error);
+      expect(find.byIcon(AppIcons.error), findsNothing);
     });
   });
 

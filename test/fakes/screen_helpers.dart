@@ -1,5 +1,13 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:itops_mobile/widgets/titleless_page.dart';
+
+/// Açık sayfanın adı: başlık çubuğunda ya da başlıksız sayfada ekran okuyucu için yazar.
+Finder pageTitle(String name) => find.byWidgetPredicate((widget) {
+  if (widget is TitlelessPage) return widget.name == name;
+  final title = widget is AppBar ? widget.title : null;
+  return title is Text && title.data == name;
+}, description: '"$name" sayfası');
 
 /// Ekranı verilen boyuta ve yazı ölçeğine getirir; test bitince eski haline döner.
 void setScreen(WidgetTester tester, Size size, {double textScale = 1}) {

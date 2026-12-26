@@ -2,17 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_exception.dart';
-import '../../core/app_info.dart';
 import '../../core/app_router.dart';
-import '../../core/app_theme.dart';
 import '../../core/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/form_submit_provider.dart';
-import '../../widgets/app_mark.dart';
 import '../../widgets/form_widgets.dart';
-import '../../widgets/gradient_header.dart';
+import 'widgets/auth_layout.dart';
 import 'widgets/email_field.dart';
 import 'widgets/password_field.dart';
 
@@ -71,20 +67,13 @@ class _LoginFormState extends State<_LoginForm> {
     final error = form.error;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Giriş')),
       body: Form(
         key: _formKey,
         child: AutofillGroup(
-          child: FormBody(
+          child: AuthLayout(
+            pageName: 'Giriş',
+            welcome: 'Hoş geldiniz\nKurum hesabınızla giriş yapın.',
             children: [
-              const GradientHeader(
-                title: AppInfo.name,
-                subtitle: 'Kurum hesabınızla giriş yapın',
-                leading: AppMark(
-                  color: ModulePalette.onGradient,
-                  size: AppSizes.xxxl,
-                ),
-              ),
               if (sessionMessage != null) MessageBox(message: sessionMessage),
               if (error?.type == AppErrorType.unauthorized)
                 MessageBox(message: error!.message, isError: true),

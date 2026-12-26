@@ -320,6 +320,15 @@ ekran düzeni kopyalanmaz. Bu bölüm yukarıdaki tablolarla çelişirse bu böl
 Renk kategori adından değil türünden gelir: kategorileri kullanıcı ekler, adları önceden bilinemez; tür ise backend'de beş sabit
 değerdir. Dizüstü, masaüstü ve sunucu aynı türdedir ve aynı renkte görünür; adları ayrıntı satırında yazar.
 
+**Rötuşlar (2026-12-26)**
+
+- **Başlık çubuğu:** ana sayfa, giriş ve kayıtta yoktur; başlık kartı güvenli alanın hemen altından başlar. Sayfa adı yalnızca ekran
+  okuyucu içindir. Diğer sayfalarda başlık çubuğu sürer.
+- **Durum kartları:** ikon kutusu durum etiketinin rengini alır. Kontrast (açık / koyu): Müsait 7,23 / 7,23 · Zimmetli 7,25 / 7,25 ·
+  Bakımda 7,23 / 7,23 · Arızalı 7,24 / 7,24. "Toplam cihaz" modül renginde kalır.
+- **İstatistik kartı:** ayrı ünlem ve bağlantı yazısı yoktur; kartın tamamı dokunulur, sağ altta 16 dp ok bunu gösterir.
+- **Giriş ve kayıt:** marka alanında 96 dp işaret, uygulama adı ve karşılama cümlesi ortalanır.
+
 **Hareket**
 
 | Olay | Süre | Davranış |
