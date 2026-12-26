@@ -1,0 +1,230 @@
+import 'package:flutter/material.dart';
+
+import 'permissions.dart';
+
+/// Kendi vurgu rengi olan modüller (docs/05 "Modül renkleri").
+enum AppModule {
+  general,
+  assets,
+  tickets,
+  assignments,
+  maintenance,
+  reports,
+  management;
+
+  /// Bölümün modülü. Ekran rengini kendisi seçmez, bölümünden alır.
+  static AppModule of(AppSection section) => switch (section) {
+    AppSection.assets => assets,
+    AppSection.tickets => tickets,
+    AppSection.assignments => assignments,
+    AppSection.maintenance => maintenance,
+    AppSection.reports => reports,
+    AppSection.users => management,
+    AppSection.home ||
+    AppSection.notifications ||
+    AppSection.more ||
+    AppSection.profile ||
+    AppSection.settings => general,
+  };
+}
+
+/// Bir modülün renkleri. Kontrastları `test/core/app_theme_test.dart` denetler (NFR-11).
+class ModulePalette {
+  const ModulePalette({
+    required this.accent,
+    required this.onAccent,
+    required this.container,
+    required this.onContainer,
+    required this.gradient,
+  });
+
+  final Color accent;
+  final Color onAccent;
+
+  /// Yumuşak zemin ve üzerindeki yazı / ikon.
+  final Color container;
+  final Color onContainer;
+
+  /// Başlık kartının geçişi; iki temada aynıdır.
+  final List<Color> gradient;
+
+  /// Gradyan üzerindeki yazı.
+  static const Color onGradient = Colors.white;
+}
+
+/// Modül renklerini temaya ekler. Ekranda `context.moduleColors(...)` ile okunur.
+class ModuleColors extends ThemeExtension<ModuleColors> {
+  const ModuleColors._(this._palettes);
+
+  factory ModuleColors(Brightness brightness) =>
+      brightness == Brightness.light ? _light : _dark;
+
+  final Map<AppModule, ModulePalette> _palettes;
+
+  ModulePalette of(AppModule module) => _palettes[module]!;
+
+  static const _generalGradient = [Color(0xFF283593), Color(0xFF1A237E)];
+  static const _assetsGradient = [Color(0xFF0F56A8), Color(0xFF0D47A1)];
+  static const _ticketsGradient = [Color(0xFF7B1FA2), Color(0xFF4A148C)];
+  static const _assignmentsGradient = [Color(0xFF00695C), Color(0xFF004D40)];
+  static const _maintenanceGradient = [Color(0xFF8D4B00), Color(0xFF663600)];
+  static const _reportsGradient = [Color(0xFFAD1457), Color(0xFF7D0C3D)];
+  static const _managementGradient = [Color(0xFF455A64), Color(0xFF263238)];
+
+  static const _light = ModuleColors._({
+    AppModule.general: ModulePalette(
+      accent: Color(0xFF283593),
+      onAccent: Colors.white,
+      container: Color(0xFFDFE0FF),
+      onContainer: Color(0xFF3B4279),
+      gradient: _generalGradient,
+    ),
+    AppModule.assets: ModulePalette(
+      accent: Color(0xFF0F56A8),
+      onAccent: Colors.white,
+      container: Color(0xFFD6E4FF),
+      onContainer: Color(0xFF0B3C7A),
+      gradient: _assetsGradient,
+    ),
+    AppModule.tickets: ModulePalette(
+      accent: Color(0xFF7B1FA2),
+      onAccent: Colors.white,
+      container: Color(0xFFF3DDFB),
+      onContainer: Color(0xFF551472),
+      gradient: _ticketsGradient,
+    ),
+    AppModule.assignments: ModulePalette(
+      accent: Color(0xFF00695C),
+      onAccent: Colors.white,
+      container: Color(0xFFCDEDE7),
+      onContainer: Color(0xFF004D43),
+      gradient: _assignmentsGradient,
+    ),
+    AppModule.maintenance: ModulePalette(
+      accent: Color(0xFF8D4B00),
+      onAccent: Colors.white,
+      container: Color(0xFFFFE2C7),
+      onContainer: Color(0xFF663600),
+      gradient: _maintenanceGradient,
+    ),
+    AppModule.reports: ModulePalette(
+      accent: Color(0xFFAD1457),
+      onAccent: Colors.white,
+      container: Color(0xFFFFD9E5),
+      onContainer: Color(0xFF7D0C3D),
+      gradient: _reportsGradient,
+    ),
+    AppModule.management: ModulePalette(
+      accent: Color(0xFF455A64),
+      onAccent: Colors.white,
+      container: Color(0xFFDCE5EA),
+      onContainer: Color(0xFF2C3C44),
+      gradient: _managementGradient,
+    ),
+  });
+
+  static const _dark = ModuleColors._({
+    AppModule.general: ModulePalette(
+      accent: Color(0xFFBCC2FF),
+      onAccent: Color(0xFF242B61),
+      container: Color(0xFF3B4279),
+      onContainer: Color(0xFFDFE0FF),
+      gradient: _generalGradient,
+    ),
+    AppModule.assets: ModulePalette(
+      accent: Color(0xFFA6C8FF),
+      onAccent: Color(0xFF00315F),
+      container: Color(0xFF12457F),
+      onContainer: Color(0xFFD6E4FF),
+      gradient: _assetsGradient,
+    ),
+    AppModule.tickets: ModulePalette(
+      accent: Color(0xFFE5B5F7),
+      onAccent: Color(0xFF43105C),
+      container: Color(0xFF5D2478),
+      onContainer: Color(0xFFF3DDFB),
+      gradient: _ticketsGradient,
+    ),
+    AppModule.assignments: ModulePalette(
+      accent: Color(0xFF84D5C8),
+      onAccent: Color(0xFF00372F),
+      container: Color(0xFF005047),
+      onContainer: Color(0xFFCDEDE7),
+      gradient: _assignmentsGradient,
+    ),
+    AppModule.maintenance: ModulePalette(
+      accent: Color(0xFFFFB871),
+      onAccent: Color(0xFF4A2800),
+      container: Color(0xFF693C00),
+      onContainer: Color(0xFFFFE2C7),
+      gradient: _maintenanceGradient,
+    ),
+    AppModule.reports: ModulePalette(
+      accent: Color(0xFFFFB0C9),
+      onAccent: Color(0xFF5E0A2F),
+      container: Color(0xFF7F1D45),
+      onContainer: Color(0xFFFFD9E5),
+      gradient: _reportsGradient,
+    ),
+    AppModule.management: ModulePalette(
+      accent: Color(0xFFB4C9D4),
+      onAccent: Color(0xFF1F333C),
+      container: Color(0xFF364A54),
+      onContainer: Color(0xFFDCE5EA),
+      gradient: _managementGradient,
+    ),
+  });
+
+  @override
+  ModuleColors copyWith() => this;
+
+  @override
+  ModuleColors lerp(ModuleColors? other, double t) =>
+      t < 0.5 ? this : other ?? this;
+}
+
+extension ModuleColorsContext on BuildContext {
+  ModulePalette moduleColors(AppModule module) =>
+      Theme.of(this).extension<ModuleColors>()!.of(module);
+}
+
+/// Durum etiketinin anlamı (docs/05 "Renkler" tablosu).
+enum StatusTone { positive, active, warning, danger, neutral }
+
+/// Durum etiketlerinin zemin ve yazı renkleri. Yeşil ve turuncu Material şemasında olmadığı için
+/// temaya buradan eklenir; ekranda renk kodu yazılmaz.
+class StatusColors extends ThemeExtension<StatusColors> {
+  StatusColors(ColorScheme scheme)
+    : this._({
+        StatusTone.positive: _tone(const Color(0xFF2E7D32), scheme.brightness),
+        StatusTone.active: (scheme.primaryContainer, scheme.onPrimaryContainer),
+        StatusTone.warning: _tone(const Color(0xFFEF6C00), scheme.brightness),
+        StatusTone.danger: (scheme.errorContainer, scheme.onErrorContainer),
+        StatusTone.neutral: (
+          scheme.surfaceContainerHighest,
+          scheme.onSurfaceVariant,
+        ),
+      });
+
+  const StatusColors._(this._colors);
+
+  final Map<StatusTone, (Color, Color)> _colors;
+
+  /// (zemin, yazı)
+  (Color, Color) of(StatusTone tone) => _colors[tone]!;
+
+  static (Color, Color) _tone(Color seed, Brightness brightness) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: brightness,
+    );
+    return (scheme.primaryContainer, scheme.onPrimaryContainer);
+  }
+
+  @override
+  StatusColors copyWith() => this;
+
+  @override
+  StatusColors lerp(StatusColors? other, double t) =>
+      t < 0.5 ? this : other ?? this;
+}

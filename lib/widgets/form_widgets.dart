@@ -91,7 +91,9 @@ class SubmitButton extends StatelessWidget {
           child: form.isSubmitting
               ? const SizedBox.square(
                   dimension: AppSizes.xl,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: AppSizes.stroke,
+                  ),
                 )
               : Text(label),
         ),

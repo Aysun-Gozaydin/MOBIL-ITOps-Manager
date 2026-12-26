@@ -68,7 +68,7 @@ class AppScaffold extends StatelessWidget {
                 ),
             ],
           ),
-          const VerticalDivider(width: 1),
+          const VerticalDivider(width: AppSizes.hairline),
           Expanded(
             // Soldaki çentik boşluğunu ray zaten kullandı; sayfa yeniden eklemesin.
             child: MediaQuery.removePadding(

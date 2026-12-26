@@ -1,20 +1,40 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+import 'app_motion.dart';
+
 /// Ölçü sabitleri (docs/05 "Bileşenler" ve "Responsive kurallar").
 /// Ekranlarda rastgele sayı yazılmaz; boşluk, köşe ve genişlik buradan alınır.
 abstract final class AppSizes {
-  // Boşluklar 4'ün katlarıdır.
+  // Boşluklar 8'in katlarıdır; 4 yalnızca bir bileşenin içinde kullanılır.
   static const double xs = 4;
   static const double sm = 8;
+
+  /// Izgaraya uymaz; Adım 8 ekranları taşınınca silinecek (docs/modules/design-system.md).
   static const double md = 12;
   static const double lg = 16;
   static const double xl = 24;
+  static const double xxl = 32;
+  static const double xxxl = 48;
 
   /// Ekran kenar boşluğu.
   static const double screenPadding = 16;
 
-  /// Kart ve giriş alanlarının köşe yarıçapı.
-  static const double radius = 12;
+  /// Kart, giriş alanı, düğme, panel ve diyaloğun köşe yarıçapı.
+  static const double radius = 16;
+
+  /// Etiket içindeki küçük ikon.
+  static const double iconSmall = 16;
+
+  /// Modül rozeti ve avatarın kenarı.
+  static const double badge = 40;
+
+  /// Boş ve hata durumlarındaki çizimin kenarı.
+  static const double illustration = 144;
+
+  /// İnce çizgi ve küçük göstergenin kalınlığı.
+  static const double hairline = 1;
+  static const double stroke = 2;
 
   /// En küçük dokunma alanı (48 × 48 dp).
   static const double minTouchTarget = 48;
@@ -45,83 +65,110 @@ abstract final class AppSizes {
   static const double maxDialogWidth = 480;
 }
 
-/// Durum etiketinin anlamı (docs/05 "Renkler" tablosu).
-enum StatusTone { positive, active, warning, danger, neutral }
+/// Gölge seviyeleri (docs/05). Kart ve liste satırı gölgesizdir, ince çerçeve taşır.
+abstract final class AppShadows {
+  /// Başlık kartı.
+  static const List<BoxShadow> low = [
+    BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8),
+  ];
 
-/// Durum etiketlerinin zemin ve yazı renkleri. Yeşil ve turuncu Material şemasında olmadığı için
-/// temaya buradan eklenir; ekranda renk kodu yazılmaz.
-class StatusColors extends ThemeExtension<StatusColors> {
-  StatusColors(ColorScheme scheme)
-    : this._({
-        StatusTone.positive: _tone(const Color(0xFF2E7D32), scheme.brightness),
-        StatusTone.active: (scheme.primaryContainer, scheme.onPrimaryContainer),
-        StatusTone.warning: _tone(const Color(0xFFEF6C00), scheme.brightness),
-        StatusTone.danger: (scheme.errorContainer, scheme.onErrorContainer),
-        StatusTone.neutral: (
-          scheme.surfaceContainerHighest,
-          scheme.onSurfaceVariant,
-        ),
-      });
-
-  const StatusColors._(this._colors);
-
-  final Map<StatusTone, (Color, Color)> _colors;
-
-  /// (zemin, yazı)
-  (Color, Color) of(StatusTone tone) => _colors[tone]!;
-
-  static (Color, Color) _tone(Color seed, Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: seed,
-      brightness: brightness,
-    );
-    return (scheme.primaryContainer, scheme.onPrimaryContainer);
-  }
-
-  @override
-  StatusColors copyWith() => this;
-
-  @override
-  StatusColors lerp(StatusColors? other, double t) =>
-      t < 0.5 ? this : other ?? this;
+  /// Yüzen düğme.
+  static const List<BoxShadow> high = [
+    BoxShadow(color: Color(0x29000000), offset: Offset(0, 8), blurRadius: 24),
+  ];
 }
 
-/// Açık ve koyu tema. Bütün renkler indigo tohum renkten üretilir (docs/05 "Renkler").
+/// Açık ve koyu tema (docs/05 "Görsel tasarım dili").
 abstract final class AppTheme {
-  /// Tohum renk: indigo #283593.
+  /// Ana renk: indigo #283593. Zemin ve yazı renkleri bundan üretilir.
   static const Color seedColor = Color(0xFF283593);
+
+  static const String fontFamily = 'Inter';
 
   static ThemeData get light => _build(Brightness.light);
 
   static ThemeData get dark => _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
-    final colorScheme = ColorScheme.fromSeed(
+    var colors = ColorScheme.fromSeed(
       seedColor: seedColor,
       brightness: brightness,
     );
-    final rounded = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppSizes.radius),
-    );
+    // fromSeed açık temada daha soluk bir ton üretir; ana renk doğrudan verilir.
+    if (brightness == Brightness.light) {
+      colors = colors.copyWith(primary: seedColor, onPrimary: Colors.white);
+    }
+    final radius = BorderRadius.circular(AppSizes.radius);
+    final rounded = RoundedRectangleBorder(borderRadius: radius);
+    const minimumSize = Size(AppSizes.minTouchTarget, AppSizes.minTouchTarget);
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: colorScheme,
-      extensions: [StatusColors(colorScheme)],
-      cardTheme: CardThemeData(shape: rounded, margin: EdgeInsets.zero),
+      colorScheme: colors,
+      fontFamily: fontFamily,
+      textTheme: _textTheme,
+      extensions: [StatusColors(colors), ModuleColors(brightness)],
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {TargetPlatform.android: AppPageTransitionsBuilder()},
+      ),
+      cardTheme: CardThemeData(
+        margin: EdgeInsets.zero,
+        elevation: 0,
+        color: colors.surfaceContainerLow,
+        shape: rounded.copyWith(side: BorderSide(color: colors.outlineVariant)),
+      ),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.radius),
-        ),
+        border: OutlineInputBorder(borderRadius: radius),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(
-            AppSizes.minTouchTarget,
-            AppSizes.minTouchTarget,
+        style: FilledButton.styleFrom(minimumSize: minimumSize, shape: rounded),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: minimumSize,
+          shape: rounded,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(shape: rounded),
+      dialogTheme: DialogThemeData(shape: rounded),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: rounded,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSizes.radius),
           ),
         ),
       ),
+      chipTheme: const ChipThemeData(shape: StadiumBorder()),
     );
   }
+
+  /// docs/05 "Tipografi". Fontta yalnızca 400, 600 ve 700 vardır.
+  static final TextTheme _textTheme = TextTheme(
+    headlineMedium: _style(28, 36, FontWeight.w700).copyWith(
+      // Rakamlar aynı genişlikte: sayı artarken kart titremez.
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+    titleLarge: _style(22, 28, FontWeight.w700),
+    titleMedium: _style(16, 24, FontWeight.w600),
+    titleSmall: _style(14, 20, FontWeight.w600),
+    bodyLarge: _style(16, 24, FontWeight.w400),
+    bodyMedium: _style(14, 20, FontWeight.w400),
+    bodySmall: _style(12, 16, FontWeight.w400),
+    labelLarge: _style(14, 20, FontWeight.w600),
+    labelMedium: _style(12, 16, FontWeight.w600),
+    labelSmall: _style(11, 16, FontWeight.w600),
+  );
+
+  static TextStyle _style(double size, double line, FontWeight weight) =>
+      TextStyle(
+        fontFamily: fontFamily,
+        fontSize: size,
+        height: line / size,
+        fontWeight: weight,
+        letterSpacing: 0,
+      );
 }

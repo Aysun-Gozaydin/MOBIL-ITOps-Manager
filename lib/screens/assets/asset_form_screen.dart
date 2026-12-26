@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_exception.dart';
 import '../../core/app_menu.dart';
+import '../../core/app_motion.dart';
 import '../../core/permissions.dart';
 import '../../models/asset.dart';
 import '../../providers/asset_form_provider.dart';
@@ -77,7 +78,7 @@ class _AssetFormState extends State<_AssetForm> {
       await Scrollable.ensureVisible(
         invalid.first.context,
         alignment: 0.2,
-        duration: const Duration(milliseconds: 200),
+        duration: AppMotion.of(context, AppMotion.short),
       );
       return;
     }

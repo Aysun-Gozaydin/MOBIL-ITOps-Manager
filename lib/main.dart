@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_config.dart';
+import 'core/app_info.dart';
 import 'core/app_router.dart';
 import 'core/app_theme.dart';
 import 'core/formatters.dart';
@@ -20,6 +21,7 @@ import 'widgets/camera_code_reader.dart';
 
 /// Yalnızca servisleri oluşturur, genel provider'ları ağaca ekler ve uygulamayı başlatır (docs/03).
 Future<void> main() async {
+  AppInfo.registerLicenses();
   await initializeFormatters();
   final config = AppConfig.fromEnvironment();
   final tokenStorage = SecureTokenStorage();
@@ -108,7 +110,7 @@ class _ItOpsAppState extends State<ItOpsApp> {
         ChangeNotifierProvider(create: (_) => AssetListRequest()),
       ],
       child: MaterialApp.router(
-        title: 'ITOps Mobile',
+        title: AppInfo.name,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
