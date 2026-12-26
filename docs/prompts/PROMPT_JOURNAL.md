@@ -297,3 +297,34 @@ doğru çalıştığını göstermiyordu.
 
 - Parola repoya girdi mi? Hayır, arandı.
 - Her şey denendi mi? Hayır, gerçek telefon ve arka planda kamera denenmedi.
+
+## Kayıt 12: Tasarım sistemi ve ek ekranlar (Adım 8.5)
+
+**Tarih:** 2026-12-26
+
+**Projenin durumu:** Cihaz modülü çalışıyordu ve 341 test geçiyordu. Ekranlar işlevseldi ama sadeydi; açılış, tanıtım, yardım ve
+hakkında ekranları yoktu.
+
+**Neden verildi:** Sonraki modüller aynı görünümle kurulacaktı. Tasarımı sonradan değiştirmek bütün ekranlara yeniden dokunmak
+demekti.
+
+**Prompt (düzenlenmiş):**
+
+> Büyük firma uygulamalarının kalite ilkelerini ölçülebilir kabul kriterlerine çevir, marka veya ekran kopyalama. Önce dokümanı
+> göster, onaysız kod yazma. Parça parça ilerle, görüntüleri göster. Gerçek veri yoksa grafik ekleme. Sonunda emülatörde üç rolle
+> dene.
+
+**Sonuç:**
+
+- 4 yeni ekran (toplam 12), ortak bileşenler, 498 test ve 24 golden görüntü.
+- Mini grafik tek kartta kaldı, çünkü backend'de tek gerçek zaman serisi vardı.
+- İkon fontu 15,2 MB yerine 18 KB: yalnızca kullanılan ikonlar ayrıldı.
+- Emülatör, testlerin görmediği üç hata gösterdi; üçü de testi yazılarak düzeltildi.
+- Ders: Görünümü yazıyla tarif etmek yetmedi. Görüntüye bakarak verilen kısa geri bildirimler (başlığı kaldır, ünlemi kaldır)
+  tasarımı en çok ilerleten prompt'lar oldu.
+
+**Öz denetim:**
+
+- Renkler okunuyor mu? Evet, en düşük kontrast 5,12 (sınır 4,5).
+- Davranış bozuldu mu? Hayır, değişen test beklentileri yalnızca görünümle ilgiliydi.
+- Her şey denendi mi? Hayır, gerçek telefon ve ekran okuyucu denenmedi.
