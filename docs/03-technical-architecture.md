@@ -320,11 +320,38 @@ yapamayacağı işlemi görmemesi içindir.
 - Commit mesajı ve test adı ilgili FR numarasını içerir (örnek: `FR-13 cihaz listesi eklendi`) (R22).
 - Gizli bilgi (token, parola, sunucu parolası) koda, log'a ve repoya yazılmaz.
 
-**Otomatik kontrol:** GitHub Actions her push'ta `flutter analyze` ve `flutter test` çalıştırır, sonucu README'deki rozet gösterir.
+**Otomatik kontrol:** aşağıdaki "Sürekli entegrasyon" bölümü.
 `integration_test` orada çalışmaz: emülatör ve demo parolası ister, parola repoya yazılmaz. Yerelde çalıştırılır.
 
 **Test:** Modeller (`fromJson`) ve `permissions.dart` için birim testi; provider'lar için sahte (fake) repository ile
 birim testi; önemli ekranlar için widget testi. Testler `test/` altında `lib/` ile aynı klasör yapısındadır.
+
+## Sürekli entegrasyon
+
+**Durum:** Onaylandı (2026-12-26). Prompt: `prompts/ci.md` · **İsterler:** R23, R24
+
+GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde baştan kurup denetler. Böylece "benim bilgisayarımda
+çalışıyor" durumu ayıklanır ve sonucu herkes görür. Tanım: `.github/workflows/ci.yml`. Sonucu README'deki rozet gösterir.
+
+| | Mobil işi | Backend işi |
+|---|---|---|
+| Ortam | Ubuntu 24.04, Flutter **3.47.5** (sabit) | Ubuntu 24.04, Java **25** (Temurin), Maven |
+| Veritabanı | Yok; testler sahte HTTP cevabı kullanır | PostgreSQL **18** konteyneri, `itops_mobile_test` |
+| Adımlar | `flutter pub get --enforce-lockfile` → `dart format` kontrolü → `flutter analyze` → `flutter test` | Şemayı yükle (`database/01` - `05`) → `mvn test` |
+| Test sayısı | 474 (24 golden hariç) | 228 |
+
+**Kararlar**
+
+- **İki iş paralel çalışır** ve klasör süzgeci yoktur: her push'ta ikisi de koşar. Yalnızca doküman değişse bile sonuç tam olur.
+- **Golden testleri atlanır** (`--exclude-tags golden`). Yazılar Linux'ta birkaç piksel farklı çizilir; gerekçe:
+  `modules/design-system.md` "Golden testleri". Bu 24 test Mac'te çalıştırılır. Başka hiçbir test atlanmaz.
+- **PostgreSQL 18**, buluttaki Neon sürümüyle aynıdır.
+- **Gizli bilgi yoktur.** Veritabanı parolası, yalnızca o çalışma boyunca yaşayan konteynere özgü bir metindir. `JWT_SECRET` her
+  çalışmada rastgele üretilir. GitHub'a secret tanımlanmaz; Neon ve Render adresi dosyada geçmez.
+- **Yetki en azdır:** iş akışı repoyu yalnızca okuyabilir (`contents: read`).
+- **Hazır action'lar commit kimliğiyle sabitlenir**, yanında sürümü yazar. Etiket sonradan başka koda taşınabilir, commit taşınamaz.
+- Aynı dala yeni push gelince eski çalışma iptal edilir.
+- **Render'dan bağımsızdır:** CI kırmızı olsa da push Render'da deploy başlatır. Bu yüzden testler push'tan önce yerelde de geçer.
 
 ## Kullanılacak paketler
 
