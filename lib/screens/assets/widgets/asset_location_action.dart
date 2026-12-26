@@ -125,55 +125,65 @@ class _LocationDialogState extends State<_LocationDialog> {
         title: const Text('Konum değiştir'),
         content: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSizes.lg,
-            children: [
-              _field(
-                form,
-                _building,
-                'Bina *',
-                'building',
-                (v) =>
-                    Validators.required(v, 'Bina zorunludur') ??
-                    Validators.maxLength(v, 100, 'Bina en fazla 100 karakter'),
-              ),
-              _field(
-                form,
-                _floor,
-                'Kat',
-                'floor',
-                (v) => Validators.maxLength(v, 20, 'Kat en fazla 20 karakter'),
-              ),
-              _field(
-                form,
-                _room,
-                'Oda',
-                'room',
-                (v) => Validators.maxLength(v, 50, 'Oda en fazla 50 karakter'),
-              ),
-              _field(
-                form,
-                _note,
-                'Not',
-                'note',
-                (v) =>
-                    Validators.maxLength(v, 255, 'Not en fazla 255 karakter'),
-              ),
-              // SnackBar diyaloğun arkasında kalırdı.
-              if (error != null &&
-                  error.fieldErrors.isEmpty &&
-                  error.type != AppErrorType.conflict)
-                MessageBox(message: error.message, isError: true),
-              SubmitButton(form: form, label: 'Kaydet', onPressed: _submit),
-              TextButton(
-                onPressed: form.isSubmitting
-                    ? null
-                    : () => Navigator.pop(context),
-                child: const Text('Vazgeç'),
-              ),
-            ],
+          child: SizedBox(
+            // Yoksa kutu başlığın genişliğine kadar daralır.
+            width: AppSizes.maxDialogWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSizes.lg,
+              children: [
+                _field(
+                  form,
+                  _building,
+                  'Bina *',
+                  'building',
+                  (v) =>
+                      Validators.required(v, 'Bina zorunludur') ??
+                      Validators.maxLength(
+                        v,
+                        100,
+                        'Bina en fazla 100 karakter',
+                      ),
+                ),
+                _field(
+                  form,
+                  _floor,
+                  'Kat',
+                  'floor',
+                  (v) =>
+                      Validators.maxLength(v, 20, 'Kat en fazla 20 karakter'),
+                ),
+                _field(
+                  form,
+                  _room,
+                  'Oda',
+                  'room',
+                  (v) =>
+                      Validators.maxLength(v, 50, 'Oda en fazla 50 karakter'),
+                ),
+                _field(
+                  form,
+                  _note,
+                  'Not',
+                  'note',
+                  (v) =>
+                      Validators.maxLength(v, 255, 'Not en fazla 255 karakter'),
+                ),
+                // SnackBar diyaloğun arkasında kalırdı.
+                if (error != null &&
+                    error.fieldErrors.isEmpty &&
+                    error.type != AppErrorType.conflict)
+                  MessageBox(message: error.message, isError: true),
+                SubmitButton(form: form, label: 'Kaydet', onPressed: _submit),
+                TextButton(
+                  onPressed: form.isSubmitting
+                      ? null
+                      : () => Navigator.pop(context),
+                  child: const Text('Vazgeç'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

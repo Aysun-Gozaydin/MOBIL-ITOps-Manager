@@ -228,4 +228,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('T08 aramadan cihaza girip dönünce klavye kendiliğinden açılmaz '
+      '(FR-15)', (tester) async {
+    await openAt(tester, 'ADMIN', '/assets');
+    await tester.enterText(find.byType(TextField), 'dell');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tap(tester, find.text('Dell Latitude 5440'));
+    await tap(tester, find.byTooltip('Geri'));
+    expect(title('Cihazlar'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/screens/home/widgets/summary_card.dart';
 
+import '../../fakes/sample_assets.dart';
 import '../assets/asset_test_helpers.dart';
 
 const _assets = '/v1/assets';
@@ -68,5 +69,31 @@ void main() {
     expect(query['status'], 'FAULTY');
     expect(query.containsKey('q'), isFalse);
     expect(find.text('dell'), findsNothing);
+  });
+
+  testWidgets('T13 liste kaydırılmışken karta dokununca yeni liste baştan '
+      'açılır, etkin filtre görünür (FR-12)', (tester) async {
+    await openAt(
+      tester,
+      'ADMIN',
+      '/home',
+      responses: {
+        _assets: ok(
+          pageJson([
+            for (var id = 1; id <= 20; id++)
+              assetListItemJson(id: id, tag: 'A-$id'),
+          ]),
+        ),
+      },
+    );
+    await tap(tester, card('Toplam cihaz'));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField).hitTestable(), findsNothing);
+
+    await tap(tester, tab('Ana sayfa'));
+    await tap(tester, card('Zimmetli'));
+    expect(find.text('Durum: Zimmetli').hitTestable(), findsOneWidget);
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
   });
 }

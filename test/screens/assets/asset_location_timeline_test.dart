@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/core/app_theme.dart';
 
 import '../../fakes/sample_assets.dart';
 import 'asset_test_helpers.dart';
@@ -178,5 +179,17 @@ void main() {
     );
     await tap(tester, _button());
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('T14 konum kutusu başlığı kadar daralmaz, izin verilen genişliği '
+      'kullanır (FR-20, NFR-05)', (tester) async {
+    // Telefon genişliğinde test yazı tipi başlığı zaten geniş çizer; fark geniş ekranda görülür.
+    await openAt(tester, 'ADMIN', '/assets/1', size: const Size(800, 900));
+    await tap(tester, _button());
+    // İç boşluk iki yanda 24 dp.
+    expect(
+      tester.getSize(_field('Bina *')).width,
+      AppSizes.maxDialogWidth - 48,
+    );
   });
 }

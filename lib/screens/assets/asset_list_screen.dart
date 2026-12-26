@@ -56,6 +56,7 @@ class _AssetListView extends StatefulWidget {
 
 class _AssetListViewState extends State<_AssetListView> {
   final _search = TextEditingController();
+  final _scroll = ScrollController();
   late final AssetListRequest _request;
 
   @override
@@ -67,6 +68,8 @@ class _AssetListViewState extends State<_AssetListView> {
   /// Sekme açık kaldığı için ekran yeniden kurulmaz; yeni kart isteği burada uygulanır.
   void _applyRequest() {
     _search.clear();
+    // Önceki liste kaydırılmış olabilir; etkin filtre görünsün diye başa dönülür.
+    if (_scroll.hasClients) _scroll.jumpTo(0);
     context.read<AssetListProvider>().showOnly(_request.take());
   }
 
@@ -74,6 +77,7 @@ class _AssetListViewState extends State<_AssetListView> {
   void dispose() {
     _request.removeListener(_applyRequest);
     _search.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -116,6 +120,7 @@ class _AssetListViewState extends State<_AssetListView> {
         onRefresh: _refresh,
         // Arama ve filtreler listeyle birlikte kayar: yatay ekranda klavye açılınca taşma olmaz.
         child: CustomScrollView(
+          controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             if (list.showsAll)
@@ -213,7 +218,11 @@ class _AssetTile extends StatelessWidget {
       ),
       isThreeLine: user != null,
       trailing: StatusChip.asset(asset.status),
-      onTap: () => context.push('${AppSection.assets.route}/${asset.id}'),
+      onTap: () {
+        // Odak aramada kalırsa detaydan dönünce klavye yeniden açılır.
+        FocusManager.instance.primaryFocus?.unfocus();
+        context.push('${AppSection.assets.route}/${asset.id}');
+      },
     );
   }
 }
