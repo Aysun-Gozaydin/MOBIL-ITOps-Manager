@@ -156,17 +156,43 @@ farklar buradadır. Ayrıntı: `docs/modules/design-system.md` "Premium eki".
   yerine nedeni yazar; "Düzenle" üst çubuktan alttaki çubuğa geçti; filtre seçenekleri menü yerine panelde; satır `ListTile` yerine
   `AppListRow`. `AssetListProvider`'a durum değiştirmenin yanında filtreleri geri yükleme eklendi (filtre temizlemede "Geri al" için).
   Fatura ikonu eklendi, ikon sayısı 64 oldu. 12'lik `md` boşluğu silindi. Kaydırılan satırda panel açılırken satır hemen yerine döner.
-- **Kare süresi:** kod öncesi ölçüm yapılmadı; "önce" değeri eski commit'ten derlenip E6'da yenisiyle birlikte ölçülecek.
 - **Yeni kriterler:** K16 - K32, AC-29 - AC-31, E7. FR-72 → T25 · FR-73 → T26 · FR-74 → T27 · FR-75 → T20, T21 · FR-76 → T19
 - **Yeni risk:** Android'in kenardan geri hareketi ile satır kaydırması karışabilir; kenardan başlayan hareket sisteme bırakılır, E7'de
   denenir.
 
-_İş bitince doldurulur._
+- **Tarih ve commit'ler:** 2026-12-26. `df5df4e` (tema), `ddae149` ve `cfa7d53` (bileşenler), `fac64f3` (ek ekranlar), `9c3bd35` ve `f4b3e83`
+  (ana sayfa, giriş, rötuşlar), `8438760` (cihaz ekranları), `02101ac` (golden) ve kapanış commit'i.
+- **Test sonucu:** 498 test geçti (24'ü golden), analiz 0 sorun.
 
-- **Tarih ve commit'ler:**
-- **Test sonucu:**
-- **Sapmalar (ne değişti, neden):**
-- **Bulunan ve düzeltilen hatalar:**
+**Emülatör sonuçları** (Pixel_8, API 36, profile sürümü, bulut)
+
+| No | Sonuç |
+|---|---|
+| E1 | Geçti. Açılış videoya alındı ve karelerin renkleri ölçüldü: açık ve koyu temada beyaz veya siyah kare yok. İkinci açılışta tanıtım çıkmadı |
+| E2 | Geçti; üç rolde özet, kartlar ve sorular doğru. Lisans listesinde Inter ve Material Symbols var |
+| E3 | Geçti; durum değiştirme ve "Geri al" `MOB-TEST-002` ile. Filtre paneli emülatörde açılmadı, yalnızca testli |
+| E4 | Geçti; koyu tema, 800 dp, yatay |
+| E5 | Geçti; animasyonsuz gezinmede eksik bilgi yok |
+| E6 | Ortalama kare süresi 48,3 ms'den 50,5 ms'ye çıktı (%4,5, sınır %10). İki sürüm art arda, aynı kaydırmalarla ölçüldü |
+| E7 | Geçti; arama çubuğu üç rolde, kaydırma işlemi, alt çubuk. Mini grafik sunucunun `ticketTrend` cevabıyla aynı (AC-31) |
+
+- **Bulunan ve düzeltilen hatalar (emülatör, önce testi yazıldı):** tanıtımda durum çubuğu simgeleri açık temada görünmüyordu;
+  çalışan arama çubuğuna dokununca gereksiz kamera izni soruluyordu; aramadan "Cihaz ekle" veya okutmaya gidip dönünce klavye
+  kendiliğinden açılıyordu.
+- **Sapmalar:** yukarıdaki maddeler. Kare süresi kod öncesinde değil, sonunda eski commit (`cd525d6`) ayrıca derlenerek ölçüldü.
 - **Öz denetim cevapları:**
-- **Denenmeyenler:**
-- **Güncellenen dokümanlar:**
+  - FR-67 - FR-70 ve FR-72 - FR-76'nın kodu ve testi var mı? Evet (T11 - T14, T19 - T27).
+  - En düşük kontrast kaç? Açık temada 5,12, koyu temada 6,61 (T03).
+  - T01 kaç sabit değer buldu? 0. Çizim dosyasındaki yay koordinatları için tek ve açık bir istisna var.
+  - Değişen beklentiler yalnızca görünüm müydü? Evet; parça parça yukarıda yazılıdır.
+  - `backend/`, `lib/repositories/`, `lib/models/` değişti mi? `backend/` ve `database/` değişmedi. `report_repository.dart` ve
+    `dashboard_summary.dart` onaylı istisnayla değişti.
+  - Başka paket eklendi mi? Hayır, yalnızca `shared_preferences`.
+  - Hero ve FAB etiketleri farklı mı? Evet (T17).
+  - "Animasyonları azalt" açıkken hareket kaldı mı? Testlerde ve emülatörde görülmedi.
+  - Yardım'da çalışmayan bir özellik var mı? Hayır.
+  - Gizli bilgi veya sahte veri sızdı mı? Hayır; parola yalnızca değişken olarak kullanıldı.
+- **Denenmeyenler:** gerçek telefon, titreşimin hissi, yeni çerçeveyle QR okutma (yalnızca görünümü görüldü), ekran okuyucuyla gezinme.
+- **Adım 14b'ye bırakılanlar:** uygulama ikonu (Android'in ilk karesinde hâlâ Flutter logosu var); listede "Kaydedildi" mesajı "Cihaz ekle"
+  düğmesinin altına kısmen biniyor.
+- **Güncellenen dokümanlar:** `02`, `03`, `05`, `07`, `modules/design-system.md`, `modules/dashboard.md`, `CLAUDE.md`, `PROMPT_LOG.md`.

@@ -6,6 +6,7 @@ import '../../core/app_colors.dart';
 import '../../core/app_exception.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
+import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../core/view_status.dart';
@@ -109,7 +110,11 @@ class _AssetListViewState extends State<_AssetListView> {
     if (mounted) showMessage(context, error.message);
   }
 
-  void _openForm() => context.push('${AppSection.assets.route}/new');
+  void _openPage(String path) {
+    // Odak aramada kalırsa dönünce klavye yeniden açılır.
+    FocusManager.instance.primaryFocus?.unfocus();
+    context.push(path);
+  }
 
   void _clearFilters() {
     final list = context.read<AssetListProvider>();
@@ -138,7 +143,7 @@ class _AssetListViewState extends State<_AssetListView> {
           IconButton(
             tooltip: 'QR / barkod okut',
             icon: const Icon(AppIcons.qrCodeScanner),
-            onPressed: () => context.push('${AppSection.assets.route}/scan'),
+            onPressed: () => _openPage(AppRoutes.assetScan),
           ),
         ],
       ),
@@ -147,7 +152,7 @@ class _AssetListViewState extends State<_AssetListView> {
               module: AppModule.assets,
               icon: AppIcons.add,
               label: 'Cihaz ekle',
-              onPressed: _openForm,
+              onPressed: () => _openPage(AppRoutes.assetNew),
             )
           : null,
       body: AppRefresh(

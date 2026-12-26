@@ -55,6 +55,9 @@ class _AssetScanViewState extends State<_AssetScanView> {
   final _formKey = GlobalKey<FormState>();
   final _code = TextEditingController();
 
+  /// Yazmak için gelen kullanıcıya kamera izni sorulmaz; kamerayı isterse kendisi açar.
+  late bool _usesCamera = !widget.startsWithTyping;
+
   @override
   void dispose() {
     _code.dispose();
@@ -86,26 +89,28 @@ class _AssetScanViewState extends State<_AssetScanView> {
       appBar: AppBar(title: const Text('QR / barkod okut')),
       body: FormBody(
         children: [
-          const Text(
-            'Cihazın üzerindeki etiketi kameraya gösterin.',
-            textAlign: TextAlign.center,
-          ),
+          if (_usesCamera)
+            const Text(
+              'Cihazın üzerindeki etiketi kameraya gösterin.',
+              textAlign: TextAlign.center,
+            ),
           // Bütün durumlar aynı kutudadır: kamera kapanınca ekran kaymaz.
-          SizedBox(
-            // Yatay ekranda elle yazma alanı da yakında kalsın.
-            height: math.min(screen.width, math.max(280, screen.height / 2)),
-            child: scan.status == AssetScanStatus.reading
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(AppSizes.radius),
-                    child: context.read<CodeReaderBuilder>()(
-                      onCode: (code) => _open(scan.onRead(code)),
+          if (_usesCamera || scan.status != AssetScanStatus.reading)
+            SizedBox(
+              // Yatay ekranda elle yazma alanı da yakında kalsın.
+              height: math.min(screen.width, math.max(280, screen.height / 2)),
+              child: scan.status == AssetScanStatus.reading
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(AppSizes.radius),
+                      child: context.read<CodeReaderBuilder>()(
+                        onCode: (code) => _open(scan.onRead(code)),
+                      ),
+                    )
+                  : _ScanResult(
+                      scan: scan,
+                      onRetry: () => _open(scan.search(scan.code)),
                     ),
-                  )
-                : _ScanResult(
-                    scan: scan,
-                    onRetry: () => _open(scan.search(scan.code)),
-                  ),
-          ),
+            ),
           Form(
             key: _formKey,
             child: TextFormField(
@@ -134,6 +139,15 @@ class _AssetScanViewState extends State<_AssetScanView> {
             icon: const Icon(AppIcons.search),
             label: const Text('Cihazı bul'),
           ),
+          if (!_usesCamera)
+            OutlinedButton.icon(
+              onPressed: () {
+                FocusScope.of(context).unfocus();
+                setState(() => _usesCamera = true);
+              },
+              icon: const Icon(AppIcons.qrCodeScanner),
+              label: const Text('Kamerayla okut'),
+            ),
         ],
       ),
     );

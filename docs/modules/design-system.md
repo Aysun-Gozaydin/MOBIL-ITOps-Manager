@@ -2,7 +2,7 @@
 
 > Bu modülün PDD tanımı. Prompt'lar bu dosyaya dayanır.
 
-**Durum:** Onaylandı ("Premium eki" dahil) · **Tarih:** 2026-12-26 · **Adım:** 8.5 (temel), 14b (son cila turu) ·
+**Durum:** Uygulandı, emülatörde denendi (sonuçlar: `prompts/design-system.md` bölüm 10) · **Tarih:** 2026-12-26 · **Adım:** 8.5 (temel), 14b (son cila turu) ·
 **Gereksinimler:** FR-67 - FR-70, NFR-01, NFR-02, NFR-05, NFR-08, NFR-10 - NFR-13 · **İsterler:** R05, R06, R07, R08, R32
 
 Renk, yazı, boşluk, gölge ve süre **değerleri** `05-ui-ux-guidelines.md` "Görsel tasarım dili" bölümündedir; burada tekrar
@@ -205,7 +205,7 @@ gerekince liste genişletilip betik çalıştırılır. Apache 2.0 değiştirmey
 |---|---|---|
 | `ADMIN`, `IT_STAFF`, Adım 13'e kadar | "Cihaz veya etiket ara…" | Cihaz listesi, arama kutusu odaklı |
 | `ADMIN`, `IT_STAFF`, Adım 13'ten sonra | "Cihaz, talep veya etiket ara…" | Genel arama (FR-71) |
-| `EMPLOYEE` | "Cihaz etiketi ara…" | Okutma ekranındaki elle yazma alanı |
+| `EMPLOYEE` | "Cihaz etiketi ara…" | Okutma ekranındaki elle yazma alanı; kamera kapalıdır, "Kamerayla okut" ile açılır |
 
 - Adım 13'e kadar yazıda "talep" geçmez, çünkü o arama talepleri bulmaz.
 - `EMPLOYEE` için farklıdır: genel arama ve cihaz araması uçları ona kapalıdır (403), kendi cihazını etiketiyle bulabilir (FR-62).

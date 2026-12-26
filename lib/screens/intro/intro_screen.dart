@@ -11,6 +11,7 @@ import '../../core/app_theme.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/centered_content.dart';
+import '../../widgets/titleless_page.dart';
 import 'intro_pages.dart';
 
 /// Üç sayfalık tanıtım (FR-68). İlk açılışta girişten önce bir kez, sonra Yardım'dan açılır.
@@ -64,7 +65,8 @@ class _IntroScreenState extends State<IntroScreen> {
         if (!didPop) _goTo(_current - 1);
       },
       child: Scaffold(
-        body: SafeArea(
+        body: TitlelessPage(
+          name: 'Tanıtım',
           child: CenteredContent(
             maxWidth: AppSizes.maxFormWidth,
             child: Padding(

@@ -68,4 +68,9 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   olarak kalıcıdır.
 - Emülatör denemesi profile sürümüyle yapılır (`flutter build apk --profile`, bulut ayarıyla); debug sürümü bu Mac'te
   emülatörü takıyor.
-- Sıradaki iş: Adım 8.5 tasarım sistemi (doküman ve prompt onaylı, kod sürüyor; Parça 2'den sonra onay noktası), ardından GitHub Actions ve Adım 9. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Bulutta `MOB-TEST-002` ("Test Zimmet Bakim 2") test cihazı "Müsait" durumundadır; Adım 10 (zimmet) ve Adım 12 (bakım) denemelerinde
+  kullanılacak, **emekliye ayrılmaz**. Her deneme sonunda "Müsait" bırakılır.
+- Adım 8.5 (tasarım sistemi, açılış, tanıtım, yardım, hakkında) tamam: 498 test (24 golden), emülatörde bulutla üç rolle denendi.
+  Yeni ekranlar `lib/widgets/` bileşenleriyle kurulur; ikon eklemek için `tool/icon_names.txt` ve `tool/build_icon_font.sh`.
+  Golden yenileme: `flutter test --update-goldens test/golden`, yenilenen görüntüye bakılır.
+- Sıradaki iş: GitHub Actions, ardından Adım 9 (talepler). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

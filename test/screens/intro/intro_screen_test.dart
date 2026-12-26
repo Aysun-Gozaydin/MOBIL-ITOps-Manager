@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/pump_app.dart';
@@ -40,6 +41,16 @@ void main() {
     await again.pump(tester);
     expect(find.text(_first), findsNothing);
     expect(login, findsOneWidget);
+  });
+
+  testWidgets('açık temada durum çubuğu simgeleri koyu (emülatörde bulundu)', (
+    tester,
+  ) async {
+    await openFirstTime(tester);
+    // Açılış ekranı simgeleri beyaz yapar; tanıtım geri çevirmezse görünmezler.
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
+    await tapAndSettle(tester, find.text('Atla'));
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
   });
 
   testWidgets('"Atla" girişi açar ve bir daha gösterilmez', (tester) async {

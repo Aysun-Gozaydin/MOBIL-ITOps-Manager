@@ -242,5 +242,15 @@ void main() {
     await tap(tester, find.byTooltip('Geri'));
     expect(title('Cihazlar'), findsOneWidget);
     expect(tester.testTextInput.isVisible, isFalse);
+    // Cihaz ekle ve okutmadan dönünce de (emülatörde bulundu).
+    for (final button in [
+      find.text('Cihaz ekle'),
+      find.byTooltip('QR / barkod okut'),
+    ]) {
+      await tester.showKeyboard(find.byType(TextField));
+      await tap(tester, button);
+      await tap(tester, find.byTooltip('Geri'));
+      expect(tester.testTextInput.isVisible, isFalse);
+    }
   });
 }

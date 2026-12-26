@@ -15,6 +15,7 @@ import 'package:itops_mobile/widgets/sparkline.dart';
 import 'package:itops_mobile/widgets/stat_card.dart';
 import 'package:itops_mobile/widgets/titleless_page.dart';
 
+import '../../fakes/fake_code_reader.dart';
 import '../../fakes/fake_http_adapter.dart';
 import '../../fakes/sample_summaries.dart';
 import '../assets/asset_test_helpers.dart';
@@ -66,6 +67,15 @@ void main() {
       expect(title('QR / barkod okut'), findsOneWidget);
       expect(isFocused(tester, find.byType(TextFormField)), isTrue);
       expect(app.requests, isNot(contains('/v1/assets')));
+      // Kamera izni ancak kullanıcı kamerayı isteyince sorulur (emülatörde bulundu).
+      expect(find.byType(FakeCodeReader), findsNothing);
+      await tester.enterText(find.byType(TextFormField), 'yok-1');
+      await tap(tester, find.text('Cihazı bul'));
+      expect(find.textContaining('bu kod yok'), findsOneWidget);
+      await tap(tester, find.text('Yeniden okut'));
+      expect(find.byType(FakeCodeReader), findsNothing);
+      await tap(tester, find.text('Kamerayla okut'));
+      expect(find.byType(FakeCodeReader), findsOneWidget);
     });
 
     for (final role in ['ADMIN', 'IT_STAFF', 'EMPLOYEE']) {
