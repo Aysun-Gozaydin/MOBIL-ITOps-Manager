@@ -10,11 +10,13 @@ import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../models/dashboard_summary.dart';
 import '../../models/enums.dart';
+import '../../models/ticket_filters.dart';
 import '../../models/user.dart';
 import '../../providers/asset_list_request.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/notification_badge_provider.dart';
+import '../../providers/ticket_list_request.dart';
 import '../../repositories/report_repository.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_refresh.dart';
@@ -117,6 +119,15 @@ VoidCallback _opener(BuildContext context, AppSection section) =>
     ? context.go(section.route)
     : context.push(section.route);
 
+/// Talep listesini önceki filtreleri temizleyerek [filters] ile açar (FR-12).
+VoidCallback _openTickets(BuildContext context, TicketFilters filters) => () {
+  context.read<TicketListRequest>().open(filters);
+  context.go(AppSection.tickets.route);
+};
+
+/// Çözülmemiş talepler: kartlardaki "açık" sayısının tanımı.
+const _unresolved = TicketFilters(status: TicketStatusFilter.unresolved);
+
 /// Çalışanın kendi özeti (FR-10).
 class _MySummaryCards extends StatelessWidget {
   const _MySummaryCards({required this.summary});
@@ -163,7 +174,7 @@ class _MySummaryCards extends StatelessWidget {
               title: 'Açık taleplerim',
               openLabel: 'Açık taleplerimin listesini aç',
               note: 'Henüz çözülmemiş',
-              onTap: _opener(context, AppSection.tickets),
+              onTap: _openTickets(context, _unresolved),
             ),
             StatCard(
               module: AppModule.tickets,
@@ -172,7 +183,7 @@ class _MySummaryCards extends StatelessWidget {
               title: 'Tüm taleplerim',
               openLabel: 'Bütün taleplerimin listesini aç',
               note: 'Açtığınız bütün talepler',
-              onTap: _opener(context, AppSection.tickets),
+              onTap: _openTickets(context, const TicketFilters()),
             ),
           ],
         ),
@@ -193,13 +204,12 @@ class _OrgSummaryCards extends StatelessWidget {
       context.read<AssetListRequest>().open(status);
       context.go(AppSection.assets.route);
     };
-    VoidCallback? seeAll(AppSection section) =>
-        !sectionsWithList.contains(section)
-        ? null
-        : section == AppSection.assets
-        ? openAssets(null)
-        : _opener(context, section);
-    final openTickets = _opener(context, AppSection.tickets);
+    VoidCallback? seeAll(AppSection section) => switch (section) {
+      _ when !sectionsWithList.contains(section) => null,
+      AppSection.assets => openAssets(null),
+      AppSection.tickets => _openTickets(context, const TicketFilters()),
+      _ => _opener(context, section),
+    };
     final openMaintenance = _opener(context, AppSection.maintenance);
 
     return Column(
@@ -273,7 +283,7 @@ class _OrgSummaryCards extends StatelessWidget {
               note: 'Henüz çözülmemiş',
               trend: summary.openedPerMonth,
               trendLabel: 'Son 6 ayda açılan',
-              onTap: openTickets,
+              onTap: _openTickets(context, _unresolved),
             ),
             StatCard(
               module: AppModule.tickets,
@@ -283,7 +293,13 @@ class _OrgSummaryCards extends StatelessWidget {
               openLabel: 'Acil taleplerin listesini aç',
               note: 'Yüksek veya kritik öncelikli',
               isAlert: true,
-              onTap: openTickets,
+              onTap: _openTickets(
+                context,
+                const TicketFilters(
+                  status: TicketStatusFilter.unresolved,
+                  priority: TicketPriorityFilter.urgent,
+                ),
+              ),
             ),
             StatCard(
               module: AppModule.tickets,
@@ -292,7 +308,13 @@ class _OrgSummaryCards extends StatelessWidget {
               title: 'Atanmamış talep',
               openLabel: 'Atanmamış taleplerin listesini aç',
               note: 'Sorumlusu belli değil',
-              onTap: openTickets,
+              onTap: _openTickets(
+                context,
+                const TicketFilters(
+                  status: TicketStatusFilter.unresolved,
+                  assignment: TicketAssignmentFilter.unassigned,
+                ),
+              ),
             ),
           ],
         ),

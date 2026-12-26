@@ -7,14 +7,28 @@ import '../models/enums.dart';
 
 /// Kaydın durumunu renk, ikon ve yazıyla gösteren etiket. Renk tek başına anlam taşımaz (docs/05).
 class StatusChip extends StatelessWidget {
-  const StatusChip({super.key, required this.label, required this.tone});
+  const StatusChip({
+    super.key,
+    required this.label,
+    required this.tone,
+    this.icon,
+  });
 
   StatusChip.asset(AssetStatus status, {super.key})
     : label = status.label,
-      tone = toneOf(status);
+      tone = toneOf(status),
+      icon = null;
+
+  StatusChip.ticket(TicketStatus status, {super.key})
+    : label = status.label,
+      tone = ticketToneOf(status),
+      icon = null;
 
   final String label;
   final StatusTone tone;
+
+  /// Verilmezse tonun ikonu.
+  final IconData? icon;
 
   /// Cihaz durumunun tonu; ana sayfadaki kartlar da bunu kullanır.
   static StatusTone toneOf(AssetStatus status) => switch (status) {
@@ -23,6 +37,14 @@ class StatusChip extends StatelessWidget {
     AssetStatus.inMaintenance => StatusTone.warning,
     AssetStatus.faulty => StatusTone.danger,
     AssetStatus.retired => StatusTone.neutral,
+  };
+
+  /// Talep durumunun tonu; durum geçmişi de bunu kullanır (docs/05).
+  static StatusTone ticketToneOf(TicketStatus status) => switch (status) {
+    TicketStatus.open || TicketStatus.inProgress => StatusTone.active,
+    TicketStatus.waiting => StatusTone.warning,
+    TicketStatus.resolved => StatusTone.positive,
+    TicketStatus.closed => StatusTone.neutral,
   };
 
   /// Renkleri ayırt edemeyen kullanıcı için her tonun ikonu farklıdır (NFR-10).
@@ -51,7 +73,11 @@ class StatusChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSizes.xs,
         children: [
-          Icon(iconOf(tone), size: AppSizes.iconSmall, color: foreground),
+          Icon(
+            icon ?? iconOf(tone),
+            size: AppSizes.iconSmall,
+            color: foreground,
+          ),
           Flexible(
             child: Text(
               label,

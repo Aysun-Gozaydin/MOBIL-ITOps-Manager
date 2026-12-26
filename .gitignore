@@ -56,3 +56,4 @@ app.*.map.json
 # Ortam değişkenleri ve gizli bilgiler
 .env
 .env.*
+test/golden/failures/

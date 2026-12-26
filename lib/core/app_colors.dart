@@ -230,6 +230,16 @@ extension SpecTypeStyle on SpecType {
   }
 }
 
+/// Talep kategorisinin ikonu; rengi talepler modülünündür.
+extension TicketCategoryStyle on TicketCategory {
+  IconData get icon => switch (this) {
+    TicketCategory.hardware => AppIcons.computer,
+    TicketCategory.software => AppIcons.terminal,
+    TicketCategory.network => AppIcons.router,
+    TicketCategory.other => AppIcons.help,
+  };
+}
+
 /// Durum etiketinin anlamı (docs/05 "Renkler" tablosu).
 enum StatusTone { positive, active, warning, danger, neutral }
 

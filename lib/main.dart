@@ -11,6 +11,7 @@ import 'providers/asset_list_request.dart';
 import 'providers/auth_provider.dart';
 import 'providers/notification_badge_provider.dart';
 import 'providers/settings_provider.dart';
+import 'providers/ticket_list_request.dart';
 import 'repositories/asset_repository.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/department_repository.dart';
@@ -128,6 +129,7 @@ class _ItOpsAppState extends State<ItOpsApp> {
         ChangeNotifierProvider<SettingsProvider>.value(value: widget.settings),
         ChangeNotifierProvider<NotificationBadgeProvider>.value(value: _badge),
         ChangeNotifierProvider(create: (_) => AssetListRequest()),
+        ChangeNotifierProvider(create: (_) => TicketListRequest()),
       ],
       child: MaterialApp.router(
         title: AppInfo.name,

@@ -62,7 +62,7 @@ extension AppSectionMenu on AppSection {
 }
 
 /// Listesi yapılmış bölümler; "Tümünü gör ›" yalnızca bunlarda çıkar. Her modül kendini ekler.
-const sectionsWithList = {AppSection.assets};
+const sectionsWithList = {AppSection.assets, AppSection.tickets};
 
 /// Adresin ait olduğu bölüm; alt adresler de dahildir (`/maintenance/5` → bakım).
 /// Hiçbir bölüme ait değilse null (örnek: `/login`).

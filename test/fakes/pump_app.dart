@@ -14,6 +14,7 @@ import 'fake_settings_storage.dart';
 import 'in_memory_token_storage.dart';
 import 'sample_assets.dart';
 import 'sample_summaries.dart';
+import 'sample_tickets.dart';
 
 /// Uygulamanın tamamını sahte sunucuyla açar: açılış kontrolü ve router gerçek kodla çalışır.
 class AppHarness {
@@ -52,6 +53,9 @@ class AppHarness {
       assetEventJson('LOCATION', subject: 'A Blok / 2 / 201'),
       assetEventJson('CREATED', subject: 'Deneme Tedarik', actor: null),
     ], 200),
+    '/v1/tickets': () async => jsonResponse(pageJson([ticketItemJson()]), 200),
+    '/v1/tickets/12': () async => jsonResponse(ticketDetailJson(), 200),
+    '/v1/tickets/workload': () async => jsonResponse(workloadJson(), 200),
     '/v1/departments': () async => jsonResponse([
       {'departmentId': 2, 'name': 'Muhasebe', 'active': true},
     ], 200),

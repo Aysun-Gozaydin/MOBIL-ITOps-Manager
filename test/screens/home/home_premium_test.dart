@@ -199,15 +199,27 @@ void main() {
     tester,
   ) async {
     await openAt(tester, 'ADMIN', '/home');
-    expect(sectionsWithList.map((s) => s.route), ['/assets']);
-    final link = find.text('Tümünü gör ›');
-    expect(link, findsOneWidget);
-    expect(
-      tester.getSize(find.widgetWithText(TextButton, 'Tümünü gör ›')).height,
-      greaterThanOrEqualTo(48),
-    );
-    await tap(tester, link);
-    expect(title('Cihazlar'), findsOneWidget);
+    expect(sectionsWithList.map((s) => s.route), ['/assets', '/tickets']);
+    final links = find.text('Tümünü gör ›');
+    // Bakım listesi henüz yok.
+    expect(links, findsNWidgets(2));
+    for (final (index, section) in ['Cihazlar', 'Talepler'].indexed) {
+      expect(
+        tester
+            .getSize(find.widgetWithText(TextButton, 'Tümünü gör ›').at(index))
+            .height,
+        greaterThanOrEqualTo(48),
+      );
+      await tap(tester, links.at(index));
+      expect(title(section), findsOneWidget);
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Ana sayfa'),
+        ),
+      );
+    }
   });
 
   testWidgets('T28 kartın tamamı listeyi filtresiyle açar, okuyucu işlemi '

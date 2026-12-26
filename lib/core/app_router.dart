@@ -18,6 +18,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/intro/intro_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/startup/startup_screen.dart';
+import '../screens/tickets/ticket_list_screen.dart';
 import '../widgets/app_scaffold.dart';
 import 'app_menu.dart';
 import 'permissions.dart';
@@ -137,6 +138,7 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
       builder: (context, state) => switch (section) {
         AppSection.home => const HomeScreen(),
         AppSection.assets => const AssetListScreen(),
+        AppSection.tickets => const TicketListScreen(),
         AppSection.more => const MoreScreen(),
         AppSection.help => const HelpScreen(),
         AppSection.about => const AboutScreen(),
@@ -174,6 +176,12 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
             ],
           ),
         ],
+        if (section == AppSection.tickets)
+          GoRoute(
+            path: r':id(\d+)',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => ComingSoonScreen(section: section),
+          ),
       ],
     );
 
