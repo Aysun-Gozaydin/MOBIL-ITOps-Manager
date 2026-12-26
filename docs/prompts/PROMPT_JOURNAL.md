@@ -287,7 +287,7 @@ doğru çalıştığını göstermiyordu.
 
 **Sonuç:**
 
-- 8 ekran ve 341 test.
+- 4 yeni ekran (toplam 8) ve 341 test.
 - Kod aşamasında testler iki hata buldu: çift dokunmada formun çökmesi ve açık listeye yeni filtrenin uygulanmaması.
 - Emülatör, testlerin göremediği üç arayüz hatasını gösterdi. Her biri için önce hatayı gösteren test yazıldı, sonra düzeltildi.
 - Debug sürümde görülen "yanıt vermiyor" uyarısı incelendi: emülatörün belleği dolmuştu, profile sürümde tekrarlanmadı.
