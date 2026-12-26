@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
 import 'package:itops_mobile/screens/home/widgets/summary_card.dart';
+import 'package:itops_mobile/widgets/skeleton.dart';
 
 import '../../fakes/fake_http_adapter.dart';
 import '../../fakes/pump_app.dart';
@@ -112,11 +113,11 @@ void main() {
     app.responses[_me] = () => answer.future;
     await app.pump(tester, settle: false);
     expect(_title('Ana sayfa'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppSkeleton), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
     answer.complete(jsonResponse(mySummaryJson(), 200));
     await tester.pumpAndSettle();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppSkeleton), findsNothing);
     expect(_count(tester, 'Cihazlarım'), 3);
   });
 

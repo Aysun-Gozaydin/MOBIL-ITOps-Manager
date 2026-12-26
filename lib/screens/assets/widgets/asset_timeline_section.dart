@@ -6,7 +6,7 @@ import '../../../core/formatters.dart';
 import '../../../core/view_status.dart';
 import '../../../models/asset_event.dart';
 import '../../../providers/asset_timeline_provider.dart';
-import 'section_card.dart';
+import '../../../widgets/section_card.dart';
 
 /// Cihazın yaşam döngüsü, en yeni olay üstte (FR-21).
 class AssetTimelineSection extends StatelessWidget {

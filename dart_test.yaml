@@ -1,0 +1,4 @@
+# Golden görüntüleri bu Mac'te üretilir; Linux yazıları farklı çizdiği için
+# GitHub Actions `--exclude-tags golden` kullanır (docs/modules/design-system.md).
+tags:
+  golden:

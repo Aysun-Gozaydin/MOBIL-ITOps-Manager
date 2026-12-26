@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/widgets/skeleton.dart';
 
 import '../../fakes/sample_assets.dart';
 import 'asset_test_helpers.dart';
@@ -94,7 +95,7 @@ void main() {
       responses: {_detail: () => pending.future},
       settle: false,
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppSkeleton), findsOneWidget);
     app.responses[_detail] = ok(assetDetailJson());
     pending.completeError(
       DioException(

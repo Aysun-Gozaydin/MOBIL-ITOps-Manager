@@ -266,7 +266,7 @@ harflerin ve `₺` işaretinin üç dosyada da bulunduğu denetlendi (2026-12-26
 |---|---|---|
 | 0 | Gölge yok, 1 dp ince çerçeve | Liste satırı ve kart |
 | 1 | 0 2 8, siyah %8 | Başlık kartı |
-| 2 | 0 8 24, siyah %16 | FAB, alt panel, diyalog |
+| 2 | 0 8 24, siyah %16 | FAB. Alt panel ve diyalog karartılmış zeminde açıldığı için ayrıca gölge almaz |
 
 Koyu temada gölge görünmez; seviye yüzey tonuyla ayrılır.
 

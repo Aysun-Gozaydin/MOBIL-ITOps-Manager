@@ -4,6 +4,7 @@ import 'package:itops_mobile/core/app_exception.dart';
 import 'package:itops_mobile/core/app_theme.dart';
 import 'package:itops_mobile/core/view_status.dart';
 import 'package:itops_mobile/widgets/async_view.dart';
+import 'package:itops_mobile/widgets/skeleton.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   theme: AppTheme.light,
@@ -23,9 +24,9 @@ AsyncView _view(
 );
 
 void main() {
-  testWidgets('loading: yalnızca ilerleme göstergesi', (tester) async {
+  testWidgets('loading: yalnızca iskelet', (tester) async {
     await tester.pumpWidget(_wrap(_view(ViewStatus.loading)));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppSkeleton), findsOneWidget);
     expect(find.text('VERİ'), findsNothing);
   });
 

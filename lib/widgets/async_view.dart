@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import '../core/app_exception.dart';
 import '../core/app_theme.dart';
 import '../core/view_status.dart';
+import 'app_illustration.dart';
 import 'centered_content.dart';
+import 'skeleton.dart';
 
 /// Veri çeken her ekranın ortak Loading / Error / Empty / Data görünümü (docs/05, NFR-01).
 /// Ekran yalnızca durumu ve veriyi verir; dört durumun görünümü her ekranda aynıdır.
@@ -18,7 +20,10 @@ class AsyncView extends StatelessWidget {
     this.onRetry,
     this.emptyIcon = Icons.inbox_outlined,
     this.emptyMessage = 'Henüz kayıt yok',
+    this.emptyHint,
+    this.emptyIllustration = IllustrationKind.empty,
     this.emptyAction,
+    this.loading = const SkeletonList(),
   });
 
   final ViewStatus status;
@@ -35,17 +40,26 @@ class AsyncView extends StatelessWidget {
   final IconData emptyIcon;
   final String emptyMessage;
 
+  /// Boş durumda ne yapılacağını söyleyen açıklama.
+  final String? emptyHint;
+  final IllustrationKind emptyIllustration;
+
+  /// Gelecek içeriğin biçiminde iskelet; verilmezse liste iskeleti.
+  final Widget loading;
+
   /// Boş durumda isteğe bağlı işlem düğmesi (örnek: "Yeni talep").
   final Widget? emptyAction;
 
   @override
   Widget build(BuildContext context) {
     return switch (status) {
-      ViewStatus.loading => const Center(child: CircularProgressIndicator()),
+      ViewStatus.loading => loading,
       ViewStatus.data => builder(context),
       ViewStatus.empty => StatusMessage(
         icon: emptyIcon,
         message: emptyMessage,
+        hint: emptyHint,
+        illustration: emptyIllustration,
         action: emptyAction,
       ),
       ViewStatus.error => StatusMessage(
@@ -53,6 +67,9 @@ class AsyncView extends StatelessWidget {
             ? Icons.cloud_off_outlined
             : Icons.error_outline,
         message: error?.message ?? AppErrorMessages.server,
+        illustration: error?.type == AppErrorType.network
+            ? IllustrationKind.offline
+            : IllustrationKind.error,
         isError: true,
         action: onRetry == null
             ? null
@@ -66,13 +83,15 @@ class AsyncView extends StatelessWidget {
   }
 }
 
-/// Ortada ikon + mesaj + isteğe bağlı düğme. Boş ve hata durumları ile açılış ekranı bunu kullanır.
+/// Ortada çizim + mesaj + isteğe bağlı düğme. Boş ve hata durumları ile açılış ekranı bunu kullanır.
 /// Kaydırılabilir olduğu için yazı büyütüldüğünde veya ekran yatayken taşmaz.
 class StatusMessage extends StatelessWidget {
   const StatusMessage({
     super.key,
     required this.icon,
     required this.message,
+    this.hint,
+    this.illustration,
     this.detail,
     this.action,
     this.isError = false,
@@ -80,6 +99,12 @@ class StatusMessage extends StatelessWidget {
 
   final IconData icon;
   final String message;
+
+  /// Mesajın altındaki açıklama: ne yapılabilir?
+  final String? hint;
+
+  /// Verilmezse hata veya boş durum çizimi kullanılır.
+  final IllustrationKind? illustration;
   final Widget? detail;
   final Widget? action;
   final bool isError;
@@ -87,9 +112,6 @@ class StatusMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = isError
-        ? theme.colorScheme.error
-        : theme.colorScheme.onSurfaceVariant;
 
     return SafeArea(
       child: LayoutBuilder(
@@ -107,15 +129,32 @@ class StatusMessage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: AppSizes.minTouchTarget, color: color),
-                  const SizedBox(height: AppSizes.lg),
+                  AppIllustration(
+                    kind:
+                        illustration ??
+                        (isError
+                            ? IllustrationKind.error
+                            : IllustrationKind.empty),
+                    icon: icon,
+                  ),
+                  const SizedBox(height: AppSizes.xl),
                   Text(
                     message,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.titleMedium,
                   ),
+                  if (hint != null) ...[
+                    const SizedBox(height: AppSizes.sm),
+                    Text(
+                      hint!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                   if (detail != null) ...[
-                    const SizedBox(height: AppSizes.md),
+                    const SizedBox(height: AppSizes.lg),
                     detail!,
                   ],
                   if (action != null) ...[

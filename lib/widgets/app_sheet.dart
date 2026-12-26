@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+
+import '../core/app_motion.dart';
+import '../core/app_theme.dart';
+
+/// Alttan açılan panel: tutamaç, başlık ve kaydırılabilir içerik. Filtre ve işlem seçiminde kullanılır.
+Future<T?> showAppSheet<T>({
+  required BuildContext context,
+  required String title,
+  required WidgetBuilder builder,
+}) {
+  final duration = AppMotion.of(context, AppMotion.medium);
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),
+    sheetAnimationStyle: AnimationStyle(
+      duration: duration,
+      reverseDuration: duration,
+    ),
+    builder: (context) => SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        // Panelde yazı alanı varsa klavye üzerini örtmesin.
+        padding: EdgeInsets.only(
+          left: AppSizes.screenPadding,
+          right: AppSizes.screenPadding,
+          bottom: AppSizes.lg + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSizes.lg,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+            ),
+            builder(context),
+          ],
+        ),
+      ),
+    ),
+  );
+}

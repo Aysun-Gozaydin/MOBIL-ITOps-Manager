@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_exception.dart';
+import '../core/app_haptics.dart';
+import '../core/app_motion.dart';
 import '../core/app_theme.dart';
 import '../providers/form_submit_provider.dart';
 import 'centered_content.dart';
@@ -117,4 +119,30 @@ void showMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// "Geri al" düğmeli mesaj. Yalnızca gerçekten geri alınabilen işlemde kullanılır
+/// (docs/modules/design-system.md iş kuralı 4).
+void showUndoMessage(
+  BuildContext context,
+  String message, {
+  required VoidCallback onUndo,
+}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: AppMotion.undoWindow,
+        // Düğmeli mesaj varsayılan olarak kapanmaz; süre bitince kapansın.
+        persist: false,
+        action: SnackBarAction(
+          label: 'Geri al',
+          onPressed: () {
+            AppHaptics.selection();
+            onUndo();
+          },
+        ),
+      ),
+    );
 }

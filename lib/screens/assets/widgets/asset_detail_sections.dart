@@ -8,7 +8,7 @@ import '../../../models/asset_specs.dart';
 import '../../../models/enums.dart';
 import 'asset_location_action.dart';
 import 'asset_timeline_section.dart';
-import 'section_card.dart';
+import '../../../widgets/section_card.dart';
 
 /// Cihaz detayının bölümleri. Telefonda alt alta, 600 dp ve üstünde iki sütun (docs/05).
 class AssetDetailSections extends StatelessWidget {

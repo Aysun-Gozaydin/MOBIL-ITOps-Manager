@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_theme.dart';
+import '../core/app_theme.dart';
 
 /// Detaydaki bir bölüm: başlıklı kart.
 class SectionCard extends StatelessWidget {
