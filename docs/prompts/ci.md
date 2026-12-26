@@ -96,12 +96,21 @@ Her maddeye evet / hayır ve kanıt yazılır.
 
 ## 10. Sonuç ve sapmalar
 
-_İş bitince doldurulur._
-
-- **Tarih ve commit'ler:**
-- **Test sonucu:**
-- **Sapmalar (ne değişti, neden):**
-- **Bulunan ve düzeltilen hatalar:**
+- **Tarih ve commit'ler:** 2026-12-26. `10c975c` (iş akışı) ve sonraki commit (rozet, kanıtlar).
+- **Test sonucu:** iki iş de yeşil; mobil 474, backend 228 test, atlanan başka test yok.
+  [İlk çalışma](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/actions/runs/51957589554) ·
+  [ikinci çalışma](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/actions/runs/51958516111)
+- **Kriterler:** C1 - C7 sağlandı. C3 yerelde bozuk bir dosya ve kalan bir testle denendi, ikisi de hata kodu verdi. C4 yalnızca doküman
+  değişen push'ta görüldü. C7: mobil iş 3 dk 35 sn'den 2 dk 7 sn'ye, backend işi 2 dk 14 sn'den 2 dk 4 sn'ye indi.
+- **Sapmalar:** Render'ın CI'ı bekleyen deploy ayarı kullanıcının isteğiyle araştırıldı ve README'ye eklendi.
+- **Bulunan sorun:** ilk denemede backend işi testlere başlamadan kaldı; Maven Central, GitHub makinesinin isteklerini sınırladı
+  (HTTP 429). Aynı kod yeniden çalıştırılınca geçti. Beklenen saat ve Türkçe sıralama sorunları çıkmadı.
 - **Öz denetim cevapları:**
-- **Denenmeyenler:**
-- **Güncellenen dokümanlar:**
+  - İki iş de yeşil mi? Evet.
+  - Rozet doğru dalı gösteriyor mu? Evet, `main`; görüntüsünde "passing" yazıyor.
+  - Workflow'da gerçek parola veya adres var mı? Hayır; `secrets.`, Neon ve Render araması 0 sonuç verdi.
+  - Test sayıları yereldekilerle aynı mı? Evet (498 eksi 24 golden; 228).
+  - `backend/`, `database/`, `lib/` veya `test/` değişti mi? Hayır.
+  - Doküman ile workflow aynı mı? Evet.
+- **Denenmeyenler:** pull request ile tetikleme (yalnızca push denendi); Render'da deploy'un CI'ı beklemesi (ayarı kullanıcı açacak).
+- **Güncellenen dokümanlar:** `README.md`, `03`, `07`, `CLAUDE.md`, `PROMPT_LOG.md`.
