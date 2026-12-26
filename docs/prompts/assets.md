@@ -228,11 +228,30 @@ buradadır ve çelişkide bu ek geçerlidir.
 
 ## 10. Sonuç ve sapmalar
 
-_İş bitince doldurulur._
+- **Tarih ve commit'ler:** 2026-12-25: `55025e7` (Parça 1), `7deee7b` (Parça 2), `fd22aed` (Parça 3), `c30a1b0` (Parça 4),
+  `ba25dc7` (Parça 5). 2026-12-26: emülatör denemesi ve bulunan üç hatanın düzeltmesi.
+- **Test sonucu:** `flutter analyze` 0 sorun; `flutter test` 341 test, hepsi geçti (Adım 8'den önce 202).
+- **Emülatör sonucu:** E1-E10 bulut backend'iyle, üç rolle denendi (Pixel 8, API 36). Görüntüler: `docs/screenshots/adim8-*.png`.
 
-- **Tarih ve commit'ler:**
-- **Test sonucu:**
+  | Senaryo | Rol | Sonuç |
+  |---|---|---|
+  | E1 Liste, sayfalama, arama, kart | `ADMIN` | "Bakımda" kartı 7, listede de 7 cihaz. Kaydırınca sonraki sayfalar geldi. Arama 1 kayıt buldu. Kategori filtresi yalnızca testle denendi |
+  | E2 Ekleme, aynı etiket | `IT_STAFF` | `MOB-TEST-001` eklendi; ikinci denemede 409 mesajı çıktı, girilenler kaldı |
+  | E3 Düzenleme, fatura bağı | `IT_STAFF` | Model değişti. `A-0004` aynı değerlerle kaydedildi, `INV-2025-0101` faturası kaldı |
+  | E4 Konum, yaşam döngüsü | `ADMIN` | Boş bina "Bina zorunludur" verdi; yeni konum yaşam döngüsünde görüldü |
+  | E5 Durum, emekliye ayırma | `IT_STAFF` | Müsait → Arızalı → Müsait → Emekli. "Vazgeç" durumu değiştirmedi; emekli cihazda düğme kapalı |
+  | E6 "Cihazlarım" ve detay | `EMPLOYEE` | Yalnızca kendi cihazı; fiyat, maliyet, yaşam döngüsü ve düğme yok |
+  | E7 İnternetsiz | `EMPLOYEE` | Hata ekranı; bağlantı gelince "Tekrar dene" ile liste yüklendi |
+  | E8 Yatay ve 800 dp | `ADMIN` | Liste ve detay düzgün, detay iki sütun. Form bu genişliklerde yalnızca testle denendi |
+  | E9 QR okutma | `ADMIN` | Sanal kameradaki `A-0001` okundu ve detay açıldı; `YOK-9999` için "Bu koda ait cihaz bulunamadı" |
+  | E10 Elle yazma, izin reddi | `EMPLOYEE` | İzin reddedilince açıklama çıktı; kendi kodu (küçük harfle) açıldı, `A-0001` bulunamadı |
 - **Sapmalar (ne değişti, neden):**
+  - Emülatör: Bölüm 5, parolayı kullanıcının yazmasını ister. Kerem'inkini kullanıcı yazdı; diğer girişler kullanıcının
+    isteğiyle repo dışındaki gizli dosyadan yapıldı. Parola çıktıya, dosyaya ve görüntüye girmedi.
+  - Emülatör: E5'in "Emekli" adımı E4'ten sonraya bırakıldı, çünkü emekli cihazın konumu değiştirilemez.
+  - Emülatör: `EMPLOYEE` denemesi debug, diğerleri profile sürümüyle yapıldı. Debug sürümünde form doldurulurken Android bir kez
+    "yanıt vermiyor" uyarısı verdi; o sırada emülatörün belleği doluydu, işlemci baskısı %87 idi ve Android'in sistem süreci de
+    takılmıştı. Profile sürümünde uyarı görülmedi.
   - Parça 5: Kamera `lib/widgets/camera_code_reader.dart` içindedir ve `lib/main.dart`'ta verilir; testte yerine sahtesi konur.
     Uygulama arka plana geçince kamerayı paket kendisi kapatır, bunun için ayrı kod yazılmadı.
   - Parça 4: Kart filtresi adresle değil `lib/providers/asset_list_request.dart` ile taşınır: `go_router`, açık sekmeye gelen
@@ -249,10 +268,39 @@ _İş bitince doldurulur._
   - Parça 1: `lib/repositories/response_parser.dart` eklendi. JSON okuma `ReportRepository` içindeydi; üç repository'de tekrar
     yazılmasın diye ortak dosyaya alındı, `ReportRepository` de onu kullanıyor.
 - **Bulunan ve düzeltilen hatalar:**
+  - Emülatör (E1): Liste kaydırılmışken ana sayfadan karta dokununca yeni liste kaydırılmış açılıyor, etkin filtre görünmüyordu.
+    T13 kısa listeyle çalıştığı için görmemişti. Uzun listeli test eklendi, liste artık baştan açılıyor.
+  - Emülatör (E4): Konum kutusu başlığı kadar daralıyordu. Testin yazı tipi harfleri geniş çizdiği için telefon genişliğindeki
+    test bunu göstermedi; test 800 dp'de yazıldı.
+  - Emülatör: Aramadan cihaza girip dönünce klavye yeniden açılıyordu. Detaya giderken odak artık bırakılıyor.
+  - Üçünde de önce hatayı gösteren test yazıldı, sonra kod düzeltildi ve emülatörde doğrulandı.
   - Parça 3: "Kaydet"e aynı anda iki kez dokunulunca form çöküyordu (ikinci dokunuşta hata nesnesi yoktu). T11 buldu.
     **Adım 8 günlük kaydı için not:** Gönderim kilidi vardı ve ikinci istek gitmiyordu, ama ekran "gönderilmedi" cevabını hata
     sanıp olmayan hata nesnesini okuyordu. Elle denemede kolay görülmeyecek bu durum, prompt'ta istenen "çift dokunma" testi
     sayesinde ilk çalıştırmada bulundu. Beklenti değiştirilmedi, uygulama kodu düzeltildi (`asset_form_screen.dart`, `fd22aed`).
 - **Öz denetim cevapları:**
+
+  | Soru | Cevap | Kanıt |
+  |---|---|---|
+  | Bölüm 7'deki her satırın testi var ve geçiyor mu? | Evet | T01-T17, 341 test |
+  | Alanlar ve mesajlar backend ile karşılaştırıldı mı? | Evet | `docs/modules/assets.md`; E2'de gelen 409 mesajı aynı |
+  | `EMPLOYEE` oturumunda `GET /assets` çağrılıyor mu? | Hayır | T02 (`/assets/my`), T16 (yalnızca kendi cihazlarında arar) |
+  | Düzenleme `purchaseId`'yi ve değişmeyen alanları koruyor mu? | Evet | T02; E3'te fatura kaldı |
+  | Emekliye ayırma onaysız istek gönderiyor mu? | Hayır | T12; E5'te "Vazgeç" |
+  | 409'da girilenler kalıyor mu? | Evet | T11; E2 |
+  | Liste ve formda dört durumun testi var mı? | Evet | T08, T11 |
+  | 360, 599, 600, 800 dp ve %130 yazı testi var mı? | Evet | T14 |
+  | Kısıtlara uyuldu mu? | Evet | `backend/` ve `database/` değişmedi; paketler `intl` ve `mobile_scanner` |
+  | Doküman ile kod aynı mı? | Evet | Kart ve konum kutusu kuralı dokümana eklendi; sapmalar yukarıda |
+  | Gizli bilgi veya sahte veri girdi mi? | Hayır | Demo parolası `docs/`, `lib/` ve `test/` içinde arandı, bulunmadı |
+  | Kod başka bir etiketin içinde geçince yanlış cihaz açılıyor mu? | Hayır | T15 |
+  | İzin reddedilince elle bulunabiliyor mu? | Evet | T16; E10 |
+  | Ekrandan çıkınca ve arka planda kamera kapanıyor mu? | Gösterilmedi | Kod okununca kapandığı T16'da; arka plan paketin davranışıdır, denenmedi |
+  | Denenmeyenler ayrı listelendi mi? | Evet | Aşağıda |
 - **Denenmeyenler:**
-- **Güncellenen dokümanlar:**
+  - Gerçek telefon, kâğıt etiket ve loş ışık; gerçek tablet. Yalnızca emülatör ve sanal kamera kullanıldı.
+  - Uygulama arka plandayken kameranın kapanması.
+  - İki kişinin aynı anda işlem yapması (durum ve konum 409'u) ve boş cihaz listesi: yalnızca otomatik test.
+  - Kategori filtresi ve "Bakımda" cihazın kilitli durum düğmesi: yalnızca otomatik test.
+  - Açık kalan gözlem: durum değişince detay ekranı bir kez en alta kaymış göründü; geçiş tekrarlandı, bir daha olmadı.
+- **Güncellenen dokümanlar:** `docs/modules/assets.md`, `docs/07-requirements-checklist.md`, `docs/prompts/PROMPT_LOG.md`, `CLAUDE.md`

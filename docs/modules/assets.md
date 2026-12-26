@@ -166,7 +166,8 @@ Satıra dokununca detay açılır.
 **Emekliye ayırma onayı** (silme onayının karşılığı): başlık "Cihaz emekliye ayrılsın mı?", metin "{etiket} bir daha zimmetlenemez
 ve bu işlem geri alınamaz. Geçmiş kayıtları korunur.", düğmeler "Vazgeç" ve hata renginde "Emekliye ayır".
 
-**Konum değiştirme:** `ADMIN` için küçük form; bina, kat, oda, not. Emekli cihazda kapalıdır.
+**Konum değiştirme:** `ADMIN` için küçük form; bina, kat, oda, not. Kutu ekrana yakın genişliktedir ("Yerleşim"
+tablosundaki "Onay" satırı). Emekli cihazda kapalıdır.
 
 ### 7. Cihaz ekle / düzenle (`/assets/new`, `/assets/:id/edit`)
 
@@ -225,7 +226,7 @@ Detay ve form menünün üstünde tam ekran açılır. Filtreler dar ekranda alt
 8. Var olan teknik özellik değiştirilir ama tamamen kaldırılamaz (bkz. "Bilinen kısıtlar").
 9. Durum ve form işlemlerinden sonra detay ve liste yeniden yüklenir; ekranda tahmini değer gösterilmez.
 10. Ana sayfadaki Müsait, Zimmetli, Bakımda ve Arızalı kartları listeyi o durumla açar; "Toplam cihaz" filtreleri temizler.
-    Karta her dokunuşta önceki arama ve kategori filtresi de temizlenir.
+    Karta her dokunuşta önceki arama ve kategori filtresi de temizlenir, liste baştan açılır (etkin filtre görünsün diye).
 11. Notlar alanının altında "Cihazın sahibi bu notu görebilir" yazar; backend notu `EMPLOYEE`'ye de gönderir.
 12. **Kodla arama:** ayrı bir backend ucu yoktur. `ADMIN` ve `IT_STAFF` için `GET /assets?q={kod}&size=100`, `EMPLOYEE` için `/assets/my`
     çağrılır. Backend "içinde geçen" kayıtları döner, bu yüzden mobil yalnızca **tam eşleşeni** alır (büyük / küçük harf fark etmez;
@@ -400,13 +401,13 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 | T05 | Birim | Liste: sonraki sayfa, son sayfa, tekrar eden kayıt, filtrede başa dönme, geç gelen eski cevap | K1 |
 | T06 | Birim | Rota: `/assets/new`, `/assets/5`, `/assets/5/edit` × 3 rol | K2 |
 | T07 | Birim | Tarih ve para biçimi | K3 |
-| T08 | Ekran | Liste: dört durum, arama boş sonucu, sonraki sayfa hatası, yenileme hatası | K8 |
+| T08 | Ekran | Liste: dört durum, arama boş sonucu, sonraki sayfa hatası, yenileme hatası; detaydan dönünce klavye açılmaz | K8 |
 | T09 | Ekran | "Cihazlarım": yalnızca `/assets/my` çağrılır; arama, filtre ve ekleme yok | K2 |
 | T10 | Ekran | Detay: üç rolün bölümleri ve düğmeleri; 403 ve 404; yaşam döngüsü hatası sayfayı bozmaz; konum formunda bina boşken istek gitmez; konum düğmesi emekli cihazda ve `IT_STAFF`'ta yoktur | K2, K3, K7 |
 | T11 | Ekran | Form: kategoriye göre alanlar, alan hatası, 409'da girilenlerin kalması, çift dokunma, kaydetmeden çıkma onayı | K4, K5 |
 | T12 | Ekran | Emekliye ayırma: "Vazgeç" istek göndermez, onay bir istek gönderir; 409'da detay yenilenir | K6 |
-| T13 | Ekran | Ana sayfa kartından filtreli liste; filtre elle değiştirildikten sonra aynı karta yeniden dokununca kartın filtresi yine uygulanır | FR-12 |
-| T14 | Ekran | 360, 599, 600 ve 800 dp; 360 dp'de %130 yazı | K8 |
+| T13 | Ekran | Ana sayfa kartından filtreli liste; filtre elle değiştirildikten sonra aynı karta yeniden dokununca kartın filtresi yine uygulanır; liste kaydırılmışken karta dokununca baştan açılır | FR-12 |
+| T14 | Ekran | 360, 599, 600 ve 800 dp; 360 dp'de %130 yazı; konum kutusunun genişliği | K8 |
 | T15 | Birim | Kodla arama: tam eşleşme, "içinde geçen" kaydın atlanması, büyük / küçük harf, seri numarası, boş ve uzun kodda istek gitmemesi; `EMPLOYEE`'de yalnızca `/assets/my` | K9 |
 | T16 | Ekran | Okutma: sahte okuyucuyla bulundu, bulunamadı, arama hatası, izin yok, elle yazma; art arda gelen aynı kod tek istek gönderir | K9 |
 | T17 | Birim | Rota: `/assets/scan` × 3 rol; "scan" cihaz numarası sanılmaz | K9 |

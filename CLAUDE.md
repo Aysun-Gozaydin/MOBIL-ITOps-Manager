@@ -43,7 +43,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Mobil mimari (Adım 3): durum yönetimi Provider + ChangeNotifier, navigasyon `go_router`, HTTP `dio`, token `flutter_secure_storage`. Ayrıntı: `docs/03`.
 - Görünüm (Adım 3): Material 3, indigo (`#283593`) tohum renk, telefonda alt menü, tablette yan ray. Ayrıntı: `docs/05`.
 
-## Mevcut durum (2026-12-25)
+## Mevcut durum (2026-12-26)
 - Flutter 3.47.5, Dart 3.13.4. Adım 5 (Flutter temeli) tamam: tema, API istemcisi, token deposu, ortak widget'lar,
   geçici açılış ekranı; 85 test. Emülatörde (Pixel_8, API 36) buluta bağlandığı görüldü (2026-12-22).
 - İlk Gradle derlemesi ~6 GB indirdi (NDK vb.); disk dar, derleme öncesi boş alan kontrol edilir.
@@ -63,6 +63,8 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - **Risk kuralı:** gün kayarsa ilk ertelenen iş arıza kaydıdır (FR-65, FR-66; yapılamazsa kapsam dışı), sonra çevrimdışı okuma ve
   form taslağı; A katmanı ve teslim paketi ertelenmez.
 - Her modül `docs/07`'deki "Modül bitiş kontrolü" tamamlanmadan bitmiş sayılmaz.
-- Adım 8 (cihazlar) Parça 1-5 bitti ve push'landı (338 test). Yeni ekranlar emülatörde henüz denenmedi.
-- Sıradaki iş: DUR 2 emülatör denemesi (Kerem → BT personeli → yönetici sırasıyla), sonra Adım 8 kapanışı ve günlük kaydı,
-  ardından Adım 8.5 tasarım sistemi, GitHub Actions ve Adım 9. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 8 (cihazlar, QR) tamam: 341 test, emülatörde bulutla üç rolle denendi. Bulutta `MOB-TEST-001` test cihazı "Emekli"
+  olarak kalıcıdır.
+- Emülatör denemesi profile sürümüyle yapılır (`flutter build apk --profile`, bulut ayarıyla); debug sürümü bu Mac'te
+  emülatörü takıyor.
+- Sıradaki iş: Adım 8 günlük kaydının onayı, ardından Adım 8.5 tasarım sistemi, GitHub Actions ve Adım 9. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
