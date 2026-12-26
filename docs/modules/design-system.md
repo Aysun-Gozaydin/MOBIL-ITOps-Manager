@@ -398,7 +398,7 @@ Yardım aramasından başka giriş alanı yoktur; doğrulama gerekmez.
 | K11 | Performans | Yüklenen listede bekleyen animasyon karesi yok; iskelette tek denetleyici; profile sürümünde kaydırmanın ortalama kare süresi eskisinden en çok %10 uzun | NFR-13 | T10, E6 |
 | K12 | Ek ekranlar | Tanıtım bir kez; Yardım role göre; Hakkında doğru sürüm, geliştirici, ders ve OFL metni | FR-67 - FR-70 | T11 - T14 |
 | K13 | Bozulmama | Adım 6-8'in davranış testleri değişmeden geçer | NFR-01, NFR-05 | T15 |
-| K14 | Görünüm sabitliği | 24 golden görüntü eşleşir | NFR-05, NFR-11 | G1 - G6 |
+| K14 | Görünüm sabitliği | 32 golden görüntü eşleşir | NFR-05, NFR-11 | G1 - G8 |
 | K15 | Ortak parçalar | Listeden detaya rozet Hero ile taşınır ve iki sekmede aynı etiket yoktur; FAB ve yenileme göstergesi modül renginde; avatar baş harfleri Türkçe | NFR-02, NFR-11 | T17 |
 
 **Otomatik testler**

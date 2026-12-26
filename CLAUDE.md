@@ -75,4 +75,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   Golden yenileme: `flutter test --update-goldens test/golden`, yenilenen görüntüye bakılır.
 - GitHub Actions (`.github/workflows/ci.yml`) her push'ta mobil ve backend testlerini çalıştırır. Push'tan sonra sonucu `gh run watch` ile
   izlenir; Maven Central 429 verirse `gh run rerun <no> --failed`. Golden testleri yalnızca bu Mac'te.
-- Sıradaki iş: Adım 9 (talepler). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 9 (talepler, yorum, GitHub Actions) tamam: 608 test (32 golden), 15 ekran, emülatörde bulutla üç rolle denendi. Bulutta "MOB-TEST Talep 1" (#309) ve
+  "MOB-TEST Talep 2" (#310) Kapalı olarak kalıcıdır. Sayfalı listeler `PagedListProvider` ve `PagedListView` ile kurulur.
+- Emülatörde parola yalnızca giriş ekranı görüldükten sonra yazılır; betik bunu denetler.
+- Sıradaki iş: Adım 10 (zimmet). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

@@ -148,20 +148,20 @@ FR-69 için emülatör senaryosu yoktur: Yardım ekranı Adım 8.5'te üç rolle
 
 Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazılır.
 
-- [ ] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
-- [ ] Alan adları, sınırlar, mesajlar ve durum geçişleri backend dosyalarıyla karşılaştırıldı mı?
-- [ ] `EMPLOYEE` isteğinde `priority` anahtarı var mı? `workload` veya `/assets` çağrılıyor mu? (Beklenen: hayır)
-- [ ] Beş ana sayfa kartının sayısı açtığı listenin toplamıyla aynı mı? Emülatördeki sayılar kaç?
-- [ ] Uzun çözüm notundan sonra kapanış notu kesiliyor mu? (Beklenen: hayır; T03)
-- [ ] Açıklama boşken çözme veya kapatma isteği gidiyor mu? (Beklenen: hayır)
-- [ ] Yorum silme onaysız istek gönderiyor mu? (Beklenen: hayır)
-- [ ] Cihaz listesinin testleri, ortak provider'a geçince beklentisi değişmeden geçti mi?
-- [ ] Yeni renk çiftlerinin en düşük kontrastı kaç?
-- [ ] `git diff --stat` içinde `backend/` veya `database/` var mı? (Beklenen: hayır)
-- [ ] `docs/modules/tickets.md` ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
-- [ ] Bulutta `MOB-TEST` dışında bir talep değişti mi? (Beklenen: hayır)
-- [ ] Gizli bilgi veya sahte veri `lib/`, `test/` ve görüntülere girdi mi? (Beklenen: hayır)
-- [ ] Denenmeyenler ayrı listelendi mi?
+- [x] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
+- [x] Alan adları, sınırlar, mesajlar ve durum geçişleri backend dosyalarıyla karşılaştırıldı mı?
+- [x] `EMPLOYEE` isteğinde `priority` anahtarı var mı? `workload` veya `/assets` çağrılıyor mu? (Beklenen: hayır)
+- [x] Beş ana sayfa kartının sayısı açtığı listenin toplamıyla aynı mı? Emülatördeki sayılar kaç?
+- [x] Uzun çözüm notundan sonra kapanış notu kesiliyor mu? (Beklenen: hayır; T03)
+- [x] Açıklama boşken çözme veya kapatma isteği gidiyor mu? (Beklenen: hayır)
+- [x] Yorum silme onaysız istek gönderiyor mu? (Beklenen: hayır)
+- [x] Cihaz listesinin testleri, ortak provider'a geçince beklentisi değişmeden geçti mi?
+- [x] Yeni renk çiftlerinin en düşük kontrastı kaç?
+- [x] `git diff --stat` içinde `backend/` veya `database/` var mı? (Beklenen: hayır)
+- [x] `docs/modules/tickets.md` ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
+- [x] Bulutta `MOB-TEST` dışında bir talep değişti mi? (Beklenen: hayır)
+- [x] Gizli bilgi veya sahte veri `lib/`, `test/` ve görüntülere girdi mi? (Beklenen: hayır)
+- [x] Denenmeyenler ayrı listelendi mi?
 
 ## 9. Bilinen riskler
 
@@ -182,12 +182,46 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 
 ## 10. Sonuç ve sapmalar
 
-_İş bitince doldurulur._
+- **Tarih ve commit'ler:** 2026-12-26. `02bbfb9` (model, kurallar, repository), `4601ff7` (ortak sayfalı liste), `7187d8a` (liste, ana sayfa
+  kartları), `3caa9cc` (detay, yorum), `49c2281` (yönetim), `930511a` ve `34338bc` (rötuşlar), `426cc3b` (form, golden), klavye düzeltmesi ve
+  kapanış commit'i.
+- **Test sonucu:** 608 test geçti (32'si golden), analiz 0 sorun.
 
-- **Tarih ve commit'ler:**
-- **Test sonucu:**
-- **Sapmalar (ne değişti, neden):**
-- **Bulunan ve düzeltilen hatalar:**
+**Emülatör sonuçları** (Pixel_8, API 36, profile sürümü, bulut, üç rol)
+
+| No | Sonuç |
+|---|---|
+| E1 | Geçti. Talep #309 cihaz bağlanmadan açıldı; cihaz seçim paneli yalnızca açılıp görüldü. Yorum yazıldı, kendi yorumu silindi |
+| E2 | Geçti; arama, işleme alma, beklemeye alma, devam, yorum, çözme. Boş açıklamayla çözülemedi |
+| E3 | Geçti; çözüm ve beş geçmiş satırı görünüyor, işlem çubuğu yok. "Sorun bildir" formu cihaz seçili açtı (gönderilmedi) |
+| E4 | Geçti; talep #310, atama, öncelik değiştirme, BT personelinin yorumunu silme |
+| E5 | Geçti; iki talep Kapalı, işlem ve yorum alanı yok |
+| E6 | Geçti; Açık 16, Acil 8, Atanmamış 5, Açık taleplerim 0, Tüm taleplerim 2: hepsi açılan listenin toplamıyla aynı |
+| E7 | Kısmen. Liste, filtre, form ve "Tekrar dene" geçti. İnternetsiz yorum denenmedi: iki test talebi de E5'te kapanmıştı |
+| E8 | Geçti; koyu tema, 800 dp, yatay, animasyonsuz |
+
+- **Sapmalar:**
+  - Liste mantığı cihazlarla ortak `PagedListProvider`'a taşındı (Adım 10'da planlanmıştı).
+  - Görüntü onaylarıyla gelen rötuşlar: satır düzeni, talep durumlarının kendi ikonları, ortak arama çubuğu, bilgi satırı aralığı (K33, K34).
+  - Ana sayfada `EMPLOYEE` artık hızlı işlemler şeridini görür; T27'nin beklentisi değişti.
+- **Bulunan ve düzeltilen hatalar (emülatör, önce testi yazıldı):** bir panel kapanınca klavye kendiliğinden açılıyordu (ortak
+  `showAppSheet` içinde düzeltildi); formda seçili kategorinin onay işareti ikonun üstüne biniyordu.
 - **Öz denetim cevapları:**
-- **Denenmeyenler:**
-- **Güncellenen dokümanlar:**
+  - Bölüm 7'deki her satırın testi var mı? Evet, geçiyor.
+  - Alanlar, sınırlar, mesajlar ve geçişler backend ile karşılaştırıldı mı? Evet, doküman yazılırken; bulutta üç rolle doğrulandı.
+  - `EMPLOYEE` isteğinde `priority`, `workload` veya `/assets` var mı? Hayır (T08, T14).
+  - Beş kart listeyle aynı mı? Evet (E6).
+  - Uzun çözüm notundan sonra kapanış notu kesiliyor mu? Hayır (T03, sınır değerleri).
+  - Açıklama boşken istek gidiyor mu? Hayır (T11, E2). Yorum silme onaysız mı? Hayır (T13, E1).
+  - Cihaz listesinin testleri ortak provider ile geçti mi? Evet.
+  - Yeni renk çifti var mı? Yok, mevcut tonlar kullanıldı; kontrast testi geçiyor.
+  - `backend/` veya `database/` değişti mi? Hayır.
+  - Bulutta `MOB-TEST` dışında talep değişti mi? Hayır.
+  - Gizli bilgi sızdı mı? Hayır. Denemede çıkış yapılamadığı için parola bir kez giriş ekranı dışında gönderildi; ekranda, çıktılarda,
+    cihaz günlüğünde ve repoda bulunmadı. Yardımcı betik artık giriş ekranını görmeden parola yazmıyor.
+- **Denenmeyenler:** internetsiz yorum (yalnızca testli), iki kişinin aynı anda işlem yapması, hiç talep olmaması, gerçek telefon, ekran
+  okuyucu.
+- **Kalıcı kayıtlar:** #309 ve #310 Kapalı; `MOB-TEST-002` "Müsait".
+- **Bilinen küçük işler (Adım 14b):** mesaj şeridi "Talep aç" düğmesini kısa süre örtüyor; yatayda liste içeriği başlığa göre içeride
+  duruyor.
+- **Güncellenen dokümanlar:** `05`, `07`, `modules/tickets.md`, `modules/design-system.md`, `PROMPT_LOG.md`, `CLAUDE.md`.
