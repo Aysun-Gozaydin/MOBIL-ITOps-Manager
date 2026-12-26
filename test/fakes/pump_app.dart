@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_config.dart';
+import 'package:itops_mobile/core/formatters.dart';
 import 'package:itops_mobile/main.dart';
 import 'package:itops_mobile/providers/auth_provider.dart';
 import 'package:itops_mobile/providers/settings_provider.dart';
@@ -23,6 +24,9 @@ class AppHarness {
 
   final InMemoryTokenStorage storage;
   final FakeSettingsStorage settingsStorage;
+
+  /// Ana sayfanın gördüğü saat.
+  DateTime now = DateTime(2026, 12, 26, 10);
   final repo = FakeAuthRepository();
   late final AuthProvider auth;
 
@@ -37,8 +41,7 @@ class AppHarness {
       'assetCategoryCount': 1,
     }, 200),
     '/v1/reports/me': () async => jsonResponse(mySummaryJson(), 200),
-    '/v1/reports/overview': () async =>
-        jsonResponse({'summary': orgSummaryJson()}, 200),
+    '/v1/reports/overview': () async => jsonResponse(overviewJson(), 200),
     '/v1/notifications/unread-count': () async =>
         jsonResponse({'unread': 0}, 200),
     '/v1/assets': () async =>
@@ -81,6 +84,7 @@ class AppHarness {
       }),
     );
     auth = AuthProvider(repository: repo, tokenStorage: storage)..attachTo(api);
+    await initializeFormatters();
     final settings = SettingsProvider(settingsStorage);
     await settings.load();
     await tester.pumpWidget(
@@ -90,6 +94,7 @@ class AppHarness {
         authRepository: repo,
         authProvider: auth,
         settings: settings,
+        clock: () => now,
         codeReader: ({required onCode}) => FakeCodeReader(onCode: onCode),
       ),
     );

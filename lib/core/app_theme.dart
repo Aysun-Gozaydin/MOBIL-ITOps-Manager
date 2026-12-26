@@ -42,6 +42,18 @@ abstract final class AppSizes {
   /// Boş ve hata durumlarındaki çizimin kenarı.
   static const double illustration = 144;
 
+  /// Ana sayfadaki arama çubuğunun yüksekliği.
+  static const double searchBar = 56;
+
+  /// Arama çubuğunun başlık kartına binen yarısı.
+  static const double searchOverlap = 28;
+
+  /// Hızlı işlem düğmesinin çapı.
+  static const double quickAction = 56;
+
+  /// İstatistik kartının iskeletteki yüksekliği.
+  static const double statCard = 176;
+
   /// Tanıtım sayfasındaki çizim.
   static const double illustrationLarge = 200;
 
@@ -92,6 +104,11 @@ abstract final class AppShadows {
   /// Başlık kartı.
   static const List<BoxShadow> low = [
     BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8),
+  ];
+
+  /// Ana sayfadaki arama çubuğu.
+  static const List<BoxShadow> search = [
+    BoxShadow(color: Color(0x1F000000), offset: Offset(0, 8), blurRadius: 24),
   ];
 
   /// Yüzen düğme.

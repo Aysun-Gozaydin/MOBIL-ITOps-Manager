@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_router.dart';
@@ -10,6 +11,8 @@ import '../../core/permissions.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/initials_avatar.dart';
+import '../../widgets/module_badge.dart';
 
 /// "Diğer" sayfası: alt menüye sığmayan bölümler, parola ve çıkış (FR-05, FR-08, FR-09).
 /// Parola ve çıkış Adım 11'de Profil ve Ayarlar ekranlarına taşınacak.
@@ -31,13 +34,21 @@ class MoreScreen extends StatelessWidget {
           AppCard(
             child: Padding(
               padding: const EdgeInsets.all(AppSizes.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSizes.xs,
+              child: Row(
+                spacing: AppSizes.lg,
                 children: [
-                  Text(user.fullName, style: textTheme.titleLarge),
-                  Text(user.email, style: textTheme.bodyMedium),
-                  Text(user.role.label, style: textTheme.titleSmall),
+                  InitialsAvatar(name: user.fullName),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSizes.xs,
+                      children: [
+                        Text(user.fullName, style: textTheme.titleLarge),
+                        Text(user.email, style: textTheme.bodyMedium),
+                        Text(user.role.label, style: textTheme.titleSmall),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -47,7 +58,10 @@ class MoreScreen extends StatelessWidget {
               children: [
                 for (final section in moreMenuFor(user.role))
                   ListTile(
-                    leading: Icon(section.icon),
+                    leading: ModuleBadge(
+                      module: AppModule.of(section),
+                      icon: section.icon,
+                    ),
                     title: Text(section.label(user.role)),
                     trailing: const Icon(AppIcons.chevronRight),
                     onTap: () => context.push(section.route),

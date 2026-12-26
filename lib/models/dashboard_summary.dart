@@ -46,9 +46,28 @@ class OrgSummary {
     required this.unassignedTickets,
     required this.overdueMaintenance,
     required this.upcomingMaintenance,
+    this.openedPerMonth = const [],
   });
 
-  factory OrgSummary.fromJson(Map<String, dynamic> json) => OrgSummary(
+  /// Cevabın tamamı: sayılar `summary`, aylık seri `ticketTrend` içindedir. Dıştaki
+  /// `openTickets` listedir, sayıyla karıştırılmaz.
+  factory OrgSummary.fromOverview(Map<String, dynamic> json) {
+    final trend = json['ticketTrend'];
+    return OrgSummary.fromJson(
+      json['summary'] as Map<String, dynamic>,
+      openedPerMonth: [
+        if (trend is List)
+          for (final month in trend)
+            _count(month as Map<String, dynamic>, 'opened'),
+      ],
+    );
+  }
+
+  factory OrgSummary.fromJson(
+    Map<String, dynamic> json, {
+    List<int> openedPerMonth = const [],
+  }) => OrgSummary(
+    openedPerMonth: openedPerMonth,
     totalAssets: _count(json, 'totalAssets'),
     availableAssets: _count(json, 'availableAssets'),
     assignedAssets: _count(json, 'assignedAssets'),
@@ -79,6 +98,9 @@ class OrgSummary {
 
   /// Önümüzdeki 30 günde planlanan bakımlar.
   final int upcomingMaintenance;
+
+  /// Son 6 ayda, ay başına açılan talep (FR-76). Son ay henüz tamamlanmamıştır.
+  final List<int> openedPerMonth;
 
   bool get isEmpty => [
     totalAssets,

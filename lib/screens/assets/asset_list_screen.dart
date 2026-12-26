@@ -57,6 +57,7 @@ class _AssetListView extends StatefulWidget {
 
 class _AssetListViewState extends State<_AssetListView> {
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   final _scroll = ScrollController();
   late final AssetListRequest _request;
 
@@ -64,6 +65,16 @@ class _AssetListViewState extends State<_AssetListView> {
   void initState() {
     super.initState();
     _request = context.read<AssetListRequest>()..addListener(_applyRequest);
+    _focusSearchIfAsked();
+  }
+
+  /// Ana sayfadaki arama çubuğundan gelindiyse yazmaya hazır açılır (FR-72).
+  void _focusSearchIfAsked() {
+    if (!_request.takeSearchFocus()) return;
+    // Kutu bu karede kurulur; sekme görünür olunca odaklanır.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocus.requestFocus();
+    });
   }
 
   /// Sekme açık kaldığı için ekran yeniden kurulmaz; yeni kart isteği burada uygulanır.
@@ -72,12 +83,14 @@ class _AssetListViewState extends State<_AssetListView> {
     // Önceki liste kaydırılmış olabilir; etkin filtre görünsün diye başa dönülür.
     if (_scroll.hasClients) _scroll.jumpTo(0);
     context.read<AssetListProvider>().showOnly(_request.take());
+    _focusSearchIfAsked();
   }
 
   @override
   void dispose() {
     _request.removeListener(_applyRequest);
     _search.dispose();
+    _searchFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -127,7 +140,10 @@ class _AssetListViewState extends State<_AssetListView> {
             if (list.showsAll)
               SliverToBoxAdapter(
                 child: CenteredContent(
-                  child: AssetFilterBar(searchController: _search),
+                  child: AssetFilterBar(
+                    searchController: _search,
+                    searchFocus: _searchFocus,
+                  ),
                 ),
               ),
             if (list.status == ViewStatus.data)

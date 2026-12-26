@@ -81,13 +81,15 @@ class SkeletonBox extends StatelessWidget {
     this.width,
     this.height = AppSizes.lg,
     this.widthFactor,
+    this.color,
   });
 
   /// Liste ve detayda modül rozetinin yeri.
   const SkeletonBox.badge({super.key})
     : width = AppSizes.badge,
       height = AppSizes.badge,
-      widthFactor = null;
+      widthFactor = null,
+      color = null;
 
   final double? width;
   final double height;
@@ -95,13 +97,16 @@ class SkeletonBox extends StatelessWidget {
   /// Verilirse genişlik, bulunduğu yerin bu oranıdır.
   final double? widthFactor;
 
+  /// Verilmezse yüzey tonu.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final box = Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        color: color ?? Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppSizes.sm),
       ),
     );

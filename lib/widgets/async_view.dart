@@ -117,54 +117,64 @@ class StatusMessage extends StatelessWidget {
 
     return SafeArea(
       child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSizes.screenPadding),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: math.max(
-                0,
-                constraints.maxHeight - 2 * AppSizes.screenPadding,
-              ),
-            ),
-            child: CenteredContent(
-              maxWidth: AppSizes.maxFormWidth,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AppIllustration(
-                    kind: illustration ?? IllustrationKind.empty,
-                    isError: isError,
-                    icon: icon,
-                  ),
-                  const SizedBox(height: AppSizes.xl),
+        builder: (context, constraints) {
+          final content = CenteredContent(
+            maxWidth: AppSizes.maxFormWidth,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AppIllustration(
+                  kind: illustration ?? IllustrationKind.empty,
+                  isError: isError,
+                  icon: icon,
+                ),
+                const SizedBox(height: AppSizes.xl),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium,
+                ),
+                if (hint != null) ...[
+                  const SizedBox(height: AppSizes.sm),
                   Text(
-                    message,
+                    hint!,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  if (hint != null) ...[
-                    const SizedBox(height: AppSizes.sm),
-                    Text(
-                      hint!,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                  ],
-                  if (detail != null) ...[
-                    const SizedBox(height: AppSizes.lg),
-                    detail!,
-                  ],
-                  if (action != null) ...[
-                    const SizedBox(height: AppSizes.xl),
-                    action!,
-                  ],
+                  ),
                 ],
-              ),
+                if (detail != null) ...[
+                  const SizedBox(height: AppSizes.lg),
+                  detail!,
+                ],
+                if (action != null) ...[
+                  const SizedBox(height: AppSizes.xl),
+                  action!,
+                ],
+              ],
             ),
-          ),
-        ),
+          );
+          // Kaydırılan bir sayfanın içindeyse (ana sayfa) kendisi kaymaz.
+          if (!constraints.hasBoundedHeight) {
+            return Padding(
+              padding: const EdgeInsets.all(AppSizes.screenPadding),
+              child: content,
+            );
+          }
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSizes.screenPadding),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: math.max(
+                  0,
+                  constraints.maxHeight - 2 * AppSizes.screenPadding,
+                ),
+              ),
+              child: content,
+            ),
+          );
+        },
       ),
     );
   }

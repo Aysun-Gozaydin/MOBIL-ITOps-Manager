@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/app_exception.dart';
+import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/permissions.dart';
 import '../../core/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/form_submit_provider.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/gradient_header.dart';
 import 'widgets/password_field.dart';
 
 /// Ekran 3: Parola değiştirme. Geçici parolada zorunlu (FR-04), diğer durumda isteğe bağlı (FR-05).
@@ -56,7 +59,7 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
     );
     if (!mounted) return;
     if (succeeded) {
-      showMessage(context, 'Parolanız değiştirildi');
+      showSuccessMessage(context, 'Parolanız değiştirildi');
       // Zorunlu kipte altta ekran yoktur, ana sayfaya geçilir.
       context.canPop() ? context.pop() : context.go(AppSection.home.route);
     } else if (form.error?.type != AppErrorType.sessionExpired) {
@@ -89,40 +92,46 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
         child: FormBody(
           children: [
             if (isForced)
-              const MessageBox(
-                message:
+              const GradientHeader(
+                title: 'Parolanızı yenileyin',
+                leading: Icon(AppIcons.lock, color: ModulePalette.onGradient),
+                subtitle:
                     'Geçici parolayla giriş yaptınız. Devam etmeden önce '
                     'parolanızı değiştirmelisiniz.',
               ),
-            PasswordField(
-              controller: _current,
-              label: 'Mevcut parola',
-              errorText: form.fieldError('currentPassword'),
-              onChanged: (_) => form.clearError(),
-              validator: (value) => value == null || value.isEmpty
-                  ? 'Mevcut parola zorunludur'
-                  : null,
-            ),
-            PasswordField(
-              controller: _new,
-              label: 'Yeni parola',
-              autofillHint: AutofillHints.newPassword,
-              errorText: form.fieldError('newPassword'),
-              onChanged: (_) => form.clearError(),
-              validator: _validateNew,
-            ),
-            PasswordField(
-              controller: _repeat,
-              label: 'Yeni parola tekrarı',
-              autofillHint: AutofillHints.newPassword,
-              onSubmitted: _submit,
-              validator: (value) =>
-                  Validators.repeatedPassword(value, _new.text),
-            ),
-            SubmitButton(
-              form: form,
-              label: 'Parolayı değiştir',
-              onPressed: _submit,
+            FormCard(
+              children: [
+                PasswordField(
+                  controller: _current,
+                  label: 'Mevcut parola',
+                  errorText: form.fieldError('currentPassword'),
+                  onChanged: (_) => form.clearError(),
+                  validator: (value) => value == null || value.isEmpty
+                      ? 'Mevcut parola zorunludur'
+                      : null,
+                ),
+                PasswordField(
+                  controller: _new,
+                  label: 'Yeni parola',
+                  autofillHint: AutofillHints.newPassword,
+                  errorText: form.fieldError('newPassword'),
+                  onChanged: (_) => form.clearError(),
+                  validator: _validateNew,
+                ),
+                PasswordField(
+                  controller: _repeat,
+                  label: 'Yeni parola tekrarı',
+                  autofillHint: AutofillHints.newPassword,
+                  onSubmitted: _submit,
+                  validator: (value) =>
+                      Validators.repeatedPassword(value, _new.text),
+                ),
+                SubmitButton(
+                  form: form,
+                  label: 'Parolayı değiştir',
+                  onPressed: _submit,
+                ),
+              ],
             ),
             if (isForced)
               TextButton(

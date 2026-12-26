@@ -10,6 +10,10 @@ Future<void> initializeFormatters() => initializeDateFormatting('tr');
 String formatDate(DateTime date) =>
     DateFormat('dd.MM.yyyy', 'tr').format(date.toLocal());
 
+/// 26 Aralık 2026 Cumartesi
+String formatLongDate(DateTime date) =>
+    DateFormat('d MMMM y EEEE', 'tr').format(date.toLocal());
+
 /// 16.12.2026 14:30. Backend zamanı UTC gönderir, telefonun saatine çevrilir.
 String formatDateTime(DateTime time) =>
     DateFormat('dd.MM.yyyy HH:mm', 'tr').format(time.toLocal());

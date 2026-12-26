@@ -149,7 +149,7 @@ README, bağımsız denetim) ertelenmez.
 | 6 | Auth modülü | R11-R13 | ✅ 146 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/authentication.md` |
 | 7 | Navigasyon, rol bazlı menü, dashboard | R06, R07, R13, R14, R16, R17 | ✅ 202 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/navigation-and-roles.md` |
 | 8 | Cihazlar, QR / barkod | R03, R05-R08, R14, R17 | ✅ 341 test; emülatörde bulutla üç rolle denendi, QR sanal kamerayla okundu, bulunan üç arayüz hatası düzeltildi (2026-12-26). Denenmeyenler: `prompts/assets.md` |
-| 8.5 | Tasarım sistemi; açılış, tanıtım, yardım, hakkında; Adım 6-8 ekranlarının geçişi | R05-R08, R32 | 🔶 Dokümanlar ve prompt onaylandı (2026-12-26). Parça 1-2 (tema, bileşenler, premium bileşenleri) yazıldı, pano görünümü onaylandı. Parça 3 (açılış, tanıtım, yardım, hakkında) yazıldı; 432 test (4 golden dahil) geçti, emülatörde henüz denenmedi. Parça 4-6 kaldı |
+| 8.5 | Tasarım sistemi; açılış, tanıtım, yardım, hakkında; Adım 6-8 ekranlarının geçişi | R05-R08, R32 | 🔶 Dokümanlar ve prompt onaylandı (2026-12-26). Parça 1-2 (tema, bileşenler, premium bileşenleri) yazıldı, pano görünümü onaylandı. Parça 3 (açılış, tanıtım, yardım, hakkında) ve Parça 4 (giriş, kayıt, parola, ana sayfa, "Diğer") yazıldı; 453 test (4 golden dahil) geçti, emülatörde henüz denenmedi. Parça 5-6 kaldı |
 | 9 | GitHub Actions; destek talepleri | R03, R05, R14, R23 | ⬜ |
 | 10 | Zimmet; ortak sayfalı liste | R05, R14, R27 | ⬜ |
 | 11 | Bildirim, profil, ayarlar | R03, R05 | ⬜ |

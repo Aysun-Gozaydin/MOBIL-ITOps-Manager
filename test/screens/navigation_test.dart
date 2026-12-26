@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:itops_mobile/widgets/gradient_header.dart';
 
 import '../fakes/pump_app.dart';
 import '../fakes/sample_user.dart';
@@ -193,7 +194,7 @@ void main() {
     );
     expect(
       tester.getTopLeft(title).dx,
-      tester.getTopLeft(find.textContaining('Merhaba')).dx,
+      tester.getTopLeft(find.byType(GradientHeader)).dx,
     );
   });
 

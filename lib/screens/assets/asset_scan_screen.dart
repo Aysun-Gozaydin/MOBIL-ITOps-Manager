@@ -20,7 +20,10 @@ import '../../widgets/form_widgets.dart';
 
 /// Ekran 22: QR / barkod okutarak veya kodu yazarak cihaz bulma (FR-62).
 class AssetScanScreen extends StatelessWidget {
-  const AssetScanScreen({super.key});
+  const AssetScanScreen({super.key, this.startsWithTyping = false});
+
+  /// Arama çubuğundan gelindiyse kodu elle yazma alanı odaklı açılır (FR-72).
+  final bool startsWithTyping;
 
   @override
   Widget build(BuildContext context) {
@@ -32,13 +35,15 @@ class AssetScanScreen extends StatelessWidget {
         repository: context.read<AssetRepository>(),
         role: role,
       ),
-      child: const _AssetScanView(),
+      child: _AssetScanView(startsWithTyping: startsWithTyping),
     );
   }
 }
 
 class _AssetScanView extends StatefulWidget {
-  const _AssetScanView();
+  const _AssetScanView({required this.startsWithTyping});
+
+  final bool startsWithTyping;
 
   @override
   State<_AssetScanView> createState() => _AssetScanViewState();
@@ -99,6 +104,7 @@ class _AssetScanViewState extends State<_AssetScanView> {
             key: _formKey,
             child: TextFormField(
               controller: _code,
+              autofocus: widget.startsWithTyping,
               textInputAction: TextInputAction.search,
               autocorrect: false,
               onFieldSubmitted: (_) => _searchTyped(),

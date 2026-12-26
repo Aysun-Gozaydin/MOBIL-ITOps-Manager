@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
-import 'package:itops_mobile/screens/home/widgets/summary_card.dart';
+import 'package:itops_mobile/widgets/stat_card.dart';
 import 'package:itops_mobile/widgets/skeleton.dart';
 
 import '../../fakes/fake_http_adapter.dart';
@@ -25,7 +25,7 @@ Finder _title(String text) => find.widgetWithText(AppBar, text);
 
 /// Karttaki sayı; başlığı [title] olan kart yoksa test kalır.
 int _count(WidgetTester tester, String title) => tester
-    .widgetList<SummaryCard>(find.byType(SummaryCard))
+    .widgetList<StatCard>(find.byType(StatCard))
     .singleWhere((card) => card.title == title)
     .count;
 
@@ -38,7 +38,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 Future<void> _pullDown(WidgetTester tester) async {
   await tester.fling(
-    find.textContaining('Merhaba'),
+    find.textContaining('Günaydın'),
     const Offset(0, 400),
     1000,
   );
@@ -70,11 +70,11 @@ void main() {
     final app = await open(tester, 'EMPLOYEE');
     expect(app.requests, contains(_me));
     expect(app.requests, isNot(contains(_overview)));
-    expect(find.text('Merhaba, Deneme'), findsOneWidget);
+    expect(find.text('Günaydın, Deneme'), findsOneWidget);
     expect(_count(tester, 'Cihazlarım'), 3);
     expect(_count(tester, 'Açık taleplerim'), 1);
     expect(_count(tester, 'Tüm taleplerim'), 5);
-    expect(find.byType(SummaryCard), findsNWidgets(3));
+    expect(find.byType(StatCard), findsNWidgets(3));
   });
 
   for (final role in ['ADMIN', 'IT_STAFF']) {
@@ -99,7 +99,7 @@ void main() {
       expected.forEach((title, count) {
         expect(_count(tester, title), count, reason: title);
       });
-      expect(find.byType(SummaryCard), findsNWidgets(expected.length));
+      expect(find.byType(StatCard), findsNWidgets(expected.length));
       expect(find.text('Emekli hariç'), findsOneWidget);
     });
   }
@@ -145,7 +145,7 @@ void main() {
       },
     );
     expect(find.text(AppErrorMessages.server), findsOneWidget);
-    expect(find.byType(SummaryCard), findsNothing);
+    expect(find.byType(StatCard), findsNothing);
   });
 
   testWidgets('T06 boş durum rolüne göre anlatılır (NFR-01)', (tester) async {
@@ -213,7 +213,7 @@ void main() {
     final warning = find.text('2 cihaz teslim onayınızı bekliyor');
     expect(
       tester.getTopLeft(warning).dy,
-      lessThan(tester.getTopLeft(find.byType(SummaryCard).first).dy),
+      lessThan(tester.getTopLeft(find.byType(StatCard).first).dy),
     );
     await _tap(tester, warning);
     expect(_title('Zimmetlerim'), findsOneWidget);
@@ -247,7 +247,7 @@ void main() {
       'Yaklaşan bakım': 'Bakımlar',
     };
     for (final MapEntry(key: card, value: section) in targets.entries) {
-      await _tap(tester, find.widgetWithText(SummaryCard, card));
+      await _tap(tester, find.widgetWithText(StatCard, card));
       expect(_title(section), findsOneWidget, reason: card);
       final isTab = section != 'Bakımlar';
       expect(find.byType(NavigationBar), isTab ? findsOneWidget : findsNothing);
@@ -318,7 +318,7 @@ void main() {
         'taşma yok (NFR-05)', (tester) async {
       await open(tester, 'ADMIN', size: Size(width, 800), textScale: 1.3);
       final tops = [
-        for (final element in find.byType(SummaryCard).evaluate().take(5))
+        for (final element in find.byType(StatCard).evaluate().take(5))
           tester.getTopLeft(find.byWidget(element.widget)).dy,
       ];
       expect(tops.where((top) => top == tops.first), hasLength(columns));

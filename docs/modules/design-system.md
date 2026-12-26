@@ -146,7 +146,7 @@ Sürüm için paket eklenmez: `core/app_info.dart` içindeki sabit, testte `pubs
 |---|---|---|
 | 1 Giriş, 2 Kayıt | Üstte `GradientHeader` ve işaret; form kartta; hata kutusu ikonlu | Alanlar, doğrulama, mesajlar, `autofill` |
 | 3 Parola değiştirme | Zorunlu değişimde nedenini anlatan başlık kartı | Kurallar, yönlendirme |
-| 4 Ana sayfa | Karşılama `GradientHeader` + avatar ve rol; kartlar kendi modülünün renginde; sayılar `AnimatedCount`; iskelet yükleme. Sorun kartında kırmızı zemine uyarı ikonu eklenir | Kartlar, sayılar, filtreli listeye gitme |
+| 4 Ana sayfa | Karşılama `GradientHeader` + avatar ve rol; kartlar kendi modülünün renginde; sayılar `AnimatedCount`; iskelet yükleme. Sorun kartında kırmızı zemine uyarı ikonu eklenir | Kartlar, sayılar, filtreli listeye gitme. Satırda tek kalan kart satırı doldurur; teslim onayı uyarısı zimmet renginde |
 | "Diğer" | Avatarlı kullanıcı kartı; satırlarda `ModuleBadge`; Yardım ve Hakkında satırları | Role göre içerik, çıkış |
 | 5 Cihaz listesi | Satır solunda `ModuleBadge`, ikonlu durum etiketi, `SkeletonList`, `ModuleFab`; kategori ve durum seçimi `showAppSheet` ile; etkin filtreler çip olarak kalır | Arama, sonsuz kaydırma, kartla gelen filtre, klavye ve kaydırma düzeltmeleri |
 | 6 Cihaz detayı | Başlıkta Hero'lu `ModuleBadge`; bölümler ikonlu; yaşam döngüsü `AppTimeline`; "Müsait" ve "Arızalı" geçişinde "Geri al"; `SkeletonDetail` | Bölümlerin rolü, kilit nedenleri, 409 ve 404 davranışı |

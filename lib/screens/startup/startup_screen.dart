@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_colors.dart';
@@ -44,16 +45,20 @@ class StartupView extends StatelessWidget {
     data: _onIndigo(),
     child: Builder(
       builder: (context) => Scaffold(
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: context.moduleColors(AppModule.general).gradient,
+        body: AnnotatedRegion<SystemUiOverlayStyle>(
+          // Saat ve pil simgeleri indigo üzerinde okunsun.
+          value: SystemUiOverlayStyle.light,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: context.moduleColors(AppModule.general).gradient,
+              ),
             ),
-          ),
-          child: SizedBox.expand(
-            child: _content(context.watch<StartupProvider>()),
+            child: SizedBox.expand(
+              child: _content(context.watch<StartupProvider>()),
+            ),
           ),
         ),
       ),

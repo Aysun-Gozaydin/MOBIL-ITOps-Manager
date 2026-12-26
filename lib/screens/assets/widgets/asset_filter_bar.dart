@@ -8,9 +8,14 @@ import '../../../providers/asset_list_provider.dart';
 
 /// Arama kutusu ile durum ve kategori filtresi (FR-15).
 class AssetFilterBar extends StatelessWidget {
-  const AssetFilterBar({super.key, required this.searchController});
+  const AssetFilterBar({
+    super.key,
+    required this.searchController,
+    required this.searchFocus,
+  });
 
   final TextEditingController searchController;
+  final FocusNode searchFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +35,7 @@ class AssetFilterBar extends StatelessWidget {
             listenable: searchController,
             builder: (context, _) => TextField(
               controller: searchController,
+              focusNode: searchFocus,
               onChanged: list.setQuery,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(

@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/app_exception.dart';
+import '../../core/app_info.dart';
 import '../../core/app_router.dart';
+import '../../core/app_theme.dart';
 import '../../core/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/form_submit_provider.dart';
+import '../../widgets/app_mark.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/gradient_header.dart';
 import 'widgets/email_field.dart';
 import 'widgets/password_field.dart';
 
@@ -72,31 +77,43 @@ class _LoginFormState extends State<_LoginForm> {
         child: AutofillGroup(
           child: FormBody(
             children: [
-              Text(
-                'ITOps Mobile',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineMedium,
+              const GradientHeader(
+                title: AppInfo.name,
+                subtitle: 'Kurum hesabınızla giriş yapın',
+                leading: AppMark(
+                  color: ModulePalette.onGradient,
+                  size: AppSizes.xxxl,
+                ),
               ),
               if (sessionMessage != null) MessageBox(message: sessionMessage),
               if (error?.type == AppErrorType.unauthorized)
                 MessageBox(message: error!.message, isError: true),
-              EmailField(
-                controller: _email,
-                errorText: form.fieldError('email'),
-                onChanged: (_) => form.clearError(),
-                validator: (value) =>
-                    Validators.required(value, 'E-posta zorunludur'),
+              FormCard(
+                children: [
+                  EmailField(
+                    controller: _email,
+                    errorText: form.fieldError('email'),
+                    onChanged: (_) => form.clearError(),
+                    validator: (value) =>
+                        Validators.required(value, 'E-posta zorunludur'),
+                  ),
+                  PasswordField(
+                    controller: _password,
+                    label: 'Parola',
+                    errorText: form.fieldError('password'),
+                    onChanged: (_) => form.clearError(),
+                    onSubmitted: _submit,
+                    validator: (value) => value == null || value.isEmpty
+                        ? 'Parola zorunludur'
+                        : null,
+                  ),
+                  SubmitButton(
+                    form: form,
+                    label: 'Giriş yap',
+                    onPressed: _submit,
+                  ),
+                ],
               ),
-              PasswordField(
-                controller: _password,
-                label: 'Parola',
-                errorText: form.fieldError('password'),
-                onChanged: (_) => form.clearError(),
-                onSubmitted: _submit,
-                validator: (value) =>
-                    value == null || value.isEmpty ? 'Parola zorunludur' : null,
-              ),
-              SubmitButton(form: form, label: 'Giriş yap', onPressed: _submit),
               TextButton(
                 onPressed: form.isSubmitting
                     ? null

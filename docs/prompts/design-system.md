@@ -145,6 +145,10 @@ farklar buradadır. Ayrıntı: `docs/modules/design-system.md` "Premium eki".
   son tanıtım sayfasında gizlenen "Atla" ekran okuyucuda kalıyordu; açılışın hata durumunda uygulama adı 360 dp ve %130 yazıda
   taşıyordu. Android 12 ve üstü kendi açılış ekranını gösterdiği için `values-v31` ve `values-night-v31` eklendi.
 - **Parça 2 beklentileri:** `CircularProgressIndicator` arayan dört test iskeleti arar oldu.
+- **Parça 4 (2026-12-26):** değişen beklentiler görünümle ilgilidir: `SummaryCard` → `StatCard`, "Merhaba" → "Günaydın", hizalama testi
+  başlık kartına, genişlik testi form kartına bakar. Selamlamanın saati testte sabitlenebilsin diye `ItOpsApp`'e `clock` eklendi.
+  Selamlama, arama ve hızlı işlemler yükleme ve hata sırasında da görünür; bunun için `StatusMessage` kaydırılan sayfanın içinde
+  kendisi kaymaz oldu.
 - **Kare süresi:** kod öncesi ölçüm yapılmadı; "önce" değeri eski commit'ten derlenip E6'da yenisiyle birlikte ölçülecek.
 - **Yeni kriterler:** K16 - K29, AC-29 - AC-31, E7. FR-72 → T25 · FR-73 → T26 · FR-74 → T27 · FR-75 → T20, T21 · FR-76 → T19
 - **Yeni risk:** Android'in kenardan geri hareketi ile satır kaydırması karışabilir; kenardan başlayan hareket sisteme bırakılır, E7'de

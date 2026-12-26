@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/widgets/form_widgets.dart';
 
 import '../../fakes/pump_app.dart';
 import '../../fakes/sample_user.dart';
@@ -332,8 +333,10 @@ void main() {
         await app.pump(tester);
         await fillLogin(tester);
         await _tap(tester, 'Giriş yap');
-        final fieldWidth = tester.getSize(_field('E-posta *')).width;
-        expect(fieldWidth, width == 360 ? 328 : 560);
+        // Alanlar kartın içindedir; genişlik kuralı karta uygulanır.
+        final formWidth = tester.getSize(find.byType(FormCard)).width;
+        expect(formWidth, width == 360 ? 328 : 560);
+        expect(tester.getSize(_field('E-posta *')).width, formWidth - 32);
 
         await _tap(tester, 'Hesabım yok, kayıt ol');
         await _tap(tester, 'Başvuru yap');

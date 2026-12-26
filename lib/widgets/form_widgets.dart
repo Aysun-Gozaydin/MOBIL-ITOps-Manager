@@ -6,6 +6,7 @@ import '../core/app_icons.dart';
 import '../core/app_motion.dart';
 import '../core/app_theme.dart';
 import '../providers/form_submit_provider.dart';
+import 'app_card.dart';
 import 'centered_content.dart';
 import 'drawn_check.dart';
 
@@ -31,6 +32,25 @@ class FormBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Formun alanlarını tutan kart.
+class FormCard extends StatelessWidget {
+  const FormCard({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSizes.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSizes.lg,
+        children: children,
+      ),
+    ),
+  );
 }
 
 /// Formun içinde duran bilgi veya hata kutusu.

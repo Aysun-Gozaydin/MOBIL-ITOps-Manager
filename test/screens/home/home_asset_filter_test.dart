@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:itops_mobile/screens/home/widgets/summary_card.dart';
+import 'package:itops_mobile/widgets/stat_card.dart';
 
 import '../../fakes/sample_assets.dart';
 import '../assets/asset_test_helpers.dart';
@@ -8,7 +8,7 @@ import '../assets/asset_test_helpers.dart';
 const _assets = '/v1/assets';
 
 void main() {
-  Finder card(String name) => find.widgetWithText(SummaryCard, name);
+  Finder card(String name) => find.widgetWithText(StatCard, name);
   Finder tab(String name) => find.descendant(
     of: find.byType(NavigationBar),
     matching: find.text(name),

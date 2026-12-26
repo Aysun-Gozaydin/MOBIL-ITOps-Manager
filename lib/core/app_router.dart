@@ -29,6 +29,11 @@ abstract final class AppRoutes {
   static const login = '/login';
   static const register = '/register';
   static const changePassword = '/change-password';
+  static const assetNew = '/assets/new';
+  static const assetScan = '/assets/scan';
+
+  /// Okutma ekranı, elle yazma alanı odaklı.
+  static const assetTypeCode = '$assetScan?type=1';
 }
 
 /// Korumalı ekranların tek kontrol noktası (R13; auth.md ve dashboard.md "Yetkilendirme").
@@ -148,7 +153,9 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
           GoRoute(
             path: 'scan',
             parentNavigatorKey: rootKey,
-            builder: (context, state) => const AssetScanScreen(),
+            builder: (context, state) => AssetScanScreen(
+              startsWithTyping: state.uri.queryParameters.containsKey('type'),
+            ),
           ),
           GoRoute(
             path: r':id(\d+)',

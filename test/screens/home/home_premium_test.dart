@@ -1,0 +1,249 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:itops_mobile/core/app_menu.dart';
+import 'package:itops_mobile/models/dashboard_summary.dart';
+import 'package:itops_mobile/models/enums.dart';
+import 'package:itops_mobile/screens/home/home_content.dart';
+import 'package:itops_mobile/widgets/quick_actions.dart';
+import 'package:itops_mobile/widgets/search_pill.dart';
+import 'package:itops_mobile/widgets/sparkline.dart';
+import 'package:itops_mobile/widgets/stat_card.dart';
+
+import '../../fakes/fake_http_adapter.dart';
+import '../../fakes/sample_summaries.dart';
+import '../assets/asset_test_helpers.dart';
+
+/// docs/modules/design-system.md "Premium eki" P1, P2, P4, P5 (T25 - T28).
+void main() {
+  bool isFocused(WidgetTester tester, Finder field) => tester
+      .widget<EditableText>(
+        find.descendant(of: field, matching: find.byType(EditableText)),
+      )
+      .focusNode
+      .hasFocus;
+
+  group('T25 FR-72 arama çubuğu (K23, AC-29)', () {
+    for (final role in ['ADMIN', 'IT_STAFF']) {
+      testWidgets('$role: cihaz listesi, arama kutusu odaklı', (tester) async {
+        final app = await openAt(tester, role, '/home');
+        // İki kez: ilkinde liste kurulur, ikincisinde sekme zaten açıktır.
+        for (var i = 0; i < 2; i++) {
+          await tap(tester, find.text('Cihaz veya etiket ara…'));
+          expect(title('Cihazlar'), findsOneWidget);
+          expect(isFocused(tester, find.byType(TextField)), isTrue);
+          await tester.enterText(find.byType(TextField), 'dell');
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.pumpAndSettle();
+          expect(app.lastTo('/v1/assets').queryParameters['q'], 'dell');
+          await tap(
+            tester,
+            find.descendant(
+              of: find.byType(NavigationBar),
+              matching: find.text('Ana sayfa'),
+            ),
+          );
+        }
+      });
+    }
+
+    testWidgets('kartla açılan liste odaklanmaz', (tester) async {
+      await openAt(tester, 'ADMIN', '/home');
+      await tap(tester, find.widgetWithText(StatCard, 'Müsait'));
+      expect(isFocused(tester, find.byType(TextField)), isFalse);
+    });
+
+    testWidgets('EMPLOYEE: kodu elle yazma alanı odaklı, yetkisiz uç yok', (
+      tester,
+    ) async {
+      final app = await openAt(tester, 'EMPLOYEE', '/home');
+      await tap(tester, find.text('Cihaz etiketi ara…'));
+      expect(title('QR / barkod okut'), findsOneWidget);
+      expect(isFocused(tester, find.byType(TextFormField)), isTrue);
+      expect(app.requests, isNot(contains('/v1/assets')));
+    });
+
+    for (final role in ['ADMIN', 'IT_STAFF', 'EMPLOYEE']) {
+      testWidgets('$role: QR simgesi okutmayı açar', (tester) async {
+        await openAt(tester, role, '/home');
+        await tap(
+          tester,
+          find.descendant(
+            of: find.byType(SearchPill),
+            matching: find.byTooltip('QR / barkod okut'),
+          ),
+        );
+        expect(title('QR / barkod okut'), findsOneWidget);
+        expect(isFocused(tester, find.byType(TextFormField)), isFalse);
+      });
+    }
+  });
+
+  group('T26 FR-73 selamlama ve özet (K24)', () {
+    test('saat sınırları', () {
+      const expected = {
+        (4, 59): 'İyi akşamlar',
+        (5, 0): 'Günaydın',
+        (11, 59): 'Günaydın',
+        (12, 0): 'İyi günler',
+        (17, 59): 'İyi günler',
+        (18, 0): 'İyi akşamlar',
+        (0, 0): 'İyi akşamlar',
+      };
+      expected.forEach((time, text) {
+        final now = DateTime(2026, 12, 26, time.$1, time.$2);
+        expect(greetingFor(now), text, reason: '$time');
+      });
+    });
+
+    test('iki sayı da 0 ise bekleyen iş yok', () {
+      final zeros = OrgSummary.fromJson(
+        orgSummaryJson().map((key, _) => MapEntry(key, 0)),
+      );
+      for (final role in [UserRole.admin, UserRole.itStaff]) {
+        expect(summaryLine(role, organization: zeros), 'Bekleyen iş yok');
+      }
+      expect(
+        summaryLine(
+          UserRole.employee,
+          mine: MySummary.fromJson(mySummaryJson(assets: 0, open: 0)),
+        ),
+        'Kayıtlı cihaz veya açık talep yok',
+      );
+      expect(summaryLine(UserRole.admin), isNull);
+    });
+
+    const lines = {
+      'ADMIN': '24 açık talep · 2 geciken bakım',
+      'IT_STAFF': '7 acil talep · 5 atanmamış talep',
+      'EMPLOYEE': '3 cihaz · 1 açık talep',
+    };
+    lines.forEach((role, line) {
+      testWidgets('$role gelen sayıları ve tarihi görür', (tester) async {
+        await openAt(tester, role, '/home');
+        expect(find.text('Günaydın, Deneme'), findsOneWidget);
+        expect(find.textContaining('26 Aralık 2026 Cumartesi'), findsOneWidget);
+        expect(find.text(line), findsOneWidget);
+      });
+    });
+
+    testWidgets('yüklenirken ve hatada özet yazılmaz, selamlama kalır', (
+      tester,
+    ) async {
+      final answer = Completer<ResponseBody>();
+      final app = await openAt(
+        tester,
+        'ADMIN',
+        '/home',
+        responses: {
+          '/v1/reports/overview': ok({'summary': null}),
+        },
+      );
+      expect(find.text('Günaydın, Deneme'), findsOneWidget);
+      expect(find.textContaining('açık talep ·'), findsNothing);
+      expect(find.text('Bekleyen iş yok'), findsNothing);
+
+      app.responses['/v1/reports/overview'] = () => answer.future;
+      await tester.ensureVisible(find.text('Tekrar dene'));
+      await tester.tap(find.text('Tekrar dene'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.textContaining('açık talep ·'), findsNothing);
+      answer.complete(jsonResponse(overviewJson(), 200));
+      await tester.pumpAndSettle();
+      expect(find.text('24 açık talep · 2 geciken bakım'), findsOneWidget);
+    });
+  });
+
+  group('T27 FR-74 hızlı işlemler (K25)', () {
+    for (final role in ['ADMIN', 'IT_STAFF']) {
+      testWidgets('$role yalnızca yapılmış işlemleri görür', (tester) async {
+        await openAt(tester, role, '/home');
+        final strip = tester.widget<QuickActions>(find.byType(QuickActions));
+        expect(
+          [for (final a in strip.actions) a.label],
+          ['QR okut', 'Cihaz ekle'],
+        );
+        await tap(tester, find.text('Cihaz ekle'));
+        expect(title('Cihaz ekle'), findsOneWidget);
+        await tap(tester, find.byTooltip('Geri'));
+        await tap(tester, find.text('QR okut'));
+        expect(title('QR / barkod okut'), findsOneWidget);
+      });
+    }
+
+    testWidgets('EMPLOYEE tek işlem kaldığı için şeridi görmez', (
+      tester,
+    ) async {
+      await openAt(tester, 'EMPLOYEE', '/home');
+      expect(find.byType(QuickActions), findsNothing);
+      expect(find.text('Hızlı işlemler'), findsNothing);
+    });
+  });
+
+  testWidgets('T28 "Tümünü gör ›" yalnızca yapılmış listede (K26)', (
+    tester,
+  ) async {
+    await openAt(tester, 'ADMIN', '/home');
+    expect(sectionsWithList.map((s) => s.route), ['/assets']);
+    final link = find.text('Tümünü gör ›');
+    expect(link, findsOneWidget);
+    expect(
+      tester.getSize(find.widgetWithText(TextButton, 'Tümünü gör ›')).height,
+      greaterThanOrEqualTo(48),
+    );
+    await tap(tester, link);
+    expect(title('Cihazlar'), findsOneWidget);
+  });
+
+  testWidgets('T28 "Listeyi gör ›" kartın filtresiyle açar (K29)', (
+    tester,
+  ) async {
+    final app = await openAt(tester, 'ADMIN', '/home');
+    await tap(
+      tester,
+      find.descendant(
+        of: find.widgetWithText(StatCard, 'Arızalı'),
+        matching: find.text('Listeyi gör ›'),
+      ),
+    );
+    expect(app.lastTo('/v1/assets').queryParameters['status'], 'FAULTY');
+    expect(find.text('Durum: Arızalı'), findsOneWidget);
+  });
+
+  group('T19 FR-76 mini grafik (K17, AC-31)', () {
+    testWidgets('yalnızca "Açık talep" kartında, gelen sayılarla', (
+      tester,
+    ) async {
+      await openAt(tester, 'IT_STAFF', '/home');
+      final chart = tester.widget<Sparkline>(find.byType(Sparkline));
+      expect(chart.values, [6, 9, 7, 12, 10, 4]);
+      expect(
+        find.ancestor(
+          of: find.byType(Sparkline),
+          matching: find.widgetWithText(StatCard, 'Açık talep'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('seri gelmezse grafik yok, sayı durur', (tester) async {
+      await openAt(
+        tester,
+        'ADMIN',
+        '/home',
+        responses: {
+          '/v1/reports/overview': ok({'summary': orgSummaryJson()}),
+        },
+      );
+      expect(find.byType(Sparkline), findsNothing);
+      expect(find.widgetWithText(StatCard, 'Açık talep'), findsOneWidget);
+    });
+
+    testWidgets('EMPLOYEE\'de grafik yok', (tester) async {
+      await openAt(tester, 'EMPLOYEE', '/home');
+      expect(find.byType(Sparkline), findsNothing);
+    });
+  });
+}

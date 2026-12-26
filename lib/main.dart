@@ -16,6 +16,7 @@ import 'repositories/auth_repository.dart';
 import 'repositories/department_repository.dart';
 import 'repositories/notification_repository.dart';
 import 'repositories/report_repository.dart';
+import 'screens/home/home_content.dart';
 import 'services/api_client.dart';
 import 'services/settings_storage.dart';
 import 'services/token_storage.dart';
@@ -57,6 +58,7 @@ class ItOpsApp extends StatefulWidget {
     required this.authProvider,
     required this.settings,
     this.codeReader = CameraCodeReader.new,
+    this.clock = DateTime.now,
   });
 
   final AppConfig config;
@@ -67,6 +69,9 @@ class ItOpsApp extends StatefulWidget {
 
   /// QR / barkod okuyucu; testte kamera olmadığı için yerine sahtesi verilir.
   final CodeReaderBuilder codeReader;
+
+  /// Ana sayfadaki selamlamanın saati; testte sabitlenir.
+  final Clock clock;
 
   @override
   State<ItOpsApp> createState() => _ItOpsAppState();
@@ -113,6 +118,7 @@ class _ItOpsAppState extends State<ItOpsApp> {
         Provider<DepartmentRepository>(
           create: (_) => DepartmentRepository(widget.apiClient),
         ),
+        Provider<Clock>.value(value: widget.clock),
         Provider<CodeReaderBuilder>.value(value: widget.codeReader),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.authProvider),
         ChangeNotifierProvider<SettingsProvider>.value(value: widget.settings),

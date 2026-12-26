@@ -13,12 +13,8 @@ class ReportRepository {
       parseObject(await _api.get('/v1/reports/me'), MySummary.fromJson);
 
   /// Kurum özeti; yalnızca ADMIN ve IT_STAFF, EMPLOYEE 403 alır (FR-11).
-  Future<OrgSummary> fetchOrgSummary() async {
-    final data = await _api.get('/v1/reports/overview');
-    // Cevapta ayrıca listeler de var; sayılar yalnızca `summary` içindedir.
-    return parseObject(
-      data is Map ? data['summary'] : null,
-      OrgSummary.fromJson,
-    );
-  }
+  Future<OrgSummary> fetchOrgSummary() async => parseObject(
+    await _api.get('/v1/reports/overview'),
+    OrgSummary.fromOverview,
+  );
 }
