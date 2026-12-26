@@ -2,7 +2,7 @@
 
 > Uygulamanın yapması gerekenler. Prompt, test ve commit'lerde bu numaralar kullanılır.
 
-**Durum:** Onaylandı (2026-12-16); kapsam eki FR-55 - FR-66, NFR-09, NFR-10, AC-16 - AC-23 onaylandı (2026-12-25) · **Karşıladığı isterler:** R19, R22 (bkz. `07-requirements-checklist.md`)
+**Durum:** Onaylandı (2026-12-16); kapsam eki FR-55 - FR-66, NFR-09, NFR-10, AC-16 - AC-23 onaylandı (2026-12-25); FR-67 - FR-71, NFR-11 - NFR-13, AC-24 - AC-28 onaylandı (2026-12-26) · **Karşıladığı isterler:** R19, R22 (bkz. `07-requirements-checklist.md`)
 
 ## Nasıl okunur?
 
@@ -140,6 +140,16 @@
 | FR-63 | İnternet yokken son görülen cihaz, zimmet, talep ve bildirim listesi "son güncelleme" zamanıyla okunur. Ekleme ve değiştirme yalnızca çevrimiçi yapılır. **Oturum doğrulanmadan saklı veri gösterilmez**, çünkü oturumu kapanmış ya da rolü değişmiş bir kullanıcıya eski ve yetkisiz veri gösterilebilir. | Hepsi | 5, 8, 11, 16 | F | — |
 | FR-64 | Cihaz, talep ve bakım formunda girilenler, uygulama arka plana geçip kapatılsa da taslak olarak kalır. | Hepsi | 7, 13, 15 | F | — |
 
+### Tanıtım, yardım ve genel arama
+
+| No | Gereksinim | Roller | Ekran | Öncelik | Backend |
+|---|---|---|---|---|---|
+| FR-67 | Açılış ekranı uygulamanın kimliğini ve bağlantı durumunu gösterir; kontrol bitince bekletmeden geçer. | Hepsi | 30 | F | ✔ |
+| FR-68 | İlk açılışta üç sayfalık tanıtım bir kez gösterilir, atlanabilir ve Yardım'dan yeniden açılır. | Hepsi | 31 | F | — |
+| FR-69 | Kullanıcı rolüne ait sık sorulan soruları okur ve bunlarda arama yapar. | Hepsi | 32 | F | — |
+| FR-70 | Uygulamanın sürümü, geliştiricisi, proje ve ders bilgisi ile kullanılan açık kaynakların lisansları görülür. | Hepsi | 33 | F | — |
+| FR-71 | Cihaz, talep, zimmet ve bakım kayıtları tek kutudan aranır; sonuçlar türüne göre gruplanır, dokununca detayı açılır. | A, B | 34 | F | ✔ |
+
 ### Arıza kaydı (zaman kalırsa)
 
 31 Aralık'ta, yalnızca diğer işler bittiyse yapılır. Yapılamazsa kapsam dışıdır ve teslimde böyle belirtilir.
@@ -163,6 +173,9 @@
 | NFR-08 | Silme ve geri alınamayan işlemlerden önce onay istenir. |
 | NFR-09 | Backend'in sayfalı döndüğü listelerde (cihaz, zimmet, talep, bakım, bildirim, denetim kaydı) sona yaklaşınca sonraki sayfa kendiliğinden yüklenir. |
 | NFR-10 | Ekranlar erişilebilirdir: ikon düğmelerinin sesli okuma etiketi vardır, dokunma alanı en az 48 dp'dir, renk tek başına anlam taşımaz, %130 yazıda taşma olmaz. |
+| NFR-11 | Renk, boşluk, köşe, gölge ve yazı ölçüleri tek yerdeki tasarım değişkenlerinden gelir; açık ve koyu temada yazılar en az 4,5:1 (WCAG AA) kontrast taşır. |
+| NFR-12 | Geçişler 200-350 ms sürer; telefonun "animasyonları kaldır" ayarı açıksa animasyon çalışmaz. |
+| NFR-13 | Animasyonlar listede kaydırmayı yavaşlatmaz; veri yüklendikten sonra sürekli çalışan animasyon kalmaz. |
 
 ## Rol bazlı özet
 
@@ -182,6 +195,7 @@ C = oluştur, R = oku, U = güncelle, D = sil, — = erişim yok. Ayrıntılı y
 | Departmanlar | C R U (pasife alma dahil) | — | — |
 | Denetim kaydı | R | — | — |
 | Arıza kaydı (zaman kalırsa) | C R U | C R U | — |
+| Genel arama | R | R | — |
 | Profil | R U (kendi) | R U (kendi) | R U (kendi) |
 
 Cihaz, zimmet, talep, bakım, kullanıcı, kategori ve departman kayıtları **bilerek silinmez**: geçmişin kaybolmaması için durumları değiştirilir
@@ -216,3 +230,8 @@ Adım 14'teki son testte hepsi gerçek backend ile denenir.
 | AC-21 | Yeni talep formunu yarıda bırak, uygulamayı kapat, formu yeniden aç | Girilenler geri gelir; gönderince taslak silinir | FR-64 |
 | AC-22 | Koyu temayı seç, uygulamayı kapatıp aç | Koyu tema sürer | FR-54 |
 | AC-23 | (Zaman kalırsa) Arızayı sonuç yazmadan kapat; kapatılmış arızayı değiştir | İkisi de reddedilir | FR-66 |
+| AC-24 | Uygulamayı ilk kez aç, tanıtımı bitir veya atla; kapatıp yeniden aç | Tanıtım ilkinde görünür, ikincisinde görünmez | FR-67, FR-68 |
+| AC-25 | Üç rolle Yardım'ı aç | Her rol yalnızca kendi sorularını görür | FR-69 |
+| AC-26 | Hakkında'yı ve lisansları aç | Sürüm `pubspec.yaml` ile aynıdır, Inter'in OFL metni listededir | FR-70 |
+| AC-27 | Telefonda animasyonları kapat, ekranlar arasında gezin | Geçişler anında olur, hiçbir bilgi eksilmez | NFR-12 |
+| AC-28 | `IT_STAFF` bir cihazın demirbaş numarasını arar; `EMPLOYEE` `/search` adresine gider | İlkinde cihaz ve ona bağlı kayıtlar gruplu çıkar, ikincisi ana sayfaya yönlenir | FR-71 |

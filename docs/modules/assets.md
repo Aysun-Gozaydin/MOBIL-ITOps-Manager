@@ -10,6 +10,9 @@ API alanları ve kurallar `backend/` kaynak kodundan okundu (`AssetController`, 
 `AssetQueryRepository`, `AssetSpecRepository`, `SqlPaging`, `InsightQueryRepository`, `SecurityConfig`,
 `GlobalExceptionHandler`, `DatabaseErrorMapper`) ve `PermissionMatrixIntegrationTest` ile karşılaştırıldı.
 
+**Görünüm notu (2026-12-26):** bu dosyadaki iş kuralları geçerlidir; renk, yükleme göstergesi ve bileşen görünümü
+Adım 8.5'te `design-system.md`'ye göre değişir.
+
 ## Amaç ve kapsam
 
 `ADMIN` ve `IT_STAFF` kurumdaki bütün cihazları bulur, ekler, günceller ve durumunu değiştirir. `EMPLOYEE` yalnızca o an
@@ -368,6 +371,8 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 ## Diğer modüllerle ilişkiler
 
 - **Ana sayfa (Adım 7):** durum kartları listeyi filtreli açar; `ComingSoonScreen` bu bölümden kalkar.
+- **Tasarım sistemi (Adım 8.5):** yaşam döngüsü ortak `AppTimeline` bileşenine taşınır; `AssetEvent` → `TimelineEntry` çevirisi cihaz
+  modülünde kalır. Olaylar, sıra, metinler ve ayrı yükleme davranışı değişmez. Talep ve bakım geçmişi aynı bileşeni kullanır.
 - **Talepler (Adım 9):** `EMPLOYEE` talep açarken kendi cihazını `/assets/my` listesinden seçer.
 - **Zimmet (Adım 10):** detaya "Zimmetle" düğmesi eklenir; zimmet ve iade cihazın durumunu değiştirir.
 - **Bildirimler (Adım 11):** bildirimden `/assets/:id` açılır.

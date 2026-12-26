@@ -44,7 +44,7 @@ Bu senaryo, son testte ve sunumda uçtan uca gösterilecek ana akıştır.
 
 **Var:** Giriş, kayıt ve oturum · Role göre ana sayfa · Cihazlar · Zimmet · Destek talepleri · Bakım · Bildirimler ·
 Raporlar · Kullanıcı ve rol yönetimi · Kategori ve departman yönetimi · Denetim kaydı · QR / barkod ile cihaz bulma ·
-Profil ve ayarlar
+Profil ve ayarlar · Genel arama · Tanıtım, yardım ve hakkında
 
 **Yok (bu sürümde):**
 

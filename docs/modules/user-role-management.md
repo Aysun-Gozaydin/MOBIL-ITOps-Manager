@@ -22,6 +22,24 @@ _Doldurulacak._
 
 _Doldurulacak._
 
+**Genel arama (karar 2026-12-26, ekran 34, `/search`, FR-71).** `ADMIN` ve `IT_STAFF` ana sayfasındaki arama ikonundan açılır. Yeni uç
+yoktur; mevcut `q` parametreleri kullanılır (`*QueryRepository` kodundan okundu).
+
+| Grup | Uç | `q` nerede arar? | Dokununca |
+|---|---|---|---|
+| Cihazlar | `GET /assets` | Demirbaş no, marka, model, seri no, kullanan kişi | `/assets/:id` |
+| Talepler | `GET /tickets` | Başlık, talep no (`#12` de olur), açan kişi, demirbaş no | `/tickets/:id` |
+| Zimmetler | `GET /assignments` | Demirbaş no, marka, model, çalışan adı | `/assignments/:id` |
+| Bakımlar | `GET /maintenance` | Demirbaş no, açıklama, servis firması | `/maintenance/:id` |
+
+- En az 2 karakterde, yazma durduktan 400 ms sonra aranır (cihaz listesiyle aynı süre). Yeni arama başlayınca eskisinin geç gelen
+  cevabı gösterilmez.
+- Dört istek birlikte gider, her gruptan ilk 5 kayıt (`size=5`) ve toplam sayı gösterilir. "Tümünü gör" ilgili listeyi aynı metinle açar.
+- Bir grubun isteği hata verirse yalnızca o grupta "Tekrar dene" çıkar. Hepsi boşsa "Aramanızla eşleşen kayıt yok".
+- Kullanıcılar aranmaz: `GET /users` arama parametresi almaz ve backend bu iş için değiştirilmez.
+- Yetki `assetListAll`; `EMPLOYEE` `/search` adresinde ana sayfaya yönlenir (AC-28).
+- Test: dört doğru istek, geç cevap, tek grubun hatası, boş sonuç, üç rolün erişimi.
+
 ## İş kuralları
 
 _Doldurulacak._

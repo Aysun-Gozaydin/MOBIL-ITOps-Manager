@@ -41,7 +41,8 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Backend: mevcut Spring Boot + PostgreSQL (Firebase değil).
 - Platform (2026-12-22 güncellendi): şimdilik **yalnızca Android** (duyuruda biri yeterli). Deneme Android emülatöründe. iOS süre nedeniyle kapsam dışı (2026-12-25).
 - Mobil mimari (Adım 3): durum yönetimi Provider + ChangeNotifier, navigasyon `go_router`, HTTP `dio`, token `flutter_secure_storage`. Ayrıntı: `docs/03`.
-- Görünüm (Adım 3): Material 3, indigo (`#283593`) tohum renk, telefonda alt menü, tablette yan ray. Ayrıntı: `docs/05`.
+- Görünüm (Adım 3, 2026-12-26'da genişledi): Material 3, indigo (`#283593`), modül başına vurgu rengi, gömülü Inter, 8 pt ızgara;
+  telefonda alt menü, tablette yan ray. Değerler: `docs/05`; bileşenler: `docs/modules/design-system.md`.
 
 ## Mevcut durum (2026-12-26)
 - Flutter 3.47.5, Dart 3.13.4. Adım 5 (Flutter temeli) tamam: tema, API istemcisi, token deposu, ortak widget'lar,
@@ -67,4 +68,4 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   olarak kalıcıdır.
 - Emülatör denemesi profile sürümüyle yapılır (`flutter build apk --profile`, bulut ayarıyla); debug sürümü bu Mac'te
   emülatörü takıyor.
-- Sıradaki iş: Adım 8.5 tasarım sistemi (önce doküman), ardından GitHub Actions ve Adım 9. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Sıradaki iş: Adım 8.5 tasarım sistemi (doküman ve prompt onaylı, kod sürüyor; Parça 2'den sonra onay noktası), ardından GitHub Actions ve Adım 9. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

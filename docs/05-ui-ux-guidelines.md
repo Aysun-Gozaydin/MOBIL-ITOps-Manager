@@ -2,15 +2,15 @@
 
 > En az 15 ekran, navigasyon akışı ve tasarım kuralları.
 
-**Durum:** Onaylandı · **Tarih:** 2026-12-16 · **Karşıladığı isterler:** R05, R06, R07, R08, R16
+**Durum:** Onaylandı (2026-12-16); "Görsel tasarım dili" ve 30-34 numaralı ekranlar onaylandı (2026-12-26) · **Karşıladığı isterler:** R05, R06, R07, R08, R16
 (bkz. `07-requirements-checklist.md`)
 
-**Kararlar (2026-12-16):** Material 3 · indigo (lacivert) tohum renk · telefonda alt menü, tablette yan ray ·
+**Kararlar (2026-12-16, 2026-12-26'da genişledi):** Material 3 · modül başına vurgu rengi · gömülü Inter yazı tipi · indigo (lacivert) tohum renk · telefonda alt menü, tablette yan ray ·
 açık / koyu / sistem teması (FR-54).
 
 ## Ekran listesi
 
-Hoca en az 15 ekran istiyor; plan **27 + 2** ekran: 27'si kesin, 28 ve 29 zaman kalırsa. Numaralar `07-requirements-checklist.md` bölüm 3 ve `02` ile aynıdır.
+Hoca en az 15 ekran istiyor; plan **32 + 2** ekran: 1-27 ve 30-34 kesin, 28 ve 29 zaman kalırsa. Numaralar `07-requirements-checklist.md` bölüm 3 ve `02` ile aynıdır.
 Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 
 | # | Ekran | Rota | Amaç | Roller | Gereksinimler |
@@ -35,7 +35,7 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 18 | Kullanıcı listesi | `/users` | Kullanıcılar; "onay bekleyenler" filtresi | A, B (B salt okunur) | FR-48 |
 | 19 | Kullanıcı detayı ve rol | `/users/:id`, `/users/new` | Onay/ret, rol değiştirme, pasifleştirme; çalışana hesap açma | A (B salt okunur) | FR-49-FR-52 |
 | 20 | Profil | `/profile` | Kendi bilgileri; telefon güncelleme; parola değiştirmeye geçiş | Hepsi | FR-53, FR-05 |
-| 21 | Ayarlar | `/settings` | Tema seçimi, uygulama sürümü, çıkış | Hepsi | FR-54, FR-08 |
+| 21 | Ayarlar | `/settings` | Tema seçimi, çıkış | Hepsi | FR-54, FR-08 |
 | 22 | QR / barkod okutma | `/assets/scan` | Etiketi okutup cihazı bulma; elle yazma seçeneği | Hepsi (Ç: kendi) | FR-62 |
 | 23 | Kategori listesi | `/categories` | Kategoriler, cihaz sayısı, bakım aralığı | A, B | FR-55 |
 | 24 | Kategori ekle / düzenle | `/categories/new`, `/categories/:id/edit` | Ad, teknik özellik türü, bakım aralığı | A, B | FR-56 |
@@ -44,11 +44,18 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 27 | Denetim kaydı | `/audit-logs` | Filtreli liste; satıra dokununca eski ve yeni değerler alttan açılır | A | FR-60, FR-61 |
 | 28 | Arıza listesi *(zaman kalırsa)* | `/faults` | Arama, durum ve önem filtresi | A, B | FR-65 |
 | 29 | Arıza ekle / düzenle *(zaman kalırsa)* | `/faults/new`, `/faults/:id` | Arıza açma; neden, yapılan işlem, sonuç | A, B | FR-66 |
+| 30 | Açılış | `/` | Uygulama kimliği; sunucu ve oturum kontrolünün durumu | Girişsiz | FR-06, FR-67 |
+| 31 | Tanıtım | `/intro` | İlk açılışta bir kez gösterilen üç sayfa | Girişsiz; Yardım'dan hepsi | FR-68 |
+| 32 | Yardım | `/help` | Role göre sık sorulan sorular | Hepsi (içerik role göre) | FR-69 |
+| 33 | Hakkında | `/about` | Sürüm, proje bilgisi, açık kaynak lisansları | Hepsi | FR-70 |
+| 34 | Genel arama | `/search` | Cihaz, talep, zimmet ve bakımda tek kutudan arama | A, B | FR-71 |
 
-**Ekran sayılmayan yardımcı sayfalar:** Açılış kontrolü (`/`, yalnızca yükleniyor göstergesi) ve "Diğer" menüsü
-(`/more`, yalnızca bağlantı listesi). Denetim kaydının ayrıntısı da ayrı ekran
-sayılmaz: tek kayıt ucu yoktur, değerler listeyle gelir. Hoca için sayılan 27 ekran, 1-27
-numaralılardır; 28 ve 29 yalnızca yapılırsa sayılır.
+**Ekran sayılmayan yardımcı sayfalar:** "Diğer" menüsü (`/more`, yalnızca bağlantı listesi), boş bölüm sayfası ve Flutter'ın hazır
+lisans sayfası. Denetim kaydının ayrıntısı da ayrı ekran sayılmaz: tek kayıt ucu yoktur, değerler listeyle gelir. Açılış, Adım 8.5'e
+kadar yalnızca göstergeydi ve sayılmıyordu; kendi tasarımı ve dört durumu olunca sayıldı. 28 ve 29 yalnızca yapılırsa sayılır.
+
+30-33 numaralı ekranlar backend verisi göstermez; metinleri arayüzün parçasıdır, mock veri değildir (gerekçe:
+`modules/design-system.md`). Bu dördü hiç sayılmasa da 28 kesin ekran kalır ve 15 şartı sağlanır.
 
 ## Navigasyon akışı
 
@@ -56,7 +63,9 @@ numaralılardır; 28 ve 29 yalnızca yapılırsa sayılır.
 
 ```mermaid
 flowchart TD
-    Start(["Açılış kontrolü"]) -->|Oturum yok| Login["1 Giriş"]
+    Start["30 Açılış"] -->|Oturum yok, ilk açılış| Intro["31 Tanıtım"]
+    Intro --> Login["1 Giriş"]
+    Start -->|Oturum yok| Login
     Start -->|Oturum var| Home
     Login -->|Hesabım yok| Register["2 Kayıt"]
     Register -->|Başvuru gönderildi| Login
@@ -68,6 +77,11 @@ flowchart TD
     Home --> Tickets["11 Talepler"]
     Home --> Notif["16 Bildirimler"]
     Home --> More["Diğer menüsü"]
+    Home -->|A, B| Search["34 Genel arama"]
+    Search --> AssetDetail
+    Search --> TicketDetail
+    Search --> AssignDetail
+    Search --> MaintForm
 
     Assets --> AssetDetail["6 Cihaz detayı"]
     Assets --> Scan["22 QR / barkod okutma"]
@@ -100,6 +114,9 @@ flowchart TD
     Profile --> ChangePw
     More --> Settings["21 Ayarlar"]
     Settings -->|Çıkış| Login
+    More --> Help["32 Yardım"]
+    Help -->|Tanıtımı yeniden göster| Intro
+    More --> About["33 Hakkında"]
 
     Notif -->|Bildirime dokun| TicketDetail
     Notif --> AssetDetail
@@ -146,16 +163,134 @@ tablette aynı öğelerle sol yan ray (NavigationRail) kullanılır.
 | Denetim kaydı | ✔ | ✖ | ✖ |
 | Profil | ✔ | ✔ | ✔ |
 | Ayarlar | ✔ | ✔ | ✔ |
+| Yardım | ✔ | ✔ | ✔ |
+| Hakkında | ✔ | ✔ | ✔ |
+
+Genel arama menüde değil, `ADMIN` ve `IT_STAFF` ana sayfasının başlığındaki arama ikonundadır.
 
 Ana sayfadaki kartlar da role göre değişir: `EMPLOYEE` kendi cihaz (aktif zimmet), açık talep ve toplam talep sayısını; `ADMIN` ve
 `IT_STAFF` kurumdaki cihaz durumları, açık talepler, geciken ve yaklaşan bakımları görür (ayrıntı: `modules/dashboard.md`). Teslim onayı bekleyen zimmet varsa
 `EMPLOYEE` ana sayfasının en üstünde uyarı kartı çıkar (FR-25).
 
+## Görsel tasarım dili
+
+2026-12-26'da eklendi (NFR-11 - NFR-13). Değerler burada, bileşenlerin davranışı ve testleri `modules/design-system.md` içindedir.
+Kontrastlar WCAG 2 formülüyle, Flutter'ın gerçek tema renkleri üzerinden hesaplandı ve **aşağı** yuvarlandı. AA sınırı: normal yazı
+4,5:1, ikon ve büyük yazı 3:1.
+
+### Modül renkleri
+
+**Açık tema** (zemin `#FBF8FF`)
+
+| Modül | Vurgu | Üstüne yazı | Beyaz / vurgu | Vurgu / en koyu yüzey | Yumuşak zemin | Zemin yazısı | Zemin yazısı / zemin |
+|---|---|---|---|---|---|---|---|
+| Genel (ana sayfa, profil, auth) | `#283593` | `#FFFFFF` | 10,39 | 8,03 | `#DFE0FF` | `#3B4279` | 7,24 |
+| Cihazlar | `#0F56A8` | `#FFFFFF` | 7,19 | 5,56 | `#D6E4FF` | `#0B3C7A` | 8,44 |
+| Talepler | `#7B1FA2` | `#FFFFFF` | 8,20 | 6,34 | `#F3DDFB` | `#551472` | 9,56 |
+| Zimmet | `#00695C` | `#FFFFFF` | 6,61 | 5,11 | `#CDEDE7` | `#004D43` | 7,87 |
+| Bakım (arıza dahil) | `#8D4B00` | `#FFFFFF` | 6,69 | 5,17 | `#FFE2C7` | `#663600` | 8,10 |
+| Raporlar | `#AD1457` | `#FFFFFF` | 6,96 | 5,38 | `#FFD9E5` | `#7D0C3D` | 8,18 |
+| Yönetim (kullanıcı, kategori, departman, denetim) | `#455A64` | `#FFFFFF` | 7,24 | 5,60 | `#DCE5EA` | `#2C3C44` | 8,94 |
+
+**Koyu tema** (zemin `#131318`)
+
+| Modül | Vurgu | Üstüne yazı | Yazı / vurgu | Vurgu / en açık yüzey | Yumuşak zemin | Zemin yazısı | Zemin yazısı / zemin |
+|---|---|---|---|---|---|---|---|
+| Genel | `#BCC2FF` | `#242B61` | 7,71 | 7,24 | `#3B4279` | `#DFE0FF` | 7,24 |
+| Cihazlar | `#A6C8FF` | `#00315F` | 7,68 | 7,25 | `#12457F` | `#D6E4FF` | 7,51 |
+| Talepler | `#E5B5F7` | `#43105C` | 8,37 | 7,23 | `#5D2478` | `#F3DDFB` | 8,31 |
+| Zimmet | `#84D5C8` | `#00372F` | 7,76 | 7,26 | `#005047` | `#CDEDE7` | 7,53 |
+| Bakım (arıza dahil) | `#FFB871` | `#4A2800` | 7,74 | 7,26 | `#693C00` | `#FFE2C7` | 7,54 |
+| Raporlar | `#FFB0C9` | `#5E0A2F` | 7,88 | 7,24 | `#7F1D45` | `#FFD9E5` | 7,53 |
+| Yönetim | `#B4C9D4` | `#1F333C` | 7,66 | 7,21 | `#364A54` | `#DCE5EA` | 7,25 |
+
+"En koyu / en açık yüzey" en kötü durumdur (`surfaceContainerHighest`); kart ve sayfa zemininde kontrast daha yüksektir.
+
+**Gradyan** (başlık kartı, iki temada aynı, üstündeki yazı beyaz)
+
+| Modül | Başlangıç → bitiş | Beyazın kontrastı |
+|---|---|---|
+| Genel | `#283593` → `#1A237E` | 10,39 → 13,24 |
+| Cihazlar | `#0F56A8` → `#0D47A1` | 7,19 → 8,63 |
+| Talepler | `#7B1FA2` → `#4A148C` | 8,20 → 11,86 |
+| Zimmet | `#00695C` → `#004D40` | 6,61 → 9,83 |
+| Bakım | `#8D4B00` → `#663600` | 6,69 → 10,03 |
+| Raporlar | `#AD1457` → `#7D0C3D` | 6,96 → 10,54 |
+| Yönetim | `#455A64` → `#263238` | 7,24 → 13,15 |
+
+**Diğer çiftler**
+
+| Çift | Açık | Koyu |
+|---|---|---|
+| Ana yazı / zemin | 16,29 | 14,32 |
+| İkincil yazı / en kötü yüzey | 7,22 | 7,25 |
+| Hata rengi / zemin | 6,14 | 10,90 |
+| Durum etiketleri (beş ton), en düşük | 7,22 | 7,23 |
+
+- Açık temada ana renk doğrudan `#283593` olarak verilir. `ColorScheme.fromSeed` tek başına daha soluk `#535A92` üretir.
+- **Hesabın değiştirdiği renk:** cihazlar için ilk seçilen `#1565C0`, koyu yüzeyde 4,44'te kaldı; `#0F56A8` yapıldı.
+- Modül rengi yer gösterir, durum rengi olayı anlatır; ikisi birbirinin yerine kullanılmaz. Bakım kahvesi ile "dikkat" turuncusu
+  yakındır, bu yüzden durum her zaman ikon ve yazıyla gelir.
+
+### Tipografi
+
+Yazı tipi **Inter 4.1** (SIL Open Font License 1.1), uygulamanın içindedir. Üç kalınlık: 400, 600, 700 (toplam 1,25 MB). Türkçe
+harflerin ve `₺` işaretinin üç dosyada da bulunduğu denetlendi (2026-12-26).
+
+| Rol | `textTheme` | Boyut / satır | Kalınlık | Kullanım |
+|---|---|---|---|---|
+| Büyük sayı | `headlineMedium` | 28 / 36 | 700, sabit genişlikli rakam | Ana sayfa kartı |
+| Başlık | `titleLarge` | 22 / 28 | 700 | Ekran ve başlık kartı |
+| Alt başlık | `titleMedium` | 16 / 24 | 600 | Bölüm ve liste satırı |
+| Küçük başlık | `titleSmall` | 14 / 20 | 600 | Kart başlığı |
+| Gövde | `bodyMedium` | 14 / 20 | 400 | Metin |
+| İkincil | `bodySmall` | 12 / 16 | 400 | Tarih, yardımcı bilgi |
+| Etiket | `labelMedium`, `labelLarge` | 12 / 16, 14 / 20 | 600 | Durum etiketi, düğme |
+
+### Boşluk, köşe ve gölge
+
+| Değişken | Değer | Kullanım |
+|---|---|---|
+| `xs` | 4 | Yalnızca bir bileşenin içinde (ikon ile yazı arası). Izgaranın tek yarım adımıdır |
+| `sm` | 8 | Yakın öğeler |
+| `lg` | 16 | Ekran kenarı, kart içi, kartlar arası |
+| `xl` | 24 | Bölümler arası |
+| `xxl` | 32 | Büyük bölüm, boş durum |
+| `xxxl` | 48 | Çizim çevresi; en küçük dokunma alanı da 48'dir |
+| `radius` | 16 | Kart, giriş alanı, düğme, panel, diyalog |
+| `radiusFull` | Tam yuvarlak | Yalnızca etiket, çip, avatar |
+
+12'lik `md` ızgaraya uymadığı için kaldırılır. Gölge üç seviyedir:
+
+| Seviye | Değer | Kullanım |
+|---|---|---|
+| 0 | Gölge yok, 1 dp ince çerçeve | Liste satırı ve kart |
+| 1 | 0 2 8, siyah %8 | Başlık kartı |
+| 2 | 0 8 24, siyah %16 | FAB, alt panel, diyalog |
+
+Koyu temada gölge görünmez; seviye yüzey tonuyla ayrılır.
+
+### Hareket
+
+| Değişken | Süre | Kullanım |
+|---|---|---|
+| `short` | 200 ms | Seçim, çip, renk değişimi, içeriğin iskeletin yerine gelmesi |
+| `medium` | 300 ms | Sayfa geçişi, Hero, alt panel |
+| `long` | 350 ms | Sayının artması |
+
+Eğri: `easeOutCubic`. İskeletin ışığı geçiş değil, döngüdür (1200 ms). Telefonda animasyonlar kapalıysa süreler 0 olur ve ışık durur.
+
+### Bileşen listesi
+
+`GradientHeader` · `ModuleBadge` · `InitialsAvatar` · `StatusChip` (ikonlu) · `AppSkeleton` · `AppIllustration` · `StatusMessage` ·
+`AnimatedCount` · `ModuleFab` · `showAppSheet` · `showUndoMessage` · `AppHaptics` · `AppRefresh` · `AppTimeline` · `SectionCard`
+
 ## Renk, yazı tipi ve bileşenler
 
 ### Renkler
 
-- **Tohum renk:** indigo `#283593`. Açık ve koyu temanın bütün renkleri `ColorScheme.fromSeed` ile bundan üretilir.
+- **Tohum renk:** indigo `#283593`. Zemin, yazı ve hata renkleri `ColorScheme.fromSeed` ile bundan üretilir;
+  modül renkleri yukarıdaki tablodan gelir.
 - Ekranda renk kodu yazılmaz; `Theme.of(context).colorScheme` ve `core/app_theme.dart` kullanılır.
 - **Durum renkleri** yalnızca etiketlerde (`StatusChip`) kullanılır ve **her zaman yazıyla birlikte** gösterilir;
   renk tek başına anlam taşımaz (renk körlüğü).
@@ -170,7 +305,7 @@ Ana sayfadaki kartlar da role göre değişir: `EMPLOYEE` kendi cihaz (aktif zim
 
 ### Yazı
 
-- Yazı tipi: sistemin varsayılanı (Android'de Roboto, iOS'ta San Francisco). Ek font paketi yok.
+- Yazı tipi: uygulamaya gömülü Inter; ağdan indirilmez, font paketi kullanılmaz.
 - Boyutlar yalnızca `Theme.of(context).textTheme` üzerinden: ekran başlığı `titleLarge`, kart başlığı `titleMedium`,
   gövde `bodyMedium`, ikincil bilgi `bodySmall`. Sabit `fontSize` yazılmaz.
 - Telefonun yazı büyütme ayarına uyulur; ekranlar %130 büyütmede de taşmamalı.
@@ -181,15 +316,14 @@ Ana sayfadaki kartlar da role göre değişir: `EMPLOYEE` kendi cihaz (aktif zim
 
 | Bileşen | Kural |
 |---|---|
-| Boşluk | 4'ün katları: 4, 8, 12, 16, 24. Ekran kenar boşluğu 16 |
-| Köşe | Kart ve giriş alanları 12 |
+| Boşluk, köşe, gölge | "Görsel tasarım dili" tablolarındaki değişkenler; ekranda sayı yazılmaz |
 | Dokunma alanı | En az 48 × 48 dp |
-| Liste öğesi | `ListTile` / kart: başlık, alt satırda ikincil bilgi, sağda `StatusChip` |
-| Arama ve filtre | Arama kutusu listenin üstünde, filtreler hemen altında. Etkin filtre görünür ve tek tek kaldırılır |
-| Birincil işlem | Listede sağ altta `FloatingActionButton` (örnek: "Yeni talep"); formda en altta tam genişlik `FilledButton` |
-| Geri bildirim | Başarı ve kısa hata: `SnackBar`. Silme ve geri alınamaz işlem (örnek: cihazı emekliye ayırma): onay diyaloğu (NFR-08). 409 çakışma mesajı: diyalog. Hatırlatma bildirimi silinirken "İş tamamlanmadıysa bu hatırlatma yeniden gelebilir" notu eklenir |
+| Liste öğesi | Solda `ModuleBadge`, başlık, alt satırda ikincil bilgi, sağda ikonlu `StatusChip` |
+| Arama ve filtre | Arama kutusu listenin üstünde, filtreler alttan açılan panelde. Etkin filtre çip olarak görünür ve tek tek kaldırılır |
+| Birincil işlem | Listede sağ altta modül renginde `ModuleFab` (örnek: "Yeni talep"); formda en altta tam genişlik `FilledButton` |
+| Geri bildirim | Başarı ve kısa hata: `SnackBar`; backend'in geri alabildiği işlemde "Geri al" düğmesiyle. Silme ve geri alınamaz işlem (örnek: cihazı emekliye ayırma): onay diyaloğu (NFR-08). 409 çakışma mesajı: diyalog. Hatırlatma bildirimi silinirken "İş tamamlanmadıysa bu hatırlatma yeniden gelebilir" notu eklenir |
 | Form | Hata alanın altında (NFR-03); zorunlu alan `*` ile; gönderilirken düğme kilitli ve içinde küçük gösterge |
-| İkonlar | Yalnızca Material Icons |
+| İkonlar ve çizimler | Material Icons ve kodla çizim; dışarıdan görsel eklenmez |
 
 ## Loading / Error / Empty durumları
 
@@ -197,9 +331,9 @@ Veri çeken her ekran ortak `AsyncView` widget'ını kullanır (NFR-01). Böylec
 
 | Durum | Ne zaman? | Görünüm |
 |---|---|---|
-| **Loading** | İlk yüklemede | Ortada `CircularProgressIndicator`. Liste yenilenirken (aşağı çekme) eski veri ekranda kalır, üstte yenileme göstergesi döner |
-| **Error** | İstek başarısız | İkon + Türkçe mesaj (`03`'teki hata tablosu) + "Tekrar dene" düğmesi. Teknik ayrıntı yok (NFR-04) |
-| **Empty** | İstek başarılı, liste boş | İkon + açıklama + varsa işlem düğmesi. Örnek: "Henüz talebiniz yok" + "Yeni talep" |
+| **Loading** | İlk yüklemede | Gelecek içeriğin biçiminde iskelet (`AppSkeleton`). Liste yenilenirken (aşağı çekme) eski veri ekranda kalır, üstte yenileme göstergesi döner |
+| **Error** | İstek başarısız | Çizim + Türkçe mesaj (`03`'teki hata tablosu) + "Tekrar dene" düğmesi. Teknik ayrıntı yok (NFR-04) |
+| **Empty** | İstek başarılı, liste boş | Çizim + ne yapılacağını söyleyen açıklama + varsa işlem düğmesi. Örnek: "Henüz talebiniz yok" + "Yeni talep" |
 | **Data** | Veri var | Normal içerik |
 
 Ek kurallar:

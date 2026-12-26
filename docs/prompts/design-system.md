@@ -1,0 +1,137 @@
+# Prompt: Tasarım Sistemi ve Ek Ekranlar
+
+> Bu prompt PROMPT_STANDARD.md'ye uyar. Dayandığı modül dokümanı: `docs/modules/design-system.md`
+
+**Durum:** Onaylandı · **Tarih:** 2026-12-26 · **Adım:** 8.5
+
+## 1. Rol ve bağlam
+
+Kıdemli bir Flutter ve UI/UX geliştiricisi olarak çalışıyorsun. Adım 8 bitti: giriş, kayıt, parola, role göre menü, ana sayfa, cihaz
+listesi, detayı, formu ve QR okutma çalışıyor; 341 test geçiyor, analiz temiz. Ekranlar işlevsel ama sade: tek tohum renk, sistem
+yazı tipi, dönen yükleme göstergesi. Modül renkleri, iskelet yükleme, tanıtım, yardım ve hakkında ekranları henüz yok. Talepler, zimmet,
+bakım, bildirim, rapor ve yönetim bölümleri `ComingSoonScreen` gösteriyor.
+
+## 2. Amaç
+
+Uygulamanın tek bir tasarım diliyle, tutarlı ve erişilebilir görünmesi; Adım 9'dan itibaren her ekranın hazır bileşenlerden
+kurulması; ilk kullanımda uygulamanın kendini anlatması.
+
+- **FR:** FR-67, FR-68, FR-69, FR-70
+- **NFR:** NFR-01, NFR-02, NFR-05, NFR-08, NFR-10, NFR-11, NFR-12, NFR-13
+- **AC:** AC-24, AC-25, AC-26, AC-27
+- **R:** R05, R06, R07, R08, R32
+
+## 3. Girdiler
+
+| Kaynak | Kullanılacak kısım |
+|---|---|
+| `CLAUDE.md` | Çalışma kuralları |
+| `docs/05-ui-ux-guidelines.md` | "Görsel tasarım dili": bütün değerler |
+| `docs/modules/design-system.md` | Tamamı |
+| `docs/02-functional-requirements.md` | FR-67 - FR-70, NFR-11 - NFR-13, AC-24 - AC-27 |
+| `docs/03-technical-architecture.md` | Katmanlar, paketler, saklama |
+| `docs/modules/auth.md`, `dashboard.md`, `assets.md` | Değişmeyecek davranışlar |
+| `lib/core/app_theme.dart`, `app_router.dart`, `app_menu.dart`, `permissions.dart` | Genişletilecek yapı |
+| `lib/widgets/`, `lib/screens/` | Taşınacak ekranlar |
+| `android/app/src/main/res/` altındaki `launch_background.xml` dosyaları | İlk karenin rengi |
+| Inter 4.1, `github.com/rsms/inter` sürüm sayfası | Üç font dosyası ve `LICENSE.txt` |
+
+Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
+
+## 4. Kısıtlar
+
+- `backend/` ve `database/` değişmez. Yeni API isteği eklenmez.
+- `lib/repositories/`, `lib/models/` ve mevcut provider'lar değişmez. İstisna: yeni `settings_provider.dart`.
+- Yeni paket yalnızca `shared_preferences`. İskelet, sayaç, zaman çizelgesi, çizim, font ve sürüm bilgisi için paket eklenmez.
+- Inter dosyaları değiştirilmez, kırpılmaz. Başka font, çizim, fotoğraf veya ikon seti eklenmez.
+- Hiçbir markanın adı, logosu, rengi veya ekran düzeni kopyalanmaz.
+- Genel arama (FR-71), tema seçimi (FR-54) ve talep geçmişi (FR-31) bu adımda yazılmaz.
+- Davranış sınayan mevcut test beklentisi değiştirilmez.
+- Uygulamada sahte veri olmaz; sahte sınıflar yalnızca `test/` altındadır.
+- Parola ve token hiçbir dosyaya, çıktıya veya ekran görüntüsüne yazılmaz.
+
+## 5. Adımlar ve onay noktaları
+
+Kod yazmadan önce mevcut listenin kaydırma kare süresini profile sürümünde ölç ve not et (E6'nın "önce" değeri).
+
+1. **Parça 1: Değişkenler ve tema (NFR-11, NFR-12)**: renkler, boşluk, köşe, gölge, yazı, süreler, 300 ms sayfa geçişi, Inter ve
+   lisans kaydı. Test: T01 (yeni kurallarla), T02, T03, T07'nin geçiş kısmı, T08.
+2. **Parça 2: Bileşenler (NFR-01, NFR-08, NFR-10, NFR-13)**: `modules/design-system.md` "Bileşenler" tablosu. `AsyncView` eski
+   çağrılarla çalışmaya devam eder. Test: T04, T05, T06, T07, T09'un titreşim kısmı, T10.
+3. **DUR 1:** Bileşen panosunun açık ve koyu görüntüsünü göster. Kullanıcı renkleri ve tarzı onaylamadan ekranlara geçme.
+4. **Parça 3: Ek ekranlar (FR-67 - FR-70)**: açılış, tanıtım, yardım, hakkında; rotalar ve "Diğer" satırları. Test: T11 - T14, T16.
+5. **Parça 4: Adım 6-7 ekranlarının geçişi (NFR-01, NFR-11)**: giriş, kayıt, parola, ana sayfa, "Diğer". Test: T15.
+6. **Parça 5: Adım 8 ekranlarının geçişi (NFR-01, NFR-08, NFR-11)**: liste, detay, form, okutma; Hero, "Geri al", `AppTimeline`;
+   12'lik `md` silinir. Test: T01, T09, T10, T15, T17.
+7. **Parça 6: Golden (NFR-05, NFR-11)**: G1 - G6, `golden` etiketi. 24 görüntünün her birine bak.
+8. **DUR 2:** Emülatörde E1 - E6. Sonuçları ve ekran görüntülerini göster.
+
+Her parçada `flutter test -j 4` ve `flutter analyze` geçince o parça commit'lenir. Test sayısı ve değişen beklentiler yazılır.
+Doküman ile kod çelişirse veya mevcut bir davranış testi geçmezse **DUR** ve sor.
+
+## 6. Beklenen çıktı biçimi
+
+| Parça | Dosyalar |
+|---|---|
+| 1 | `lib/core/app_theme.dart`, `app_colors.dart`, `app_motion.dart`, `app_info.dart`, `assets/fonts/`, `pubspec.yaml` |
+| 2 | `lib/widgets/`: `gradient_header`, `module_badge`, `initials_avatar`, `skeleton`, `app_illustration`, `animated_count`, `module_fab`, `app_sheet`, `app_refresh`, `app_timeline`, `section_card` (`.dart`); `lib/core/app_haptics.dart`; güncellenen `async_view.dart`, `status_chip.dart`, `form_widgets.dart` |
+| 3 | `lib/screens/startup/`, `intro/`, `help/`, `about/`; `lib/services/settings_storage.dart`; `lib/providers/settings_provider.dart`; `app_router.dart`, `app_menu.dart`, `permissions.dart`, `main.dart`; `launch_background.xml` |
+| 4 | `lib/screens/auth/`, `lib/screens/home/`, `lib/screens/more/`, `coming_soon_screen.dart` |
+| 5 | `lib/screens/assets/` |
+| 6 | `test/golden/`, `dart_test.yaml` |
+| Test | `test/core/`, `test/widgets/`, `test/screens/` altında `lib/` ile aynı yapı |
+
+Sohbette gösterilecekler: her parçada kısa özet, test sayısı ve commit; DUR 1'de pano görüntüsü; DUR 2'de emülatör sonuç tablosu.
+Ekran görüntüleri `docs/screenshots/adim85-*.png` adıyla kaydedilir.
+
+## 7. Kabul kriterleri ve test planı
+
+- **Kabul kriterleri:** K1 - K15; AC-24 - AC-27
+- **Otomatik testler:** T01 - T17, G1 - G6
+- **FR karşılığı:** FR-67 → T11 · FR-68 → T12 · FR-69 → T13 · FR-70 → T14
+- **Emülatör:** E1 - E6, profile sürümü, bulut backend'i. Parola ekrana, çıktıya ve dosyaya yazılmaz; bir hesapta iki giriş denemesi
+  başarısız olursa dur ve sor.
+- **Komutlar:** `flutter analyze` 0 sorun, `flutter test -j 4` tamamı geçer (golden dahil, bu Mac'te).
+
+## 8. Öz denetim listesi
+
+Her maddeye evet / hayır ve kanıt yazılır.
+
+- [ ] FR-67 - FR-70'in her birinin kodu ve testi var mı?
+- [ ] T03'ün yazdığı en düşük kontrast 4,5 veya üstünde mi? Değeri kaç?
+- [ ] T01 kaç sabit değer buldu? Sıfır mı?
+- [ ] Mevcut testlerden hangilerinin beklentisi değişti? Hepsi yalnızca görünüm müydü?
+- [ ] `git diff` içinde `backend/`, `lib/repositories/` veya `lib/models/` var mı? (Olmamalı)
+- [ ] `pubspec.yaml`'a `shared_preferences` dışında paket eklendi mi? (Olmamalı)
+- [ ] Hero ve FAB etiketleri sekmeler arasında farklı mı? Hangi test deniyor?
+- [ ] "Animasyonları azalt" açıkken hareket eden bir şey kaldı mı?
+- [ ] Kaydırma kare süresi önce ve sonra kaç ms?
+- [ ] Yardım'da henüz çalışmayan bir özelliği anlatan soru var mı? (Olmamalı)
+- [ ] Doküman ile kod aynı mı?
+- [ ] Gizli bilgi veya sahte veri sızdı mı?
+
+## 9. Bilinen riskler
+
+| Risk | Etkisi | Önlemi |
+|---|---|---|
+| Görünüm değişirken davranış bozulur | Adım 8'de emülatörde bulunan hatalar geri gelir | Modül modül geçiş, ayrı commit, T15; üç düzeltmenin testleri aynen kalır |
+| Sekmelerde aynı Hero / FAB etiketi | Detay açılırken uygulama hata verir | Etikette modül adı; T17 |
+| İskelet ışığı bitmeyen animasyondur | `pumpAndSettle` kullanan testler zaman aşımına düşer | Yükleme testleri `pump(süre)` kullanır; T10 veri gelince durduğunu sınar |
+| `AnimatedCount` testlerde ilk karede 0 gösterir | Sayı arayan mevcut testler kırılır | Test geçişin bitmesini bekler; beklenen sayı değişmez |
+| Inter, Roboto'dan geniştir | 360 dp'de ve %130 yazıda taşma | T16 ve golden, gerçek fontla |
+| Golden görüntüsü Linux'ta farklı çıkar | GitHub Actions boşuna kırmızı olur | `golden` etiketi, CI'da atlanır, README'de yazılır |
+| Fontlar uygulamayı büyütür | Üç dosya toplam 1,25 MB (ölçüldü) | Yalnızca üç kalınlık; APK boyutu önce ve sonra yazılır |
+| 8 GB bellekli Mac'te emülatör takılır | Yanlış yavaşlık sonucu | Profile sürümü; yalnızca önce/sonra karşılaştırması |
+| Adım bir günden uzun sürer | Adım 9 kayar | Parça 1-3 önce biter; cila niteliğindeki kalanlar Adım 14b'ye bırakılır ve yazılır |
+
+## 10. Sonuç ve sapmalar
+
+_İş bitince doldurulur._
+
+- **Tarih ve commit'ler:**
+- **Test sonucu:**
+- **Sapmalar (ne değişti, neden):**
+- **Bulunan ve düzeltilen hatalar:**
+- **Öz denetim cevapları:**
+- **Denenmeyenler:**
+- **Güncellenen dokümanlar:**

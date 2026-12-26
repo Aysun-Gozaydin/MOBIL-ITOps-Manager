@@ -7,6 +7,9 @@
 API alanları, kurallar ve mesajlar `backend/` kaynak kodundan okundu (`AuthController`, `AuthService`, `PasswordPolicy`,
 `SecurityConfig`, `GlobalExceptionHandler`, `dto/`).
 
+**Görünüm notu (2026-12-26):** bu dosyadaki iş kuralları geçerlidir; renk, yükleme göstergesi ve bileşen görünümü
+Adım 8.5'te `design-system.md`'ye göre değişir.
+
 ## Amaç ve kapsam
 
 Kullanıcının kim olduğunu doğrulamak, oturumunu telefonda güvenli tutmak ve oturumu olmayanı korumalı ekranlardan uzak tutmak.

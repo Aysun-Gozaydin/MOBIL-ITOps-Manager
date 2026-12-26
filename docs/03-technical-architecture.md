@@ -228,6 +228,7 @@ Hata mesajları `core/app_exception.dart` içinde tek yerde tanımlanır; ekranl
 | Token nerede? | `flutter_secure_storage` (Android Keystore / iOS Keychain). Anahtar: `access_token` |
 | Ne saklanmaz? | Parola hiçbir yerde saklanmaz. Rol ve kullanıcı bilgisi diske yazılmaz, her açılışta `/auth/me`'den alınır |
 | Tema tercihi | `shared_preferences` (gizli bilgi değil) (FR-54) |
+| Tanıtım görüldü mü? | `shared_preferences`, anahtar `intro_seen`. Kullanıcı bilgisi değildir, çıkışta silinmez (FR-68) |
 | Token log'a yazılır mı? | Hayır. Dio log'u açıksa `Authorization` başlığı gizlenir |
 | Oturum süresi | 8 saat (Adım 4a'da backend'de ayarlanacak). Refresh token yok |
 
@@ -335,7 +336,7 @@ Sürümler Adım 5'te `flutter pub add` ile o günkü kararlı sürüm alınarak
 | `go_router` | Rotalar, rota koruması, adresle ekran açma (bildirimden ilgili kayda gitme) | R06, R13, FR-45 |
 | `dio` | HTTP istekleri; token ekleme ve hata yakalama için interceptor | R09, R10 |
 | `flutter_secure_storage` | Token'ı Keystore/Keychain'de saklama | R12, NFR-06 |
-| `shared_preferences` | Tema tercihi, son görülen listeler ve form taslağı. Gizli bilgi yazılmaz. Birkaç küçük JSON metni için yeterli; yerel veritabanı (`sqflite`, `hive`) eklenmez | FR-54, FR-63, FR-64 |
+| `shared_preferences` | Tanıtımın görüldüğü bilgisi (Adım 8.5'te bununla eklenir), tema tercihi, son görülen listeler ve form taslağı. Gizli bilgi yazılmaz. Birkaç küçük JSON metni için yeterli; yerel veritabanı (`sqflite`, `hive`) eklenmez | FR-68, FR-54, FR-63, FR-64 |
 | `mobile_scanner` | Kamerayla QR ve barkod okuma. 7.5.1 incelendi (2026-12-25): Android 6.0 (API 23) ve üstü ister, bizim sınırımız API 24; kamera iznini kendi bildirir. Okuyucu uygulamanın içinde gelir, uygulamayı 3-10 MB büyütür | FR-62 |
 | `flutter_localizations` (Flutter SDK) | Hazır widget metinlerinin Türkçesi ("Back" yerine "Geri") | NFR-04 |
 | `intl` | Türkçe tarih ve para biçimi | NFR-04 |
@@ -346,3 +347,16 @@ Sürümler Adım 5'te `flutter pub add` ile o günkü kararlı sürüm alınarak
 
 **Bilerek eklenmeyenler:** Kod üreten paketler (`json_serializable`, `freezed`) eklenmez; `fromJson` elle yazılır, böylece
 her satır anlatılabilir. Bağlantı kontrolü için ayrı paket eklenmez; internet yokluğu Dio'nun bağlantı hatasından anlaşılır.
+
+**Tasarım sistemi için eklenmeyenler (2026-12-26):**
+
+| Paket türü | Yerine |
+|---|---|
+| İskelet yükleme (`shimmer`) | Tek `AnimationController` ile kendi bileşenimiz |
+| Font (`google_fonts`) | Varsayılan olarak ağdan indirir; Inter dosyaları `assets/fonts/` altına konur |
+| Tanıtım sayfaları, zaman çizelgesi | `PageView` ve kendi `AppTimeline` bileşenimiz |
+| Çizim ve animasyon (`flutter_svg`, `lottie`) | `CustomPainter` ve Material Icons |
+| Sürüm bilgisi (`package_info_plus`) | Sabit değer; testi `pubspec.yaml` ile karşılaştırır |
+
+Pakete girmeyen tek dış kaynak **Inter 4.1** fontudur (SIL OFL 1.1). Lisans metni dosyalarla birlikte durur ve Hakkında ekranında
+gösterilir.

@@ -8,6 +8,9 @@
 API alanları ve kurallar `backend/` kaynak kodundan okundu (`ReportController`, `ReportService`, `ReportQueryRepository`,
 `NotificationController`, `NotificationDtos`, `SecurityConfig`) ve `database/03_views.sql` ile karşılaştırıldı.
 
+**Görünüm notu (2026-12-26):** bu dosyadaki iş kuralları geçerlidir; renk, yükleme göstergesi ve bileşen görünümü
+Adım 8.5'te `design-system.md`'ye göre değişir.
+
 ## Amaç ve kapsam
 
 Kullanıcı giriş yapınca rolüne uygun menüyü ve kendisini ilgilendiren sayıları görür; yetkisi olmayan sayfalara ulaşamaz.

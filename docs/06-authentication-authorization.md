@@ -183,6 +183,17 @@ ekranlarını görme yetkisi ise yazma yetkisiyle aynıdır. Bu tablolarda silme
 | R: Kendi profili | `GET /api/v1/auth/me` | ✔ | ✔ | ✔ | FR-53 |
 | U: Kendi telefonu | `PUT /api/v1/auth/me` | ✔ | ✔ | ✔ | FR-53 |
 
+### Genel arama, yardım ve tanıtım
+
+| İşlem | Uç | `ADMIN` | `IT_STAFF` | `EMPLOYEE` | Gereksinim |
+|---|---|---|---|---|---|
+| R: Genel arama | `GET /assets`, `/tickets`, `/assignments`, `/maintenance` (`q` ile; önek `/api/v1`) | ✔ | ✔ | ✖ | FR-71 |
+| Yardım, Hakkında | Yok (sabit metin) | ✔ | ✔ | ✔ | FR-69, FR-70 |
+| Açılış, Tanıtım | Oturum gerekmez | ✔ | ✔ | ✔ | FR-67, FR-68 |
+
+`EMPLOYEE` bu dört uçtan yalnızca `/tickets`'i (kendi talepleriyle) kullanabilir, diğerleri 403 döner; bu yüzden genel arama ona açılmaz.
+Yeni `AppAction` eklenmez: arama `assetListAll` yetkisine bağlıdır.
+
 ## Mobil taraftaki kontroller
 
 Backend'e ek olarak, kullanıcı yapamayacağı bir işlemi hiç görmez:
