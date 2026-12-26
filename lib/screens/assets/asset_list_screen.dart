@@ -3,13 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_colors.dart';
-import '../../core/app_exception.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_router.dart';
-import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
-import '../../core/view_status.dart';
 import '../../models/asset.dart';
 import '../../models/enums.dart';
 import '../../providers/asset_list_provider.dart';
@@ -18,13 +15,10 @@ import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/app_list_row.dart';
-import '../../widgets/app_refresh.dart';
-import '../../widgets/async_view.dart';
-import '../../widgets/centered_content.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/module_badge.dart';
 import '../../widgets/module_fab.dart';
-import '../../widgets/skeleton.dart';
+import '../../widgets/paged_list_view.dart';
 import '../../widgets/status_chip.dart';
 import 'widgets/asset_filter_bar.dart';
 import 'widgets/asset_status_flow.dart';
@@ -103,13 +97,6 @@ class _AssetListViewState extends State<_AssetListView> {
     super.dispose();
   }
 
-  Future<void> _refresh() async {
-    final error = await context.read<AssetListProvider>().refresh();
-    // Oturum bittiyse açıklama zaten giriş ekranında gösterilir.
-    if (error == null || error.type == AppErrorType.sessionExpired) return;
-    if (mounted) showMessage(context, error.message);
-  }
-
   void _openPage(String path) {
     // Odak aramada kalırsa dönünce klavye yeniden açılır.
     FocusManager.instance.primaryFocus?.unfocus();
@@ -155,108 +142,59 @@ class _AssetListViewState extends State<_AssetListView> {
               onPressed: () => _openPage(AppRoutes.assetNew),
             )
           : null,
-      body: AppRefresh(
+      body: PagedListView(
+        list: list,
         module: AppModule.assets,
-        onRefresh: _refresh,
-        // Arama ve filtreler listeyle birlikte kayar: yatay ekranda klavye açılınca taşma olmaz.
-        child: CustomScrollView(
-          controller: _scroll,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            if (list.showsAll)
-              SliverToBoxAdapter(
-                child: CenteredContent(
-                  child: AssetFilterBar(
-                    searchController: _search,
-                    searchFocus: _searchFocus,
-                  ),
-                ),
-              ),
-            if (list.status == ViewStatus.data)
-              ..._listSlivers(list)
-            else
-              SliverFillRemaining(
-                child: AsyncView(
-                  status: list.status,
-                  error: list.error,
-                  onRetry: list.load,
-                  loading: const SkeletonList(),
-                  emptyIcon: AppIcons.devices,
-                  emptyIllustration: list.isFiltered
-                      ? IllustrationKind.noResults
-                      : IllustrationKind.empty,
-                  emptyHint: !list.showsAll
-                      ? 'Size bir cihaz zimmetlenince burada görünür.'
-                      : list.isFiltered
-                      ? 'Aramayı kısaltın veya filtreleri kaldırın.'
-                      : '"Cihaz ekle" ile ilk cihazı kaydedin.',
-                  emptyMessage: !list.showsAll
-                      ? 'Üzerinize zimmetli cihaz yok'
-                      : list.isFiltered
-                      ? 'Aramanızla eşleşen kayıt yok'
-                      : 'Henüz cihaz yok',
-                  emptyAction: list.isFiltered
-                      ? FilledButton.tonal(
-                          onPressed: _clearFilters,
-                          child: const Text('Filtreleri temizle'),
-                        )
-                      : null,
-                  builder: (context) => const SizedBox.shrink(),
-                ),
-              ),
-          ],
+        scrollController: _scroll,
+        hasFab: widget.canCreate,
+        filterBar: list.showsAll
+            ? AssetFilterBar(
+                searchController: _search,
+                searchFocus: _searchFocus,
+              )
+            : null,
+        // Ana sayfadaki "Toplam cihaz" emeklileri saymaz; fark burada açıklanır.
+        totalText: !list.showsAll
+            ? null
+            : list.statusFilter == null
+            ? '${list.total} cihaz (emekliler dahil)'
+            : '${list.total} cihaz',
+        empty: _emptyInfo(list),
+        itemBuilder: (asset) => _AssetTile(
+          key: ValueKey(asset.id),
+          asset: asset,
+          role: widget.role,
         ),
       ),
     );
   }
 
-  List<Widget> _listSlivers(AssetListProvider list) => [
-    if (list.showsAll)
-      SliverToBoxAdapter(
-        child: CenteredContent(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.screenPadding,
-              vertical: AppSizes.sm,
-            ),
-            // Ana sayfadaki "Toplam cihaz" emeklileri saymaz; fark burada açıklanır.
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                list.statusFilter == null
-                    ? '${list.total} cihaz (emekliler dahil)'
-                    : '${list.total} cihaz',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-          ),
-        ),
+  EmptyListInfo _emptyInfo(AssetListProvider list) {
+    if (!list.showsAll) {
+      return const EmptyListInfo(
+        icon: AppIcons.devices,
+        message: 'Üzerinize zimmetli cihaz yok',
+        hint: 'Size bir cihaz zimmetlenince burada görünür.',
+      );
+    }
+    if (!list.isFiltered) {
+      return const EmptyListInfo(
+        icon: AppIcons.devices,
+        message: 'Henüz cihaz yok',
+        hint: '"Cihaz ekle" ile ilk cihazı kaydedin.',
+      );
+    }
+    return EmptyListInfo(
+      icon: AppIcons.devices,
+      illustration: IllustrationKind.noResults,
+      message: 'Aramanızla eşleşen kayıt yok',
+      hint: 'Aramayı kısaltın veya filtreleri kaldırın.',
+      action: FilledButton.tonal(
+        onPressed: _clearFilters,
+        child: const Text('Filtreleri temizle'),
       ),
-    SliverSafeArea(
-      top: false,
-      // Son satır "Cihaz ekle" düğmesinin altında kalmasın.
-      minimum: EdgeInsets.only(
-        bottom: widget.canCreate ? AppSizes.fabClearance : 0,
-      ),
-      sliver: SliverList.builder(
-        itemCount: list.items.length + (list.hasMore ? 1 : 0),
-        itemBuilder: (context, index) => CenteredContent(
-          child: index < list.items.length
-              ? _AssetTile(
-                  key: ValueKey(list.items[index].id),
-                  asset: list.items[index],
-                  role: widget.role,
-                )
-              : _NextPage(
-                  // Her sayfadan sonra yeni bir satırdır, böylece sonraki sayfayı yeniden ister.
-                  key: ValueKey(list.items.length),
-                  error: list.loadMoreError,
-                  load: list.loadMore,
-                ),
-        ),
-      ),
-    ),
-  ];
+    );
+  }
 }
 
 class _AssetTile extends StatelessWidget {
@@ -312,50 +250,6 @@ class _AssetTile extends StatelessWidget {
               onTriggered: () => _changeStatus(context),
             ),
       onTap: () => _open(context),
-    );
-  }
-}
-
-/// Listenin son satırı: ekrana yaklaşınca sonraki sayfayı ister (NFR-09).
-class _NextPage extends StatefulWidget {
-  const _NextPage({super.key, required this.error, required this.load});
-
-  final AppException? error;
-  final Future<void> Function({bool retry}) load;
-
-  @override
-  State<_NextPage> createState() => _NextPageState();
-}
-
-class _NextPageState extends State<_NextPage> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.load();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final error = widget.error;
-    return Padding(
-      padding: const EdgeInsets.all(AppSizes.lg),
-      child: Center(
-        child: error == null
-            ? const CircularProgressIndicator()
-            : Column(
-                spacing: AppSizes.sm,
-                children: [
-                  Text(error.message, textAlign: TextAlign.center),
-                  TextButton.icon(
-                    onPressed: () => widget.load(retry: true),
-                    icon: const Icon(AppIcons.refresh),
-                    label: const Text('Tekrar dene'),
-                  ),
-                ],
-              ),
-      ),
     );
   }
 }

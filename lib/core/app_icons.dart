@@ -43,11 +43,13 @@ abstract final class AppIcons {
     0xe638,
     fontFamily: fontFamily,
   );
+  static const IconData delete = IconData(0xe92e, fontFamily: fontFamily);
   static const IconData devices = IconData(0xe326, fontFamily: fontFamily);
   static const IconData doNotDisturbOn = IconData(
     0xf08f,
     fontFamily: fontFamily,
   );
+  static const IconData dragHandle = IconData(0xe25d, fontFamily: fontFamily);
   static const IconData edit = IconData(0xf097, fontFamily: fontFamily);
   static const IconData editLocationAlt = IconData(
     0xe1c5,
@@ -63,6 +65,18 @@ abstract final class AppIcons {
   static const IconData home = IconData(0xe9b2, fontFamily: fontFamily);
   static const IconData inbox = IconData(0xe156, fontFamily: fontFamily);
   static const IconData info = IconData(0xe88e, fontFamily: fontFamily);
+  static const IconData keyboardArrowDown = IconData(
+    0xe313,
+    fontFamily: fontFamily,
+  );
+  static const IconData keyboardArrowUp = IconData(
+    0xe316,
+    fontFamily: fontFamily,
+  );
+  static const IconData keyboardDoubleArrowUp = IconData(
+    0xeacf,
+    fontFamily: fontFamily,
+  );
   static const IconData locationOn = IconData(0xf1db, fontFamily: fontFamily);
   static const IconData lock = IconData(0xe899, fontFamily: fontFamily);
   static const IconData logout = IconData(0xe9ba, fontFamily: fontFamily);
@@ -82,6 +96,7 @@ abstract final class AppIcons {
     fontFamily: fontFamily,
   );
   static const IconData person = IconData(0xf0d3, fontFamily: fontFamily);
+  static const IconData personAdd = IconData(0xea4d, fontFamily: fontFamily);
   static const IconData personSearch = IconData(0xf106, fontFamily: fontFamily);
   static const IconData print = IconData(0xe8ad, fontFamily: fontFamily);
   static const IconData priorityHigh = IconData(0xe645, fontFamily: fontFamily);
@@ -95,8 +110,10 @@ abstract final class AppIcons {
   static const IconData router = IconData(0xe328, fontFamily: fontFamily);
   static const IconData search = IconData(0xef7a, fontFamily: fontFamily);
   static const IconData searchOff = IconData(0xea76, fontFamily: fontFamily);
+  static const IconData send = IconData(0xe163, fontFamily: fontFamily);
   static const IconData settings = IconData(0xe8b8, fontFamily: fontFamily);
   static const IconData swapHoriz = IconData(0xe8d4, fontFamily: fontFamily);
+  static const IconData terminal = IconData(0xeb8e, fontFamily: fontFamily);
   static const IconData timelapse = IconData(0xe422, fontFamily: fontFamily);
   static const IconData undo = IconData(0xe166, fontFamily: fontFamily);
   static const IconData verifiedUser = IconData(0xf013, fontFamily: fontFamily);

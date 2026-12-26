@@ -20,8 +20,10 @@ cloud_off
 cloud_sync
 computer
 confirmation_number
+delete
 devices
 do_not_disturb_on
+drag_handle
 edit
 edit_location_alt
 error
@@ -34,6 +36,9 @@ history
 home
 inbox
 info
+keyboard_arrow_down
+keyboard_arrow_up
+keyboard_double_arrow_up
 location_on
 lock
 logout
@@ -44,6 +49,7 @@ more_vert
 no_photography
 notifications
 person
+person_add
 person_search
 print
 priority_high
@@ -54,8 +60,10 @@ report
 router
 search
 search_off
+send
 settings
 swap_horiz
+terminal
 timelapse
 undo
 verified_user

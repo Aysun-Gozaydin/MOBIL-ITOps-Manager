@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+
+import '../core/app_colors.dart';
+import '../core/app_exception.dart';
+import '../core/app_icons.dart';
+import '../core/app_theme.dart';
+import '../core/view_status.dart';
+import '../providers/paged_list_provider.dart';
+import 'app_illustration.dart';
+import 'app_refresh.dart';
+import 'async_view.dart';
+import 'centered_content.dart';
+import 'form_widgets.dart';
+import 'skeleton.dart';
+
+/// Listenin boş görünümü.
+class EmptyListInfo {
+  const EmptyListInfo({
+    required this.icon,
+    required this.message,
+    required this.hint,
+    this.illustration = IllustrationKind.empty,
+    this.action,
+  });
+
+  final IconData icon;
+  final String message;
+  final String hint;
+  final IllustrationKind illustration;
+  final Widget? action;
+}
+
+/// Sayfalı listelerin ortak ekranı: filtreler, toplam, satırlar, sonraki sayfa ve dört durum.
+class PagedListView<T> extends StatelessWidget {
+  const PagedListView({
+    super.key,
+    required this.list,
+    required this.module,
+    required this.scrollController,
+    required this.empty,
+    required this.itemBuilder,
+    this.filterBar,
+    this.totalText,
+    this.hasFab = false,
+  });
+
+  final PagedListProvider<T> list;
+  final AppModule module;
+  final ScrollController scrollController;
+  final EmptyListInfo empty;
+  final Widget Function(T item) itemBuilder;
+
+  /// Listeyle birlikte kayar: yatay ekranda klavye açılınca taşma olmaz.
+  final Widget? filterBar;
+  final String? totalText;
+
+  /// Son satır yüzen düğmenin altında kalmasın.
+  final bool hasFab;
+
+  Future<void> _refresh(BuildContext context) async {
+    final error = await list.refresh();
+    // Oturum bittiyse açıklama zaten giriş ekranında gösterilir.
+    if (error == null || error.type == AppErrorType.sessionExpired) return;
+    if (context.mounted) showMessage(context, error.message);
+  }
+
+  @override
+  Widget build(BuildContext context) => AppRefresh(
+    module: module,
+    onRefresh: () => _refresh(context),
+    child: CustomScrollView(
+      controller: scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        if (filterBar != null)
+          SliverToBoxAdapter(child: CenteredContent(child: filterBar!)),
+        if (list.status == ViewStatus.data)
+          ..._rows(context)
+        else
+          SliverFillRemaining(
+            child: AsyncView(
+              status: list.status,
+              error: list.error,
+              onRetry: list.load,
+              loading: const SkeletonList(),
+              emptyIcon: empty.icon,
+              emptyIllustration: empty.illustration,
+              emptyMessage: empty.message,
+              emptyHint: empty.hint,
+              emptyAction: empty.action,
+              builder: (context) => const SizedBox.shrink(),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  List<Widget> _rows(BuildContext context) => [
+    if (totalText != null)
+      SliverToBoxAdapter(
+        child: CenteredContent(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.screenPadding,
+              vertical: AppSizes.sm,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                totalText!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ),
+        ),
+      ),
+    SliverSafeArea(
+      top: false,
+      minimum: EdgeInsets.only(bottom: hasFab ? AppSizes.fabClearance : 0),
+      sliver: SliverList.builder(
+        itemCount: list.items.length + (list.hasMore ? 1 : 0),
+        itemBuilder: (context, index) => CenteredContent(
+          child: index < list.items.length
+              ? itemBuilder(list.items[index])
+              : _NextPage(
+                  // Her sayfadan sonra yeni bir satırdır, böylece sonraki sayfayı yeniden ister.
+                  key: ValueKey(list.items.length),
+                  error: list.loadMoreError,
+                  load: list.loadMore,
+                ),
+        ),
+      ),
+    ),
+  ];
+}
+
+/// Listenin son satırı: ekrana yaklaşınca sonraki sayfayı ister (NFR-09).
+class _NextPage extends StatefulWidget {
+  const _NextPage({super.key, required this.error, required this.load});
+
+  final AppException? error;
+  final Future<void> Function({bool retry}) load;
+
+  @override
+  State<_NextPage> createState() => _NextPageState();
+}
+
+class _NextPageState extends State<_NextPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.load();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final error = widget.error;
+    return Padding(
+      padding: const EdgeInsets.all(AppSizes.lg),
+      child: Center(
+        child: error == null
+            ? const CircularProgressIndicator()
+            : Column(
+                spacing: AppSizes.sm,
+                children: [
+                  Text(error.message, textAlign: TextAlign.center),
+                  TextButton.icon(
+                    onPressed: () => widget.load(retry: true),
+                    icon: const Icon(AppIcons.refresh),
+                    label: const Text('Tekrar dene'),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
