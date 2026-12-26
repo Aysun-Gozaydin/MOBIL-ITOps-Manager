@@ -12,12 +12,16 @@ class FilterMenu<T extends Object> extends StatelessWidget {
     required this.options,
     required this.labelOf,
     required this.onChanged,
+    this.detailOf,
   });
 
   final String name;
   final T? value;
   final List<T> options;
   final String Function(T) labelOf;
+
+  /// Seçenek panelinde adın altındaki açıklama; çipte yazmaz.
+  final String? Function(T)? detailOf;
   final ValueChanged<T?> onChanged;
 
   Future<void> _choose(BuildContext context) async {
@@ -29,6 +33,7 @@ class FilterMenu<T extends Object> extends StatelessWidget {
       options: options,
       current: value,
       labelOf: labelOf,
+      detailOf: detailOf,
     );
     if (chosen != null) onChanged(chosen);
   }

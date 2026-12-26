@@ -168,7 +168,7 @@ class _TicketTile extends StatelessWidget {
         heroId: ticket.id,
       ),
       title: ticket.title,
-      details: '#${ticket.id} · $person · ${ticket.ageText}',
+      details: '#${ticket.id} · $person\n${ticket.ageText}',
       trailing: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         spacing: AppSizes.xs,

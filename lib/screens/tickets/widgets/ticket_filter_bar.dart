@@ -52,6 +52,7 @@ class TicketFilterBar extends StatelessWidget {
                 value: filters.status,
                 options: TicketStatusFilter.values,
                 labelOf: (status) => status.label,
+                detailOf: (status) => status.scope,
                 onChanged: list.setStatus,
               ),
               if (managesTickets) ...[
@@ -60,6 +61,7 @@ class TicketFilterBar extends StatelessWidget {
                   value: filters.priority,
                   options: TicketPriorityFilter.values,
                   labelOf: (priority) => priority.label,
+                  detailOf: (priority) => priority.scope,
                   onChanged: list.setPriority,
                 ),
                 FilterMenu(

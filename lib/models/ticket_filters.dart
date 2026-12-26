@@ -2,16 +2,19 @@ import 'enums.dart';
 
 /// Durum filtresi. İlk seçenek ana sayfadaki "Açık talep" sayısının kapsadığı üç durumdur.
 enum TicketStatusFilter {
-  unresolved('Çözülmemiş'),
+  unresolved('Çözülmemiş', null, 'açık, işlemde ve beklemede'),
   open('Açık', TicketStatus.open),
   inProgress('İşlemde', TicketStatus.inProgress),
   waiting('Beklemede', TicketStatus.waiting),
   resolved('Çözüldü', TicketStatus.resolved),
   closed('Kapalı', TicketStatus.closed);
 
-  const TicketStatusFilter(this.label, [this.status]);
+  const TicketStatusFilter(this.label, [this.status, this.scope]);
 
   final String label;
+
+  /// Birden çok durumu kapsayan seçeneğin açıklaması; yalnızca seçim panelinde yazar.
+  final String? scope;
 
   /// [unresolved] için null: backend'e `open=true` gider.
   final TicketStatus? status;
@@ -19,15 +22,21 @@ enum TicketStatusFilter {
 
 /// Öncelik filtresi. Backend tek öncelik süzer; "Acil" iki listeyi sırayla okur (iş kuralı 9).
 enum TicketPriorityFilter {
-  urgent('Acil', [TicketPriority.critical, TicketPriority.high]),
+  urgent('Acil', [
+    TicketPriority.critical,
+    TicketPriority.high,
+  ], 'kritik ve yüksek'),
   critical('Kritik', [TicketPriority.critical]),
   high('Yüksek', [TicketPriority.high]),
   medium('Orta', [TicketPriority.medium]),
   low('Düşük', [TicketPriority.low]);
 
-  const TicketPriorityFilter(this.label, this.priorities);
+  const TicketPriorityFilter(this.label, this.priorities, [this.scope]);
 
   final String label;
+
+  /// Birden çok önceliği kapsayan seçeneğin açıklaması; yalnızca seçim panelinde yazar.
+  final String? scope;
 
   /// Okunma sırasıyla.
   final List<TicketPriority> priorities;

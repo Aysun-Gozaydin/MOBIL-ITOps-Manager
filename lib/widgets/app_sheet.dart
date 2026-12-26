@@ -54,6 +54,7 @@ Future<T?> showOptionSheet<T extends Object>({
   required List<T> options,
   required T? current,
   required String Function(T) labelOf,
+  String? Function(T)? detailOf,
 }) => showAppSheet<T>(
   context: context,
   title: title,
@@ -63,6 +64,10 @@ Future<T?> showOptionSheet<T extends Object>({
         ListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(labelOf(option)),
+          subtitle: switch (detailOf?.call(option)) {
+            final detail? => Text(detail),
+            null => null,
+          },
           selected: option == current,
           trailing: option == current ? const Icon(AppIcons.check) : null,
           onTap: () {

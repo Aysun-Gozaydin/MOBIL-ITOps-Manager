@@ -45,8 +45,8 @@ void main() {
     expect(title('Talepler'), findsOneWidget);
     expect(find.text('4 talep'), findsOneWidget);
     expect(find.text('Laptop ekranı titriyor'), findsNWidgets(4));
-    expect(find.text('#1 · Ayşe Çelik · 1 gündür açık'), findsOneWidget);
-    expect(find.text('#3 · Ayşe Çelik · 1 günde çözüldü'), findsOneWidget);
+    expect(find.text('#1 · Ayşe Çelik\n1 gündür açık'), findsOneWidget);
+    expect(find.text('#3 · Ayşe Çelik\n1 günde çözüldü'), findsOneWidget);
     for (final status in ['Beklemede', 'İşlemde', 'Çözüldü', 'Kapalı']) {
       expect(find.text(status), findsOneWidget);
     }
@@ -99,7 +99,9 @@ void main() {
   testWidgets('T07 filtreler birlikte uygulanır, tek tek kaldırılır; boş sonuç '
       'temizlenir ve geri alınır (FR-29)', (tester) async {
     final app = await openAt(tester, 'IT_STAFF', '/tickets');
-    await choose(tester, 'Durum', 'Çözülmemiş');
+    await tap(tester, chip('Durum'));
+    expect(find.text('açık, işlemde ve beklemede'), findsOneWidget);
+    await tap(tester, find.widgetWithText(ListTile, 'Çözülmemiş'));
     await choose(tester, 'Atama', 'Bana atanan');
     app.responses[_tickets] = ok(pageJson([], total: 0, totalPages: 0));
     await choose(tester, 'Öncelik', 'Orta');
@@ -196,7 +198,7 @@ void main() {
       'yok; yönetim uçları çağrılmaz (FR-28, FR-29, R14)', (tester) async {
     final app = await openAt(tester, 'EMPLOYEE', '/tickets');
     expect(title('Taleplerim'), findsOneWidget);
-    expect(find.text('#12 · Atanmadı · 1 gündür açık'), findsOneWidget);
+    expect(find.text('#12 · Atanmadı\n1 gündür açık'), findsOneWidget);
     expect(find.byType(InputChip), findsOneWidget);
     await choose(tester, 'Durum', 'Kapalı');
     await tester.enterText(find.byType(TextField), 'yazıcı');

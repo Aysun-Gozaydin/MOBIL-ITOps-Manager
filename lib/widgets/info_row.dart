@@ -37,7 +37,13 @@ class InfoRow extends StatelessWidget {
         ),
         Expanded(
           flex: 3,
-          child: Text(value, style: theme.textTheme.bodyMedium),
+          child: Row(
+            children: [
+              Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
+              if (onTap != null)
+                const Icon(AppIcons.chevronRight, size: AppSizes.iconSmall),
+            ],
+          ),
         ),
       ],
     );
@@ -50,11 +56,10 @@ class InfoRow extends StatelessWidget {
                 constraints: const BoxConstraints(
                   minHeight: AppSizes.minTouchTarget,
                 ),
-                child: Row(
-                  children: [
-                    Expanded(child: row),
-                    const Icon(AppIcons.chevronRight, size: AppSizes.iconSmall),
-                  ],
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  heightFactor: 1,
+                  child: row,
                 ),
               ),
             ),

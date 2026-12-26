@@ -101,7 +101,7 @@ Donanım `computer`, Yazılım `terminal`, Ağ `router`, Diğer `help`.
 
 ### 11. Talep listesi (`/tickets`)
 
-**Satır** (`AppListRow`): solda kategori ikonlu kutu (Hero), başlık (en çok iki satır), altında "#{numara} · {açan} · {süre}",
+**Satır** (`AppListRow`): solda kategori ikonlu kutu (Hero), başlık (en çok iki satır), altında "#{numara} · {açan}" ve süre,
 sağda durum etiketi. Öncelik yalnızca **Yüksek** ve **Kritik** ise durumun altında görünür; hepsi yazılsa acil olan seçilemez.
 `EMPLOYEE`'de açan yazılmaz, yerine atanan ("Atanmadı" veya ad) yazar. Süre: "2 saattir açık", "3 gündür açık", "5 saatte çözüldü".
 
