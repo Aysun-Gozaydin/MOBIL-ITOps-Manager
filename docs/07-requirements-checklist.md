@@ -133,7 +133,7 @@ README, bağımsız denetim) ertelenmez.
 | 27 Aralık | Adım 10; yenileme ve sonsuz kaydırmanın ortak sınıfa alınması |
 | 28 Aralık | Adım 11 (tema dahil), Adım 12 |
 | 29 Aralık | Adım 13 (kategori, departman, denetim kaydı, genel arama dahil). Bu üçünün uçları `PermissionMatrixIntegrationTest`'e eklenir; backend'de yalnızca test dosyası değişir |
-| 30 Aralık | Adım 14a: çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik. **Son cila turu, 1. bölüm:** her ekran K1-K28 ile tek tek gözden geçirilir |
+| 30 Aralık | Adım 14a: çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik. **Son cila turu, 1. bölüm:** her ekran K1-K29 ile tek tek gözden geçirilir |
 | 31 Aralık | Adım 14b: **son cila turu, 2. bölüm** (animasyon ve boşluk incelikleri, uygulama ikonu, en iyi ekran görüntüleri, demo videosu), bağımsız denetim, APK, README. **Zaman kalırsa:** arıza kaydı (FR-65, FR-66) |
 | 1 Ocak | Teslim |
 
@@ -149,7 +149,7 @@ README, bağımsız denetim) ertelenmez.
 | 6 | Auth modülü | R11-R13 | ✅ 146 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/authentication.md` |
 | 7 | Navigasyon, rol bazlı menü, dashboard | R06, R07, R13, R14, R16, R17 | ✅ 202 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/navigation-and-roles.md` |
 | 8 | Cihazlar, QR / barkod | R03, R05-R08, R14, R17 | ✅ 341 test; emülatörde bulutla üç rolle denendi, QR sanal kamerayla okundu, bulunan üç arayüz hatası düzeltildi (2026-12-26). Denenmeyenler: `prompts/assets.md` |
-| 8.5 | Tasarım sistemi; açılış, tanıtım, yardım, hakkında; Adım 6-8 ekranlarının geçişi | R05-R08, R32 | 🔶 Dokümanlar ve prompt onaylandı (2026-12-26). Parça 1-2 (tema, bileşenler) yazıldı, 379 test ve 4 golden geçti; görünüm onayı bekleniyor. Premium eki (FR-72 - FR-76) onaylandı, Parça 2'ye işleniyor. Parça 3-6 kaldı |
+| 8.5 | Tasarım sistemi; açılış, tanıtım, yardım, hakkında; Adım 6-8 ekranlarının geçişi | R05-R08, R32 | 🔶 Dokümanlar ve prompt onaylandı (2026-12-26). Parça 1-2 (tema, bileşenler, premium bileşenleri) yazıldı, 404 test (4 golden dahil) geçti, pano görünümü onaylandı. Parça 3-6 kaldı |
 | 9 | GitHub Actions; destek talepleri | R03, R05, R14, R23 | ⬜ |
 | 10 | Zimmet; ortak sayfalı liste | R05, R14, R27 | ⬜ |
 | 11 | Bildirim, profil, ayarlar | R03, R05 | ⬜ |

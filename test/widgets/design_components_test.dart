@@ -1,39 +1,51 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_colors.dart';
 import 'package:itops_mobile/core/app_exception.dart';
 import 'package:itops_mobile/core/app_haptics.dart';
+import 'package:itops_mobile/core/app_icons.dart';
 import 'package:itops_mobile/core/app_motion.dart';
 import 'package:itops_mobile/core/app_theme.dart';
 import 'package:itops_mobile/core/formatters.dart';
 import 'package:itops_mobile/core/view_status.dart';
+import 'package:itops_mobile/models/enums.dart';
 import 'package:itops_mobile/widgets/animated_count.dart';
+import 'package:itops_mobile/widgets/app_card.dart';
 import 'package:itops_mobile/widgets/app_illustration.dart';
+import 'package:itops_mobile/widgets/app_list_row.dart';
 import 'package:itops_mobile/widgets/app_refresh.dart';
 import 'package:itops_mobile/widgets/app_sheet.dart';
 import 'package:itops_mobile/widgets/app_timeline.dart';
 import 'package:itops_mobile/widgets/async_view.dart';
+import 'package:itops_mobile/widgets/drawn_check.dart';
 import 'package:itops_mobile/widgets/form_widgets.dart';
 import 'package:itops_mobile/widgets/gradient_header.dart';
 import 'package:itops_mobile/widgets/initials_avatar.dart';
 import 'package:itops_mobile/widgets/module_badge.dart';
 import 'package:itops_mobile/widgets/module_fab.dart';
 import 'package:itops_mobile/widgets/skeleton.dart';
+import 'package:itops_mobile/widgets/sparkline.dart';
+import 'package:itops_mobile/widgets/stat_card.dart';
 import 'package:itops_mobile/widgets/status_chip.dart';
 
-Widget _app(Widget child, {bool still = false, double textScale = 1}) =>
-    MaterialApp(
-      theme: AppTheme.light,
-      builder: (context, page) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          disableAnimations: still,
-          textScaler: TextScaler.linear(textScale),
-        ),
-        child: page!,
-      ),
-      home: Scaffold(body: child),
-    );
+Widget _app(
+  Widget child, {
+  bool still = false,
+  double textScale = 1,
+  bool dark = false,
+}) => MaterialApp(
+  theme: dark ? AppTheme.dark : AppTheme.light,
+  builder: (context, page) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(
+      disableAnimations: still,
+      textScaler: TextScaler.linear(textScale),
+    ),
+    child: page!,
+  ),
+  home: Scaffold(body: child),
+);
 
 AsyncView _view(ViewStatus status, {AppException? error}) => AsyncView(
   status: status,
@@ -261,7 +273,9 @@ void main() {
 
   group('T17 ortak parçalar', () {
     test('baş harfler Türkçe büyütülür', () {
+      expect(InitialsAvatar.initialsOf('Işıl İnce'), 'Iİ');
       expect(InitialsAvatar.initialsOf('ışıl işler'), 'Iİ');
+      expect(InitialsAvatar.initialsOf('İpek Irmak'), 'İI');
       expect(InitialsAvatar.initialsOf('  Ayşe Nur  Çelik '), 'AÇ');
       expect(InitialsAvatar.initialsOf('şule'), 'Ş');
       expect(InitialsAvatar.initialsOf(' '), '');
@@ -275,7 +289,7 @@ void main() {
       expect(find.text('CD'), findsOneWidget);
       expect(find.bySemanticsLabel('Can Demir'), findsOneWidget);
       await tester.pumpWidget(_app(const InitialsAvatar(name: '')));
-      expect(find.byIcon(Icons.person_outline), findsOneWidget);
+      expect(find.byIcon(AppIcons.person), findsOneWidget);
       semantics.dispose();
     });
 
@@ -287,10 +301,10 @@ void main() {
             Column(
               children: [
                 for (final module in [AppModule.assets, AppModule.tickets]) ...[
-                  ModuleBadge(module: module, icon: Icons.circle, heroId: 12),
+                  ModuleBadge(module: module, icon: AppIcons.home, heroId: 12),
                   ModuleFab(
                     module: module,
-                    icon: Icons.add,
+                    icon: AppIcons.add,
                     label: module.name,
                     onPressed: () {},
                   ),
@@ -312,7 +326,7 @@ void main() {
                 builder: (_) => const Scaffold(
                   body: ModuleBadge(
                     module: AppModule.assets,
-                    icon: Icons.circle,
+                    icon: AppIcons.home,
                     heroId: 12,
                   ),
                 ),
@@ -335,7 +349,7 @@ void main() {
               children: [
                 ModuleFab(
                   module: AppModule.tickets,
-                  icon: Icons.add,
+                  icon: AppIcons.add,
                   label: 'Yeni talep',
                   onPressed: () {},
                 ),
@@ -365,14 +379,14 @@ void main() {
           AppTimeline(
             entries: [
               TimelineEntry(
-                icon: Icons.build_outlined,
+                icon: AppIcons.build,
                 title: 'İkinci',
                 time: DateTime(2026, 12, 26, 14, 30),
                 details: const ['Durum: Açık → İşlemde'],
                 actor: 'Test Kişisi',
               ),
               TimelineEntry(
-                icon: Icons.add,
+                icon: AppIcons.add,
                 title: 'Birinci',
                 time: DateTime(2026, 12, 25, 9),
               ),
@@ -406,5 +420,273 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+  });
+
+  group('T18 T19 kart', () {
+    List<BoxShadow>? shadows(WidgetTester tester) =>
+        (tester
+                    .widget<DecoratedBox>(
+                      find
+                          .descendant(
+                            of: find.byType(AppCard),
+                            matching: find.byType(DecoratedBox),
+                          )
+                          .first,
+                    )
+                    .decoration
+                as BoxDecoration)
+            .boxShadow;
+
+    StatCard card({List<int> trend = const [], int count = 7}) => StatCard(
+      module: AppModule.tickets,
+      icon: AppIcons.confirmationNumber,
+      count: count,
+      title: 'Açık talep',
+      isAlert: true,
+      trend: trend,
+      trendLabel: 'Son 6 ayda açılan',
+      onTap: () {},
+    );
+
+    testWidgets('açık temada iki katmanlı gölge, koyuda gölge yok (K16)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(const AppCard(child: Text('A'))));
+      expect(shadows(tester), hasLength(2));
+      await tester.pumpWidget(
+        _app(const AppCard(child: Text('A')), dark: true),
+      );
+      await tester.pumpAndSettle();
+      expect(shadows(tester), isEmpty);
+    });
+
+    testWidgets('mini grafik yalnızca seri varsa çizilir (K17)', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      for (final trend in [
+        const <int>[],
+        const [4],
+      ]) {
+        await tester.pumpWidget(_app(card(trend: trend)));
+        expect(find.byType(Sparkline), findsNothing);
+      }
+      await tester.pumpWidget(_app(card(trend: const [3, 5, 2, 8, 6, 4])));
+      await tester.pumpAndSettle();
+      expect(find.byType(Sparkline), findsOneWidget);
+      expect(find.text('Son 6 ayda açılan'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Son 6 ayda açılan: ilk 3, son 4')),
+        findsOneWidget,
+      );
+      // Bütün değerler aynıyken de çizilir.
+      await tester.pumpWidget(_app(card(trend: const [0, 0, 0])));
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    });
+
+    testWidgets('grafiksiz kartta açıklama ve "Listeyi gör ›" var (K29)', (
+      tester,
+    ) async {
+      var opened = 0;
+      Widget card({List<int> trend = const []}) => StatCard(
+        module: AppModule.assets,
+        icon: AppIcons.devices,
+        count: 3,
+        title: 'Arızalı',
+        note: 'Onarım bekleyen cihazlar',
+        trend: trend,
+        onTap: () => opened++,
+      );
+      await tester.pumpWidget(_app(card()));
+      expect(find.text('Onarım bekleyen cihazlar'), findsOneWidget);
+      await tester.tap(find.text('Listeyi gör ›'));
+      expect(opened, 1);
+      await tester.pumpWidget(_app(card(trend: const [1, 2])));
+      expect(find.text('Listeyi gör ›'), findsNothing);
+      expect(find.byType(Sparkline), findsOneWidget);
+    });
+
+    testWidgets('uyarı ikonu yalnızca sayı 0 değilse (NFR-10)', (tester) async {
+      await tester.pumpWidget(_app(card(count: 0)));
+      expect(find.byIcon(AppIcons.error), findsNothing);
+      await tester.pumpWidget(_app(card(count: 2)));
+      expect(find.byIcon(AppIcons.error), findsOneWidget);
+    });
+  });
+
+  group('T20 T21 FR-75 liste satırı', () {
+    late int opened;
+    late int swiped;
+
+    Widget row({bool canSwipe = true}) => AppListRow(
+      leading: IconBox(
+        icon: SpecType.computer.icon,
+        colors: SpecType.computer.colors(Brightness.light),
+      ),
+      title: 'Lenovo ThinkPad T14 Gen 5 Taşınabilir İş İstasyonu',
+      details: 'A-0004 · Dizüstü Bilgisayar',
+      trailing: const StatusChip(label: 'Müsait', tone: StatusTone.positive),
+      onTap: () => opened++,
+      swipeAction: canSwipe
+          ? RowSwipeAction(
+              icon: AppIcons.swapHoriz,
+              label: 'Durum',
+              module: AppModule.assets,
+              onTriggered: () async => swiped++,
+            )
+          : null,
+    );
+
+    setUp(() => opened = swiped = 0);
+
+    testWidgets('kaydırma işlemi açar, satır yerinde kalır', (tester) async {
+      await tester.pumpWidget(_app(row()));
+      await tester.drag(find.byType(AppListRow), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+      expect((swiped, opened), (1, 0));
+      expect(find.byType(StatusChip), findsOneWidget);
+      // Sağa kaydırma bir şey yapmaz.
+      await tester.drag(find.byType(AppListRow), const Offset(600, 0));
+      await tester.pumpAndSettle();
+      expect(swiped, 1);
+      await tester.tap(find.byType(AppListRow));
+      expect(opened, 1);
+    });
+
+    testWidgets('işlem verilmezse satır kaymaz', (tester) async {
+      await tester.pumpWidget(_app(row(canSwipe: false)));
+      expect(find.byType(Dismissible), findsNothing);
+    });
+
+    testWidgets('%130 yazıda etiket alta geçer, taşma yok (NFR-05)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final title = find.textContaining('Lenovo');
+      final chip = find.byType(StatusChip);
+      await tester.pumpWidget(_app(row()));
+      expect(
+        tester.getTopLeft(chip).dx,
+        greaterThan(tester.getTopRight(title).dx),
+      );
+      await tester.pumpWidget(_app(row(), textScale: 1.3));
+      expect(
+        tester.getTopLeft(chip).dy,
+        greaterThan(tester.getBottomLeft(title).dy),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('T22 NFR-12 basma ve onay', () {
+    for (final still in [false, true]) {
+      testWidgets('basınca %97${still ? ', animasyonsuz' : ''}', (
+        tester,
+      ) async {
+        var taps = 0;
+        await tester.pumpWidget(
+          _app(
+            still: still,
+            Center(
+              child: AppCard(onTap: () => taps++, child: const Text('Kart')),
+            ),
+          ),
+        );
+        Finder inCard() => find.descendant(
+          of: find.byType(AppCard),
+          matching: find.byType(ScaleTransition),
+        );
+        double value() => tester.widget<ScaleTransition>(inCard()).scale.value;
+        expect(value(), 1);
+        final press = await tester.startGesture(
+          tester.getCenter(find.text('Kart')),
+        );
+        // Basmanın kaydırma olmadığı anlaşılana kadar beklenir.
+        await tester.pump(kPressTimeout);
+        await tester.pump();
+        if (!still) await tester.pump(AppMotion.short);
+        expect(value(), closeTo(AppSizes.pressedScale, 0.001));
+        await press.up();
+        await tester.pumpAndSettle();
+        expect(value(), 1);
+        expect(taps, 1);
+      });
+
+      testWidgets('onay işareti çizilir${still ? ', animasyonsuz' : ''}', (
+        tester,
+      ) async {
+        final haptics = <Object?>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'HapticFeedback.vibrate') {
+              haptics.add(call.arguments);
+            }
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+        double progress() => tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .map((paint) => paint.painter)
+            .whereType<CheckPainter>()
+            .single
+            .progress;
+        await tester.pumpWidget(
+          _app(
+            still: still,
+            Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showSuccessMessage(context, 'Kaydedildi'),
+                child: const Text('Kaydet'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Kaydet'));
+        await tester.pump();
+        expect(progress(), still ? 1 : 0);
+        await tester.pump(AppMotion.long);
+        expect(progress(), 1);
+        expect(find.text('Kaydedildi'), findsOneWidget);
+        expect(haptics, ['HapticFeedbackType.lightImpact']);
+      });
+    }
+  });
+
+  test('T23 NFR-01 çizimlerde renkli zemin yok, çizgi 2 dp (K21)', () {
+    const line = Color(0xFF111111);
+    const accent = Color(0xFF222222);
+    const fill = Color(0xFF333333);
+    for (final kind in IllustrationKind.values) {
+      final canvas = TestRecordingCanvas();
+      IllustrationPainter(
+        kind: kind,
+        line: line,
+        accent: accent,
+        fill: fill,
+      ).paint(canvas, const Size.square(AppSizes.illustration));
+      final paints = [
+        for (final call in canvas.invocations)
+          ...call.invocation.positionalArguments.whereType<Paint>(),
+      ];
+      expect(paints, isNotEmpty, reason: kind.name);
+      for (final paint in paints) {
+        if (paint.style == PaintingStyle.fill) {
+          // Paint rengi 32 bit sayıyla tutar; 8 bitlik karşılığı karşılaştırılır.
+          expect(paint.color.toARGB32(), fill.toARGB32(), reason: kind.name);
+        } else {
+          expect(paint.strokeWidth, 2, reason: kind.name);
+        }
+      }
+    }
   });
 }

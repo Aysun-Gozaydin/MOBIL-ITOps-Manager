@@ -22,19 +22,43 @@ class ModuleBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.moduleColors(module);
-    final badge = Container(
+    return IconBox(
+      icon: icon,
+      colors: (palette.container, palette.onContainer),
+      heroTag: heroId == null ? null : '${module.name}-$heroId',
+    );
+  }
+}
+
+/// Renkli kare içinde ikon. Yanındaki yazı aynı bilgiyi verir, ekran okuyucu atlar.
+class IconBox extends StatelessWidget {
+  const IconBox({
+    super.key,
+    required this.icon,
+    required this.colors,
+    this.heroTag,
+  });
+
+  final IconData icon;
+
+  /// (zemin, ikon)
+  final (Color, Color) colors;
+  final String? heroTag;
+
+  @override
+  Widget build(BuildContext context) {
+    final (background, foreground) = colors;
+    final box = Container(
       width: AppSizes.badge,
       height: AppSizes.badge,
       decoration: BoxDecoration(
-        color: palette.container,
+        color: background,
         borderRadius: BorderRadius.circular(AppSizes.sm),
       ),
-      child: Icon(icon, color: palette.onContainer),
+      child: Icon(icon, color: foreground),
     );
     return ExcludeSemantics(
-      child: heroId == null
-          ? badge
-          : Hero(tag: '${module.name}-$heroId', child: badge),
+      child: heroTag == null ? box : Hero(tag: heroTag!, child: box),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_exception.dart';
+import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
@@ -86,14 +87,14 @@ class _AssetDetailView extends StatelessWidget {
           if (asset != null && can(role, AppAction.assetUpdate))
             IconButton(
               tooltip: 'Düzenle',
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(AppIcons.edit),
               onPressed: () => _edit(context),
             ),
         ],
       ),
       body: detail.error?.type == AppErrorType.notFound
           ? StatusMessage(
-              icon: Icons.search_off,
+              icon: AppIcons.searchOff,
               message: detail.error!.message,
               isError: true,
               action: FilledButton.tonal(

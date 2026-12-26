@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_exception.dart';
+import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
@@ -14,6 +15,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/notification_badge_provider.dart';
 import '../../repositories/report_repository.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/form_widgets.dart';
 import 'widgets/summary_card.dart';
@@ -73,7 +75,7 @@ class _HomeView extends StatelessWidget {
             : 'Üzerinize kayıtlı cihaz veya talep yok',
         emptyAction: FilledButton.tonalIcon(
           onPressed: () => _reload(context),
-          icon: const Icon(Icons.refresh),
+          icon: const Icon(AppIcons.refresh),
           label: const Text('Yenile'),
         ),
         builder: (context) => RefreshIndicator(
@@ -128,37 +130,36 @@ class _MySummaryCards extends StatelessWidget {
       spacing: AppSizes.lg,
       children: [
         if (summary.pendingAcknowledgements > 0)
-          Card(
+          AppCard(
             color: colors.tertiaryContainer,
-            clipBehavior: Clip.antiAlias,
             child: ListTile(
               iconColor: colors.onTertiaryContainer,
               textColor: colors.onTertiaryContainer,
-              leading: const Icon(Icons.assignment_late_outlined),
+              leading: const Icon(AppIcons.assignmentLate),
               title: Text(
                 '${summary.pendingAcknowledgements} cihaz teslim onayınızı '
                 'bekliyor',
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(AppIcons.chevronRight),
               onTap: _opener(context, AppSection.assignments),
             ),
           ),
         SummaryCardGrid(
           cards: [
             SummaryCard(
-              icon: Icons.devices_outlined,
+              icon: AppIcons.devices,
               count: summary.assets,
               title: 'Cihazlarım',
               onTap: _opener(context, AppSection.assets),
             ),
             SummaryCard(
-              icon: Icons.confirmation_number_outlined,
+              icon: AppIcons.confirmationNumber,
               count: summary.openTickets,
               title: 'Açık taleplerim',
               onTap: _opener(context, AppSection.tickets),
             ),
             SummaryCard(
-              icon: Icons.history,
+              icon: AppIcons.history,
               count: summary.totalTickets,
               title: 'Tüm taleplerim',
               onTap: _opener(context, AppSection.tickets),
@@ -193,32 +194,32 @@ class _OrgSummaryCards extends StatelessWidget {
         SummaryCardGrid(
           cards: [
             SummaryCard(
-              icon: Icons.devices_outlined,
+              icon: AppIcons.devices,
               count: summary.totalAssets,
               title: 'Toplam cihaz',
               note: 'Emekli hariç',
               onTap: openAssets(null),
             ),
             SummaryCard(
-              icon: Icons.check_circle_outline,
+              icon: AppIcons.checkCircle,
               count: summary.availableAssets,
               title: 'Müsait',
               onTap: openAssets(AssetStatus.available),
             ),
             SummaryCard(
-              icon: Icons.assignment_ind_outlined,
+              icon: AppIcons.assignmentInd,
               count: summary.assignedAssets,
               title: 'Zimmetli',
               onTap: openAssets(AssetStatus.assigned),
             ),
             SummaryCard(
-              icon: Icons.build_outlined,
+              icon: AppIcons.build,
               count: summary.maintenanceAssets,
               title: 'Bakımda',
               onTap: openAssets(AssetStatus.inMaintenance),
             ),
             SummaryCard(
-              icon: Icons.report_problem_outlined,
+              icon: AppIcons.report,
               count: summary.faultyAssets,
               title: 'Arızalı',
               isAlert: true,
@@ -230,20 +231,20 @@ class _OrgSummaryCards extends StatelessWidget {
         SummaryCardGrid(
           cards: [
             SummaryCard(
-              icon: Icons.confirmation_number_outlined,
+              icon: AppIcons.confirmationNumber,
               count: summary.openTickets,
               title: 'Açık talep',
               onTap: openTickets,
             ),
             SummaryCard(
-              icon: Icons.priority_high,
+              icon: AppIcons.priorityHigh,
               count: summary.urgentOpenTickets,
               title: 'Acil talep',
               isAlert: true,
               onTap: openTickets,
             ),
             SummaryCard(
-              icon: Icons.person_search_outlined,
+              icon: AppIcons.personSearch,
               count: summary.unassignedTickets,
               title: 'Atanmamış talep',
               onTap: openTickets,
@@ -254,14 +255,14 @@ class _OrgSummaryCards extends StatelessWidget {
         SummaryCardGrid(
           cards: [
             SummaryCard(
-              icon: Icons.event_busy_outlined,
+              icon: AppIcons.eventBusy,
               count: summary.overdueMaintenance,
               title: 'Geciken bakım',
               isAlert: true,
               onTap: openMaintenance,
             ),
             SummaryCard(
-              icon: Icons.event_outlined,
+              icon: AppIcons.event,
               count: summary.upcomingMaintenance,
               title: 'Yaklaşan bakım',
               note: '30 gün içinde',

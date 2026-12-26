@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_icons.dart';
 import '../../core/app_router.dart';
 import '../../core/validators.dart';
 import '../../providers/register_provider.dart';
@@ -63,7 +64,7 @@ class _RegisterFormState extends State<_RegisterForm> {
       appBar: AppBar(title: const Text('Kayıt')),
       body: confirmation != null
           ? StatusMessage(
-              icon: Icons.mark_email_read_outlined,
+              icon: AppIcons.markEmailRead,
               message: confirmation,
               action: FilledButton(
                 onPressed: () => context.go(AppRoutes.login),

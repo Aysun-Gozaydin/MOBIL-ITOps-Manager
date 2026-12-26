@@ -138,7 +138,9 @@ farklar buradadır. Ayrıntı: `docs/modules/design-system.md` "Premium eki".
 - **Kısıt değişiklikleri:** ikon seti eklenmez kuralı Material Symbols Rounded için kalktı (paket yine yok); `models/`,
   `repositories/` ve provider kısıtına üç dosyalık istisna açıldı.
 - **Onayla gelen üç madde:** avatar kontrastı, Türkçe baş harf testi, koyu temada düşük doygunluklu çizim (K21, K28, T30).
-- **Yeni kriterler:** K16 - K28, AC-29 - AC-31, E7. FR-72 → T25 · FR-73 → T26 · FR-74 → T27 · FR-75 → T20, T21 · FR-76 → T19
+- **Pano onayıyla gelen iki düzeltme:** uzun cihaz adı iki satıra iner; mini grafiği olmayan istatistik kartında açıklama ve
+  "Listeyi gör ›" vardır (K29, T19). DUR 1 böylece onaylandı (2026-12-26).
+- **Yeni kriterler:** K16 - K29, AC-29 - AC-31, E7. FR-72 → T25 · FR-73 → T26 · FR-74 → T27 · FR-75 → T20, T21 · FR-76 → T19
 - **Yeni risk:** Android'in kenardan geri hareketi ile satır kaydırması karışabilir; kenardan başlayan hareket sisteme bırakılır, E7'de
   denenir.
 

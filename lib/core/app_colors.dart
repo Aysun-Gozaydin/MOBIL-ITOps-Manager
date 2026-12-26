@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models/enums.dart';
+import 'app_icons.dart';
 import 'permissions.dart';
 
 /// Kendi vurgu rengi olan modüller (docs/05 "Modül renkleri").
@@ -186,6 +188,44 @@ class ModuleColors extends ThemeExtension<ModuleColors> {
 extension ModuleColorsContext on BuildContext {
   ModulePalette moduleColors(AppModule module) =>
       Theme.of(this).extension<ModuleColors>()!.of(module);
+}
+
+/// Cihaz türünün ikonu ve renkleri (docs/05 "Cihaz türü renkleri").
+extension SpecTypeStyle on SpecType {
+  IconData get icon => switch (this) {
+    SpecType.computer => AppIcons.computer,
+    SpecType.network => AppIcons.router,
+    SpecType.monitor => AppIcons.monitor,
+    SpecType.printer => AppIcons.print,
+    SpecType.none => AppIcons.devices,
+  };
+
+  /// (zemin, ikon)
+  (Color, Color) colors(Brightness brightness) {
+    final isLight = brightness == Brightness.light;
+    return switch (this) {
+      SpecType.computer =>
+        isLight
+            ? (const Color(0xFFD6E4FF), const Color(0xFF0B3C7A))
+            : (const Color(0xFF12457F), const Color(0xFFD6E4FF)),
+      SpecType.network =>
+        isLight
+            ? (const Color(0xFFC9EEF5), const Color(0xFF00424F))
+            : (const Color(0xFF00505F), const Color(0xFFC9EEF5)),
+      SpecType.monitor =>
+        isLight
+            ? (const Color(0xFFE6DEFF), const Color(0xFF43307A))
+            : (const Color(0xFF53418C), const Color(0xFFE6DEFF)),
+      SpecType.printer =>
+        isLight
+            ? (const Color(0xFFDDEBC8), const Color(0xFF304A12))
+            : (const Color(0xFF3E5A1C), const Color(0xFFDDEBC8)),
+      SpecType.none =>
+        isLight
+            ? (const Color(0xFFE4E1E9), const Color(0xFF46464F))
+            : (const Color(0xFF34343A), const Color(0xFFC7C5D0)),
+    };
+  }
 }
 
 /// Durum etiketinin anlamı (docs/05 "Renkler" tablosu).

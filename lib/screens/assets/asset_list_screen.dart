@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_exception.dart';
+import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
@@ -104,7 +105,7 @@ class _AssetListViewState extends State<_AssetListView> {
         actions: [
           IconButton(
             tooltip: 'QR / barkod okut',
-            icon: const Icon(Icons.qr_code_scanner),
+            icon: const Icon(AppIcons.qrCodeScanner),
             onPressed: () => context.push('${AppSection.assets.route}/scan'),
           ),
         ],
@@ -112,7 +113,7 @@ class _AssetListViewState extends State<_AssetListView> {
       floatingActionButton: widget.canCreate
           ? FloatingActionButton.extended(
               onPressed: _openForm,
-              icon: const Icon(Icons.add),
+              icon: const Icon(AppIcons.add),
               label: const Text('Cihaz ekle'),
             )
           : null,
@@ -137,7 +138,7 @@ class _AssetListViewState extends State<_AssetListView> {
                   status: list.status,
                   error: list.error,
                   onRetry: list.load,
-                  emptyIcon: Icons.devices_outlined,
+                  emptyIcon: AppIcons.devices,
                   emptyMessage: !list.showsAll
                       ? 'Üzerinize zimmetli cihaz yok'
                       : list.isFiltered
@@ -261,7 +262,7 @@ class _NextPageState extends State<_NextPage> {
                   Text(error.message, textAlign: TextAlign.center),
                   TextButton.icon(
                     onPressed: () => widget.load(retry: true),
-                    icon: const Icon(Icons.refresh),
+                    icon: const Icon(AppIcons.refresh),
                     label: const Text('Tekrar dene'),
                   ),
                 ],

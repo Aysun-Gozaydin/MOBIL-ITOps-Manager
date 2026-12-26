@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_exception.dart';
+import '../../../core/app_icons.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/permissions.dart';
 import '../../../models/enums.dart';
@@ -65,7 +66,7 @@ class AssetStatusAction extends StatelessWidget {
           onPressed: lockReason != null || detail.isChanging
               ? null
               : () => _change(context),
-          icon: const Icon(Icons.swap_horiz),
+          icon: const Icon(AppIcons.swapHoriz),
           label: const Text('Durum değiştir'),
         ),
         if (lockReason != null)
@@ -98,7 +99,7 @@ class _StatusSheet extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: StatusChip.asset(status),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(AppIcons.chevronRight),
               onTap: () => Navigator.pop(context, status),
             ),
         ],

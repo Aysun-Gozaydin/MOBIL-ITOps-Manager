@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/form_widgets.dart';
 
 /// "Diğer" sayfası: alt menüye sığmayan bölümler, parola ve çıkış (FR-05, FR-08, FR-09).
@@ -26,7 +28,7 @@ class MoreScreen extends StatelessWidget {
       appBar: AppBar(title: Text(AppSection.more.label(user.role))),
       body: FormBody(
         children: [
-          Card(
+          AppCard(
             child: Padding(
               padding: const EdgeInsets.all(AppSizes.lg),
               child: Column(
@@ -40,15 +42,14 @@ class MoreScreen extends StatelessWidget {
               ),
             ),
           ),
-          Card(
-            clipBehavior: Clip.antiAlias,
+          AppCard(
             child: Column(
               children: [
                 for (final section in moreMenuFor(user.role))
                   ListTile(
                     leading: Icon(section.icon),
                     title: Text(section.label(user.role)),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: const Icon(AppIcons.chevronRight),
                     onTap: () => context.push(section.route),
                   ),
               ],
@@ -56,12 +57,12 @@ class MoreScreen extends StatelessWidget {
           ),
           OutlinedButton.icon(
             onPressed: () => context.push(AppRoutes.changePassword),
-            icon: const Icon(Icons.lock_outline),
+            icon: const Icon(AppIcons.lock),
             label: const Text('Parolamı değiştir'),
           ),
           OutlinedButton.icon(
             onPressed: auth.logout,
-            icon: const Icon(Icons.logout),
+            icon: const Icon(AppIcons.logout),
             label: const Text('Çıkış yap'),
           ),
         ],

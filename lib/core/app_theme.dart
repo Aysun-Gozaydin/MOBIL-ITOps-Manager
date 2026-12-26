@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_icons.dart';
 import 'app_motion.dart';
 
 /// Ölçü sabitleri (docs/05 "Bileşenler" ve "Responsive kurallar").
@@ -25,6 +26,15 @@ abstract final class AppSizes {
 
   /// Etiket içindeki küçük ikon.
   static const double iconSmall = 16;
+
+  /// Mini grafiğin yüksekliği.
+  static const double sparkline = 32;
+
+  /// Basılan öğenin ölçeği.
+  static const double pressedScale = 0.97;
+
+  /// Yazı bundan fazla büyütülünce satırdaki etiket alta geçer.
+  static const double largeTextScale = 1.15;
 
   /// Modül rozeti ve avatarın kenarı.
   static const double badge = 40;
@@ -65,8 +75,14 @@ abstract final class AppSizes {
   static const double maxDialogWidth = 480;
 }
 
-/// Gölge seviyeleri (docs/05). Kart ve liste satırı gölgesizdir, ince çerçeve taşır.
+/// Gölgeler (docs/05). Koyu temada görünmezler; orada yüzey tonu ayırır.
 abstract final class AppShadows {
+  /// Kart: yakın ve keskin + uzak ve yumuşak iki katman.
+  static const List<BoxShadow> card = [
+    BoxShadow(color: Color(0x0F000000), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(color: Color(0x0F000000), offset: Offset(0, 4), blurRadius: 12),
+  ];
+
   /// Başlık kartı.
   static const List<BoxShadow> low = [
     BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8),
@@ -76,6 +92,13 @@ abstract final class AppShadows {
   static const List<BoxShadow> high = [
     BoxShadow(color: Color(0x29000000), offset: Offset(0, 8), blurRadius: 24),
   ];
+}
+
+/// Kartın yüzey tonu: açıkta beyaz, koyuda zeminden bir ton açık.
+abstract final class AppSurfaces {
+  static Color card(ColorScheme colors) => colors.brightness == Brightness.light
+      ? colors.surfaceContainerLowest
+      : colors.surfaceContainerHigh;
 }
 
 /// Açık ve koyu tema (docs/05 "Görsel tasarım dili").
@@ -114,8 +137,8 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         margin: EdgeInsets.zero,
         elevation: 0,
-        color: colors.surfaceContainerLow,
-        shape: rounded.copyWith(side: BorderSide(color: colors.outlineVariant)),
+        color: AppSurfaces.card(colors),
+        shape: rounded,
       ),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(borderRadius: radius),
@@ -141,6 +164,10 @@ abstract final class AppTheme {
             top: Radius.circular(AppSizes.radius),
           ),
         ),
+      ),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(AppIcons.arrowBack),
+        closeButtonIconBuilder: (_) => const Icon(AppIcons.close),
       ),
       chipTheme: const ChipThemeData(shape: StadiumBorder()),
     );

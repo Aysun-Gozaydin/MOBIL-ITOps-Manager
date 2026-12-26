@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/enums.dart';
+import 'app_icons.dart';
 import 'permissions.dart';
 
 /// Bölümlerin görünen adı, ikonu ve rotası (docs/05 "Role göre menü").
@@ -40,26 +41,17 @@ extension AppSectionMenu on AppSection {
   };
 
   IconData get icon => switch (this) {
-    AppSection.home => Icons.home_outlined,
-    AppSection.assets => Icons.devices_outlined,
-    AppSection.tickets => Icons.confirmation_number_outlined,
-    AppSection.notifications => Icons.notifications_outlined,
-    AppSection.more => Icons.menu,
-    AppSection.assignments => Icons.assignment_ind_outlined,
-    AppSection.maintenance => Icons.build_outlined,
-    AppSection.reports => Icons.bar_chart_outlined,
-    AppSection.users => Icons.group_outlined,
-    AppSection.profile => Icons.person_outline,
-    AppSection.settings => Icons.settings_outlined,
-  };
-
-  /// Alt menüde seçili sekmenin dolu ikonu.
-  IconData get selectedIcon => switch (this) {
-    AppSection.home => Icons.home,
-    AppSection.assets => Icons.devices,
-    AppSection.tickets => Icons.confirmation_number,
-    AppSection.notifications => Icons.notifications,
-    _ => icon,
+    AppSection.home => AppIcons.home,
+    AppSection.assets => AppIcons.devices,
+    AppSection.tickets => AppIcons.confirmationNumber,
+    AppSection.notifications => AppIcons.notifications,
+    AppSection.more => AppIcons.menu,
+    AppSection.assignments => AppIcons.assignmentInd,
+    AppSection.maintenance => AppIcons.build,
+    AppSection.reports => AppIcons.barChart,
+    AppSection.users => AppIcons.group,
+    AppSection.profile => AppIcons.person,
+    AppSection.settings => AppIcons.settings,
   };
 }
 

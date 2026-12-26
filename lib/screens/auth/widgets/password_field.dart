@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/app_icons.dart';
+
 /// Gizli yazılan, göster/gizle düğmeli parola alanı.
 class PasswordField extends StatefulWidget {
   const PasswordField({
@@ -55,9 +57,7 @@ class _PasswordFieldState extends State<PasswordField> {
         suffixIcon: IconButton(
           onPressed: () => setState(() => _hidden = !_hidden),
           tooltip: _hidden ? 'Parolayı göster' : 'Parolayı gizle',
-          icon: Icon(
-            _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-          ),
+          icon: Icon(_hidden ? AppIcons.visibility : AppIcons.visibilityOff),
         ),
       ),
     );

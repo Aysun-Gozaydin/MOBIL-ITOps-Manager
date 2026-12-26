@@ -12,10 +12,22 @@ abstract final class AppInfo {
   static const String course = 'Mobil Yazılım Geliştirme dönem projesi';
 
   static const String fontLicenseAsset = 'assets/fonts/OFL.txt';
+  static const String iconLicenseAsset =
+      'assets/fonts/MaterialSymbols-LICENSE.txt';
 
-  /// Inter'in lisansını Flutter'ın lisans sayfasına ekler.
+  /// Apache 2.0, dosyanın değiştirildiğinin belirtilmesini ister.
+  static const String iconNotice =
+      'Material Symbols Rounded, Google. Uygulamada kullanılan ikonlar '
+      'ayrılarak küçültülmüş, değiştirilmiş bir sürümdür '
+      '(tool/build_icon_font.sh).';
+
+  /// Yazı tipi ve ikonların lisansını Flutter'ın lisans sayfasına ekler.
   static void registerLicenses() => LicenseRegistry.addLicense(() async* {
     final text = await rootBundle.loadString(fontLicenseAsset);
     yield LicenseEntryWithLineBreaks(const ['Inter'], text);
+    final icons = await rootBundle.loadString(iconLicenseAsset);
+    yield LicenseEntryWithLineBreaks(const [
+      'Material Symbols',
+    ], '$iconNotice\n\n$icons');
   });
 }

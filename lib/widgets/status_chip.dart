@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
+import '../core/app_icons.dart';
 import '../core/app_theme.dart';
 import '../models/enums.dart';
 
@@ -23,11 +24,11 @@ class StatusChip extends StatelessWidget {
 
   /// Renkleri ayırt edemeyen kullanıcı için her tonun ikonu farklıdır (NFR-10).
   static IconData iconOf(StatusTone tone) => switch (tone) {
-    StatusTone.positive => Icons.check_circle_outline,
-    StatusTone.active => Icons.timelapse,
-    StatusTone.warning => Icons.warning_amber,
-    StatusTone.danger => Icons.error_outline,
-    StatusTone.neutral => Icons.do_not_disturb_on_outlined,
+    StatusTone.positive => AppIcons.checkCircle,
+    StatusTone.active => AppIcons.timelapse,
+    StatusTone.warning => AppIcons.warning,
+    StatusTone.danger => AppIcons.error,
+    StatusTone.neutral => AppIcons.doNotDisturbOn,
   };
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_icons.dart';
 import '../core/formatters.dart';
 
 /// Takvimden seçilen, temizlenebilen tarih alanı.
@@ -39,10 +40,10 @@ class DateField extends FormField<DateTime> {
                    errorText: field.errorText,
                    errorMaxLines: 4,
                    suffixIcon: value == null
-                       ? const Icon(Icons.calendar_today_outlined)
+                       ? const Icon(AppIcons.calendarToday)
                        : IconButton(
                            tooltip: '$label tarihini temizle',
-                           icon: const Icon(Icons.clear),
+                           icon: const Icon(AppIcons.close),
                            onPressed: () => change(null),
                          ),
                  ),

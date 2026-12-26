@@ -67,6 +67,7 @@ flutter:
 
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/MaterialSymbols-LICENSE.txt
 
   # Inter 4.1 (SIL OFL 1.1), değiştirilmeden: github.com/rsms/inter
   fonts:
@@ -78,3 +79,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
+    # Yalnızca kullanılan ikonlar; tool/build_icon_font.sh üretir (Apache 2.0)
+    - family: MaterialSymbolsRounded
+      fonts:
+        - asset: assets/fonts/MaterialSymbolsRounded-subset.ttf

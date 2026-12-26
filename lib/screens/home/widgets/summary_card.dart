@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_theme.dart';
+import '../../../widgets/app_card.dart';
 
 /// Ana sayfadaki bir sayı: ikon, sayı, başlık. Kartın tamamı dokunulabilir (FR-12).
 class SummaryCard extends StatelessWidget {
@@ -31,39 +32,34 @@ class SummaryCard extends StatelessWidget {
     final foreground = highlighted ? colors.onErrorContainer : colors.onSurface;
 
     return MergeSemantics(
-      child: Card(
+      child: AppCard(
         color: highlighted ? colors.errorContainer : null,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSizes.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSizes.xs,
-              children: [
-                Icon(icon, color: highlighted ? foreground : colors.primary),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSizes.xs,
+            children: [
+              Icon(icon, color: highlighted ? foreground : colors.primary),
+              Text(
+                '$count',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: foreground,
+                ),
+              ),
+              Text(
+                title,
+                style: theme.textTheme.titleSmall?.copyWith(color: foreground),
+              ),
+              if (note != null)
                 Text(
-                  '$count',
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: foreground,
+                  note!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: highlighted ? foreground : colors.onSurfaceVariant,
                   ),
                 ),
-                Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: foreground,
-                  ),
-                ),
-                if (note != null)
-                  Text(
-                    note!,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: highlighted ? foreground : colors.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ),

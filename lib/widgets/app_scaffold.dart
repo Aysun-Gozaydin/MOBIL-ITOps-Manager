@@ -42,8 +42,8 @@ class AppScaffold extends StatelessWidget {
           destinations: [
             for (final section in sections)
               NavigationDestination(
-                icon: _MenuIcon(section, section.icon),
-                selectedIcon: _MenuIcon(section, section.selectedIcon),
+                icon: _MenuIcon(section),
+                selectedIcon: _MenuIcon(section, isSelected: true),
                 label: section.label(role),
               ),
           ],
@@ -62,8 +62,8 @@ class AppScaffold extends StatelessWidget {
             destinations: [
               for (final section in sections)
                 NavigationRailDestination(
-                  icon: _MenuIcon(section, section.icon),
-                  selectedIcon: _MenuIcon(section, section.selectedIcon),
+                  icon: _MenuIcon(section),
+                  selectedIcon: _MenuIcon(section, isSelected: true),
                   label: Text(section.label(role)),
                 ),
             ],
@@ -85,14 +85,17 @@ class AppScaffold extends StatelessWidget {
 
 /// Menü ikonu; Bildirimler'de okunmamış sayısını rozetle gösterir (FR-42).
 class _MenuIcon extends StatelessWidget {
-  const _MenuIcon(this.section, this.icon);
+  const _MenuIcon(this.section, {this.isSelected = false});
 
   final AppSection section;
-  final IconData icon;
+
+  /// Seçili sekmede aynı ikonun dolu hali.
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
-    if (section != AppSection.notifications) return Icon(icon);
+    final icon = Icon(section.icon, fill: isSelected ? 1 : 0);
+    if (section != AppSection.notifications) return icon;
     final unread = context.watch<NotificationBadgeProvider>().unread;
     return Badge(
       isLabelVisible: unread > 0,
@@ -100,7 +103,7 @@ class _MenuIcon extends StatelessWidget {
         unread > 99 ? '99+' : '$unread',
         semanticsLabel: '$unread okunmamış bildirim',
       ),
-      child: Icon(icon),
+      child: icon,
     );
   }
 }

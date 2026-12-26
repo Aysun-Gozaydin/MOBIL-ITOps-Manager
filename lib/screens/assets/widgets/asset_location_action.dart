@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_exception.dart';
+import '../../../core/app_icons.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/validators.dart';
 import '../../../models/enums.dart';
@@ -47,7 +48,7 @@ class AssetLocationAction extends StatelessWidget {
       children: [
         OutlinedButton.icon(
           onPressed: isRetired ? null : () => _change(context),
-          icon: const Icon(Icons.edit_location_alt_outlined),
+          icon: const Icon(AppIcons.editLocationAlt),
           label: const Text('Konum değiştir'),
         ),
         if (isRetired)

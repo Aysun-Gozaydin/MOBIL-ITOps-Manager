@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/app_icons.dart';
 import '../../../core/app_theme.dart';
 import '../../../models/enums.dart';
 import '../../../providers/asset_list_provider.dart';
@@ -34,12 +35,12 @@ class AssetFilterBar extends StatelessWidget {
               decoration: InputDecoration(
                 labelText: 'Cihaz ara',
                 helperText: 'Etiket, marka, model, seri no veya sahibi',
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const Icon(AppIcons.search),
                 suffixIcon: searchController.text.isEmpty
                     ? null
                     : IconButton(
                         tooltip: 'Aramayı temizle',
-                        icon: const Icon(Icons.clear),
+                        icon: const Icon(AppIcons.close),
                         onPressed: () {
                           searchController.clear();
                           list.setQuery('');
@@ -104,7 +105,7 @@ class FilterMenu<T extends Object> extends StatelessWidget {
       ],
       builder: (context, menu, _) => InputChip(
         label: Text(selected == null ? name : '$name: ${labelOf(selected)}'),
-        avatar: selected == null ? const Icon(Icons.filter_list) : null,
+        avatar: selected == null ? const Icon(AppIcons.filterList) : null,
         selected: selected != null,
         showCheckmark: false,
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),

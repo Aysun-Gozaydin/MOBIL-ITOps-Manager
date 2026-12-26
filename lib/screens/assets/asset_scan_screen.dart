@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
@@ -118,7 +119,7 @@ class _AssetScanViewState extends State<_AssetScanView> {
             onPressed: scan.status == AssetScanStatus.searching
                 ? null
                 : _searchTyped,
-            icon: const Icon(Icons.search),
+            icon: const Icon(AppIcons.search),
             label: const Text('Cihazı bul'),
           ),
         ],
@@ -137,7 +138,7 @@ class _ScanResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (scan.status) {
     AssetScanStatus.notFound => StatusMessage(
-      icon: Icons.search_off,
+      icon: AppIcons.searchOff,
       message:
           '${scan.searchesAll ? 'Bu koda ait cihaz bulunamadı' : 'Üzerinize '
                     'zimmetli cihazlar arasında bu kod yok'}\n${scan.code}',
@@ -147,7 +148,7 @@ class _ScanResult extends StatelessWidget {
       ),
     ),
     AssetScanStatus.error => StatusMessage(
-      icon: Icons.error_outline,
+      icon: AppIcons.error,
       message: scan.error!.message,
       isError: true,
       action: FilledButton.tonal(

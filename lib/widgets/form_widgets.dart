@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../core/app_exception.dart';
 import '../core/app_haptics.dart';
+import '../core/app_icons.dart';
 import '../core/app_motion.dart';
 import '../core/app_theme.dart';
 import '../providers/form_submit_provider.dart';
 import 'centered_content.dart';
+import 'drawn_check.dart';
 
 /// Kaydırılabilir form gövdesi: klavye açılınca taşmaz, geniş ekranda ortalanır (docs/05).
 class FormBody extends StatelessWidget {
@@ -55,10 +57,7 @@ class MessageBox extends StatelessWidget {
         child: Row(
           spacing: AppSizes.md,
           children: [
-            Icon(
-              isError ? Icons.error_outline : Icons.info_outline,
-              color: foreground,
-            ),
+            Icon(isError ? AppIcons.error : AppIcons.info, color: foreground),
             Expanded(
               child: Text(message, style: TextStyle(color: foreground)),
             ),
@@ -119,6 +118,24 @@ void showMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// Başarılı kayıt: çizilen onay işareti ve hafif titreşim. Ekranı bekletmez.
+void showSuccessMessage(BuildContext context, String message) {
+  AppHaptics.success();
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Row(
+          spacing: AppSizes.lg,
+          children: [
+            const DrawnCheck(),
+            Expanded(child: Text(message)),
+          ],
+        ),
+      ),
+    );
 }
 
 /// "Geri al" düğmeli mesaj. Yalnızca gerçekten geri alınabilen işlemde kullanılır

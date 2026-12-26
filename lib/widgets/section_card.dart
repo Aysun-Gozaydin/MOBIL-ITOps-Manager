@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
+import 'app_card.dart';
 
 /// Detaydaki bir bölüm: başlıklı kart.
 class SectionCard extends StatelessWidget {
@@ -10,7 +11,7 @@ class SectionCard extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AppCard(
     child: Padding(
       padding: const EdgeInsets.all(AppSizes.lg),
       child: Column(

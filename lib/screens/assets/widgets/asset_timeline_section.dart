@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/app_icons.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../core/view_status.dart';
@@ -25,7 +26,7 @@ class AssetTimelineSection extends StatelessWidget {
           Text(timeline.error!.message),
           TextButton.icon(
             onPressed: timeline.load,
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(AppIcons.refresh),
             label: const Text('Tekrar dene'),
           ),
         ],
@@ -73,16 +74,16 @@ class _EventRow extends StatelessWidget {
   }
 
   IconData get _icon => switch (event.type) {
-    AssetEventType.created => Icons.add_circle_outline,
-    AssetEventType.assigned => Icons.assignment_ind_outlined,
-    AssetEventType.returned => Icons.assignment_return_outlined,
-    AssetEventType.transferred => Icons.swap_horiz,
-    AssetEventType.location => Icons.place_outlined,
-    AssetEventType.fault => Icons.report_problem_outlined,
-    AssetEventType.faultClosed => Icons.check_circle_outline,
-    AssetEventType.maintenance => Icons.build_outlined,
+    AssetEventType.created => AppIcons.addCircle,
+    AssetEventType.assigned => AppIcons.assignmentInd,
+    AssetEventType.returned => AppIcons.assignmentReturn,
+    AssetEventType.transferred => AppIcons.swapHoriz,
+    AssetEventType.location => AppIcons.locationOn,
+    AssetEventType.fault => AppIcons.report,
+    AssetEventType.faultClosed => AppIcons.checkCircle,
+    AssetEventType.maintenance => AppIcons.build,
     AssetEventType.warrantySent ||
-    AssetEventType.warrantyReturned => Icons.verified_user_outlined,
-    AssetEventType.ticket => Icons.confirmation_number_outlined,
+    AssetEventType.warrantyReturned => AppIcons.verifiedUser,
+    AssetEventType.ticket => AppIcons.confirmationNumber,
   };
 }

@@ -173,9 +173,9 @@ Sürüm için paket eklenmez: `core/app_info.dart` içindeki sabit, testte `pubs
 | No | Bileşen | Davranış |
 |---|---|---|
 | P3 | Kart yüzeyi | `AppCard`: çerçeve yok; katmanlı gölge ve yüzey tonu. Flutter'ın `Card`'ı kendi gölgesini çizdiği için yerine geçer |
-| P3 | `StatCard` | Modül renginde ikon kutusu, sayı, başlık ve isteğe bağlı `Sparkline`. `SummaryCard`'ın yerini alır |
+| P3 | `StatCard` | Modül renginde ikon kutusu, sayı, başlık. Altta seri varsa `Sparkline`, yoksa kısa açıklama ve "Listeyi gör ›"; ikisi de tabana oturur, yan yana kartlar dengelenir. Kartın tamamına dokununca o filtreyle liste açılır ("Arızalı" → durumu Arızalı olan cihazlar). `SummaryCard`'ın yerini alır |
 | P3 | `Sparkline` | Verilen sayıların çizgisi; eksen ve sayı yok, altında ne olduğu yazar. İkiden az nokta varsa çizilmez. Ekran okuyucuya ilk ve son değer okunur |
-| P6 | `AppListRow` | Solda tür renginde ikon kutusu, başlık, gri ayrıntı satırı, sağda durum etiketi. İsteğe bağlı sola kaydırma işlemi. Yazı büyüyünce etiket alta geçer |
+| P6 | `AppListRow` | Solda tür renginde ikon kutusu, başlık, gri ayrıntı satırı, sağda durum etiketi. Uzun ad iki satıra iner. İsteğe bağlı sola kaydırma işlemi. Yazı büyüyünce etiket alta geçer |
 | P8 | `Pressable` | Basınca %97. Kart, satır ve hızlı işlemde kullanılır |
 | P8 | `showSuccessMessage` | Onay işareti çizilen mesaj ve hafif titreşim. Ekranı kapatmaz, beklenmez |
 | P9 | `AppIllustration` | İnce çizgili çizimler, sekiz tür. Hepsi `CustomPainter`; boş durumda ortada ekranın kendi ikonu |
@@ -272,6 +272,7 @@ Onaylı planda `models/`, `repositories/` ve mevcut provider'lar değişmiyordu.
 | K21 | Sekiz çizimde renkli zemin yok, çizgi 2 dp; koyu temada dolgunun doygunluğu en fazla %15 | NFR-01 | T23, G1 |
 | K22 | `lib/` içinde `Icons.` sayısı 0; `AppIcons`'taki her kod fontta var; Apache 2.0 metni lisans sayfasında | NFR-11, FR-70 | T24 |
 | K28 | Avatar harflerinin kontrastı iki temada ve gradyan üzerinde en az 4,5:1; "Işıl İnce" → "Iİ" | NFR-10, NFR-11 | T30 |
+| K29 | Mini grafiği olmayan istatistik kartında kısa açıklama ve "Listeyi gör ›" var; dokununca liste kartın filtresiyle açılır | FR-12, NFR-11 | T19, T28 |
 | K23 | Arama çubuğu üç rolde doğru yazıyı gösterir ve doğru yere gider; QR simgesi okutmayı açar | FR-72 | T25 |
 | K24 | 04.59, 05.00, 11.59, 12.00, 17.59, 18.00'de doğru selamlama; özet yalnızca gelen sayılarla; hatada özet yok | FR-73 | T26 |
 | K25 | Hızlı işlemler rol tablosuyla aynı; yapılmamış ekranın düğmesi yok | FR-74, R14 | T27 |
@@ -351,7 +352,7 @@ Yardım aramasından başka giriş alanı yoktur; doğrulama gerekmez.
 - **Zimmet, bakım, raporlar, yönetim (Adım 10-13):** aynı bileşenler, kendi vurgu renkleri. Grafik renkleri Adım 12'de
   `ModuleColors`'tan seçilir ve ayrıca denetlenir.
 - **Ayarlar (Adım 11):** tema seçimi aynı `SettingsStorage`'ı kullanır.
-- **Son cila turu (Adım 14b):** her ekran bu dosyadaki K1-K28 ile tek tek gözden geçirilir.
+- **Son cila turu (Adım 14b):** her ekran bu dosyadaki K1-K29 ile tek tek gözden geçirilir.
 
 ## Test senaryoları
 

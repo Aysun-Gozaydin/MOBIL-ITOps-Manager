@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
+import '../core/app_icons.dart';
 import '../core/app_theme.dart';
 
 /// Kişinin baş harfleri. Ekran okuyucu harfleri değil adı okur.
@@ -9,10 +10,22 @@ class InitialsAvatar extends StatelessWidget {
     super.key,
     required this.name,
     this.module = AppModule.general,
+    this.onGradient = false,
   });
 
   final String name;
   final AppModule module;
+
+  /// Gradyan başlıkta: beyaz zemin, modül renginde harf. Yumuşak zemin orada gradyana karışır.
+  final bool onGradient;
+
+  /// (zemin, harf); kontrastları testte ölçülür (K28).
+  static (Color, Color) colorsOf(
+    ModulePalette palette, {
+    required bool onGradient,
+  }) => onGradient
+      ? (ModulePalette.onGradient, palette.gradient.first)
+      : (palette.container, palette.onContainer);
 
   /// İlk ve son adın baş harfi, Türkçe büyütmeyle ("ışıl işler" → "Iİ").
   static String initialsOf(String name) {
@@ -31,7 +44,10 @@ class InitialsAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.moduleColors(module);
+    final (background, foreground) = colorsOf(
+      context.moduleColors(module),
+      onGradient: onGradient,
+    );
     final initials = initialsOf(name);
     return Semantics(
       label: name,
@@ -40,18 +56,15 @@ class InitialsAvatar extends StatelessWidget {
         width: AppSizes.badge,
         height: AppSizes.badge,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: palette.container,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: background, shape: BoxShape.circle),
         child: initials.isEmpty
-            ? Icon(Icons.person_outline, color: palette.onContainer)
+            ? Icon(AppIcons.person, color: foreground)
             : Text(
                 initials,
                 // Daire sabit boyutludur; harfler büyütülünce dışına taşmasın.
                 textScaler: TextScaler.noScaling,
                 style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: palette.onContainer),
+                    ?.copyWith(color: foreground),
               ),
       ),
     );

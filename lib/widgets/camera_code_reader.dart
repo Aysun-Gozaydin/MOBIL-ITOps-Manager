@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../core/app_icons.dart';
 import 'async_view.dart';
 
 /// Okunan kodu bildiren widget'ı üretir. Aynı kod art arda gelebilir; ekleyen ekran ayıklar.
@@ -35,7 +36,7 @@ class _CameraCodeReaderState extends State<CameraCodeReader> {
     placeholderBuilder: (context) =>
         const Center(child: CircularProgressIndicator()),
     errorBuilder: (context, error) => StatusMessage(
-      icon: Icons.no_photography_outlined,
+      icon: AppIcons.noPhotography,
       message: cameraErrorMessage(error.errorCode),
       action: TextButton(
         onPressed: () => setState(() => _attempt++),

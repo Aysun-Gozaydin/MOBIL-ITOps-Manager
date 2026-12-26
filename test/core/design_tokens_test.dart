@@ -8,6 +8,8 @@ import 'package:itops_mobile/core/app_info.dart';
 import 'package:itops_mobile/core/app_motion.dart';
 import 'package:itops_mobile/core/app_theme.dart';
 
+import '../fakes/font_reader.dart';
+
 /// Ekran ve bileşenlerde yazılmaması gereken sabit değerler (K1).
 final _forbidden = {
   'renk': RegExp(r'Color\(0x|Colors\.(?!transparent)\w+'),
@@ -41,7 +43,13 @@ void main() {
       for (final dir in ['lib/screens', 'lib/widgets'])
         for (final file in Directory(dir).listSync(recursive: true))
           if (file is File && file.path.endsWith('.dart'))
-            ..._violations(file.path, file.readAsStringSync()),
+            ..._violations(file.path, file.readAsStringSync()).where(
+              // Çizimdeki yaylar arayüz köşesi değil, 144 birimlik alandaki
+              // koordinatlardır. Dosyanın diğer kuralları geçerlidir.
+              (found) =>
+                  !(file.path.endsWith('app_illustration.dart') &&
+                      found.endsWith(' köşe')),
+            ),
     ];
     expect(found, isEmpty, reason: found.join('\n'));
   });
@@ -128,7 +136,7 @@ void main() {
     for (final weight in ['Regular', 'SemiBold', 'Bold']) {
       test('$weight: Türkçe harfler ve ₺ fontta var', () async {
         final data = await rootBundle.load('assets/fonts/Inter-$weight.ttf');
-        final codePoints = _codePoints(data);
+        final codePoints = readCodePoints(data);
         expect(
           'çğıöşüÇĞİÖŞÜ₺·→…'.runes.where((c) => !codePoints.contains(c)),
           isEmpty,
@@ -141,13 +149,45 @@ void main() {
       });
     }
 
-    test('FR-70 lisans metni lisans sayfasına eklenir', () async {
+    test('T24 FR-70 iki kaynağın lisansı da lisans sayfasındadır', () async {
       AppInfo.registerLicenses();
-      final inter = await LicenseRegistry.licenses.firstWhere(
-        (entry) => entry.packages.contains('Inter'),
+      final texts = {
+        await for (final entry in LicenseRegistry.licenses)
+          entry.packages.first: entry.paragraphs.map((p) => p.text).join(' '),
+      };
+      expect(texts['Inter'], contains('SIL Open Font License'));
+      expect(texts['Material Symbols'], contains('Apache License'));
+      expect(texts['Material Symbols'], contains('değiştirilmiş bir sürüm'));
+    });
+  });
+
+  group('T24 NFR-11 tek ikon seti', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+
+    test("lib/ içinde Flutter'ın Icons sınıfı kullanılmaz", () {
+      final found = [
+        for (final file in Directory('lib').listSync(recursive: true))
+          if (file is File &&
+              file.path.endsWith('.dart') &&
+              RegExp(r'(?<![A-Za-z])Icons\.').hasMatch(file.readAsStringSync()))
+            file.path,
+      ];
+      expect(found, isEmpty);
+    });
+
+    test('listedeki her ikonun sabiti ve fontta karşılığı var', () async {
+      final names = File('tool/icon_names.txt').readAsLinesSync()
+        ..removeWhere((line) => line.isEmpty);
+      final codes = RegExp(r'0x([0-9a-f]+)')
+          .allMatches(File('lib/core/app_icons.dart').readAsStringSync())
+          .map((match) => int.parse(match.group(1)!, radix: 16))
+          .toSet();
+      final font = readCodePoints(
+        await rootBundle.load('assets/fonts/MaterialSymbolsRounded-subset.ttf'),
       );
-      final text = inter.paragraphs.map((p) => p.text).join(' ');
-      expect(text, contains('SIL Open Font License'));
+      expect(names.toSet(), hasLength(names.length));
+      expect(codes, hasLength(names.length));
+      expect(codes.difference(font), isEmpty);
     });
   });
 
@@ -158,29 +198,4 @@ void main() {
     ).firstMatch(File('pubspec.yaml').readAsStringSync())!.group(1);
     expect(AppInfo.version, version);
   });
-}
-
-/// TrueType `cmap` tablosundaki (biçim 12) karakterler.
-Set<int> _codePoints(ByteData data) {
-  final result = <int>{};
-  for (var i = 0; i < data.getUint16(4); i++) {
-    final record = 12 + 16 * i;
-    if (data.getUint32(record) != 0x636D6170) continue; // 'cmap'
-    final cmap = data.getUint32(record + 8);
-    for (var j = 0; j < data.getUint16(cmap + 2); j++) {
-      final table = cmap + data.getUint32(cmap + 8 + 8 * j);
-      if (data.getUint16(table) != 12) continue;
-      for (var g = 0; g < data.getUint32(table + 12); g++) {
-        final group = table + 16 + 12 * g;
-        for (
-          var c = data.getUint32(group);
-          c <= data.getUint32(group + 4);
-          c++
-        ) {
-          result.add(c);
-        }
-      }
-    }
-  }
-  return result;
 }

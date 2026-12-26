@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/app_exception.dart';
+import '../core/app_icons.dart';
 import '../core/app_theme.dart';
 import '../core/view_status.dart';
 import 'app_illustration.dart';
@@ -18,7 +19,7 @@ class AsyncView extends StatelessWidget {
     required this.builder,
     this.error,
     this.onRetry,
-    this.emptyIcon = Icons.inbox_outlined,
+    this.emptyIcon = AppIcons.inbox,
     this.emptyMessage = 'Henüz kayıt yok',
     this.emptyHint,
     this.emptyIllustration = IllustrationKind.empty,
@@ -64,8 +65,8 @@ class AsyncView extends StatelessWidget {
       ),
       ViewStatus.error => StatusMessage(
         icon: error?.type == AppErrorType.network
-            ? Icons.cloud_off_outlined
-            : Icons.error_outline,
+            ? AppIcons.cloudOff
+            : AppIcons.error,
         message: error?.message ?? AppErrorMessages.server,
         illustration: error?.type == AppErrorType.network
             ? IllustrationKind.offline
@@ -75,7 +76,7 @@ class AsyncView extends StatelessWidget {
             ? null
             : FilledButton.tonalIcon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(AppIcons.refresh),
                 label: const Text('Tekrar dene'),
               ),
       ),
@@ -97,6 +98,7 @@ class StatusMessage extends StatelessWidget {
     this.isError = false,
   });
 
+  /// Çizimin ortasındaki ikon; [illustration] verilirse kullanılmaz.
   final IconData icon;
   final String message;
 
@@ -130,11 +132,8 @@ class StatusMessage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   AppIllustration(
-                    kind:
-                        illustration ??
-                        (isError
-                            ? IllustrationKind.error
-                            : IllustrationKind.empty),
+                    kind: illustration ?? IllustrationKind.empty,
+                    isError: isError,
                     icon: icon,
                   ),
                   const SizedBox(height: AppSizes.xl),

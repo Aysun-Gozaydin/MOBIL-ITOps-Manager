@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_config.dart';
+import '../../core/app_icons.dart';
 import '../../core/app_theme.dart';
 import '../../core/view_status.dart';
 import '../../providers/auth_provider.dart';
@@ -40,7 +41,7 @@ class StartupView extends StatelessWidget {
       appBar: AppBar(title: const Text('ITOps Mobile')),
       body: switch (provider.status) {
         StartupStatus.notConfigured => const StatusMessage(
-          icon: Icons.settings_outlined,
+          icon: AppIcons.settings,
           message: 'Sunucu adresi ayarlanmamış',
           isError: true,
           detail: Text(
@@ -51,12 +52,12 @@ class StartupView extends StatelessWidget {
         ),
         // ready: yönlendirme aynı anda yapılır, arada boş ekran görünmesin.
         StartupStatus.checking || StartupStatus.ready => const StatusMessage(
-          icon: Icons.cloud_sync_outlined,
+          icon: AppIcons.cloudSync,
           message: 'Sunucuya bağlanılıyor...',
           detail: CircularProgressIndicator(),
         ),
         StartupStatus.waking => StatusMessage(
-          icon: Icons.bedtime_outlined,
+          icon: AppIcons.bedtime,
           message: 'Sunucu uyanıyor, bu bir dakika kadar sürebilir',
           detail: Column(
             children: [
