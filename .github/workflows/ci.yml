@@ -1,0 +1,96 @@
+# Sürekli entegrasyon: docs/03-technical-architecture.md "Sürekli entegrasyon".
+# Gizli bilgi içermez: buradaki parola yalnızca bu çalışmanın geçici veritabanı konteynerinindir.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# İş akışı repoyu yalnızca okur.
+permissions:
+  contents: read
+
+# Aynı dala yeni push gelince süren eski çalışma iptal edilir.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile:
+    name: Mobil (Flutter)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Hazır action'lar commit kimliğiyle sabitlenir; etiket sonradan başka koda taşınabilir.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: 3.47.5
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      - name: Paketler
+        run: flutter pub get --enforce-lockfile
+
+      - name: Biçim
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analiz
+        run: flutter analyze --no-pub
+
+      # Golden görüntüleri Mac'te üretilir, yazılar Linux'ta farklı çizilir (design-system.md).
+      - name: Testler
+        run: flutter test --no-pub --exclude-tags golden
+
+  backend:
+    name: Backend (Spring Boot)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DB_USERNAME: postgres
+      DB_PASSWORD: yalnizca-ci-icin
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: itops_mobile_test
+          POSTGRES_PASSWORD: yalnizca-ci-icin
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d itops_mobile_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Veritabanı şeması
+        env:
+          PGPASSWORD: ${{ env.DB_PASSWORD }}
+        run: |
+          for f in 01_schema 02_indexes 03_views 04_functions 05_triggers; do
+            psql -q -v ON_ERROR_STOP=1 -h localhost -U "$DB_USERNAME" -d itops_mobile_test -f "database/$f.sql"
+          done
+
+      # JWT anahtarı her çalışmada rastgele üretilir ve günlükte gizlenir.
+      - name: Testler
+        working-directory: backend
+        run: |
+          JWT_SECRET="$(openssl rand -base64 48)"
+          echo "::add-mask::$JWT_SECRET"
+          export JWT_SECRET
+          mvn -B -ntp test
