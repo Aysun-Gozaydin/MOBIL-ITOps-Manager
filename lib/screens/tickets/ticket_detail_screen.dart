@@ -21,6 +21,7 @@ import '../../widgets/module_badge.dart';
 import '../../widgets/priority_chip.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/status_chip.dart';
+import 'widgets/ticket_action_bar.dart';
 import 'widgets/ticket_sections.dart';
 
 /// Ekran 12: Talep detayı, yorumlar ve durum geçmişi (FR-31 - FR-36).
@@ -78,6 +79,10 @@ class _TicketDetailView extends StatelessWidget {
         error?.type == AppErrorType.forbidden;
     return Scaffold(
       appBar: AppBar(title: Text('Talep #${provider.ticketId}')),
+      bottomNavigationBar:
+          detail != null && can(user.role, AppAction.ticketChangeStatus)
+          ? TicketActionBar(detail: detail, user: user)
+          : null,
       body: isUnreachable
           ? StatusMessage(
               icon: AppIcons.searchOff,

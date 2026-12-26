@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_haptics.dart';
 import '../core/app_icons.dart';
 import 'app_sheet.dart';
 
@@ -24,25 +23,14 @@ class FilterMenu<T extends Object> extends StatelessWidget {
   Future<void> _choose(BuildContext context) async {
     // Odak aramada kalırsa panel kapanınca klavye yeniden açılır.
     FocusManager.instance.primaryFocus?.unfocus();
-    final chosen = await showAppSheet<T>(
+    final chosen = await showOptionSheet<T>(
       context: context,
       title: name,
-      builder: (context) => Column(
-        children: [
-          for (final option in options)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(labelOf(option)),
-              selected: option == value,
-              trailing: option == value ? const Icon(AppIcons.check) : null,
-              onTap: () => Navigator.pop(context, option),
-            ),
-        ],
-      ),
+      options: options,
+      current: value,
+      labelOf: labelOf,
     );
-    if (chosen == null) return;
-    AppHaptics.selection();
-    onChanged(chosen);
+    if (chosen != null) onChanged(chosen);
   }
 
   @override
