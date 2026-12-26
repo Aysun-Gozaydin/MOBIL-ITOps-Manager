@@ -18,6 +18,20 @@ String formatLongDate(DateTime date) =>
 String formatDateTime(DateTime time) =>
     DateFormat('dd.MM.yyyy HH:mm', 'tr').format(time.toLocal());
 
+/// "45 dakika", "3 saat 5 dakika", "2 gün 3 saat". En çok iki birim yazılır.
+String formatMinutes(int minutes) {
+  if (minutes < 1) return '1 dakikadan az';
+  final days = minutes ~/ (24 * 60);
+  final hours = minutes ~/ 60 % 24;
+  final rest = minutes % 60;
+  final parts = [
+    if (days > 0) '$days gün',
+    if (hours > 0) '$hours saat',
+    if (days == 0 && rest > 0) '$rest dakika',
+  ];
+  return parts.join(' ');
+}
+
 /// 12.500,00 ₺
 String formatMoney(num amount) => NumberFormat.currency(
   locale: 'tr',

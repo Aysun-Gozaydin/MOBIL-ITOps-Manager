@@ -16,6 +16,7 @@ import 'repositories/auth_repository.dart';
 import 'repositories/department_repository.dart';
 import 'repositories/notification_repository.dart';
 import 'repositories/report_repository.dart';
+import 'repositories/ticket_repository.dart';
 import 'screens/home/home_content.dart';
 import 'services/api_client.dart';
 import 'services/settings_storage.dart';
@@ -114,6 +115,9 @@ class _ItOpsAppState extends State<ItOpsApp> {
         ),
         Provider<AssetRepository>(
           create: (_) => AssetRepository(widget.apiClient),
+        ),
+        Provider<TicketRepository>(
+          create: (_) => TicketRepository(widget.apiClient),
         ),
         Provider<DepartmentRepository>(
           create: (_) => DepartmentRepository(widget.apiClient),

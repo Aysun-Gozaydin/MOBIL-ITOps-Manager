@@ -8,7 +8,11 @@
 // "Kendi" yazan hücrelerde can() yalnızca rolün işlemi yapabildiğini söyler. Kaydın o kullanıcıya
 // ait olup olmadığını kontrol eden yardımcılar (örnek: canDeleteComment) ilgili modül adımında eklenir.
 
+import 'dart:math' as math;
+
 import '../models/enums.dart';
+import '../models/ticket.dart';
+import '../models/user.dart';
 
 /// Uygulamadaki bütün işlemler. Her değer docs/06 tablosunda bir satıra karşılık gelir.
 enum AppAction {
@@ -123,6 +127,8 @@ AppAction? actionForPath(String location) {
     return AppAction.assetUpdate;
   }
   if (RegExp(r'^/assets/\d+$').hasMatch(location)) return AppAction.assetView;
+  if (location == '/tickets/new') return AppAction.ticketCreate;
+  if (RegExp(r'^/tickets/\d+$').hasMatch(location)) return AppAction.ticketView;
   return null;
 }
 
@@ -147,6 +153,50 @@ String? statusLockReason(AssetStatus current) => switch (current) {
   AssetStatus.retired => 'Emekli cihazın durumu değiştirilemez',
   AssetStatus.available || AssetStatus.faulty => null,
 };
+
+/// Talebin geçebileceği durumlar (FR-36). Kuralı veritabanı uygular (`fn_tickets_guard`);
+/// çözülen talep yeniden işleme alınmaz, kapanan talep hiç değişmez.
+List<TicketStatus> nextTicketStatuses(UserRole role, TicketStatus current) {
+  if (!can(role, AppAction.ticketChangeStatus)) return const [];
+  return switch (current) {
+    TicketStatus.open => const [TicketStatus.inProgress, TicketStatus.closed],
+    TicketStatus.inProgress => const [
+      TicketStatus.waiting,
+      TicketStatus.resolved,
+      TicketStatus.closed,
+    ],
+    TicketStatus.waiting => const [
+      TicketStatus.inProgress,
+      TicketStatus.closed,
+    ],
+    TicketStatus.resolved => const [TicketStatus.closed],
+    TicketStatus.closed => const [],
+  };
+}
+
+/// Talep yalnızca BT personeline atanır; ADMIN atar ama kendisi üstlenemez (iş kuralı 4 ve 6).
+bool canBeAssignedTickets(UserRole role) => role == UserRole.itStaff;
+
+/// Yorumu yazan veya ADMIN siler; kapalı talepte kimse silemez (FR-33).
+bool canDeleteComment(User user, TicketComment comment, TicketStatus status) =>
+    status != TicketStatus.closed &&
+    can(user.role, AppAction.commentDelete) &&
+    (user.role == UserRole.admin || comment.authorId == user.employeeId);
+
+/// Çözüm ve kapanış notunun en fazla uzunluğu (backend `TicketStatusRequest`).
+const maxTicketNote = 900;
+
+/// Backend kapanış notunu çözüm notunun sonuna ekler ve birleşimi 1000 karakterde sessizce keser.
+/// Sınır kalan yere göre konur ki yazılan kaybolmasın (iş kuralı 3).
+int closingNoteLimit(String? resolutionNote) {
+  if (resolutionNote == null) return maxTicketNote;
+  const joined = 1000;
+  const separator = '\n— Kapanış notu: ';
+  return math.max(
+    0,
+    math.min(maxTicketNote, joined - resolutionNote.length - separator.length),
+  );
+}
 
 /// Menüdeki bölümler (docs/modules/dashboard.md "Yetkilendirme").
 /// Adı, ikonu ve rotası `app_menu.dart` içindedir; burada yalnızca yetkisi durur.

@@ -212,3 +212,49 @@ enum TicketStatus implements LabeledEnum {
   @override
   final String label;
 }
+
+/// Destek talebinin önceliği. Çalışan seçemez, BT belirler (FR-30, FR-34).
+enum TicketPriority implements LabeledEnum {
+  low('LOW', 'Düşük'),
+  medium('MEDIUM', 'Orta'),
+  high('HIGH', 'Yüksek'),
+  critical('CRITICAL', 'Kritik');
+
+  const TicketPriority(this.apiValue, this.label);
+
+  @override
+  final String apiValue;
+  @override
+  final String label;
+
+  /// Ana sayfadaki "Acil talep" sayısının kapsadığı öncelikler.
+  bool get isUrgent => this == high || this == critical;
+}
+
+/// Destek talebinin kategorisi.
+enum TicketCategory implements LabeledEnum {
+  hardware('HARDWARE', 'Donanım'),
+  software('SOFTWARE', 'Yazılım'),
+  network('NETWORK', 'Ağ'),
+  other('OTHER', 'Diğer');
+
+  const TicketCategory(this.apiValue, this.label);
+
+  @override
+  final String apiValue;
+  @override
+  final String label;
+}
+
+/// Destek talebinin türü.
+enum TicketType implements LabeledEnum {
+  incident('INCIDENT', 'Arıza / sorun'),
+  request('REQUEST', 'İstek');
+
+  const TicketType(this.apiValue, this.label);
+
+  @override
+  final String apiValue;
+  @override
+  final String label;
+}
