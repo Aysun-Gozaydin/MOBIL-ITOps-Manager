@@ -6,8 +6,8 @@ import '../../../core/permissions.dart';
 import '../../../models/enums.dart';
 import '../../../models/ticket_filters.dart';
 import '../../../providers/ticket_list_provider.dart';
+import '../../../widgets/app_search_bar.dart';
 import '../../../widgets/filter_menu.dart';
-import '../../../widgets/list_search_field.dart';
 
 /// Arama ve filtreler (FR-29). Çalışan yalnızca kendi taleplerinde arar ve duruma göre süzer.
 class TicketFilterBar extends StatelessWidget {
@@ -36,10 +36,10 @@ class TicketFilterBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSizes.sm,
         children: [
-          ListSearchField(
+          AppSearchBar.field(
             controller: searchController,
             onChanged: list.setQuery,
-            label: 'Talep ara',
+            hint: 'Talep ara…',
             helper: managesTickets
                 ? 'Başlık, #numara, açan kişi veya cihaz etiketi'
                 : 'Başlık, #numara veya cihaz etiketi',

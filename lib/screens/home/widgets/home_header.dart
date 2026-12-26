@@ -12,10 +12,10 @@ import '../../../core/view_status.dart';
 import '../../../models/user.dart';
 import '../../../providers/asset_list_request.dart';
 import '../../../providers/dashboard_provider.dart';
+import '../../../widgets/app_search_bar.dart';
 import '../../../widgets/gradient_header.dart';
 import '../../../widgets/initials_avatar.dart';
 import '../../../widgets/quick_actions.dart';
-import '../../../widgets/search_pill.dart';
 import '../../../widgets/section_header.dart';
 import '../../../widgets/skeleton.dart';
 import '../home_content.dart';
@@ -46,10 +46,10 @@ class HomeHeader extends StatelessWidget {
           left: AppSizes.lg,
           right: AppSizes.lg,
           bottom: 0,
-          child: SearchPill(
+          child: AppSearchBar.link(
             // Talepler genel aramayla (FR-71) gelene kadar yazıda geçmez.
             hint: searchesAll ? 'Cihaz veya etiket ara…' : 'Cihaz etiketi ara…',
-            onSearch: () {
+            onTap: () {
               if (searchesAll) {
                 context.read<AssetListRequest>().openSearch();
                 context.go(AppSection.assets.route);
@@ -57,7 +57,12 @@ class HomeHeader extends StatelessWidget {
                 context.push(AppRoutes.assetTypeCode);
               }
             },
-            onScan: () => context.push(AppRoutes.assetScan),
+            trailing: IconButton(
+              tooltip: 'QR / barkod okut',
+              color: Theme.of(context).colorScheme.primary,
+              onPressed: () => context.push(AppRoutes.assetScan),
+              icon: const Icon(AppIcons.qrCodeScanner),
+            ),
           ),
         ),
       ],

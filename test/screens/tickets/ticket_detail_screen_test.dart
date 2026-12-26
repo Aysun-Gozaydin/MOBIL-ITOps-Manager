@@ -61,7 +61,10 @@ void main() {
             expect(find.text(text), findsOneWidget, reason: text);
           }
           expect(find.text('Çözüm'), findsNothing);
-          await tap(tester, find.text('A-0001'));
+          await tester.ensureVisible(find.text('A-0001'));
+          await tester.pumpAndSettle();
+          await tester.tapAt(tester.getCenter(find.text('A-0001')));
+          await tester.pumpAndSettle();
           expect(
             title('A-0001'),
             role == 'EMPLOYEE' ? findsNothing : findsOneWidget,
@@ -69,6 +72,21 @@ void main() {
         },
       );
     }
+
+    testWidgets('"Cihaz" satırı diğerleriyle aynı aralıkta, dokunma alanı 48 dp '
+        '(NFR-10)', (tester) async {
+      // Testin yazı tipi geniştir; tarih tek satıra sığsın diye geniş telefon.
+      await open(tester, 'ADMIN', size: const Size(599, 800));
+      final tops = [
+        for (final label in ['Açan', 'Atanan', 'Açılış', 'Cihaz'])
+          tester.getTopLeft(find.text(label)).dy,
+      ];
+      expect(tops[3] - tops[2], closeTo(tops[2] - tops[1], 0.5));
+      final semantics = tester.ensureSemantics();
+      final link = find.bySemanticsLabel('A-0001 cihazını aç');
+      expect(tester.getSize(link).height, 48);
+      semantics.dispose();
+    });
 
     testWidgets('çözüm, süresi ve en yeni üstte durum geçmişi (K4)', (
       tester,

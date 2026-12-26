@@ -133,7 +133,7 @@ README, bağımsız denetim) ertelenmez.
 | 27 Aralık | Adım 10; yenileme ve sonsuz kaydırmanın ortak sınıfa alınması |
 | 28 Aralık | Adım 11 (tema dahil), Adım 12 |
 | 29 Aralık | Adım 13 (kategori, departman, denetim kaydı, genel arama dahil). Bu üçünün uçları `PermissionMatrixIntegrationTest`'e eklenir; backend'de yalnızca test dosyası değişir. Bu, `backend/`'e dokunan ilk commit olur: Render'ın CI'ı beklediği burada doğrulanır (CI bitişi ile Events'teki "Deploy started" karşılaştırılır) |
-| 30 Aralık | Adım 14a: çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik. **Son cila turu, 1. bölüm:** her ekran K1-K32 ile tek tek gözden geçirilir |
+| 30 Aralık | Adım 14a: çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik. **Son cila turu, 1. bölüm:** her ekran K1-K34 ile tek tek gözden geçirilir |
 | 31 Aralık | Adım 14b: **son cila turu, 2. bölüm** (animasyon ve boşluk incelikleri, uygulama ikonu, en iyi ekran görüntüleri, demo videosu), bağımsız denetim, APK, README. **Zaman kalırsa:** arıza kaydı (FR-65, FR-66) |
 | 1 Ocak | Teslim |
 

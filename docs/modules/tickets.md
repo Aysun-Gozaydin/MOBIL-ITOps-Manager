@@ -89,14 +89,15 @@ Bileşenler `design-system.md`'dendir; modül rengi `AppModule.tickets` (mor).
 
 ### Etiketler
 
-| Durum | Ton | Öncelik | Ton ve ikon |
+| Durum | Ton ve ikon | Öncelik | Ton ve ikon |
 |---|---|---|---|
-| Açık, İşlemde | Indigo | Düşük | Gri, `keyboard_arrow_down` |
-| Beklemede | Turuncu | Orta | Indigo, `drag_handle` |
-| Çözüldü | Yeşil | Yüksek | Turuncu, `keyboard_arrow_up` |
-| Kapalı | Gri | Kritik | Kırmızı, `keyboard_double_arrow_up` |
+| Açık | Indigo, `inbox` | Düşük | Gri, `keyboard_arrow_down` |
+| İşlemde | Indigo, `autorenew` | Orta | Indigo, `drag_handle` |
+| Beklemede | Turuncu, `hourglass_top` | Yüksek | Turuncu, `keyboard_arrow_up` |
+| Çözüldü | Yeşil, `check_circle` | Kritik | Kırmızı, `keyboard_double_arrow_up` |
+| Kapalı | Gri, `do_not_disturb_on` | | |
 
-Durum `StatusChip`, öncelik yeni `PriorityChip` ile gösterilir. Aynı tondaki iki etiket ikon ve yazıyla ayrılır (NFR-10). Kategori ikonları:
+Durum `StatusChip`, öncelik yeni `PriorityChip` ile gösterilir. Aynı tondaki iki etiket ikon ve yazıyla ayrılır (NFR-10); durum geçmişi aynı ikonları kullanır. Kategori ikonları:
 Donanım `computer`, Yazılım `terminal`, Ağ `router`, Diğer `help`.
 
 ### 11. Talep listesi (`/tickets`)

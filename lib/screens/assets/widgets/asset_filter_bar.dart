@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../core/app_theme.dart';
 import '../../../models/enums.dart';
 import '../../../providers/asset_list_provider.dart';
+import '../../../widgets/app_search_bar.dart';
 import '../../../widgets/filter_menu.dart';
-import '../../../widgets/list_search_field.dart';
 
 /// Arama kutusu ile durum ve kategori filtresi (FR-15).
 class AssetFilterBar extends StatelessWidget {
@@ -32,11 +32,11 @@ class AssetFilterBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSizes.sm,
         children: [
-          ListSearchField(
+          AppSearchBar.field(
             controller: searchController,
             focusNode: searchFocus,
             onChanged: list.setQuery,
-            label: 'Cihaz ara',
+            hint: 'Cihaz ara…',
             helper: 'Etiket, marka, model, seri no veya sahibi',
           ),
           Wrap(

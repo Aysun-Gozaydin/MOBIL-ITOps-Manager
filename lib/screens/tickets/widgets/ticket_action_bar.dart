@@ -19,9 +19,9 @@ import 'ticket_note_sheet.dart';
 /// Talebin yönetim işlemleri (FR-34, FR-35, FR-36). Yalnızca yetkili rolde gösterilir.
 /// Hangi durumda ne yapılabileceği docs/modules/tickets.md "İşlem çubuğu" tablosundadır.
 enum _Action {
-  start('İşleme al', AppIcons.build),
-  resume('Devam et', AppIcons.build),
-  hold('Beklemeye al', AppIcons.timelapse),
+  start('İşleme al', AppIcons.autorenew),
+  resume('Devam et', AppIcons.autorenew),
+  hold('Beklemeye al', AppIcons.hourglassTop),
   resolve('Çöz', AppIcons.checkCircle),
   assign('Ata', AppIcons.personAdd),
   reassign('Atananı değiştir', AppIcons.personAdd),

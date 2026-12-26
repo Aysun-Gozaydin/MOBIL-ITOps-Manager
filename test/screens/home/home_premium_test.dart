@@ -10,7 +10,7 @@ import 'package:itops_mobile/models/dashboard_summary.dart';
 import 'package:itops_mobile/models/enums.dart';
 import 'package:itops_mobile/screens/home/home_content.dart';
 import 'package:itops_mobile/widgets/quick_actions.dart';
-import 'package:itops_mobile/widgets/search_pill.dart';
+import 'package:itops_mobile/widgets/app_search_bar.dart';
 import 'package:itops_mobile/widgets/sparkline.dart';
 import 'package:itops_mobile/widgets/stat_card.dart';
 import 'package:itops_mobile/widgets/titleless_page.dart';
@@ -84,7 +84,7 @@ void main() {
         await tap(
           tester,
           find.descendant(
-            of: find.byType(SearchPill),
+            of: find.byType(AppSearchBar),
             matching: find.byTooltip('QR / barkod okut'),
           ),
         );

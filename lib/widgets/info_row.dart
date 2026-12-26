@@ -9,60 +9,45 @@ class InfoRow extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
-    this.onTap,
+    this.hasLink = false,
   });
 
   final String label;
   final String value;
 
-  /// Verilirse satır ilgili kaydı açar ve sağında ok görünür.
-  final VoidCallback? onTap;
+  /// Sağında ok görünür; dokunma alanını satırı kullanan ekran koyar.
+  final bool hasLink;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final row = Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      spacing: AppSizes.sm,
-      children: [
-        Expanded(
-          flex: 2,
-          child: Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: Row(
-            children: [
-              Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
-              if (onTap != null)
-                const Icon(AppIcons.chevronRight, size: AppSizes.iconSmall),
-            ],
-          ),
-        ),
-      ],
-    );
     return MergeSemantics(
-      child: onTap == null
-          ? row
-          : InkWell(
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: AppSizes.minTouchTarget,
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  heightFactor: 1,
-                  child: row,
-                ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: AppSizes.sm,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Row(
+              children: [
+                Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
+                if (hasLink)
+                  const Icon(AppIcons.chevronRight, size: AppSizes.iconSmall),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

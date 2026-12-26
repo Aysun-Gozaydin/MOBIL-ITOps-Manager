@@ -327,6 +327,8 @@ değerdir. Dizüstü, masaüstü ve sunucu aynı türdedir ve aynı renkte gör�
 - **Durum kartları:** ikon kutusu durum etiketinin rengini alır. Kontrast (açık / koyu): Müsait 7,23 / 7,23 · Zimmetli 7,25 / 7,25 ·
   Bakımda 7,23 / 7,23 · Arızalı 7,24 / 7,24. "Toplam cihaz" modül renginde kalır.
 - **İstatistik kartı:** ayrı ünlem ve bağlantı yazısı yoktur; kartın tamamı dokunulur, sağ altta 16 dp ok bunu gösterir.
+- **Durum ikonları ve arama:** talep durumlarının kendi ikonu vardır, üçgen uyarı yalnızca sorun bildirir; bütün arama kutuları tek
+  bileşendir (`modules/design-system.md` "Durum etiketleri", "Arama çubuğu").
 - **Giriş ve kayıt:** marka alanında 96 dp işaret, uygulama adı ve karşılama cümlesi ortalanır.
 
 **Hareket**

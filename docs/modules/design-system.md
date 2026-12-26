@@ -75,6 +75,23 @@ Yok. Bu modül hiçbir tabloyu okumaz ve hiçbir tabloya yazmaz.
 | `AppTimeline` | `widgets/app_timeline.dart` | Dikey çizgi üzerinde ikonlu olaylar, `TimelineEntry` listesi alır. Cihaz yaşam döngüsü (FR-21) bununla yeniden yazılır; talep geçmişi (FR-31) ve bakım geçmişi (Adım 12) aynısını kullanır |
 | `SectionCard` | `widgets/section_card.dart` | `screens/assets/widgets/` altından taşınır, davranışı değişmez |
 
+**Durum etiketleri** (`StatusChip`; güncellendi 2026-12-26). Renk ve ikon birlikte ayırt eder: aynı renkteki iki etiketin ikonu farklıdır.
+Üçgen uyarı işareti yalnızca gerçek bir sorun bildiren durumda kullanılır.
+
+| Renk | Cihaz | Talep |
+|---|---|---|
+| Yeşil | Müsait `check_circle` | Çözüldü `check_circle` |
+| Indigo | Zimmetli `timelapse` | Açık `inbox` · İşlemde `autorenew` |
+| Turuncu | Bakımda `warning` | Beklemede `hourglass_top` |
+| Kırmızı | Arızalı `error` | Yok |
+| Gri | Emekli `do_not_disturb_on` | Kapalı `do_not_disturb_on` |
+
+Müsait ile Çözüldü ve Emekli ile Kapalı aynı anlamda (tamam, bitti) olduğu için ikonu paylaşır. Bakım ve hesap durumlarının ikonları Adım 12 ve
+13'te aynı kurala göre seçilir.
+
+**Arama çubuğu** (`AppSearchBar`): ana sayfa, liste ekranları ve Yardım aynı bileşeni kullanır. `link` hali dokununca arama ekranını açar,
+`field` haline yazılır. Yüzey, gölge ve yükseklik `05` "Yüzey ve gölge" tablosundadır; yazarken ana renkte ince çerçeve belirir.
+
 ### 30. Açılış (`/`)
 
 Önceden yalnızca göstergeydi, ekran sayılmıyordu. Şimdi uygulamanın ilk ekranıdır: indigo gradyan üzerinde kodla çizilen işaret,
@@ -181,7 +198,7 @@ Sürüm için paket eklenmez: `core/app_info.dart` içindeki sabit, testte `pubs
 | P9 | `AppIllustration` | İnce çizgili çizimler, sekiz tür. Hepsi `CustomPainter`; boş durumda ortada ekranın kendi ikonu |
 | Avatar | `InitialsAvatar` | Türkçe baş harf ("Işıl İnce" → "Iİ"); gradyan üzerinde beyaz zemin |
 | P10 | `AppIcons` | Kullanılan bütün ikonların sabitleri. `lib/` içinde `Icons.` yazılmaz |
-| P1, P4, P5, P7 | `SearchPill`, `QuickActions`, `SectionHeader`, `ActionBar` | Ekran parçaları; Parça 4 ve 5'te ilk kullanıldıkları yerde yazılır |
+| P1, P4, P5, P7 | `AppSearchBar`, `QuickActions`, `SectionHeader`, `ActionBar` | Ekran parçaları; Parça 4 ve 5'te ilk kullanıldıkları yerde yazılır |
 
 **Mini grafiğin verisi.** Backend'de tek gerçek zaman serisi `ticketTrend`'dir: son 6 ay, ay başına açılan ve çözülen talep
 (`ReportQueryRepository.ticketTrend`). Ana sayfanın zaten yaptığı `GET /reports/overview` cevabında gelir, yeni istek gerekmez.
@@ -276,6 +293,8 @@ Onaylı planda `models/`, `repositories/` ve mevcut provider'lar değişmiyordu.
 | K30 | Müsait, Zimmetli, Bakımda ve Arızalı kartının ikon kutusu durum etiketiyle aynı renkte (en düşük kontrast 7,22), Toplam cihaz modül renginde; kartta ayrı ünlem yok | NFR-10, NFR-11 | T03, T19, T28 |
 | K31 | Ana sayfa, giriş ve kayıtta başlık çubuğu yok; güvenli alan korunur, sayfa adı ekran okuyucuda okunur | NFR-10 | T28, T31 |
 | K32 | Giriş ve kayıtta içerik ekranı doldurur; klavye açılınca form kaydırılmadan görünür | NFR-05 | T31 |
+| K33 | Talep durumlarının ikonları birbirinden, Açık / İşlemde / Beklemede ikonları cihaz durumlarından farklı; üçgen uyarı yalnızca sorun bildiren durumda | NFR-10 | T04 |
+| K34 | Bütün arama kutuları aynı bileşen: 56 dp, açıkta gölgeli, koyuda yüzey tonlu; adı yazı varken de okunur | NFR-10, NFR-11 | T04 |
 | K23 | Arama çubuğu üç rolde doğru yazıyı gösterir ve doğru yere gider; QR simgesi okutmayı açar | FR-72 | T25 |
 | K24 | 04.59, 05.00, 11.59, 12.00, 17.59, 18.00'de doğru selamlama; özet yalnızca gelen sayılarla; hatada özet yok | FR-73 | T26 |
 | K25 | Hızlı işlemler rol tablosuyla aynı; yapılmamış ekranın düğmesi yok | FR-74, R14 | T27 |
@@ -355,7 +374,7 @@ Yardım aramasından başka giriş alanı yoktur; doğrulama gerekmez.
 - **Zimmet, bakım, raporlar, yönetim (Adım 10-13):** aynı bileşenler, kendi vurgu renkleri. Grafik renkleri Adım 12'de
   `ModuleColors`'tan seçilir ve ayrıca denetlenir.
 - **Ayarlar (Adım 11):** tema seçimi aynı `SettingsStorage`'ı kullanır.
-- **Son cila turu (Adım 14b):** her ekran bu dosyadaki K1-K32 ile tek tek gözden geçirilir.
+- **Son cila turu (Adım 14b):** her ekran bu dosyadaki K1-K34 ile tek tek gözden geçirilir.
 
 ## Test senaryoları
 

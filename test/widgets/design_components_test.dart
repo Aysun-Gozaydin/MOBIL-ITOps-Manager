@@ -15,6 +15,7 @@ import 'package:itops_mobile/widgets/animated_count.dart';
 import 'package:itops_mobile/widgets/app_card.dart';
 import 'package:itops_mobile/widgets/app_illustration.dart';
 import 'package:itops_mobile/widgets/app_list_row.dart';
+import 'package:itops_mobile/widgets/app_search_bar.dart';
 import 'package:itops_mobile/widgets/app_refresh.dart';
 import 'package:itops_mobile/widgets/app_sheet.dart';
 import 'package:itops_mobile/widgets/app_timeline.dart';
@@ -25,6 +26,7 @@ import 'package:itops_mobile/widgets/gradient_header.dart';
 import 'package:itops_mobile/widgets/initials_avatar.dart';
 import 'package:itops_mobile/widgets/module_badge.dart';
 import 'package:itops_mobile/widgets/module_fab.dart';
+import 'package:itops_mobile/widgets/pressable.dart';
 import 'package:itops_mobile/widgets/skeleton.dart';
 import 'package:itops_mobile/widgets/sparkline.dart';
 import 'package:itops_mobile/widgets/stat_card.dart';
@@ -81,6 +83,97 @@ void main() {
       expect(find.byIcon(StatusChip.iconOf(tone)), findsOneWidget);
       expect(find.text('Durum ${tone.name}'), findsOneWidget);
     }
+  });
+
+  test('T04 talep ikonları birbirinden ve cihazdan ayrı; ⚠ yalnızca sorunda '
+      '(NFR-10, K33)', () {
+    IconData assetIcon(AssetStatus status) =>
+        StatusChip.iconOf(StatusChip.toneOf(status));
+    final tickets = TicketStatus.values.map(StatusChip.ticketIconOf);
+    expect(tickets.toSet(), hasLength(TicketStatus.values.length));
+    // Çözüldü ile Müsait, Kapalı ile Emekli aynı anlamda olduğu için ikonu paylaşır.
+    for (final status in [
+      TicketStatus.open,
+      TicketStatus.inProgress,
+      TicketStatus.waiting,
+    ]) {
+      expect(
+        AssetStatus.values.map(assetIcon),
+        isNot(contains(StatusChip.ticketIconOf(status))),
+        reason: status.name,
+      );
+    }
+    expect(tickets, isNot(contains(AppIcons.warning)));
+    expect(assetIcon(AssetStatus.inMaintenance), AppIcons.warning);
+    // Etiket gerçekten bu ikonu kullanır.
+    expect(StatusChip.ticket(TicketStatus.waiting).icon, AppIcons.hourglassTop);
+  });
+
+  group('arama çubuğu (K34)', () {
+    BoxDecoration surface(WidgetTester tester) =>
+        tester
+                .widget<DecoratedBox>(
+                  find
+                      .descendant(
+                        of: find.byType(AppSearchBar),
+                        matching: find.byType(DecoratedBox),
+                      )
+                      .first,
+                )
+                .decoration
+            as BoxDecoration;
+
+    testWidgets('iki kullanım aynı yüzeyde; koyuda gölge yok', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      for (final dark in [false, true]) {
+        final seen = <(double, int)>{};
+        for (final bar in [
+          AppSearchBar.link(hint: 'Ara', onTap: () {}),
+          AppSearchBar.field(
+            hint: 'Ara',
+            controller: controller,
+            onChanged: (_) {},
+          ),
+        ]) {
+          await tester.pumpWidget(_app(bar, dark: dark));
+          await tester.pumpAndSettle();
+          seen.add((
+            tester.getSize(find.byType(Pressable)).height,
+            surface(tester).boxShadow!.length,
+          ));
+          expect(find.text('Ara'), findsOneWidget);
+        }
+        expect(seen, {(56, dark ? 0 : 1)});
+      }
+    });
+
+    testWidgets('yazınca temizleme düğmesi çıkar, adı ekran okuyucuda okunur', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final changes = <String>[];
+      await tester.pumpWidget(
+        _app(
+          AppSearchBar.field(
+            hint: 'Talep ara…',
+            controller: controller,
+            onChanged: changes.add,
+          ),
+        ),
+      );
+      expect(find.byTooltip('Aramayı temizle'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'ağ');
+      await tester.pump();
+      expect(find.bySemanticsLabel(RegExp('Talep ara')), findsOneWidget);
+      await tester.tap(find.byTooltip('Aramayı temizle'));
+      await tester.pump();
+      expect(changes, ['ağ', '']);
+      expect(controller.text, '');
+      semantics.dispose();
+    });
   });
 
   group('T05 NFR-01 iskelet', () {

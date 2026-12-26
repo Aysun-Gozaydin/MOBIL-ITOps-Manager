@@ -22,6 +22,7 @@ abstract final class AppIcons {
     0xe860,
     fontFamily: fontFamily,
   );
+  static const IconData autorenew = IconData(0xe863, fontFamily: fontFamily);
   static const IconData barChart = IconData(0xe26b, fontFamily: fontFamily);
   static const IconData bedtime = IconData(0xf159, fontFamily: fontFamily);
   static const IconData build = IconData(0xf8cd, fontFamily: fontFamily);
@@ -63,6 +64,7 @@ abstract final class AppIcons {
   static const IconData help = IconData(0xe8fd, fontFamily: fontFamily);
   static const IconData history = IconData(0xe8b3, fontFamily: fontFamily);
   static const IconData home = IconData(0xe9b2, fontFamily: fontFamily);
+  static const IconData hourglassTop = IconData(0xea5b, fontFamily: fontFamily);
   static const IconData inbox = IconData(0xe156, fontFamily: fontFamily);
   static const IconData info = IconData(0xe88e, fontFamily: fontFamily);
   static const IconData keyboardArrowDown = IconData(

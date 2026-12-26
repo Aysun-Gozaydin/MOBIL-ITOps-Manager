@@ -22,7 +22,7 @@ class StatusChip extends StatelessWidget {
   StatusChip.ticket(TicketStatus status, {super.key})
     : label = status.label,
       tone = ticketToneOf(status),
-      icon = null;
+      icon = ticketIconOf(status);
 
   final String label;
   final StatusTone tone;
@@ -45,6 +45,15 @@ class StatusChip extends StatelessWidget {
     TicketStatus.waiting => StatusTone.warning,
     TicketStatus.resolved => StatusTone.positive,
     TicketStatus.closed => StatusTone.neutral,
+  };
+
+  /// Talep durumunun ikonu. Cihaz durumlarıyla paylaşılmaz; ⚠ yalnızca sorun bildirir (docs/05).
+  static IconData ticketIconOf(TicketStatus status) => switch (status) {
+    TicketStatus.open => AppIcons.inbox,
+    TicketStatus.inProgress => AppIcons.autorenew,
+    TicketStatus.waiting => AppIcons.hourglassTop,
+    TicketStatus.resolved => AppIcons.checkCircle,
+    TicketStatus.closed => AppIcons.doNotDisturbOn,
   };
 
   /// Renkleri ayırt edemeyen kullanıcı için her tonun ikonu farklıdır (NFR-10).

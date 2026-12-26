@@ -5,6 +5,7 @@ arrow_back
 assignment_ind
 assignment_late
 assignment_return
+autorenew
 bar_chart
 bedtime
 build
@@ -34,6 +35,7 @@ group
 help
 history
 home
+hourglass_top
 inbox
 info
 keyboard_arrow_down

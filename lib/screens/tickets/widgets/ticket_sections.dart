@@ -51,7 +51,7 @@ class TicketSections extends StatelessWidget {
           // Backend eskiden yeniye döner; en yeni üstte gösterilir.
           for (final item in detail.history.reversed)
             TimelineEntry(
-              icon: _historyIcon(item.newStatus),
+              icon: StatusChip.ticketIconOf(item.newStatus),
               tone: StatusChip.ticketToneOf(item.newStatus),
               title: item.title,
               time: item.changedAt,
@@ -77,7 +77,10 @@ class TicketSections extends StatelessWidget {
   Widget _info(BuildContext context) {
     final ticket = detail.ticket;
     final assetId = ticket.assetId;
-    return _section('Bilgiler', AppIcons.confirmationNumber, [
+    // Çalışan yalnızca o an kendisindeki cihazı açabilir; cihaz iade edilmiş olabilir.
+    final opensAsset =
+        assetId != null && can(user.role, AppAction.assetListAll);
+    final card = _section('Bilgiler', AppIcons.confirmationNumber, [
       InfoRow(
         label: 'Açan',
         value: '${ticket.requesterName} (${ticket.requesterDepartment})',
@@ -88,21 +91,37 @@ class TicketSections extends StatelessWidget {
         InfoRow(
           label: 'Cihaz',
           value: ticket.assetTag ?? '#$assetId',
-          // Çalışan yalnızca o an kendisindeki cihazı açabilir; cihaz iade edilmiş olabilir.
-          onTap: can(user.role, AppAction.assetListAll)
-              ? () => context.push('${AppSection.assets.route}/$assetId')
-              : null,
+          hasLink: opensAsset,
         ),
     ]);
+    if (!opensAsset) return card;
+    // Satır diğerleriyle aynı aralıktadır; 48 dp'lik dokunma alanı kartın alt boşluğuna yayılır.
+    return Stack(
+      children: [
+        card,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: AppSizes.minTouchTarget,
+          child: Semantics(
+            button: true,
+            label: '${ticket.assetTag ?? 'Cihaz'} cihazını aç',
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(AppSizes.radius),
+                ),
+                onTap: () =>
+                    context.push('${AppSection.assets.route}/$assetId'),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
-
-  static IconData _historyIcon(TicketStatus status) => switch (status) {
-    TicketStatus.open => AppIcons.addCircle,
-    TicketStatus.inProgress => AppIcons.build,
-    TicketStatus.waiting => AppIcons.timelapse,
-    TicketStatus.resolved => AppIcons.checkCircle,
-    TicketStatus.closed => AppIcons.lock,
-  };
 
   static Widget _section(
     String title,

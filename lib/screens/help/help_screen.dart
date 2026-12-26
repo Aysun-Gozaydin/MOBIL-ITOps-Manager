@@ -9,6 +9,7 @@ import '../../models/enums.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_illustration.dart';
+import '../../widgets/app_search_bar.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/centered_content.dart';
 import 'help_topics.dart';
@@ -47,21 +48,10 @@ class _HelpScreenState extends State<HelpScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.all(AppSizes.screenPadding),
-                child: TextField(
+                child: AppSearchBar.field(
+                  hint: 'Sorularda ara…',
                   controller: _search,
                   onChanged: (_) => setState(() {}),
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: 'Sorularda ara',
-                    prefixIcon: const Icon(AppIcons.search),
-                    suffixIcon: _search.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: 'Aramayı temizle',
-                            onPressed: _clear,
-                            icon: const Icon(AppIcons.close),
-                          ),
-                  ),
                 ),
               ),
               Expanded(
