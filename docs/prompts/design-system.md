@@ -126,6 +126,22 @@ Her maddeye evet / hayır ve kanıt yazılır.
 
 ## 10. Sonuç ve sapmalar
 
+**Ek istek (2026-12-26, onaylandı).** DUR 1'de kullanıcı tasarımın daha premium olmasını istedi. 1-9. bölümler değiştirilmedi;
+farklar buradadır. Ayrıntı: `docs/modules/design-system.md` "Premium eki".
+
+| Parça | Eklenen | Test |
+|---|---|---|
+| 2 düzeltmesi | P3 kart ve mini grafik, P6 satır, P8 basma ve onay, P9 çizimler, P10 ikon fontu; yenilenen pano, sonra yeniden **DUR 1** | T18 - T20, T22 - T24 |
+| 4 | P1 arama çubuğu, P2 selamlama, P4 hızlı işlemler, P5 bölüm başlıkları | T25 - T28 |
+| 5 | P6 kaydırma işlemi, P7 detay başlığı ve alt çubuk | T21, T29 |
+
+- **Kısıt değişiklikleri:** ikon seti eklenmez kuralı Material Symbols Rounded için kalktı (paket yine yok); `models/`,
+  `repositories/` ve provider kısıtına üç dosyalık istisna açıldı.
+- **Onayla gelen üç madde:** avatar kontrastı, Türkçe baş harf testi, koyu temada düşük doygunluklu çizim (K21, K28, T30).
+- **Yeni kriterler:** K16 - K28, AC-29 - AC-31, E7. FR-72 → T25 · FR-73 → T26 · FR-74 → T27 · FR-75 → T20, T21 · FR-76 → T19
+- **Yeni risk:** Android'in kenardan geri hareketi ile satır kaydırması karışabilir; kenardan başlayan hareket sisteme bırakılır, E7'de
+  denenir.
+
 _İş bitince doldurulur._
 
 - **Tarih ve commit'ler:**

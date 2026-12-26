@@ -2,7 +2,7 @@
 
 > En az 15 ekran, navigasyon akışı ve tasarım kuralları.
 
-**Durum:** Onaylandı (2026-12-16); "Görsel tasarım dili" ve 30-34 numaralı ekranlar onaylandı (2026-12-26) · **Karşıladığı isterler:** R05, R06, R07, R08, R16
+**Durum:** Onaylandı (2026-12-16); "Görsel tasarım dili" ve 30-34 numaralı ekranlar ve "Premium eki" onaylandı (2026-12-26) · **Karşıladığı isterler:** R05, R06, R07, R08, R16
 (bkz. `07-requirements-checklist.md`)
 
 **Kararlar (2026-12-16, 2026-12-26'da genişledi):** Material 3 · modül başına vurgu rengi · gömülü Inter yazı tipi · indigo (lacivert) tohum renk · telefonda alt menü, tablette yan ray ·
@@ -270,6 +270,8 @@ harflerin ve `₺` işaretinin üç dosyada da bulunduğu denetlendi (2026-12-26
 
 Koyu temada gölge görünmez; seviye yüzey tonuyla ayrılır.
 
+**Premium ekiyle değişir:** kartın çerçevesi kalkar, aşağıdaki katmanlı gölge gelir.
+
 ### Hareket
 
 | Değişken | Süre | Kullanım |
@@ -284,6 +286,55 @@ Eğri: `easeOutCubic`. İskeletin ışığı geçiş değil, döngüdür (1200 m
 
 `GradientHeader` · `ModuleBadge` · `InitialsAvatar` · `StatusChip` (ikonlu) · `AppSkeleton` · `AppIllustration` · `StatusMessage` ·
 `AnimatedCount` · `ModuleFab` · `showAppSheet` · `showUndoMessage` · `AppHaptics` · `AppRefresh` · `AppTimeline` · `SectionCard`
+
+### Premium eki (2026-12-26)
+
+Büyük firma uygulamalarının yalnızca kalite ilkeleri alınır: derinlik, tek bakışta bilgi, parmağın altında iş. Marka, logo, renk veya
+ekran düzeni kopyalanmaz. Bu bölüm yukarıdaki tablolarla çelişirse bu bölüm geçerlidir.
+
+**Yüzey ve gölge**
+
+| Öğe | Açık tema | Koyu tema |
+|---|---|---|
+| Kart | Çerçevesiz, beyaz (`surfaceContainerLowest`), iki katmanlı gölge: 0 1 2 siyah %6 + 0 4 12 siyah %6 | Gölge yok, bir ton açık yüzey (`surfaceContainerHigh`) |
+| Arama çubuğu | Kart ile aynı yüzey, 0 8 24 siyah %12, tam yuvarlak, yükseklik 56 | `surfaceContainerHighest`, gölge yok |
+| Liste satırı | Gölge ve çerçeve yok, satırlar boşlukla ayrılır | Aynı |
+| Alt işlem çubuğu | Üst kenarda 0 -2 12 siyah %6 | `surfaceContainer` |
+
+**Başlıkta ışık:** gradyanın sağ üstünde beyaz, %8'den %0'a inen radial geçiş. En parlak noktada beyaz yazının kontrastı:
+
+| Genel | Cihazlar | Talepler | Zimmet | Bakım | Raporlar | Yönetim |
+|---|---|---|---|---|---|---|
+| 8,38 | 5,98 | 6,94 | 5,55 | 5,62 | 6,14 | 5,91 |
+
+**Cihaz türü renkleri** (liste satırındaki ikon kutusu)
+
+| Tür (`specType`) | İkon | Açık zemin / ikon | Kontrast | Koyu zemin / ikon | Kontrast |
+|---|---|---|---|---|---|
+| `COMPUTER` | `computer` | `#D6E4FF` / `#0B3C7A` | 8,44 | `#12457F` / `#D6E4FF` | 7,51 |
+| `NETWORK` | `router` | `#C9EEF5` / `#00424F` | 9,00 | `#00505F` / `#C9EEF5` | 7,36 |
+| `MONITOR` | `monitor` | `#E6DEFF` / `#43307A` | 8,36 | `#53418C` / `#E6DEFF` | 6,49 |
+| `PRINTER` | `print` | `#DDEBC8` / `#304A12` | 7,94 | `#3E5A1C` / `#DDEBC8` | 6,25 |
+| `NONE` | `devices` | `#E4E1E9` / `#46464F` | 7,22 | `#34343A` / `#C7C5D0` | 7,25 |
+
+Renk kategori adından değil türünden gelir: kategorileri kullanıcı ekler, adları önceden bilinemez; tür ise backend'de beş sabit
+değerdir. Dizüstü, masaüstü ve sunucu aynı türdedir ve aynı renkte görünür; adları ayrıntı satırında yazar.
+
+**Hareket**
+
+| Olay | Süre | Davranış |
+|---|---|---|
+| Basma | 200 ms | Öğe %97'ye küçülür, bırakınca geri döner |
+| Başarı onayı | 350 ms | Mesajdaki onay işareti çizilir, hafif titreşim |
+
+**Çizimler:** renkli büyük daire kalkar. 2 dp kalınlıkta, uçları yuvarlak çizgiler; ana çizgi ikincil yazı renginde, tek bir ayrıntı
+modül renginde (hatada hata renginde). Arkada renkli daire yoktur; şekillerin içi yalnızca nötr yüzey tonuyla dolar. Bu tonun doygunluğu
+koyu temada en fazla %15'tir (HSL), böylece çizim karanlıkta parlamaz.
+
+**Avatar:** baş harflerin kontrastı en az 4,5:1. Normal zeminde iki temada da 7,24; gradyan başlıkta avatar beyaz, harfler modül
+renginde olur (genel modülde 10,39).
+
+**İkonlar:** tek set, **Material Symbols Rounded** (Google, Apache 2.0), 400 kalınlık. Seçili menü öğesi aynı ikonun dolu halidir.
 
 ## Renk, yazı tipi ve bileşenler
 
@@ -323,7 +374,7 @@ Eğri: `easeOutCubic`. İskeletin ışığı geçiş değil, döngüdür (1200 m
 | Birincil işlem | Listede sağ altta modül renginde `ModuleFab` (örnek: "Yeni talep"); formda en altta tam genişlik `FilledButton` |
 | Geri bildirim | Başarı ve kısa hata: `SnackBar`; backend'in geri alabildiği işlemde "Geri al" düğmesiyle. Silme ve geri alınamaz işlem (örnek: cihazı emekliye ayırma): onay diyaloğu (NFR-08). 409 çakışma mesajı: diyalog. Hatırlatma bildirimi silinirken "İş tamamlanmadıysa bu hatırlatma yeniden gelebilir" notu eklenir |
 | Form | Hata alanın altında (NFR-03); zorunlu alan `*` ile; gönderilirken düğme kilitli ve içinde küçük gösterge |
-| İkonlar ve çizimler | Material Icons ve kodla çizim; dışarıdan görsel eklenmez |
+| İkonlar ve çizimler | Material Symbols Rounded ve kodla çizim; başka görsel eklenmez |
 
 ## Loading / Error / Empty durumları
 

@@ -31,7 +31,7 @@
 | R18 | Android veya iOS'ta sorunsuz çalışma | 1, 2.6, 4, 5 | "Uygulama gerçek cihazda veya uygun bir emülatörde çalıştırılabilmelidir."<br>"Uygulamanın temel fonksiyonları hedef platformda sorunsuz çalışmalıdır." | 🔶 | `android/`, `docs/screenshots/adim5-sunucu-hazir.png` | Hedef Android. Pixel 8, API 36 emülatöründe açıldı. Temel fonksiyonların tamamı Adım 14'te denenecek |
 | R19 | Kapsamlı PDD dokümantasyonu | 3, 5 | "Projenin analiz, mimari ve modül gereksinimlerini içeren kapsamlı PDD dokümantasyonu" | 🔶 | `docs/01-project-overview.md`, `docs/02-functional-requirements.md`, `docs/03-technical-architecture.md`, `docs/04-database-design.md`, `docs/05-ui-ux-guidelines.md`, `docs/06-authentication-authorization.md`, `docs/modules/` | `01`-`06` onaylı. Kalan modül dokümanları Adım 8-13'te |
 | R20 | Her modül dokümanında 11 başlık | 3 | "Modülün amacı ve kapsamı"<br>"Kodlama standartları ve mimari kurallar" | 🔶 | `docs/modules/auth.md`, `docs/modules/dashboard.md`, `docs/modules/assets.md`. `docs/modules/design-system.md`. Diğer 7 dosya Adım 9-13'te | 11 dosyanın hepsinde 11 başlık var; 4'ü dolu ve onaylı, 7'si şablon. Alıntılar 11 maddenin ilki ve sonuncusudur |
-| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 5, 7 | "Yapay zekâya hangi aşamada, hangi komutların verildiğinin kayıt altına alınması."<br>"Proje boyunca kullanılan prompt'lar ve bunların geliştirme sürecindeki etkileri takip edilebilir olmalıdır." | 🔶 | `docs/prompts/PROMPT_LOG.md`, `docs/prompts/PROMPT_JOURNAL.md`, `docs/prompts/PROMPT_STANDARD.md` | 19 satır ve 11 günlük kaydı var; kayıt proje sonuna kadar sürer. Standart, her prompt'ta "Sonuç ve sapmalar" bölümünü zorunlu tutar |
+| R21 | Prompt'ların kaydı ve izlenebilirliği | 3, 5, 7 | "Yapay zekâya hangi aşamada, hangi komutların verildiğinin kayıt altına alınması."<br>"Proje boyunca kullanılan prompt'lar ve bunların geliştirme sürecindeki etkileri takip edilebilir olmalıdır." | 🔶 | `docs/prompts/PROMPT_LOG.md`, `docs/prompts/PROMPT_JOURNAL.md`, `docs/prompts/PROMPT_STANDARD.md` | 20 satır ve 11 günlük kaydı var; kayıt proje sonuna kadar sürer. Standart, her prompt'ta "Sonuç ve sapmalar" bölümünü zorunlu tutar |
 | R22 | Gereksinim → prompt → kod → test izi | 3 | "Gereksinimlerden prompt'lara, prompt'lardan kodlara ve testlere kadar geliştirme sürecinin takip edilebilmesi." | 🔶 | `docs/02-functional-requirements.md` (FR numaraları), `docs/prompts/authentication.md`, `git log` | Adım 5'ten beri kod commit'lerinde FR/NFR numarası var. Diğer modüller Adım 8-13'te |
 | R23 | Üretilen kodun incelenmesi ve test edilmesi | 4, 7 | "Yapay zekâ tarafından üretilen kodlar mutlaka incelenmeli ve test edilmelidir."<br>"Geliştirilen ekranların, iş kurallarının ve kullanıcı senaryolarının test edilmesi." | 🔶 | `test/`, `backend/src/test/`, `docs/prompts/authentication.md` ve `docs/prompts/navigation-and-roles.md` ("Sonuç ve notlar") | Son çalıştırmalar: backend 228 test (2026-12-18), mobil 341 test (2026-12-26). Bütün kullanıcı senaryoları Adım 14'te |
 | R24 | Doküman ile kodun tutarlı kalması | 7 | "Prompt dokümanları ile uygulamanın gerçek durumu arasında tutarlılık korunmalıdır." | 🔶 | `test/core/permissions_test.dart` (yetki dokümanındaki tablonun testteki karşılığı), `docs/prompts/authentication.md` ("Sonuç ve notlar") | Her adımın sonunda kontrol edilir. Son kontrol Adım 14'te |
@@ -120,7 +120,8 @@ Hedef yaklaşık 35'ti; kesin sayı 32, arıza ekranları yapılırsa 34 olur. S
 | **Zaman kalırsa** | Arıza kaydı listesi ve formu (FR-65, FR-66) |
 
 **Risk kuralı:** Gün kayarsa ilk ertelenen iş arıza kaydıdır (FR-65, FR-66); yapılamazsa **kapsam dışıdır** ve teslimde böyle yazılır.
-Sonra çevrimdışı okuma (FR-63), form taslağı (FR-64) ve genel arama (FR-71) ertelenir. Son cila turu, arıza kaydından önce gelir. A katmanı ve teslim paketi (APK, video,
+Sonra çevrimdışı okuma (FR-63), form taslağı (FR-64) ve genel arama (FR-71) ertelenir. Son cila turu, arıza kaydından önce gelir. Adım 8.5 günü aşarsa
+`modules/design-system.md` "Gün aşılırsa" sırası uygulanır: kaydırma işlemi, çizilen onay işareti, mini grafik. A katmanı ve teslim paketi (APK, video,
 README, bağımsız denetim) ertelenmez.
 
 **Takvim**
@@ -132,7 +133,7 @@ README, bağımsız denetim) ertelenmez.
 | 27 Aralık | Adım 10; yenileme ve sonsuz kaydırmanın ortak sınıfa alınması |
 | 28 Aralık | Adım 11 (tema dahil), Adım 12 |
 | 29 Aralık | Adım 13 (kategori, departman, denetim kaydı, genel arama dahil). Bu üçünün uçları `PermissionMatrixIntegrationTest`'e eklenir; backend'de yalnızca test dosyası değişir |
-| 30 Aralık | Adım 14a: çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik. **Son cila turu, 1. bölüm:** her ekran K1-K15 ile tek tek gözden geçirilir |
+| 30 Aralık | Adım 14a: çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik. **Son cila turu, 1. bölüm:** her ekran K1-K28 ile tek tek gözden geçirilir |
 | 31 Aralık | Adım 14b: **son cila turu, 2. bölüm** (animasyon ve boşluk incelikleri, uygulama ikonu, en iyi ekran görüntüleri, demo videosu), bağımsız denetim, APK, README. **Zaman kalırsa:** arıza kaydı (FR-65, FR-66) |
 | 1 Ocak | Teslim |
 
@@ -148,7 +149,7 @@ README, bağımsız denetim) ertelenmez.
 | 6 | Auth modülü | R11-R13 | ✅ 146 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/authentication.md` |
 | 7 | Navigasyon, rol bazlı menü, dashboard | R06, R07, R13, R14, R16, R17 | ✅ 202 test; emülatörde bulutla üç rolle denendi (2026-12-25). Denenmeyenler: `prompts/navigation-and-roles.md` |
 | 8 | Cihazlar, QR / barkod | R03, R05-R08, R14, R17 | ✅ 341 test; emülatörde bulutla üç rolle denendi, QR sanal kamerayla okundu, bulunan üç arayüz hatası düzeltildi (2026-12-26). Denenmeyenler: `prompts/assets.md` |
-| 8.5 | Tasarım sistemi; açılış, tanıtım, yardım, hakkında; Adım 6-8 ekranlarının geçişi | R05-R08, R32 | 🔶 Dokümanlar ve prompt onaylandı (2026-12-26). Parça 1-2 (tema, bileşenler) yazıldı, 379 test ve 4 golden geçti; görünüm onayı bekleniyor. Parça 3-6 kaldı |
+| 8.5 | Tasarım sistemi; açılış, tanıtım, yardım, hakkında; Adım 6-8 ekranlarının geçişi | R05-R08, R32 | 🔶 Dokümanlar ve prompt onaylandı (2026-12-26). Parça 1-2 (tema, bileşenler) yazıldı, 379 test ve 4 golden geçti; görünüm onayı bekleniyor. Premium eki (FR-72 - FR-76) onaylandı, Parça 2'ye işleniyor. Parça 3-6 kaldı |
 | 9 | GitHub Actions; destek talepleri | R03, R05, R14, R23 | ⬜ |
 | 10 | Zimmet; ortak sayfalı liste | R05, R14, R27 | ⬜ |
 | 11 | Bildirim, profil, ayarlar | R03, R05 | ⬜ |

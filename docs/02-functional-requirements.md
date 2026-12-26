@@ -2,7 +2,7 @@
 
 > Uygulamanın yapması gerekenler. Prompt, test ve commit'lerde bu numaralar kullanılır.
 
-**Durum:** Onaylandı (2026-12-16); kapsam eki FR-55 - FR-66, NFR-09, NFR-10, AC-16 - AC-23 onaylandı (2026-12-25); FR-67 - FR-71, NFR-11 - NFR-13, AC-24 - AC-28 onaylandı (2026-12-26) · **Karşıladığı isterler:** R19, R22 (bkz. `07-requirements-checklist.md`)
+**Durum:** Onaylandı (2026-12-16); kapsam eki FR-55 - FR-66, NFR-09, NFR-10, AC-16 - AC-23 onaylandı (2026-12-25); FR-67 - FR-71, NFR-11 - NFR-13, AC-24 - AC-28 onaylandı (2026-12-26); FR-72 - FR-76, AC-29 - AC-31 onaylandı (2026-12-26) · **Karşıladığı isterler:** R19, R22 (bkz. `07-requirements-checklist.md`)
 
 ## Nasıl okunur?
 
@@ -149,6 +149,11 @@
 | FR-69 | Kullanıcı rolüne ait sık sorulan soruları okur ve bunlarda arama yapar. | Hepsi | 32 | F | — |
 | FR-70 | Uygulamanın sürümü, geliştiricisi, proje ve ders bilgisi ile kullanılan açık kaynakların lisansları görülür. | Hepsi | 33 | F | — |
 | FR-71 | Cihaz, talep, zimmet ve bakım kayıtları tek kutudan aranır; sonuçlar türüne göre gruplanır, dokununca detayı açılır. | A, B | 34 | F | ✔ |
+| FR-72 | Ana sayfadaki arama çubuğundan aramaya, yanındaki simgeden QR okutmaya geçilir. | Hepsi (hedef role göre) | 4 | F | ✔ |
+| FR-73 | Ana sayfa günün saatine göre selamlar, tarihi ve role göre kısa özeti gerçek sayılarla gösterir. | Hepsi | 4 | F | ✔ |
+| FR-74 | Ana sayfada yalnızca kullanıcının yetkili olduğu hızlı işlemler görünür. | Hepsi | 4 | F | — |
+| FR-75 | Cihaz satırı türünün ikon ve rengiyle görünür; yetkili kullanıcı satırı kaydırarak durum değiştirmeyi açar. | Hepsi (kaydırma A, B) | 5 | F | ✔ |
+| FR-76 | Açık talep kartında son 6 ayda açılan taleplerin mini grafiği görünür. | A, B | 4 | F | ✔ |
 
 ### Arıza kaydı (zaman kalırsa)
 
@@ -235,3 +240,6 @@ Adım 14'teki son testte hepsi gerçek backend ile denenir.
 | AC-26 | Hakkında'yı ve lisansları aç | Sürüm `pubspec.yaml` ile aynıdır, Inter'in OFL metni listededir | FR-70 |
 | AC-27 | Telefonda animasyonları kapat, ekranlar arasında gezin | Geçişler anında olur, hiçbir bilgi eksilmez | NFR-12 |
 | AC-28 | `IT_STAFF` bir cihazın demirbaş numarasını arar; `EMPLOYEE` `/search` adresine gider | İlkinde cihaz ve ona bağlı kayıtlar gruplu çıkar, ikincisi ana sayfaya yönlenir | FR-71 |
+| AC-29 | Üç rolle ana sayfayı aç | Arama çubuğu, özet ve hızlı işlemler role göre değişir; yetkisiz işlem görünmez | FR-72, FR-73, FR-74 |
+| AC-30 | `IT_STAFF` müsait cihazı sola kaydırıp "Arızalı" seçer; zimmetli cihazı kaydırmayı dener | İlkinde durum değişir, ikincisinde satır kaymaz | FR-75 |
+| AC-31 | Mini grafiği `GET /reports/overview` cevabındaki `ticketTrend` ile karşılaştır | Noktalar aynı sayılardır | FR-76 |

@@ -2,7 +2,7 @@
 
 > Bu modülün PDD tanımı. Prompt'lar bu dosyaya dayanır.
 
-**Durum:** Onaylandı · **Tarih:** 2026-12-26 · **Adım:** 8.5 (temel), 14b (son cila turu) ·
+**Durum:** Onaylandı ("Premium eki" dahil) · **Tarih:** 2026-12-26 · **Adım:** 8.5 (temel), 14b (son cila turu) ·
 **Gereksinimler:** FR-67 - FR-70, NFR-01, NFR-02, NFR-05, NFR-08, NFR-10 - NFR-13 · **İsterler:** R05, R06, R07, R08, R32
 
 Renk, yazı, boşluk, gölge ve süre **değerleri** `05-ui-ux-guidelines.md` "Görsel tasarım dili" bölümündedir; burada tekrar
@@ -128,7 +128,7 @@ Sonraki her modül kendi sorularını, özelliği çalışır hale geldiğinde e
 ### 33. Hakkında (`/about`)
 
 "Diğer" menüsünden açılır: uygulama adı ve işareti, sürüm, projenin amacı, geliştirici ve ders, kullanılan teknolojiler, "Açık kaynak
-lisansları" düğmesi. Düğme Flutter'ın hazır lisans sayfasını açar; Inter'in OFL 1.1 metni `LicenseRegistry` ile oraya eklenir. Hazır
+lisansları" düğmesi. Düğme Flutter'ın hazır lisans sayfasını açar; Inter'in OFL 1.1 ve Material Symbols'ın Apache 2.0 metni `LicenseRegistry` ile oraya eklenir. Hazır
 lisans sayfası ayrı ekran sayılmaz.
 
 | Satır | Metin |
@@ -164,6 +164,132 @@ Sürüm için paket eklenmez: `core/app_info.dart` içindeki sabit, testte `pubs
 5. Mevcut 341 test her parçadan sonra geçer. Yalnızca eski görünümü sınayan beklenti (örnek: `CircularProgressIndicator`)
    değiştirilebilir; davranış sınayan beklenti değiştirilmez. Değişen her beklenti prompt'un 10. bölümüne yazılır.
 
+## Premium eki
+
+**Durum:** Onaylandı (2026-12-26). Değerler `05` "Premium eki" bölümündedir. Yukarıdaki metinle çelişirse bu bölüm geçerlidir.
+
+### Bileşenler (Parça 2 düzeltmesi)
+
+| No | Bileşen | Davranış |
+|---|---|---|
+| P3 | Kart yüzeyi | `AppCard`: çerçeve yok; katmanlı gölge ve yüzey tonu. Flutter'ın `Card`'ı kendi gölgesini çizdiği için yerine geçer |
+| P3 | `StatCard` | Modül renginde ikon kutusu, sayı, başlık ve isteğe bağlı `Sparkline`. `SummaryCard`'ın yerini alır |
+| P3 | `Sparkline` | Verilen sayıların çizgisi; eksen ve sayı yok, altında ne olduğu yazar. İkiden az nokta varsa çizilmez. Ekran okuyucuya ilk ve son değer okunur |
+| P6 | `AppListRow` | Solda tür renginde ikon kutusu, başlık, gri ayrıntı satırı, sağda durum etiketi. İsteğe bağlı sola kaydırma işlemi. Yazı büyüyünce etiket alta geçer |
+| P8 | `Pressable` | Basınca %97. Kart, satır ve hızlı işlemde kullanılır |
+| P8 | `showSuccessMessage` | Onay işareti çizilen mesaj ve hafif titreşim. Ekranı kapatmaz, beklenmez |
+| P9 | `AppIllustration` | İnce çizgili çizimler, sekiz tür. Hepsi `CustomPainter`; boş durumda ortada ekranın kendi ikonu |
+| Avatar | `InitialsAvatar` | Türkçe baş harf ("Işıl İnce" → "Iİ"); gradyan üzerinde beyaz zemin |
+| P10 | `AppIcons` | Kullanılan bütün ikonların sabitleri. `lib/` içinde `Icons.` yazılmaz |
+| P1, P4, P5, P7 | `SearchPill`, `QuickActions`, `SectionHeader`, `ActionBar` | Ekran parçaları; Parça 4 ve 5'te ilk kullanıldıkları yerde yazılır |
+
+**Mini grafiğin verisi.** Backend'de tek gerçek zaman serisi `ticketTrend`'dir: son 6 ay, ay başına açılan ve çözülen talep
+(`ReportQueryRepository.ticketTrend`). Ana sayfanın zaten yaptığı `GET /reports/overview` cevabında gelir, yeni istek gerekmez.
+
+| Kart | Mini grafik |
+|---|---|
+| Açık talep (`ADMIN`, `IT_STAFF`) | `opened`, altında "Son 6 ayda açılan". Son nokta içinde bulunulan aydır, henüz tamamlanmamıştır |
+| Diğer bütün kartlar | Yok. Cihaz, bakım ve zimmet için geçmiş sayılar tutulmaz; uydurulmaz |
+| `EMPLOYEE` kartları | Yok. `GET /reports/me` zaman serisi dönmez |
+
+**İkon fontu.** Resmî font 15,2 MB'tır. Kullandığımız ikonlar resmî araçla (`fonttools`) ayrılınca 65 ikon 18 KB tutuyor (2026-12-26'da
+denendi). Bu küçük dosya `assets/fonts/` altına konur, paket eklenmez. `tool/build_icon_font.sh` dosyayı yeniden üretir; yeni ikon
+gerekince liste genişletilip betik çalıştırılır. Apache 2.0 değiştirmeye izin verir; değiştirildiği lisans kaydında yazılır.
+**Sınır:** Flutter'ın kendi parçalarının içindeki birkaç ikon (tarih seçici, açılır liste oku) Material Icons'tan gelir.
+
+### Ekranlar (Parça 4 ve 5)
+
+**P1. Arama çubuğu** (ana sayfa, başlığın altında, başlığa hafifçe biner). Sağındaki QR simgesi her rolde okutmayı açar.
+
+| Rol ve zaman | Yazı | Dokununca |
+|---|---|---|
+| `ADMIN`, `IT_STAFF`, Adım 13'e kadar | "Cihaz veya etiket ara…" | Cihaz listesi, arama kutusu odaklı |
+| `ADMIN`, `IT_STAFF`, Adım 13'ten sonra | "Cihaz, talep veya etiket ara…" | Genel arama (FR-71) |
+| `EMPLOYEE` | "Cihaz etiketi ara…" | Okutma ekranındaki elle yazma alanı |
+
+- Adım 13'e kadar yazıda "talep" geçmez, çünkü o arama talepleri bulmaz.
+- `EMPLOYEE` için farklıdır: genel arama ve cihaz araması uçları ona kapalıdır (403), kendi cihazını etiketiyle bulabilir (FR-62).
+
+**P2. Selamlama.** Saat telefondan okunur: 05.00-11.59 "Günaydın", 12.00-17.59 "İyi günler", 18.00-04.59 "İyi akşamlar"; ardından ad.
+Altında tarih ("26 Aralık 2026 Cumartesi") ve özet:
+
+| Rol | Özet | Kaynak |
+|---|---|---|
+| `ADMIN` | "{n} açık talep · {m} geciken bakım" | `/reports/overview` |
+| `IT_STAFF` | "{n} acil talep · {m} atanmamış talep" | `/reports/overview` |
+| `EMPLOYEE` | "{n} cihaz · {m} açık talep" | `/reports/me` |
+
+İki sayı da 0 ise "Bekleyen iş yok" (`EMPLOYEE`'de "Kayıtlı cihaz veya açık talep yok"). Yüklenirken iskelet; hata olursa özet satırı hiç
+gösterilmez, tahmin yazılmaz.
+
+**P4. Hızlı işlemler.** Yatay kaydırılan yuvarlak düğmeler. Yalnızca `can()` izin veriyorsa **ve** ekranı yapılmışsa görünür.
+
+| İşlem | Yetki | Ne zaman | `ADMIN` | `IT_STAFF` | `EMPLOYEE` |
+|---|---|---|---|---|---|
+| QR okut | `assetView` | Şimdi | ✔ | ✔ | ✔ |
+| Cihaz ekle | `assetCreate` | Şimdi | ✔ | ✔ | ✖ |
+| Talep aç | `ticketCreate` | Adım 9 | ✔ | ✔ | ✔ |
+| Zimmetle | `assignmentCreate` | Adım 10 | ✔ | ✔ | ✖ |
+| Bakım planla | `maintenanceCreate` | Adım 12 | ✔ | ✔ | ✖ |
+
+İkiden az işlem kalırsa şerit gösterilmez (Adım 9'a kadar `EMPLOYEE`).
+
+**P5. Bölüm başlıkları.** `SectionHeader`: başlık ve "Tümünü gör ›". Bağlantı yalnızca hedef liste yapılmışsa görünür; dokunma alanı 48 dp.
+
+**P6. Kaydırma işlemi.** Cihaz satırı sola kaydırılınca durum seçme paneli açılır; satır silinmez, yerine döner. Yalnızca
+`assetChangeStatus` yetkisi varsa ve cihaz kilitli değilse çalışır. Kaydırma tek başına işlem yapmaz: durum panelde seçilir, "Emekli"
+yine onay ister. Aynı iş detayda da vardır ve ekran okuyucuya özel işlem olarak sunulur.
+
+**P7. Detay.** Üstte büyük başlık alanı: ikon kutusu, ad, demirbaş no, durum. Altta sabit çubuk:
+
+| Rol | Birincil (dolu) | İkincil (çerçeveli) |
+|---|---|---|
+| `ADMIN`, `IT_STAFF` | Durumu değiştir; cihaz kilitliyse yerine nedeni yazar | Düzenle |
+| `EMPLOYEE` | Çubuk yok; Adım 9'da "Sorun bildir" | Yok |
+
+Adım 10'da müsait cihazda birincil düğme "Zimmetle" olur, durum değiştirme ikincil menüye geçer. Çubuk içeriğin ve mesajların üstünü
+örtmez; tablette içerik genişliğindedir.
+
+### Kısıtlarda açılan istisnalar
+
+Onaylı planda `models/`, `repositories/` ve mevcut provider'lar değişmiyordu. Üç küçük istisna gerekir:
+
+| Dosya | Neden |
+|---|---|
+| `dashboard_summary.dart`, `report_repository.dart` | Zaten gelen cevaptan `ticketTrend` okunur; yeni istek yok |
+| `asset_list_request.dart` | Arama çubuğundan gelince listenin arama kutusu odaklanır |
+| `asset_list_provider.dart` | Kaydırma işlemi, mevcut durum değiştirme isteğini çağırır |
+
+### Kabul kriterleri ve testler
+
+| No | Kriter | Gereksinim | Test |
+|---|---|---|---|
+| K16 | Kartta çerçeve yok; açık temada iki katmanlı gölge, koyuda yüzey tonu zeminden farklı | NFR-11 | T18 |
+| K17 | Mini grafik yalnızca `ticketTrend` ile ve yalnızca "Açık talep" kartında; seri boşsa çizilmez | FR-76, R09 | T19 |
+| K18 | Beş türün ikon ve rengi farklı, kontrast en az 4,5:1; satır %130 yazıda taşmaz | FR-75, NFR-10 | T20 |
+| K19 | Kaydırma yalnızca yetkili rolde ve kilitsiz cihazda; panel kapatılırsa istek gitmez | FR-75 | T21 |
+| K20 | Basınca ölçek 0,97, 200 ms; onay 350 ms ve bir titreşim; animasyonlar kapalıyken ikisi de anında | NFR-12 | T22 |
+| K21 | Sekiz çizimde renkli zemin yok, çizgi 2 dp; koyu temada dolgunun doygunluğu en fazla %15 | NFR-01 | T23, G1 |
+| K22 | `lib/` içinde `Icons.` sayısı 0; `AppIcons`'taki her kod fontta var; Apache 2.0 metni lisans sayfasında | NFR-11, FR-70 | T24 |
+| K28 | Avatar harflerinin kontrastı iki temada ve gradyan üzerinde en az 4,5:1; "Işıl İnce" → "Iİ" | NFR-10, NFR-11 | T30 |
+| K23 | Arama çubuğu üç rolde doğru yazıyı gösterir ve doğru yere gider; QR simgesi okutmayı açar | FR-72 | T25 |
+| K24 | 04.59, 05.00, 11.59, 12.00, 17.59, 18.00'de doğru selamlama; özet yalnızca gelen sayılarla; hatada özet yok | FR-73 | T26 |
+| K25 | Hızlı işlemler rol tablosuyla aynı; yapılmamış ekranın düğmesi yok | FR-74, R14 | T27 |
+| K26 | "Tümünü gör" yalnızca yapılmış listede; dokununca o liste açılır | FR-12 | T28 |
+| K27 | Detayda çubuk rol tablosuyla aynı; son bölüm çubuğun altında kalmaz (360 dp, yatay, %130) | FR-18, FR-19, NFR-05 | T29 |
+
+Golden sahnelerine yeni görüntü eklenmez: G1 yeni bileşenleri, G4 - G6 yeni ekranları gösterir. Ana sayfa sahnesinde saat sabittir.
+Emülatörde **E7**: üç rolle arama çubuğu, hızlı işlemler ve alt çubuk; `MOB-TEST` ön ekli test cihazında kaydırma işlemi.
+
+### Gün aşılırsa sırayla ertelenecekler (son cila turu, 30-31 Aralık)
+
+1. P6'nın kaydırma işlemi (aynı iş detayda zaten var; satırın görünümü ertelenmez)
+2. P8'in çizilen onay işareti (mesaj ve titreşim kalır)
+3. P3'ün mini grafiği
+
+P1, P2, P4, P5, P7, P9 ve P10 ertelenmez: sonraki modüller bunların üzerine kurulur, sonradan değiştirmek bütün ekranlara yeniden
+dokunmak olur.
+
 ## İş kuralları
 
 1. Ekranda ve ortak bileşende sabit renk, boşluk, köşe, yazı boyutu veya animasyon süresi yazılmaz; hepsi `core/` altındaki
@@ -176,10 +302,11 @@ Sürüm için paket eklenmez: `core/app_info.dart` içindeki sabit, testte `pubs
 5. Renk tek başına bilgi taşımaz: durum etiketinde ikon ve yazı, sorun kartında ikon ve başlık vardır.
 6. Hero ve FAB etiketleri modül adını içerir (`assets-12`). Sekmeler aynı anda bellekte durduğu için iki sekmede aynı etiket olursa
    Flutter detay açılırken hata verir.
-7. Hero yalnızca `ModuleBadge` üzerindedir. Rozet veri gerektirmez, bu yüzden detay henüz yüklenirken de hedef hazırdır.
+7. Hero yalnızca `ModuleBadge` üzerindedir. Detay yüklenmeden hedefin hazır olması için cihaz türü listeden
+   detaya iletilir; tür bilinmiyorsa (QR'dan gelindiyse) genel cihaz ikonu gösterilir.
 8. Animasyon yalnızca veri ilk geldiğinde veya değiştiğinde çalışır. Liste satırları kaydırılırken canlandırılmaz, satırda gölge
    kullanılmaz.
-9. Üçüncü taraf çizim, ikon seti veya fotoğraf eklenmez. Kaynaklar: Material Icons, kodla çizim ve Inter (OFL 1.1).
+9. Üçüncü taraf çizim veya fotoğraf eklenmez. Kaynaklar: Material Symbols Rounded (Apache 2.0), kodla çizim ve Inter (OFL 1.1).
 
 ## API uç noktaları
 
@@ -224,7 +351,7 @@ Yardım aramasından başka giriş alanı yoktur; doğrulama gerekmez.
 - **Zimmet, bakım, raporlar, yönetim (Adım 10-13):** aynı bileşenler, kendi vurgu renkleri. Grafik renkleri Adım 12'de
   `ModuleColors`'tan seçilir ve ayrıca denetlenir.
 - **Ayarlar (Adım 11):** tema seçimi aynı `SettingsStorage`'ı kullanır.
-- **Son cila turu (Adım 14b):** her ekran bu dosyadaki K1-K15 ile tek tek gözden geçirilir.
+- **Son cila turu (Adım 14b):** her ekran bu dosyadaki K1-K28 ile tek tek gözden geçirilir.
 
 ## Test senaryoları
 

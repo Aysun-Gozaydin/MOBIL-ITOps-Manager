@@ -9,7 +9,8 @@ API alanları ve kurallar `backend/` kaynak kodundan okundu (`ReportController`,
 `NotificationController`, `NotificationDtos`, `SecurityConfig`) ve `database/03_views.sql` ile karşılaştırıldı.
 
 **Görünüm notu (2026-12-26):** bu dosyadaki iş kuralları geçerlidir; renk, yükleme göstergesi ve bileşen görünümü
-Adım 8.5'te `design-system.md`'ye göre değişir.
+Adım 8.5'te `design-system.md`'ye göre değişir. "Premium eki" ile ana sayfaya arama çubuğu, özet, hızlı işlemler ve
+`ticketTrend` mini grafiği eklenir; kartların sayıları ve hedefleri aynı kalır.
 
 ## Amaç ve kapsam
 

@@ -355,8 +355,10 @@ her satır anlatılabilir. Bağlantı kontrolü için ayrı paket eklenmez; inte
 | İskelet yükleme (`shimmer`) | Tek `AnimationController` ile kendi bileşenimiz |
 | Font (`google_fonts`) | Varsayılan olarak ağdan indirir; Inter dosyaları `assets/fonts/` altına konur |
 | Tanıtım sayfaları, zaman çizelgesi | `PageView` ve kendi `AppTimeline` bileşenimiz |
-| Çizim ve animasyon (`flutter_svg`, `lottie`) | `CustomPainter` ve Material Icons |
+| Çizim ve animasyon (`flutter_svg`, `lottie`) | `CustomPainter` ve Material Symbols |
 | Sürüm bilgisi (`package_info_plus`) | Sabit değer; testi `pubspec.yaml` ile karşılaştırır |
+| İkon seti (`material_symbols_icons`, 35 MB indirme) | Material Symbols Rounded'ın yalnızca kullanılan ikonları (18 KB); `tool/build_icon_font.sh` üretir |
 
-Pakete girmeyen tek dış kaynak **Inter 4.1** fontudur (SIL OFL 1.1). Lisans metni dosyalarla birlikte durur ve Hakkında ekranında
-gösterilir.
+Pakete girmeyen dış kaynaklar **Inter 4.1** (SIL OFL 1.1) ve **Material Symbols Rounded** (Apache 2.0) fontlarıdır. Lisans metinleri
+dosyalarla birlikte durur ve Hakkında ekranında gösterilir. İkon betiği yalnızca geliştirme sırasında Python ister; uygulamanın
+derlenmesi için gerekmez.
