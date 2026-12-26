@@ -328,7 +328,7 @@ birim testi; önemli ekranlar için widget testi. Testler `test/` altında `lib/
 
 ## Sürekli entegrasyon
 
-**Durum:** Onaylandı (2026-12-26). Prompt: `prompts/ci.md` · **İsterler:** R23, R24
+**Durum:** Uygulandı (2026-12-26). Prompt: `prompts/ci.md` · **İsterler:** R23, R24
 
 GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde baştan kurup denetler. Böylece "benim bilgisayarımda
 çalışıyor" durumu ayıklanır ve sonucu herkes görür. Tanım: `.github/workflows/ci.yml`. Sonucu README'deki rozet gösterir.
@@ -351,7 +351,10 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 - **Yetki en azdır:** iş akışı repoyu yalnızca okuyabilir (`contents: read`).
 - **Hazır action'lar commit kimliğiyle sabitlenir**, yanında sürümü yazar. Etiket sonradan başka koda taşınabilir, commit taşınamaz.
 - Aynı dala yeni push gelince eski çalışma iptal edilir.
-- **Render'dan bağımsızdır:** CI kırmızı olsa da push Render'da deploy başlatır. Bu yüzden testler push'tan önce yerelde de geçer.
+- **Render:** varsayılan ayarda CI kırmızı olsa da push deploy başlatır. Render'daki "After CI Checks Pass" ayarı bunu önler; adımları
+  `README.md` "Bulut kurulumu"ndadır, panelden proje sahibi açar. Testler yine de push'tan önce yerelde çalıştırılır.
+- **Paket deposu sınırı:** Maven Central, GitHub makinelerinin ortak adresini bazen geçici olarak engeller (HTTP 429). Bu durumda
+  testler hiç başlamaz; kalan iş yeniden çalıştırılır (`gh run rerun <no> --failed`). Paketler önbelleğe alındığı için seyrektir.
 
 ## Kullanılacak paketler
 

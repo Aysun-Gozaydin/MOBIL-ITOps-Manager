@@ -1,5 +1,7 @@
 # ITOps Mobile
 
+[![CI](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/actions/workflows/ci.yml?query=branch%3Amain)
+
 Kurumların IT cihazlarını, zimmetlerini, destek taleplerini ve bakımlarını telefondan yönetmek için geliştirilen Flutter uygulaması.
 Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven Development)** yaklaşımıyla geliştirilir.
 
@@ -111,9 +113,20 @@ Backend Render'da Docker ile (`backend/Dockerfile`), veritabanı Neon'da (Postgr
 - Şema yerelden `psql` ile yüklenir (Neon'un verdiği `postgresql://...` adresiyle, `01`-`05` sırayla). PostgreSQL 18,
   NOT NULL kurallarını da kısıt olarak saydığı için kısıt sayısı PostgreSQL 14'tekinden fazla görünür; şema aynıdır.
 
+**Testler geçmeden deploy olmasın:** Render'da servis → **Settings** → **Auto-Deploy** → **After CI Checks Pass**. Seçilince Render, GitHub
+Actions'ın bütün işleri yeşil olmadan yeni sürümü yayınlamaz ([Render dokümanı](https://render.com/docs/deploys)).
+
 ## Mobil uygulamayı çalıştırma
 
 ```bash
 flutter pub get
 flutter run
 ```
+
+## Otomatik denetim (CI)
+
+Her push ve pull request'te GitHub Actions iki işi paralel çalıştırır: mobil (biçim, analiz, testler) ve backend (gerçek PostgreSQL ile
+testler). Ayrıntı: [docs/03, "Sürekli entegrasyon"](docs/03-technical-architecture.md#sürekli-entegrasyon).
+
+Golden (görüntü) testleri CI'da atlanır, çünkü yazılar Linux'ta macOS'takinden farklı çizilir. macOS'ta çalıştırmak için:
+`flutter test test/golden`
