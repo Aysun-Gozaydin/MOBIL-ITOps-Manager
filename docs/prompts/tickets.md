@@ -217,8 +217,9 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
   - Yeni renk çifti var mı? Yok, mevcut tonlar kullanıldı; kontrast testi geçiyor.
   - `backend/` veya `database/` değişti mi? Hayır.
   - Bulutta `MOB-TEST` dışında talep değişti mi? Hayır.
-  - Gizli bilgi sızdı mı? Hayır. Denemede çıkış yapılamadığı için parola bir kez giriş ekranı dışında gönderildi; ekranda, çıktılarda,
-    cihaz günlüğünde ve repoda bulunmadı. Yardımcı betik artık giriş ekranını görmeden parola yazmıyor.
+  - Gizli bilgi sızdı mı? Hayır. Denemede çıkış yapılamadığı için parola bir kez giriş ekranı dışında gönderildi. Aynı adımlar zararsız
+    metinle yinelendi: odak QR düğmesindeydi, metin hiçbir alana girmedi. Çıktılarda, cihaz günlüğünde, repoda ve buluttaki 159 talep,
+    denetim kaydı, test cihazları ve profillerde eşleşme 0. Yardımcı betik artık giriş ekranını görmeden parola yazmıyor.
 - **Denenmeyenler:** internetsiz yorum (yalnızca testli), iki kişinin aynı anda işlem yapması, hiç talep olmaması, gerçek telefon, ekran
   okuyucu.
 - **Kalıcı kayıtlar:** #309 ve #310 Kapalı; `MOB-TEST-002` "Müsait".

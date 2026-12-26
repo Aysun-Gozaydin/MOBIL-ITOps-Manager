@@ -78,4 +78,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım 9 (talepler, yorum, GitHub Actions) tamam: 608 test (32 golden), 15 ekran, emülatörde bulutla üç rolle denendi. Bulutta "MOB-TEST Talep 1" (#309) ve
   "MOB-TEST Talep 2" (#310) Kapalı olarak kalıcıdır. Sayfalı listeler `PagedListProvider` ve `PagedListView` ile kurulur.
 - Emülatörde parola yalnızca giriş ekranı görüldükten sonra yazılır; betik bunu denetler.
-- Sıradaki iş: Adım 10 (zimmet). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Bütün demo hesaplarının parolası Adım 14b'de, teslimden önce değiştirilecek (karar 2026-12-26).
+- Sıradaki iş: önce ana sayfa sayılarının, kayıt oluşunca veya değişince ve ana sayfaya dönülünce kendiliğinden yenilenmesi (onaylı; önce
+  `dashboard.md` güncellenir), sonra Adım 10 (zimmet). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

@@ -328,3 +328,34 @@ demekti.
 - Renkler okunuyor mu? Evet, en düşük kontrast 5,12 (sınır 4,5).
 - Davranış bozuldu mu? Hayır, değişen test beklentileri yalnızca görünümle ilgiliydi.
 - Her şey denendi mi? Hayır, gerçek telefon ve ekran okuyucu denenmedi.
+
+## Kayıt 13: Destek talepleri (Adım 9)
+
+**Tarih:** 2026-12-26
+
+**Projenin durumu:** Cihaz modülü ve tasarım sistemi hazırdı, 498 test geçiyordu.
+
+**Neden verildi:** Talep, üç rolün aynı kayıt üzerinde çalıştığı ilk modüldü: çalışan açar, BT çözer, yönetici atar ve kapatır.
+
+**Prompt (düzenlenmiş):**
+
+> Kuralları backend kodundan doğrula, uyumsuzlukları listele ve sor. Onaydan sonra parça parça yaz, görüntüleri göster. Emülatörde üç
+> rolle, yalnızca `MOB-TEST` talepleriyle dene.
+
+**Sonuç:**
+
+- 3 yeni ekran (toplam 15) ve 608 test.
+- Kod yazılmadan beş backend uyumsuzluğu bulundu; hiçbiri backend değişikliği gerektirmedi.
+- Emülatör, testlerin görmediği iki hata gösterdi: panel kapanınca açılan klavye ve üst üste binen onay işareti. İkisi de testi
+  yazılarak düzeltildi.
+- Emülatör betiği bir kez giriş ekranını doğrulamadan demo parolasını giriş ekranı dışında gönderdi; olay araştırıldı ve odağın bir
+  düğmede olduğu, parolanın hiçbir alana girmediği, bulut kayıtlarında da bulunmadığı görüldü. Betik artık giriş ekranını görmeden
+  parola yazmıyor.
+- Ders: Deneme sırası da planlanmalı. Talepler erken kapatıldığı için internetsiz yorum emülatörde denenemedi.
+- Ders: Otomasyon, girdi yazmadan önce ekranın durumunu doğrulamalı.
+
+**Öz denetim:**
+
+- Ana sayfa kartları listelerle aynı mı? Evet, beşi de.
+- Başka talebe dokunuldu mu? Hayır.
+- Her şey denendi mi? Hayır; internetsiz yorum yalnızca testli, gerçek telefon ve ekran okuyucu denenmedi.
