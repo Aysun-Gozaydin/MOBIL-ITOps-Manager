@@ -20,7 +20,7 @@ class RowSwipeAction {
   final AppModule module;
 
   /// Kendisi işlem yapmaz; seçim paneli açar.
-  final Future<void> Function() onTriggered;
+  final VoidCallback onTriggered;
 }
 
 /// Zengin liste satırı: ikon kutusu, başlık, gri ayrıntı, durum etiketi.
@@ -105,11 +105,13 @@ class AppListRow extends StatelessWidget {
         CustomSemanticsAction(label: action.label): action.onTriggered,
       },
       child: Dismissible(
-        key: ObjectKey(key ?? title),
+        // Aynı kayıt yeniden çizilince yarım kalan kaydırma sıfırlanmasın.
+        key: ValueKey(key ?? title),
         direction: DismissDirection.endToStart,
         movementDuration: AppMotion.of(context, AppMotion.medium),
         confirmDismiss: (_) async {
-          await action.onTriggered();
+          // Panel açılırken satır yerine döner.
+          action.onTriggered();
           return false;
         },
         background: ColoredBox(
@@ -120,13 +122,14 @@ class AppListRow extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               spacing: AppSizes.sm,
               children: [
-                Icon(action.icon, color: palette.onAccent),
                 Text(
                   action.label,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: palette.onAccent,
                   ),
                 ),
+                // En sağda: kaydırmaya başlar başlamaz ilk görünen şey ikondur.
+                Icon(action.icon, color: palette.onAccent),
               ],
             ),
           ),

@@ -11,6 +11,12 @@ import '../models/enums.dart';
 import '../models/page_result.dart';
 import '../repositories/asset_repository.dart';
 
+typedef AssetFilters = ({
+  String query,
+  AssetStatus? status,
+  AssetCategory? category,
+});
+
 /// Cihaz listesinin durumu. Yetkisi olan rol bütün cihazları sayfa sayfa görür (FR-13, FR-15);
 /// diğerleri yalnızca kendi cihazlarını, sayfasız ve filtresiz (FR-14).
 class AssetListProvider extends ChangeNotifier {
@@ -152,13 +158,30 @@ class AssetListProvider extends ChangeNotifier {
 
   void clearFilters() => showOnly(null);
 
-  /// Arama ve kategoriyi temizler, yalnızca [status] durumundakileri gösterir; null ise hepsini.
-  void showOnly(AssetStatus? status) {
-    _query = '';
-    _statusFilter = status;
-    _categoryFilter = null;
+  /// Şimdiki filtreler; temizlemeden önce alınır, "Geri al" ile [applyFilters]'a verilir.
+  AssetFilters get filters =>
+      (query: _query, status: _statusFilter, category: _categoryFilter);
+
+  void applyFilters(AssetFilters filters) {
+    _query = filters.query;
+    _statusFilter = filters.status;
+    _categoryFilter = filters.category;
     load();
   }
+
+  /// Listedeki kaydırma işlemi (FR-75). Başarılı olunca liste kendiliğinden yenilenir.
+  Future<AppException?> changeStatus(int id, AssetStatus status) async {
+    try {
+      await _repo.changeStatus(id, status);
+      return null;
+    } on AppException catch (e) {
+      return e;
+    }
+  }
+
+  /// Arama ve kategoriyi temizler, yalnızca [status] durumundakileri gösterir; null ise hepsini.
+  void showOnly(AssetStatus? status) =>
+      applyFilters((query: '', status: status, category: null));
 
   Future<void> _fetchFirstPage(int id) async {
     final List<AssetListItem> items;

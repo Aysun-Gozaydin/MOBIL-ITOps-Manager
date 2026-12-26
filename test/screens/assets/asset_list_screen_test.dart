@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/widgets/app_list_row.dart';
 import 'package:itops_mobile/widgets/skeleton.dart';
 
 import '../../fakes/sample_assets.dart';
@@ -92,9 +93,9 @@ void main() {
       'kaldırılır (FR-15)', (tester) async {
     final app = await openAt(tester, 'ADMIN', '/assets');
     await tap(tester, find.widgetWithText(InputChip, 'Durum'));
-    await tap(tester, find.widgetWithText(MenuItemButton, 'Arızalı'));
+    await tap(tester, find.widgetWithText(ListTile, 'Arızalı'));
     await tap(tester, find.widgetWithText(InputChip, 'Kategori'));
-    await tap(tester, find.widgetWithText(MenuItemButton, 'Monitör'));
+    await tap(tester, find.widgetWithText(ListTile, 'Monitör'));
     expect(app.lastTo(_all).queryParameters, {
       'page': 0,
       'size': 20,
@@ -206,7 +207,7 @@ void main() {
       await openAt(tester, 'ADMIN', '/assets', size: size, textScale: 1.3);
       expect(tester.takeException(), isNull);
       expect(
-        tester.getSize(find.byType(ListTile).first).width,
+        tester.getSize(find.byType(AppListRow).first).width,
         lessThanOrEqualTo(720),
       );
     });

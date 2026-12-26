@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/app_colors.dart';
 import '../../../core/app_icons.dart';
 import '../../../core/app_theme.dart';
-import '../../../core/formatters.dart';
 import '../../../core/view_status.dart';
 import '../../../models/asset_event.dart';
 import '../../../providers/asset_timeline_provider.dart';
+import '../../../widgets/app_timeline.dart';
 import '../../../widgets/section_card.dart';
+import '../../../widgets/skeleton.dart';
 
 /// Cihazın yaşam döngüsü, en yeni olay üstte (FR-21).
 class AssetTimelineSection extends StatelessWidget {
@@ -18,9 +20,20 @@ class AssetTimelineSection extends StatelessWidget {
     final timeline = context.watch<AssetTimelineProvider>();
     return SectionCard(
       title: 'Yaşam döngüsü',
+      icon: AppIcons.history,
+      module: AppModule.assets,
+      spacing: AppSizes.lg,
       children: switch (timeline.status) {
         ViewStatus.loading => const [
-          Center(child: CircularProgressIndicator()),
+          AppSkeleton(
+            child: Column(
+              spacing: AppSizes.sm,
+              children: [
+                SkeletonBox(widthFactor: 0.6),
+                SkeletonBox(widthFactor: 0.9),
+              ],
+            ),
+          ),
         ],
         ViewStatus.error => [
           Text(timeline.error!.message),
@@ -32,58 +45,38 @@ class AssetTimelineSection extends StatelessWidget {
         ],
         ViewStatus.empty => const [Text('Henüz olay yok')],
         ViewStatus.data => [
-          for (final event in timeline.events) _EventRow(event),
+          AppTimeline(
+            entries: [for (final event in timeline.events) _entryOf(event)],
+          ),
         ],
       },
     );
   }
 }
 
-class _EventRow extends StatelessWidget {
-  const _EventRow(this.event);
-
-  final AssetEvent event;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final details = [event.subject, event.change, event.note].nonNulls;
-    return MergeSemantics(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSizes.md,
-        children: [
-          Icon(_icon, size: AppSizes.xl, color: theme.colorScheme.primary),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(event.type.label, style: theme.textTheme.titleSmall),
-                for (final detail in details)
-                  Text(detail, style: theme.textTheme.bodyMedium),
-                Text(
-                  [formatDateTime(event.time), ?event.actorName].join(' · '),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  IconData get _icon => switch (event.type) {
-    AssetEventType.created => AppIcons.addCircle,
-    AssetEventType.assigned => AppIcons.assignmentInd,
-    AssetEventType.returned => AppIcons.assignmentReturn,
-    AssetEventType.transferred => AppIcons.swapHoriz,
-    AssetEventType.location => AppIcons.locationOn,
-    AssetEventType.fault => AppIcons.report,
-    AssetEventType.faultClosed => AppIcons.checkCircle,
-    AssetEventType.maintenance => AppIcons.build,
-    AssetEventType.warrantySent ||
-    AssetEventType.warrantyReturned => AppIcons.verifiedUser,
-    AssetEventType.ticket => AppIcons.confirmationNumber,
+/// Olayı ortak çizelgenin satırına çevirir.
+TimelineEntry _entryOf(AssetEvent event) {
+  final (icon, tone) = switch (event.type) {
+    AssetEventType.created => (AppIcons.addCircle, StatusTone.neutral),
+    AssetEventType.assigned => (AppIcons.assignmentInd, StatusTone.active),
+    AssetEventType.returned => (AppIcons.assignmentReturn, StatusTone.neutral),
+    AssetEventType.transferred => (AppIcons.swapHoriz, StatusTone.active),
+    AssetEventType.location => (AppIcons.locationOn, StatusTone.neutral),
+    AssetEventType.fault => (AppIcons.report, StatusTone.danger),
+    AssetEventType.faultClosed => (AppIcons.checkCircle, StatusTone.positive),
+    AssetEventType.maintenance => (AppIcons.build, StatusTone.warning),
+    AssetEventType.warrantySent || AssetEventType.warrantyReturned => (
+      AppIcons.verifiedUser,
+      StatusTone.active,
+    ),
+    AssetEventType.ticket => (AppIcons.confirmationNumber, StatusTone.active),
   };
+  return TimelineEntry(
+    icon: icon,
+    tone: tone,
+    title: event.type.label,
+    time: event.time,
+    details: [event.subject, event.change, event.note].nonNulls.toList(),
+    actor: event.actorName,
+  );
 }

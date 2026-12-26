@@ -90,7 +90,7 @@ class _AssetFormState extends State<_AssetForm> {
     );
     if (!mounted) return;
     if (!succeeded) return _showError(form.error);
-    showMessage(context, 'Kaydedildi');
+    showSuccessMessage(context, 'Kaydedildi');
     final saved = form.saved!;
     if (widget.asset == null) {
       context.pushReplacement('${AppSection.assets.route}/${saved.id}');

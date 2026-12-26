@@ -160,7 +160,10 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
           GoRoute(
             path: r':id(\d+)',
             parentNavigatorKey: rootKey,
-            builder: (context, state) => AssetDetailScreen(assetId: _id(state)),
+            builder: (context, state) => AssetDetailScreen(
+              assetId: _id(state),
+              specType: SpecType.values.asNameMap()[state.extra],
+            ),
             routes: [
               GoRoute(
                 path: 'edit',

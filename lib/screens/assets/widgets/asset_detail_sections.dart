@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/app_colors.dart';
+import '../../../core/app_icons.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../core/permissions.dart';
 import '../../../models/asset.dart';
 import '../../../models/asset_specs.dart';
 import '../../../models/enums.dart';
+import '../../../widgets/section_card.dart';
 import 'asset_location_action.dart';
 import 'asset_timeline_section.dart';
-import '../../../widgets/section_card.dart';
 
 /// Cihaz detayının bölümleri. Telefonda alt alta, 600 dp ve üstünde iki sütun (docs/05).
 class AssetDetailSections extends StatelessWidget {
@@ -25,7 +27,7 @@ class AssetDetailSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final general = _Section('Genel', [
+    final general = _Section(AppIcons.info, 'Genel', [
       ('Etiket', asset.assetTag),
       ('Kategori', asset.categoryName),
       ('Seri no', asset.serialNumber),
@@ -33,11 +35,11 @@ class AssetDetailSections extends StatelessWidget {
       ('Departman', asset.departmentName),
       ('Notlar', asset.notes),
     ]);
-    final specs = _Section('Teknik özellik', [
+    final specs = _Section(asset.specType.icon, 'Teknik özellik', [
       for (final field in specFieldsOf(asset.specType))
         (field.label, field.display(asset.specs[field.key])),
     ], emptyText: 'Teknik özellik girilmemiş');
-    final assignment = _Section('Zimmet', [
+    final assignment = _Section(AppIcons.assignmentInd, 'Zimmet', [
       ('Sahibi', asset.holderName),
       ('Veriliş', _dateTime(asset.assignedAt)),
       if (asset.activeAssignmentId != null)
@@ -45,6 +47,7 @@ class AssetDetailSections extends StatelessWidget {
     ], emptyText: 'Kimseye zimmetli değil');
     final location = asset.currentLocation;
     final place = _Section(
+      AppIcons.locationOn,
       'Konum',
       [
         ('Bina', location?.building),
@@ -57,13 +60,13 @@ class AssetDetailSections extends StatelessWidget {
           ? const AssetLocationAction()
           : null,
     );
-    final warranty = _Section('Garanti', [
+    final warranty = _Section(AppIcons.verifiedUser, 'Garanti', [
       ('Durum', asset.warrantyState.label),
       ('Başlangıç', _date(asset.warrantyStartDate)),
       ('Bitiş', _date(asset.warrantyEndDate)),
       ('Kalan süre', _daysLeft(asset.warrantyDaysLeft)),
     ]);
-    final purchase = _Section('Satın alma ve maliyet', [
+    final purchase = _Section(AppIcons.receiptLong, 'Satın alma ve maliyet', [
       ('Fiyat', _money(asset.purchasePrice)),
       ('Fatura', asset.invoiceNumber),
       ('Satın alma tarihi', _date(asset.purchaseDate)),
@@ -127,8 +130,15 @@ class AssetDetailSections extends StatelessWidget {
 
 /// Etiket-değer satırları. Yalnızca dolu satırlar görünür; hiçbiri dolu değilse [emptyText] yazar.
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.rows, {this.emptyText, this.action});
+  const _Section(
+    this.icon,
+    this.title,
+    this.rows, {
+    this.emptyText,
+    this.action,
+  });
 
+  final IconData icon;
   final String title;
   final List<(String, String?)> rows;
   final String? emptyText;
@@ -143,18 +153,26 @@ class _Section extends StatelessWidget {
     ];
     return SectionCard(
       title: title,
+      icon: icon,
+      module: AppModule.assets,
       children: [
         if (filled.isEmpty && emptyText != null) Text(emptyText!),
         for (final (label, value) in filled)
           // Sesli okumada etiket ve değer tek cümle olarak okunur.
           MergeSemantics(
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               spacing: AppSizes.sm,
               children: [
                 Expanded(
                   flex: 2,
-                  child: Text(label, style: textTheme.bodySmall),
+                  child: Text(
+                    label,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
                 Expanded(
                   flex: 3,

@@ -153,18 +153,23 @@ class SkeletonList extends StatelessWidget {
 
 /// Detay yüklenirken: başlık ve bölüm kartlarının yeri.
 class SkeletonDetail extends StatelessWidget {
-  const SkeletonDetail({super.key, this.sections = 3});
+  const SkeletonDetail({super.key, this.sections = 3, this.badge});
 
   final int sections;
+
+  /// Listeden gelen ikon kutusu; Hero'nun hedefi detay yüklenmeden hazır olsun.
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) => _SkeletonPage(
     children: [
-      const Row(
+      Row(
         spacing: AppSizes.lg,
         children: [
-          SkeletonBox.badge(),
-          Expanded(child: SkeletonBox(widthFactor: 0.6, height: AppSizes.xl)),
+          badge ?? const SkeletonBox.badge(),
+          const Expanded(
+            child: SkeletonBox(widthFactor: 0.6, height: AppSizes.xl),
+          ),
         ],
       ),
       for (var i = 0; i < sections; i++)

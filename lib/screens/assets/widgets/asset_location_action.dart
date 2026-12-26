@@ -28,7 +28,7 @@ class AssetLocationAction extends StatelessWidget {
     if (result == null || !context.mounted) return;
     final conflict = result.conflict;
     if (conflict == null) {
-      showMessage(context, 'Kaydedildi');
+      showSuccessMessage(context, 'Kaydedildi');
     } else {
       await showConflictDialog(context, conflict.message);
     }

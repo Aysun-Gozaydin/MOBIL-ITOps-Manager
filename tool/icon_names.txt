@@ -48,6 +48,7 @@ person_search
 print
 priority_high
 qr_code_scanner
+receipt_long
 refresh
 report
 router

@@ -34,7 +34,7 @@ class _MarkPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(2, 2, 44, 44),
-        const Radius.circular(AppSizes.md),
+        const Radius.circular(AppSizes.sm + AppSizes.xs),
       ),
       line,
     );

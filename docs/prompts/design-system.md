@@ -152,6 +152,10 @@ farklar buradadır. Ayrıntı: `docs/modules/design-system.md` "Premium eki".
 - **Parça 4 rötuşları (2026-12-26):** onaydan sonra beş değişiklik istendi: başlık çubuğu kalktı, durum kartları etiket rengini aldı,
   ünlem ve "Listeyi gör ›" kalktı, giriş ve kayıtta marka alanı büyüdü (K29 - K32, T31). Testler sayfayı artık başlık çubuğundan
   değil, sayfa adından tanır (`pageTitle`).
+- **Parça 5 (2026-12-26):** değişen beklentiler görünümle ilgilidir: "Durum değiştir" → çubuktaki "Durumu değiştir"; kilitli cihazda kapalı düğme
+  yerine nedeni yazar; "Düzenle" üst çubuktan alttaki çubuğa geçti; filtre seçenekleri menü yerine panelde; satır `ListTile` yerine
+  `AppListRow`. `AssetListProvider`'a durum değiştirmenin yanında filtreleri geri yükleme eklendi (filtre temizlemede "Geri al" için).
+  Fatura ikonu eklendi, ikon sayısı 64 oldu. 12'lik `md` boşluğu silindi. Kaydırılan satırda panel açılırken satır hemen yerine döner.
 - **Kare süresi:** kod öncesi ölçüm yapılmadı; "önce" değeri eski commit'ten derlenip E6'da yenisiyle birlikte ölçülecek.
 - **Yeni kriterler:** K16 - K32, AC-29 - AC-31, E7. FR-72 → T25 · FR-73 → T26 · FR-74 → T27 · FR-75 → T20, T21 · FR-76 → T19
 - **Yeni risk:** Android'in kenardan geri hareketi ile satır kaydırması karışabilir; kenardan başlayan hareket sisteme bırakılır, E7'de

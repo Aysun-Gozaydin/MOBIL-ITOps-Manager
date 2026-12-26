@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/app_exception.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
@@ -13,17 +14,26 @@ import '../../providers/asset_detail_provider.dart';
 import '../../providers/asset_timeline_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
+import '../../widgets/action_bar.dart';
+import '../../widgets/app_refresh.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/gradient_header.dart';
+import '../../widgets/module_badge.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/status_chip.dart';
 import 'widgets/asset_detail_sections.dart';
 import 'widgets/asset_status_action.dart';
 
 /// Ekran 6: Cihaz detayı. Çalışan yalnızca kendi cihazını, fiyat bilgisi olmadan görür (FR-16).
 class AssetDetailScreen extends StatelessWidget {
-  const AssetDetailScreen({super.key, required this.assetId});
+  const AssetDetailScreen({super.key, required this.assetId, this.specType});
 
   final int assetId;
+
+  /// Listeden gelen cihaz türü: ikon kutusu detay yüklenmeden yerine uçar.
+  /// Bilinmiyorsa genel ikon görünür.
+  final SpecType? specType;
 
   @override
   Widget build(BuildContext context) {
@@ -46,15 +56,16 @@ class AssetDetailScreen extends StatelessWidget {
           )..load(),
         ),
       ],
-      child: _AssetDetailView(role: role),
+      child: _AssetDetailView(role: role, specType: specType),
     );
   }
 }
 
 class _AssetDetailView extends StatelessWidget {
-  const _AssetDetailView({required this.role});
+  const _AssetDetailView({required this.role, required this.specType});
 
   final UserRole role;
+  final SpecType? specType;
 
   Future<void> _refresh(BuildContext context) async {
     if (can(role, AppAction.assetTimeline)) {
@@ -73,6 +84,15 @@ class _AssetDetailView extends StatelessWidget {
     if (updated != null) detail.show(updated);
   }
 
+  Widget _badge(BuildContext context, SpecType? type) {
+    final shown = type ?? SpecType.none;
+    return IconBox(
+      icon: shown.icon,
+      colors: shown.colors(Theme.of(context).brightness),
+      heroTag: assetHeroTag(context.read<AssetDetailProvider>().assetId),
+    );
+  }
+
   void _goBack(BuildContext context) =>
       context.canPop() ? context.pop() : context.go(AppSection.assets.route);
 
@@ -81,17 +101,18 @@ class _AssetDetailView extends StatelessWidget {
     final detail = context.watch<AssetDetailProvider>();
     final asset = detail.asset;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(asset?.assetTag ?? 'Cihaz'),
-        actions: [
-          if (asset != null && can(role, AppAction.assetUpdate))
-            IconButton(
-              tooltip: 'Düzenle',
-              icon: const Icon(AppIcons.edit),
-              onPressed: () => _edit(context),
-            ),
-        ],
-      ),
+      appBar: AppBar(title: Text(asset?.assetTag ?? 'Cihaz')),
+      bottomNavigationBar:
+          asset != null && can(role, AppAction.assetChangeStatus)
+          ? ActionBar(
+              secondary: OutlinedButton.icon(
+                onPressed: () => _edit(context),
+                icon: const Icon(AppIcons.edit),
+                label: const Text('Düzenle'),
+              ),
+              primary: AssetStatusAction(role: role),
+            )
+          : null,
       body: detail.error?.type == AppErrorType.notFound
           ? StatusMessage(
               icon: AppIcons.searchOff,
@@ -106,7 +127,9 @@ class _AssetDetailView extends StatelessWidget {
               status: detail.status,
               error: detail.error,
               onRetry: detail.load,
-              builder: (context) => RefreshIndicator(
+              loading: SkeletonDetail(badge: _badge(context, specType)),
+              builder: (context) => AppRefresh(
+                module: AppModule.assets,
                 onRefresh: () => _refresh(context),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -117,20 +140,16 @@ class _AssetDetailView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: AppSizes.lg,
                       children: [
-                        Wrap(
-                          spacing: AppSizes.md,
-                          runSpacing: AppSizes.sm,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              asset!.title,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            StatusChip.asset(asset.status),
-                          ],
+                        GradientHeader(
+                          module: AppModule.assets,
+                          leading: _badge(context, asset!.specType),
+                          title: asset.title,
+                          subtitle: '${asset.assetTag} · ${asset.categoryName}',
+                          footer: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: StatusChip.asset(asset.status),
+                          ),
                         ),
-                        if (can(role, AppAction.assetChangeStatus))
-                          AssetStatusAction(role: role),
                         AssetDetailSections(asset: asset, role: role),
                       ],
                     ),

@@ -546,7 +546,7 @@ void main() {
               icon: AppIcons.swapHoriz,
               label: 'Durum',
               module: AppModule.assets,
-              onTriggered: () async => swiped++,
+              onTriggered: () => swiped++,
             )
           : null,
     );

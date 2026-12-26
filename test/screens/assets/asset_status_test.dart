@@ -19,7 +19,7 @@ Map<String, dynamic> _asset(String status) => {
   },
 };
 
-Finder _button() => find.widgetWithText(OutlinedButton, 'Durum değiştir');
+Finder _button() => find.widgetWithText(FilledButton, 'Durumu değiştir');
 
 Future<AppHarness> _open(
   WidgetTester tester,
@@ -60,7 +60,7 @@ void main() {
     await tap(tester, find.text('Emekliye ayır'));
     expect(app.requestCount(_status), 1);
     expect(find.text('Emekli cihazın durumu değiştirilemez'), findsOneWidget);
-    expect(tester.widget<OutlinedButton>(_button()).onPressed, isNull);
+    expect(_button(), findsNothing);
   });
 
   testWidgets('T12 409: mesaj gösterilir, detay yenilenir (FR-19)', (
@@ -85,18 +85,18 @@ void main() {
     await tap(tester, find.text('Arızalı'));
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('Müsait'), findsOneWidget);
-    expect(tester.widget<OutlinedButton>(_button()).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(_button()).onPressed, isNotNull);
   });
 
   for (final (status, reason) in const [
     ('ASSIGNED', 'Zimmetli cihazın durumu, iade alınınca değişir'),
     ('IN_MAINTENANCE', 'Durum, bakım kaydı kapatılınca değişir'),
   ]) {
-    testWidgets('T12 $status cihazda düğme kapalı, nedeni yazar (FR-19)', (
+    testWidgets('T12 $status cihazda düğme yok, nedeni yazar (FR-19)', (
       tester,
     ) async {
       await _open(tester, status);
-      expect(tester.widget<OutlinedButton>(_button()).onPressed, isNull);
+      expect(_button(), findsNothing);
       expect(find.text(reason), findsOneWidget);
     });
   }
@@ -110,7 +110,7 @@ void main() {
       '/assets/1',
       responses: {_detail: ok(employeeAssetDetailJson())},
     );
-    expect(find.byTooltip('Düzenle'), findsNothing);
+    expect(find.text('Düzenle'), findsNothing);
     expect(_button(), findsNothing);
   });
 }

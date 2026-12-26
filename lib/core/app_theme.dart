@@ -10,9 +10,6 @@ abstract final class AppSizes {
   // Boşluklar 8'in katlarıdır; 4 yalnızca bir bileşenin içinde kullanılır.
   static const double xs = 4;
   static const double sm = 8;
-
-  /// Izgaraya uymaz; Adım 8 ekranları taşınınca silinecek (docs/modules/design-system.md).
-  static const double md = 12;
   static const double lg = 16;
   static const double xl = 24;
   static const double xxl = 32;
@@ -110,6 +107,11 @@ abstract final class AppShadows {
   /// Başlık kartı.
   static const List<BoxShadow> low = [
     BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8),
+  ];
+
+  /// Detaydaki sabit işlem çubuğu; gölge yukarı düşer.
+  static const List<BoxShadow> bottomBar = [
+    BoxShadow(color: Color(0x0F000000), offset: Offset(0, -2), blurRadius: 12),
   ];
 
   /// Ana sayfadaki arama çubuğu.

@@ -9,14 +9,19 @@ class CenteredContent extends StatelessWidget {
     super.key,
     required this.child,
     this.maxWidth = AppSizes.maxListWidth,
+    this.heightFactor,
   });
 
   final Widget child;
   final double maxWidth;
 
+  /// 1 ise içeriğin boyu kadar yer kaplar; alt çubuklarda gerekir.
+  final double? heightFactor;
+
   @override
   Widget build(BuildContext context) {
     return Center(
+      heightFactor: heightFactor,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: child,

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/app_haptics.dart';
 import '../../../core/app_icons.dart';
 import '../../../core/app_theme.dart';
 import '../../../models/enums.dart';
 import '../../../providers/asset_list_provider.dart';
+import '../../../widgets/app_sheet.dart';
 
 /// Arama kutusu ile durum ve kategori filtresi (FR-15).
 class AssetFilterBar extends StatelessWidget {
@@ -81,7 +83,7 @@ class AssetFilterBar extends StatelessWidget {
   }
 }
 
-/// Tek seçimli filtre. Seçiliyken değeri üstünde yazar ve çarpıyla kaldırılır.
+/// Tek seçimli filtre; seçenekler alttan açılan panelde. Seçiliyken değeri üstünde yazar ve çarpıyla kaldırılır.
 class FilterMenu<T extends Object> extends StatelessWidget {
   const FilterMenu({
     super.key,
@@ -98,26 +100,41 @@ class FilterMenu<T extends Object> extends StatelessWidget {
   final String Function(T) labelOf;
   final ValueChanged<T?> onChanged;
 
+  Future<void> _choose(BuildContext context) async {
+    // Odak aramada kalırsa panel kapanınca klavye yeniden açılır.
+    FocusManager.instance.primaryFocus?.unfocus();
+    final chosen = await showAppSheet<T>(
+      context: context,
+      title: name,
+      builder: (context) => Column(
+        children: [
+          for (final option in options)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(labelOf(option)),
+              selected: option == value,
+              trailing: option == value ? const Icon(AppIcons.check) : null,
+              onTap: () => Navigator.pop(context, option),
+            ),
+        ],
+      ),
+    );
+    if (chosen == null) return;
+    AppHaptics.selection();
+    onChanged(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final selected = value;
-    return MenuAnchor(
-      menuChildren: [
-        for (final option in options)
-          MenuItemButton(
-            onPressed: () => onChanged(option),
-            child: Text(labelOf(option)),
-          ),
-      ],
-      builder: (context, menu, _) => InputChip(
-        label: Text(selected == null ? name : '$name: ${labelOf(selected)}'),
-        avatar: selected == null ? const Icon(AppIcons.filterList) : null,
-        selected: selected != null,
-        showCheckmark: false,
-        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-        onDeleted: selected == null ? null : () => onChanged(null),
-        deleteButtonTooltipMessage: '$name filtresini kaldır',
-      ),
+    return InputChip(
+      label: Text(selected == null ? name : '$name: ${labelOf(selected)}'),
+      avatar: selected == null ? const Icon(AppIcons.filterList) : null,
+      selected: selected != null,
+      showCheckmark: false,
+      onPressed: () => _choose(context),
+      onDeleted: selected == null ? null : () => onChanged(null),
+      deleteButtonTooltipMessage: '$name filtresini kaldır',
     );
   }
 }

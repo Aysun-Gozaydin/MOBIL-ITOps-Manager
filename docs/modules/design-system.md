@@ -258,7 +258,7 @@ Onaylı planda `models/`, `repositories/` ve mevcut provider'lar değişmiyordu.
 |---|---|
 | `dashboard_summary.dart`, `report_repository.dart` | Zaten gelen cevaptan `ticketTrend` okunur; yeni istek yok |
 | `asset_list_request.dart` | Arama çubuğundan gelince listenin arama kutusu odaklanır |
-| `asset_list_provider.dart` | Kaydırma işlemi, mevcut durum değiştirme isteğini çağırır |
+| `asset_list_provider.dart` | Kaydırma işlemi, mevcut durum değiştirme isteğini çağırır; temizlenen filtreler "Geri al" ile geri yüklenir |
 
 ### Kabul kriterleri ve testler
 

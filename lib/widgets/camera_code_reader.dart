@@ -3,6 +3,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../core/app_icons.dart';
 import 'async_view.dart';
+import 'scan_frame.dart';
 
 /// Okunan kodu bildiren widget'ı üretir. Aynı kod art arda gelebilir; ekleyen ekran ayıklar.
 typedef CodeReaderBuilder = Widget Function({
@@ -33,6 +34,8 @@ class _CameraCodeReaderState extends State<CameraCodeReader> {
   Widget build(BuildContext context) => MobileScanner(
     key: ValueKey(_attempt),
     onDetect: _onDetect,
+    // Yalnızca kamera çalışırken görünür; izin hatasının üstüne çizilmez.
+    overlayBuilder: (context, constraints) => const ScanFrame(),
     placeholderBuilder: (context) =>
         const Center(child: CircularProgressIndicator()),
     errorBuilder: (context, error) => StatusMessage(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/app_exception.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
@@ -14,11 +15,18 @@ import '../../providers/asset_list_provider.dart';
 import '../../providers/asset_list_request.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
+import '../../widgets/app_illustration.dart';
+import '../../widgets/app_list_row.dart';
+import '../../widgets/app_refresh.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/centered_content.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/module_badge.dart';
+import '../../widgets/module_fab.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/status_chip.dart';
 import 'widgets/asset_filter_bar.dart';
+import 'widgets/asset_status_flow.dart';
 
 /// Ekran 5: Cihaz listesi. Yönetici ve BT bütün cihazları, çalışan kendi cihazlarını görür
 /// (FR-13, FR-14, FR-15).
@@ -37,19 +45,18 @@ class AssetListScreen extends StatelessWidget {
         // Ana sayfa kartıyla açıldıysa istenen filtre (FR-12).
         status: context.read<AssetListRequest>().take(),
       )..load(),
-      child: _AssetListView(
-        title: AppSection.assets.label(role),
-        canCreate: can(role, AppAction.assetCreate),
-      ),
+      child: _AssetListView(role: role),
     );
   }
 }
 
 class _AssetListView extends StatefulWidget {
-  const _AssetListView({required this.title, required this.canCreate});
+  const _AssetListView({required this.role});
 
-  final String title;
-  final bool canCreate;
+  final UserRole role;
+
+  String get title => AppSection.assets.label(role);
+  bool get canCreate => can(role, AppAction.assetCreate);
 
   @override
   State<_AssetListView> createState() => _AssetListViewState();
@@ -105,8 +112,20 @@ class _AssetListViewState extends State<_AssetListView> {
   void _openForm() => context.push('${AppSection.assets.route}/new');
 
   void _clearFilters() {
+    final list = context.read<AssetListProvider>();
+    final previous = list.filters;
     _search.clear();
-    context.read<AssetListProvider>().clearFilters();
+    list.clearFilters();
+    showUndoMessage(
+      context,
+      'Filtreler temizlendi',
+      onUndo: () {
+        // Kullanıcı bu sırada çıkış yapmış olabilir.
+        if (!mounted) return;
+        _search.text = previous.query;
+        list.applyFilters(previous);
+      },
+    );
   }
 
   @override
@@ -124,13 +143,15 @@ class _AssetListViewState extends State<_AssetListView> {
         ],
       ),
       floatingActionButton: widget.canCreate
-          ? FloatingActionButton.extended(
+          ? ModuleFab(
+              module: AppModule.assets,
+              icon: AppIcons.add,
+              label: 'Cihaz ekle',
               onPressed: _openForm,
-              icon: const Icon(AppIcons.add),
-              label: const Text('Cihaz ekle'),
             )
           : null,
-      body: RefreshIndicator(
+      body: AppRefresh(
+        module: AppModule.assets,
         onRefresh: _refresh,
         // Arama ve filtreler listeyle birlikte kayar: yatay ekranda klavye açılınca taşma olmaz.
         child: CustomScrollView(
@@ -154,7 +175,16 @@ class _AssetListViewState extends State<_AssetListView> {
                   status: list.status,
                   error: list.error,
                   onRetry: list.load,
+                  loading: const SkeletonList(),
                   emptyIcon: AppIcons.devices,
+                  emptyIllustration: list.isFiltered
+                      ? IllustrationKind.noResults
+                      : IllustrationKind.empty,
+                  emptyHint: !list.showsAll
+                      ? 'Size bir cihaz zimmetlenince burada görünür.'
+                      : list.isFiltered
+                      ? 'Aramayı kısaltın veya filtreleri kaldırın.'
+                      : '"Cihaz ekle" ile ilk cihazı kaydedin.',
                   emptyMessage: !list.showsAll
                       ? 'Üzerinize zimmetli cihaz yok'
                       : list.isFiltered
@@ -185,11 +215,14 @@ class _AssetListViewState extends State<_AssetListView> {
               vertical: AppSizes.sm,
             ),
             // Ana sayfadaki "Toplam cihaz" emeklileri saymaz; fark burada açıklanır.
-            child: Text(
-              list.statusFilter == null
-                  ? '${list.total} cihaz (emekliler dahil)'
-                  : '${list.total} cihaz',
-              style: Theme.of(context).textTheme.bodySmall,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                list.statusFilter == null
+                    ? '${list.total} cihaz (emekliler dahil)'
+                    : '${list.total} cihaz',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
           ),
         ),
@@ -204,7 +237,11 @@ class _AssetListViewState extends State<_AssetListView> {
         itemCount: list.items.length + (list.hasMore ? 1 : 0),
         itemBuilder: (context, index) => CenteredContent(
           child: index < list.items.length
-              ? _AssetTile(asset: list.items[index])
+              ? _AssetTile(
+                  key: ValueKey(list.items[index].id),
+                  asset: list.items[index],
+                  role: widget.role,
+                )
               : _NextPage(
                   // Her sayfadan sonra yeni bir satırdır, böylece sonraki sayfayı yeniden ister.
                   key: ValueKey(list.items.length),
@@ -218,28 +255,58 @@ class _AssetListViewState extends State<_AssetListView> {
 }
 
 class _AssetTile extends StatelessWidget {
-  const _AssetTile({required this.asset});
+  const _AssetTile({super.key, required this.asset, required this.role});
 
   final AssetListItem asset;
+  final UserRole role;
+
+  void _open(BuildContext context) {
+    // Odak aramada kalırsa detaydan dönünce klavye yeniden açılır.
+    FocusManager.instance.primaryFocus?.unfocus();
+    context.push(
+      '${AppSection.assets.route}/${asset.id}',
+      extra: asset.specType.name,
+    );
+  }
+
+  void _changeStatus(BuildContext context) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final list = context.read<AssetListProvider>();
+    changeAssetStatus(
+      context,
+      role: role,
+      assetTag: asset.assetTag,
+      current: asset.status,
+      change: (status) => list.changeStatus(asset.id, status),
+      reload: list.refresh,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final user = asset.holderName ?? asset.departmentName;
-    return ListTile(
-      title: Text(asset.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        '${asset.assetTag} · ${asset.categoryName}'
-        '${user == null ? '' : '\n$user'}',
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
+    return AppListRow(
+      key: ValueKey(asset.id),
+      leading: IconBox(
+        icon: asset.specType.icon,
+        colors: asset.specType.colors(Theme.of(context).brightness),
+        heroTag: assetHeroTag(asset.id),
       ),
-      isThreeLine: user != null,
+      title: asset.title,
+      details:
+          '${asset.assetTag} · ${asset.categoryName}'
+          '${user == null ? '' : '\n$user'}',
       trailing: StatusChip.asset(asset.status),
-      onTap: () {
-        // Odak aramada kalırsa detaydan dönünce klavye yeniden açılır.
-        FocusManager.instance.primaryFocus?.unfocus();
-        context.push('${AppSection.assets.route}/${asset.id}');
-      },
+      // Kilitli cihazda ve yetkisiz rolde seçilebilecek durum yoktur, satır kaymaz (K19).
+      swipeAction: selectableStatuses(role, asset.status).isEmpty
+          ? null
+          : RowSwipeAction(
+              icon: AppIcons.swapHoriz,
+              label: 'Durumu değiştir',
+              module: AppModule.assets,
+              onTriggered: () => _changeStatus(context),
+            ),
+      onTap: () => _open(context),
     );
   }
 }

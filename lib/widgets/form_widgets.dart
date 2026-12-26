@@ -69,13 +69,13 @@ class MessageBox extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.all(AppSizes.md),
+        padding: const EdgeInsets.all(AppSizes.lg),
         decoration: BoxDecoration(
           color: isError ? colors.errorContainer : colors.secondaryContainer,
           borderRadius: BorderRadius.circular(AppSizes.radius),
         ),
         child: Row(
-          spacing: AppSizes.md,
+          spacing: AppSizes.sm,
           children: [
             Icon(isError ? AppIcons.error : AppIcons.info, color: foreground),
             Expanded(

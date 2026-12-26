@@ -30,6 +30,9 @@ class ModuleBadge extends StatelessWidget {
   }
 }
 
+/// Cihazın listedeki ve detaydaki ikon kutusunu eşleştirir.
+String assetHeroTag(int id) => '${AppModule.assets.name}-$id';
+
 /// Renkli kare içinde ikon. Yanındaki yazı aynı bilgiyi verir, ekran okuyucu atlar.
 class IconBox extends StatelessWidget {
   const IconBox({

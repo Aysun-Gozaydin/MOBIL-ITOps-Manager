@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_haptics.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_theme.dart';
@@ -14,6 +15,7 @@ import '../../models/enums.dart';
 import '../../providers/asset_scan_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
+import '../../widgets/app_illustration.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/camera_code_reader.dart';
 import '../../widgets/form_widgets.dart';
@@ -62,8 +64,12 @@ class _AssetScanViewState extends State<_AssetScanView> {
   Future<void> _open(Future<AssetListItem?> search) async {
     final asset = await search;
     if (asset == null || !mounted) return;
+    AppHaptics.success();
     // Okutma ekranının yerine açılır: geri tuşu listeye döner.
-    context.pushReplacement('${AppSection.assets.route}/${asset.id}');
+    context.pushReplacement(
+      '${AppSection.assets.route}/${asset.id}',
+      extra: asset.specType.name,
+    );
   }
 
   void _searchTyped() {
@@ -145,6 +151,7 @@ class _ScanResult extends StatelessWidget {
   Widget build(BuildContext context) => switch (scan.status) {
     AssetScanStatus.notFound => StatusMessage(
       icon: AppIcons.searchOff,
+      illustration: IllustrationKind.noResults,
       message:
           '${scan.searchesAll ? 'Bu koda ait cihaz bulunamadı' : 'Üzerinize '
                     'zimmetli cihazlar arasında bu kod yok'}\n${scan.code}',

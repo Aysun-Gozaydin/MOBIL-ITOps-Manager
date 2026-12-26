@@ -194,7 +194,7 @@ void main() {
   testWidgets('T11 düzenleme: kategori değişmez, fatura bağı korunur, detay '
       'güncellenir (FR-18)', (tester) async {
     final app = await openAt(tester, 'IT_STAFF', _detail.substring(3));
-    await tap(tester, find.byTooltip('Düzenle'));
+    await tap(tester, find.text('Düzenle'));
     expect(title('Cihazı düzenle'), findsOneWidget);
     expect(find.text('Kategori sonradan değiştirilemez'), findsOneWidget);
     expect(find.text('38500,5'), findsOneWidget);
