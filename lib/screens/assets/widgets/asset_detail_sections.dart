@@ -8,6 +8,7 @@ import '../../../core/permissions.dart';
 import '../../../models/asset.dart';
 import '../../../models/asset_specs.dart';
 import '../../../models/enums.dart';
+import '../../../widgets/info_row.dart';
 import '../../../widgets/section_card.dart';
 import 'asset_location_action.dart';
 import 'asset_timeline_section.dart';
@@ -146,7 +147,6 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final filled = [
       for (final (label, value) in rows)
         if (value != null && value.isNotEmpty) (label, value),
@@ -158,29 +158,7 @@ class _Section extends StatelessWidget {
       children: [
         if (filled.isEmpty && emptyText != null) Text(emptyText!),
         for (final (label, value) in filled)
-          // Sesli okumada etiket ve değer tek cümle olarak okunur.
-          MergeSemantics(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: AppSizes.sm,
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    label,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 3,
-                  child: Text(value, style: textTheme.bodyMedium),
-                ),
-              ],
-            ),
-          ),
+          InfoRow(label: label, value: value),
         ?action,
       ],
     );

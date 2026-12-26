@@ -18,6 +18,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/intro/intro_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/startup/startup_screen.dart';
+import '../screens/tickets/ticket_detail_screen.dart';
 import '../screens/tickets/ticket_list_screen.dart';
 import '../widgets/app_scaffold.dart';
 import 'app_menu.dart';
@@ -180,7 +181,10 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
           GoRoute(
             path: r':id(\d+)',
             parentNavigatorKey: rootKey,
-            builder: (context, state) => ComingSoonScreen(section: section),
+            builder: (context, state) => TicketDetailScreen(
+              ticketId: _id(state),
+              category: TicketCategory.values.asNameMap()[state.extra],
+            ),
           ),
       ],
     );
