@@ -121,11 +121,12 @@ oturum yeterli.
 | C: Talep aç | `POST /api/v1/tickets` | ✔ | ✔ | ✔ (öncelik seçemez) | FR-30 |
 | C: Yorum yaz | `POST /api/v1/tickets/{id}/comments` | ✔ | ✔ | Kendi talebine | FR-32 |
 | D: Yorum sil | `DELETE /api/v1/tickets/{id}/comments/{commentId}` | ✔ | Kendi yorumu | Kendi yorumu | FR-33 |
-| U: Öncelik / kategori | `PATCH /api/v1/tickets/{id}` | ✔ | ✔ | ✖ | FR-34 |
+| U: Öncelik / kategori / tür | `PATCH /api/v1/tickets/{id}` | ✔ | ✔ | ✖ | FR-34 |
 | U: Ata | `PATCH /api/v1/tickets/{id}/assign` | ✔ | ✔ | ✖ | FR-35 |
 | U: Durum değiştir | `PATCH /api/v1/tickets/{id}/status` | ✔ | ✔ | ✖ | FR-36 |
 
-Talep yalnızca `IT_STAFF` rolündeki aktif birine atanabilir. Atama listesi `GET /api/v1/tickets/workload` ile alınır.
+Talep yalnızca `IT_STAFF` rolündeki aktif birine atanabilir; `ADMIN` atayabilir ama kendisine talep atanamaz. Bu yüzden atanmamış talebi
+işleme almadan önce birini ataması gerekir ve "bana atanan" filtresi onda gösterilmez. Atama listesi `GET /api/v1/tickets/workload` ile alınır.
 
 ### Bakım
 

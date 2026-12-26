@@ -117,6 +117,9 @@ Ekran bu alanları ortak `AsyncView` widget'ına verir; Loading/Error/Empty gös
 - Ekranda `setState` yalnızca o ekrana özel küçük görsel durumlar için kullanılır (örnek: parola gizle/göster).
   Backend'den gelen veri her zaman provider'da tutulur.
 - Bir işlem başka bir ekranın verisini değiştiriyorsa (örnek: talep çözüldü), geri dönülen liste `refresh()` edilir.
+- **Sayfalı listeler** `PagedListProvider`'dan türer (Adım 9): ilk sayfa, sonraki sayfa, yenileme, tekrar eden kayıt ve geç gelen eski
+  cevabın atılması tek yerdedir. Alt sınıf yalnızca isteği ve filtrelerini tanımlar. Cihaz ve talep listeleri kullanır; zimmet, bakım,
+  bildirim ve denetim kaydı da kullanacak.
 - `context.watch` yalnızca `build` içinde, `context.read` yalnızca olaylarda (`onPressed`) kullanılır.
 
 ## API istemcisi
@@ -351,8 +354,9 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 - **Yetki en azdır:** iş akışı repoyu yalnızca okuyabilir (`contents: read`).
 - **Hazır action'lar commit kimliğiyle sabitlenir**, yanında sürümü yazar. Etiket sonradan başka koda taşınabilir, commit taşınamaz.
 - Aynı dala yeni push gelince eski çalışma iptal edilir.
-- **Render CI'ı bekler:** servisin Auto-Deploy ayarı "After CI Checks Pass"tır (2026-12-26'da açıldı); iki iş yeşil olmadan yeni sürüm
-  yayınlanmaz. Adımları `README.md` "Bulut kurulumu"ndadır. Testler yine de push'tan önce yerelde çalıştırılır.
+- **Render:** Render yalnızca `backend/` klasörü değişince deploy eder (servisin Root Directory ayarı `backend`); "After CI Checks Pass"
+  ayarı açık, doğrulaması backend'e dokunulan ilk commit'te (Adım 13, yetki testi) yapılacak. Ayarın adımları `README.md`
+  "Bulut kurulumu"ndadır. Testler push'tan önce yerelde de çalıştırılır.
 - **Paket deposu sınırı:** Maven Central, GitHub makinelerinin ortak adresini bazen geçici olarak engeller (HTTP 429). Bu durumda
   testler hiç başlamaz; kalan iş yeniden çalıştırılır (`gh run rerun <no> --failed`). Paketler önbelleğe alındığı için seyrektir.
 

@@ -25,7 +25,7 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 8 | Zimmet listesi | `/assignments` | Zimmetler; "yalnızca aktif" filtresi | A, B: tümü · Ç: kendi | FR-22, FR-23, FR-63 |
 | 9 | Zimmet detayı | `/assignments/:id` | Zimmet bilgisi ve teslim onayı | Hepsi (Ç: kendi) | FR-23, FR-25 |
 | 10 | Zimmet ver / iade / devir | `/assignments/new`, `/assignments/:id/return`, `/assignments/:id/transfer` | Tek form ekranı, üç kip | A, B | FR-24, FR-26, FR-27 |
-| 11 | Talep listesi | `/tickets` | Arama; durum, öncelik ve "bana atanan" filtresi | Hepsi (Ç: kendi) | FR-28, FR-29, FR-63 |
+| 11 | Talep listesi | `/tickets` | Arama; durum filtresi (hepsi), öncelik ve "atanmamış" (A, B), "bana atanan" (B) | Hepsi (Ç: kendi) | FR-28, FR-29, FR-63 |
 | 12 | Talep detayı ve yorumlar | `/tickets/:id` | Açıklama, yorumlar, durum geçmişi; yorum yazma/silme; öncelik, atama, durum | Hepsi (işlemler role göre) | FR-31-FR-36 |
 | 13 | Yeni talep | `/tickets/new` | Talep formu; Ç öncelik seçemez, yalnızca kendi cihazını seçer | Hepsi | FR-30, FR-64 |
 | 14 | Bakım listesi | `/maintenance` | Bakımlar; gecikenler kırmızı etiketle ayrılır | A, B | FR-37 |
@@ -358,10 +358,13 @@ renginde olur (genel modülde 10,39).
 | Anlam | Renk | Kullanıldığı değerler |
 |---|---|---|
 | Olumlu / tamam | Yeşil | Cihaz `AVAILABLE`, talep `RESOLVED`, bakım `COMPLETED`, hesap `ACTIVE` |
-| Devam ediyor | Indigo (primary) | Cihaz `ASSIGNED`, talep `OPEN`, `IN_PROGRESS`, bakım `PLANNED`, `IN_PROGRESS` |
+| Devam ediyor | Indigo (primary) | Cihaz `ASSIGNED`, talep `OPEN`, `IN_PROGRESS`, bakım `PLANNED`, `IN_PROGRESS`, öncelik `MEDIUM` |
 | Bekliyor / dikkat | Turuncu | Cihaz `IN_MAINTENANCE`, talep ve bakım `WAITING`, hesap `PENDING`, öncelik `HIGH` |
 | Sorun | Kırmızı (`error`) | Cihaz `FAULTY`, öncelik `CRITICAL`, geciken bakım |
 | Pasif / kapalı | Gri | Cihaz `RETIRED`, talep `CLOSED`, bakım `CANCELLED`, hesap `DISABLED`, öncelik `LOW` |
+
+Öncelik etiketi (`PriorityChip`) durum etiketinden ikonuyla ayrılır: Düşük `keyboard_arrow_down`, Orta `drag_handle`, Yüksek
+`keyboard_arrow_up`, Kritik `keyboard_double_arrow_up`.
 
 ### Yazı
 

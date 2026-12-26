@@ -53,7 +53,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   (Render, Docker, ücretsiz plan) + Neon PostgreSQL 18.7 (Frankfurt, `neondb`), demo veriyle. Üç rolle canlıda denendi.
 - Ücretsiz planda servis 15 dk sonra uyur; uyanma 75,7 sn ölçüldü, mobil bekleme sınırı 120 sn (`docs/03`).
 - Gizli değerler yalnızca Render ortam değişkenlerinde ve yerelde `~/.itops-env`'de; sohbete ve repoya yazılmaz.
-- Her push Render'da yeni deploy başlatır (doküman commit'leri dahil).
+- Render yalnızca `backend/` klasörü değişince ve CI yeşilse deploy eder; doküman ve mobil commit'leri deploy başlatmaz.
 - Adım 6 (Auth modülü) tamam: giriş, kayıt, parola, oturum, `go_router`; 146 test, emülatörde bulutla denendi.
 - Adım 7 (navigasyon, role göre menü, ana sayfa) tamam: 202 test, emülatörde bulutla üç rolle denendi. Yapılmamış bölümler
   `ComingSoonScreen` gösterir; her modül kendi ekranını `app_router.dart` içindeki `_sectionRoute`'a bağlar.

@@ -68,7 +68,7 @@
 | No | Gereksinim | Roller | Ekran | Öncelik | Backend |
 |---|---|---|---|---|---|
 | FR-28 | Talepler listelenir. Çalışan yalnızca kendi taleplerini görür. | Hepsi | 11 | Z | ✔ |
-| FR-29 | Talepler metinle aranır; durum, öncelik ve "bana atanan" seçeneğine göre filtrelenir. | A, B | 11 | Z | ✔ |
+| FR-29 | Talepler metinle aranır ve filtrelenir: durum (hepsi, çalışan kendi taleplerinde), öncelik ve "atanmamış" (A, B), "bana atanan" (B; Admin'e talep atanamaz). | Hepsi | 11 | Z | ✔ |
 | FR-30 | Yeni talep açılır. Çalışan öncelik seçemez ve yalnızca kendi cihazını bağlayabilir. | Hepsi | 13 | Z | ✔ |
 | FR-31 | Talep detayında açıklama, yorumlar ve durum geçmişi görülür. | Hepsi | 12 | Z | ✔ |
 | FR-32 | Kapatılmamış talebe yorum yazılır. | Hepsi | 12 | Z | ✔ |

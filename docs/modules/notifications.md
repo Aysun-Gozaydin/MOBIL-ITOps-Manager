@@ -24,6 +24,11 @@ _Doldurulacak._
 
 _Doldurulacak._
 
+**Önceden bilinen (Adım 9'da bulundu, 2026-12-26).** Talep bildiriminin metni ham durum adı içerir: "Talep durumu: OPEN -> IN_PROGRESS"
+(`database/05_triggers.sql`, `fn_tickets_notify`). Kullanıcıya böyle gösterilmez. Bu adımda karar verilir: mobil metindeki adları
+`TicketStatus` ile Türkçeye çevirir (backend değişmez) ya da metni kullanmayıp yalnızca başlığı gösterir. Öbür bildirim türlerinin metinleri de aynı
+gözle kontrol edilir.
+
 ## API uç noktaları
 
 _Doldurulacak._

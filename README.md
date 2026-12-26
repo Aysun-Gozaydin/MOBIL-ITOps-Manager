@@ -114,7 +114,8 @@ Backend Render'da Docker ile (`backend/Dockerfile`), veritabanı Neon'da (Postgr
   NOT NULL kurallarını da kısıt olarak saydığı için kısıt sayısı PostgreSQL 14'tekinden fazla görünür; şema aynıdır.
 
 **Testler geçmeden deploy olmasın:** Render'da servis → **Settings** → **Auto-Deploy** → **After CI Checks Pass**. Seçilince Render, GitHub
-Actions'ın bütün işleri yeşil olmadan yeni sürümü yayınlamaz ([Render dokümanı](https://render.com/docs/deploys)).
+Actions'ın bütün işleri yeşil olmadan yeni sürümü yayınlamaz ([Render dokümanı](https://render.com/docs/deploys)). Root Directory `backend`
+olduğu için yalnızca bu klasör değişince deploy başlar.
 
 ## Mobil uygulamayı çalıştırma
 
