@@ -176,7 +176,7 @@ void main() {
         final strip = tester.widget<QuickActions>(find.byType(QuickActions));
         expect(
           [for (final a in strip.actions) a.label],
-          ['QR okut', 'Cihaz ekle'],
+          ['QR okut', 'Cihaz ekle', 'Talep aç'],
         );
         await tap(tester, find.text('Cihaz ekle'));
         expect(title('Cihaz ekle'), findsOneWidget);
@@ -186,12 +186,14 @@ void main() {
       });
     }
 
-    testWidgets('EMPLOYEE tek işlem kaldığı için şeridi görmez', (
+    testWidgets('EMPLOYEE yalnızca okutma ve talep açmayı görür', (
       tester,
     ) async {
       await openAt(tester, 'EMPLOYEE', '/home');
-      expect(find.byType(QuickActions), findsNothing);
-      expect(find.text('Hızlı işlemler'), findsNothing);
+      final strip = tester.widget<QuickActions>(find.byType(QuickActions));
+      expect([for (final a in strip.actions) a.label], ['QR okut', 'Talep aç']);
+      await tap(tester, find.text('Talep aç'));
+      expect(title('Yeni talep'), findsOneWidget);
     });
   });
 

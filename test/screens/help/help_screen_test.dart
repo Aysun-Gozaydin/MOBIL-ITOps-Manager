@@ -15,14 +15,28 @@ const _common = [
   'Uygulama neden geç açılıyor?',
   'Etiket okunmuyor, ne yapmalıyım?',
 ];
+const _tickets = [
+  'Talebimin durumunu nereden izlerim?',
+  'Çözülen veya kapatılan talep yeniden açılır mı?',
+];
 const _staff = [
   'Cihazın durumunu neden değiştiremiyorum?',
   'Cihazın konumunu kim değiştirir?',
 ];
 const _expected = {
-  'ADMIN': [..._common, ..._staff],
-  'IT_STAFF': [..._common, ..._staff],
-  'EMPLOYEE': [..._common, 'Bir cihaz listemde neden yok?'],
+  'ADMIN': [
+    ..._common,
+    ..._staff,
+    ..._tickets,
+    'Talebi neden kendime atayamıyorum?',
+  ],
+  'IT_STAFF': [..._common, ..._staff, ..._tickets],
+  'EMPLOYEE': [
+    ..._common,
+    'Bir cihaz listemde neden yok?',
+    ..._tickets,
+    'Talep açarken önceliği neden seçemiyorum?',
+  ],
 };
 
 /// T13: Yardım (FR-69, AC-25).
@@ -67,7 +81,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bu konuda bir soru yok'), findsOneWidget);
     await tapAndSettle(tester, find.text('Aramayı temizle'));
-    expect(find.byType(ExpansionTile), findsNWidgets(6));
+    expect(
+      find.byType(ExpansionTile),
+      findsNWidgets(_expected["EMPLOYEE"]!.length),
+    );
   });
 
   test('arama Türkçe harf ve büyük-küçük harf farkına bakmaz', () {

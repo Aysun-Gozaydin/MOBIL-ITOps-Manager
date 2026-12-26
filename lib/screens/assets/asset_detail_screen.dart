@@ -6,6 +6,7 @@ import '../../core/app_colors.dart';
 import '../../core/app_exception.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
+import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../models/asset.dart';
@@ -111,6 +112,16 @@ class _AssetDetailView extends StatelessWidget {
                 label: const Text('Düzenle'),
               ),
               primary: AssetStatusAction(role: role),
+            )
+          // Cihazı yönetemeyen kullanıcı kendi cihazındaki sorunu bildirir (FR-30).
+          : asset != null && can(role, AppAction.ticketCreate)
+          ? ActionBar(
+              primary: FilledButton.icon(
+                onPressed: () =>
+                    context.push(AppRoutes.ticketNewFor(detail.assetId)),
+                icon: const Icon(AppIcons.confirmationNumber),
+                label: const Text('Sorun bildir'),
+              ),
             )
           : null,
       body: detail.error?.type == AppErrorType.notFound

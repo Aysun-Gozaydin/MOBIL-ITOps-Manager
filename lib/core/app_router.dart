@@ -19,6 +19,7 @@ import '../screens/intro/intro_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/startup/startup_screen.dart';
 import '../screens/tickets/ticket_detail_screen.dart';
+import '../screens/tickets/ticket_form_screen.dart';
 import '../screens/tickets/ticket_list_screen.dart';
 import '../widgets/app_scaffold.dart';
 import 'app_menu.dart';
@@ -36,6 +37,10 @@ abstract final class AppRoutes {
 
   /// Okutma ekranı, elle yazma alanı odaklı.
   static const assetTypeCode = '$assetScan?type=1';
+  static const ticketNew = '/tickets/new';
+
+  /// Yeni talep, [assetId] cihazı seçili.
+  static String ticketNewFor(int assetId) => '$ticketNew?assetId=$assetId';
 }
 
 /// Korumalı ekranların tek kontrol noktası (R13; auth.md ve dashboard.md "Yetkilendirme").
@@ -177,7 +182,14 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
             ],
           ),
         ],
-        if (section == AppSection.tickets)
+        if (section == AppSection.tickets) ...[
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => TicketFormScreen(
+              assetId: int.tryParse(state.uri.queryParameters['assetId'] ?? ''),
+            ),
+          ),
           GoRoute(
             path: r':id(\d+)',
             parentNavigatorKey: rootKey,
@@ -186,6 +198,7 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
               category: TicketCategory.values.asNameMap()[state.extra],
             ),
           ),
+        ],
       ],
     );
 

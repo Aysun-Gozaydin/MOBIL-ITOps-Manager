@@ -305,14 +305,23 @@ void main() {
       );
     });
 
-    testWidgets('EMPLOYEE\'de çubuk yok (R14)', (tester) async {
-      await openAt(
+    testWidgets('EMPLOYEE yalnızca "Sorun bildir" görür; talep formu bu cihaz '
+        'seçili açılır (FR-30, R14)', (tester) async {
+      final app = await openAt(
         tester,
         'EMPLOYEE',
         '/assets/1',
         responses: {_detail: ok(employeeAssetDetailJson())},
       );
-      expect(find.byType(ActionBar), findsNothing);
+      final bar = find.byType(ActionBar);
+      expect(
+        find.descendant(of: bar, matching: find.bySubtype<ButtonStyleButton>()),
+        findsOneWidget,
+      );
+      await tap(tester, find.text('Sorun bildir'));
+      expect(title('Yeni talep'), findsOneWidget);
+      expect(find.text('Dell Latitude 5440 (A-0001)'), findsOneWidget);
+      expect(app.requests, isNot(contains(_all)));
     });
 
     for (final (size, scale) in const [

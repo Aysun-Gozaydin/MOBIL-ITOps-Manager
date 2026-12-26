@@ -140,6 +140,9 @@ ait soruları görür. Sonuç yoksa: "Bu konuda bir soru yok" ve "Aramayı temiz
 | Cihazın durumunu neden değiştiremiyorum? | Zimmetli, bakımda ve emekli cihazda kapalıdır (FR-19) | A, B |
 | Cihazın konumunu kim değiştirir? | Yalnızca yönetici (FR-20) | A, B |
 
+**Adım 9'da eklenenler:** Talebimin durumunu nereden izlerim? (hepsi) · Çözülen veya kapatılan talep yeniden açılır mı? (hepsi) · Talep açarken
+önceliği neden seçemiyorum? (Ç) · Talebi neden kendime atayamıyorum? (A).
+
 Sonraki her modül kendi sorularını, özelliği çalışır hale geldiğinde ekler (en az iki soru). Yapılmamış özellik için soru yazılmaz.
 
 ### 33. Hakkında (`/about`)
@@ -245,11 +248,11 @@ gösterilmez, tahmin yazılmaz.
 |---|---|---|---|---|---|
 | QR okut | `assetView` | Şimdi | ✔ | ✔ | ✔ |
 | Cihaz ekle | `assetCreate` | Şimdi | ✔ | ✔ | ✖ |
-| Talep aç | `ticketCreate` | Adım 9 | ✔ | ✔ | ✔ |
+| Talep aç | `ticketCreate` | Şimdi | ✔ | ✔ | ✔ |
 | Zimmetle | `assignmentCreate` | Adım 10 | ✔ | ✔ | ✖ |
 | Bakım planla | `maintenanceCreate` | Adım 12 | ✔ | ✔ | ✖ |
 
-İkiden az işlem kalırsa şerit gösterilmez (Adım 9'a kadar `EMPLOYEE`).
+İkiden az işlem kalırsa şerit gösterilmez.
 
 **P5. Bölüm başlıkları.** `SectionHeader`: başlık ve "Tümünü gör ›". Bağlantı yalnızca hedef liste yapılmışsa görünür; dokunma alanı 48 dp.
 
@@ -262,7 +265,7 @@ yine onay ister. Aynı iş detayda da vardır ve ekran okuyucuya özel işlem ol
 | Rol | Birincil (dolu) | İkincil (çerçeveli) |
 |---|---|---|
 | `ADMIN`, `IT_STAFF` | Durumu değiştir; cihaz kilitliyse yerine nedeni yazar | Düzenle |
-| `EMPLOYEE` | Çubuk yok; Adım 9'da "Sorun bildir" | Yok |
+| `EMPLOYEE` | "Sorun bildir": talep formu bu cihaz seçili açılır | Yok |
 
 Adım 10'da müsait cihazda birincil düğme "Zimmetle" olur, durum değiştirme ikincil menüye geçer. Çubuk içeriğin ve mesajların üstünü
 örtmez; tablette içerik genişliğindedir.

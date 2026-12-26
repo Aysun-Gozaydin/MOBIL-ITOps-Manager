@@ -64,6 +64,32 @@ const helpTopics = [
     answer: 'Konumu yalnızca yönetici değiştirebilir.',
     roles: _staff,
   ),
+  HelpTopic(
+    question: 'Talebimin durumunu nereden izlerim?',
+    answer:
+        'Talepler sekmesinde talebe dokunun. Durum geçmişi, yorumlar ve çözüm '
+        'açıklaması orada görünür.',
+  ),
+  HelpTopic(
+    question: 'Çözülen veya kapatılan talep yeniden açılır mı?',
+    answer:
+        'Hayır. Çözülen talebe yorum yazabilirsiniz; kapatılan talebe yorum da '
+        'yazılamaz. Sorun sürüyorsa yeni bir talep açın.',
+  ),
+  HelpTopic(
+    question: 'Talep açarken önceliği neden seçemiyorum?',
+    answer:
+        'Önceliği, bütün talepleri birlikte gören BT ekibi belirler. Sorunun '
+        'işinizi nasıl etkilediğini açıklamaya yazın.',
+    roles: {UserRole.employee},
+  ),
+  HelpTopic(
+    question: 'Talebi neden kendime atayamıyorum?',
+    answer:
+        'Talepler yalnızca BT personeline atanır. Yönetici talebi atar, '
+        'önceliğini ve durumunu değiştirir.',
+    roles: {UserRole.admin},
+  ),
 ];
 
 /// Rolün sorularından aranan metni içerenler.

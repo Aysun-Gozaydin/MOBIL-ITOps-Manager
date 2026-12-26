@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
+import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../models/enums.dart';
@@ -18,6 +19,7 @@ import '../../widgets/app_illustration.dart';
 import '../../widgets/app_list_row.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/module_badge.dart';
+import '../../widgets/module_fab.dart';
 import '../../widgets/paged_list_view.dart';
 import '../../widgets/priority_chip.dart';
 import '../../widgets/status_chip.dart';
@@ -97,15 +99,31 @@ class _TicketListViewState extends State<_TicketListView> {
     );
   }
 
+  void _openForm() {
+    // Odak aramada kalırsa dönünce klavye yeniden açılır.
+    FocusManager.instance.primaryFocus?.unfocus();
+    context.push(AppRoutes.ticketNew);
+  }
+
   @override
   Widget build(BuildContext context) {
     final list = context.watch<TicketListProvider>();
+    final canCreate = can(widget.role, AppAction.ticketCreate);
     return Scaffold(
       appBar: AppBar(title: Text(AppSection.tickets.label(widget.role))),
+      floatingActionButton: canCreate
+          ? ModuleFab(
+              module: AppModule.tickets,
+              icon: AppIcons.add,
+              label: 'Talep aç',
+              onPressed: _openForm,
+            )
+          : null,
       body: PagedListView(
         list: list,
         module: AppModule.tickets,
         scrollController: _scroll,
+        hasFab: canCreate,
         filterBar: TicketFilterBar(
           role: widget.role,
           searchController: _search,
