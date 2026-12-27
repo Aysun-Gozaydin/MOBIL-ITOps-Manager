@@ -142,13 +142,15 @@ Satıra dokununca detay açılır.
 | Başlık | Marka, model, etiket, durum etiketi | Hepsi |
 | Genel | Kategori, seri no, fiziksel durum, departman, notlar | Hepsi |
 | Teknik özellik | Yalnızca dolu alanlar; hiç yoksa "Teknik özellik girilmemiş" | Hepsi |
-| Zimmet | Sahibi, veriliş zamanı, teslim onayı var / bekliyor | Hepsi |
+| Zimmet | Sahibi, veriliş zamanı, teslim onayı var / bekliyor; "Zimmet detayını aç" (Adım 10) | Hepsi |
 | Konum | Bina / kat / oda; yoksa "Konum girilmemiş" | Hepsi |
 | Garanti | Başlangıç, bitiş, durum, kalan gün | Hepsi |
 | Satın alma ve maliyet | Fiyat, fatura, tarih, tedarikçi, toplam bakım maliyeti | `ADMIN`, `IT_STAFF` |
 | Yaşam döngüsü | Olaylar, en yeni üstte | `ADMIN`, `IT_STAFF` |
 
 **İşlemler:** Düzenle ve Durum değiştir (`ADMIN`, `IT_STAFF`), Konum değiştir (`ADMIN`). `EMPLOYEE` hiçbir düğme görmez.
+Adım 10'dan sonra çubuğun birincil düğmesi müsait ve kişisel cihazda "Zimmetle", zimmetli cihazda "İade al"dır; tablo `assignments.md`
+"Diğer ekranlardaki bağlantılar" bölümündedir.
 
 | Durum | Görünüm |
 |---|---|
@@ -374,7 +376,8 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 - **Tasarım sistemi (Adım 8.5):** yaşam döngüsü ortak `AppTimeline` bileşenine taşınır; `AssetEvent` → `TimelineEntry` çevirisi cihaz
   modülünde kalır. Olaylar, sıra, metinler ve ayrı yükleme davranışı değişmez. Talep ve bakım geçmişi aynı bileşeni kullanır.
 - **Talepler (Adım 9):** `EMPLOYEE` talep açarken kendi cihazını `/assets/my` listesinden seçer.
-- **Zimmet (Adım 10):** detaya "Zimmetle" düğmesi eklenir; zimmet ve iade cihazın durumunu değiştirir.
+- **Zimmet (Adım 10):** detaya "Zimmetle", "İade al" ve zimmet detayına geçiş eklenir. Zimmet cihazın durumunu değiştirdiği için cihaz listesi,
+  detayı ve yaşam döngüsü zimmet değişikliğini de dinler.
 - **Bildirimler (Adım 11):** bildirimden `/assets/:id` açılır.
 - **Bakım (Adım 12):** bakım başlayınca ve bitince durum değişir.
 - Bu adımda yazılan `PageResult`, `StatusChip`, onay diyaloğu ve `formatters.dart` sonraki modüllerde de kullanılır.

@@ -116,9 +116,11 @@ Ekran bu alanları ortak `AsyncView` widget'ına verir; Loading/Error/Empty gös
 
 - Ekranda `setState` yalnızca o ekrana özel küçük görsel durumlar için kullanılır (örnek: parola gizle/göster).
   Backend'den gelen veri her zaman provider'da tutulur.
-- Bir işlem başka bir ekranın verisini değiştiriyorsa (örnek: talep çözüldü), geri dönülen liste `refresh()` edilir.
+- Bir işlem başka bir ekranın verisini değiştiriyorsa (örnek: talep çözüldü), geri dönülen liste `refresh()` edilir. Repository'ler
+  değişikliği `changes` ile haber verir. Başka modülün verisini de değiştiren işlemde (zimmet cihazın durumunu değiştirir) ilgili ekranlar iki
+  bildirimi `Listenable.merge` ile birlikte dinler.
 - **Sayfalı listeler** `PagedListProvider`'dan türer (Adım 9): ilk sayfa, sonraki sayfa, yenileme, tekrar eden kayıt ve geç gelen eski
-  cevabın atılması tek yerdedir. Alt sınıf yalnızca isteği ve filtrelerini tanımlar. Cihaz ve talep listeleri kullanır; zimmet, bakım,
+  cevabın atılması tek yerdedir. Alt sınıf yalnızca isteği ve filtrelerini tanımlar. Cihaz, talep ve zimmet listeleri kullanır; bakım,
   bildirim ve denetim kaydı da kullanacak.
 - `context.watch` yalnızca `build` içinde, `context.read` yalnızca olaylarda (`onPressed`) kullanılır.
 
@@ -214,6 +216,9 @@ veya HTTP kodlarını bilmez, yalnızca `AppException.type`'a bakar.
 | 404 | `notFound` | Detay ekranında "Kayıt bulunamadı veya kaldırılmış." + geri dön | |
 | 409 | `conflict` | Backend'in mesajı diyalogda gösterilir (örnek: "Cihaz zaten zimmetli"). Veri başkası tarafından değişmiş olabileceği için ekran `refresh()` edilir. **Formda** ekran yenilenmez, form açık kalır ve girilenler korunur | AC-08, AC-13 |
 | 5xx, bilinmeyen | `server` | "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin." Teknik ayrıntı gösterilmez | NFR-04 |
+
+**Ham durum adı:** Backend mesajı ham değer (`AVAILABLE`, `DAMAGED`) içeriyorsa kullanıcıya gösterilmez; mobil kendi Türkçe cümlesini yazar.
+Hangi mesajın çevrildiği modül dokümanındadır (ilk örnek: `modules/assignments.md`, "Sunucudan gelen hatalar").
 
 **401 ayrımı:** Backend, hatalı giriş için de 401 döner. Bu yüzden interceptor, istek `/auth/login` ise oturum kapatma
 işlemini çalıştırmaz.

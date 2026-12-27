@@ -22,7 +22,7 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 5 | Cihaz listesi | `/assets` | Arama, durum ve kategori filtresi, sayfalı liste | A, B: tümü · Ç: kendi cihazları | FR-13, FR-14, FR-15, FR-63 |
 | 6 | Cihaz detayı | `/assets/:id` | Teknik özellik, sahip, konum, garanti; durum ve konum değiştirme; yaşam döngüsü | Hepsi (Ç: kendi, fiyatsız) | FR-16, FR-19, FR-20, FR-21 |
 | 7 | Cihaz ekle / düzenle | `/assets/new`, `/assets/:id/edit` | Cihaz formu; kategoriye göre teknik özellik alanları | A, B | FR-17, FR-18, FR-64 |
-| 8 | Zimmet listesi | `/assignments` | Zimmetler; "yalnızca aktif" filtresi | A, B: tümü · Ç: kendi | FR-22, FR-23, FR-63 |
+| 8 | Zimmet listesi | `/assignments` | Zimmetler; aktif / geçmiş, "bana zimmetli" ve (Ç) "onay bekleyen" filtreleri | A, B: tümü · Ç: kendi | FR-22, FR-23, FR-63 |
 | 9 | Zimmet detayı | `/assignments/:id` | Zimmet bilgisi ve teslim onayı | Hepsi (Ç: kendi) | FR-23, FR-25 |
 | 10 | Zimmet ver / iade / devir | `/assignments/new`, `/assignments/:id/return`, `/assignments/:id/transfer` | Tek form ekranı, üç kip | A, B | FR-24, FR-26, FR-27 |
 | 11 | Talep listesi | `/tickets` | Arama; durum filtresi (hepsi), öncelik ve "atanmamış" (A, B), "bana atanan" (B) | Hepsi (Ç: kendi) | FR-28, FR-29, FR-63 |
@@ -88,15 +88,17 @@ flowchart TD
     Scan -->|Bulundu| AssetDetail
     Assets -->|A, B| AssetForm["7 Cihaz ekle/düzenle"]
     AssetDetail -->|A, B| AssetForm
-    AssetDetail -->|A, B: Zimmetle| AssignForm
+    AssetDetail -->|A, B: Zimmetle, İade al| AssignForm
+    AssetDetail --> AssignDetail
+    AssignDetail --> AssetDetail
 
     Tickets --> TicketDetail["12 Talep detayı"]
     Tickets --> NewTicket["13 Yeni talep"]
 
     More --> Assign["8 Zimmetler"]
     Assign --> AssignDetail["9 Zimmet detayı"]
-    Assign -->|A, B| AssignForm["10 Zimmet ver/iade/devir"]
-    AssignDetail -->|A, B| AssignForm
+    Assign -->|A, B: Zimmetle| AssignForm["10 Zimmet ver/iade/devir"]
+    AssignDetail -->|A, B: İade al, Devret| AssignForm
 
     More -->|A, B| Maint["14 Bakımlar"]
     Maint --> MaintForm["15 Bakım detayı/formu"]
@@ -169,7 +171,7 @@ tablette aynı öğelerle sol yan ray (NavigationRail) kullanılır.
 Genel arama menüde değil, `ADMIN` ve `IT_STAFF` ana sayfasının başlığındaki arama ikonundadır.
 
 Ana sayfadaki kartlar da role göre değişir: `EMPLOYEE` kendi cihaz (aktif zimmet), açık talep ve toplam talep sayısını; `ADMIN` ve
-`IT_STAFF` kurumdaki cihaz durumları, açık talepler, geciken ve yaklaşan bakımları görür (ayrıntı: `modules/dashboard.md`). Teslim onayı bekleyen zimmet varsa
+`IT_STAFF` kurumdaki cihaz durumları, aktif zimmet, açık talepler, geciken ve yaklaşan bakımları görür (ayrıntı: `modules/dashboard.md`). Teslim onayı bekleyen zimmet varsa
 `EMPLOYEE` ana sayfasının en üstünde uyarı kartı çıkar (FR-25).
 
 ## Görsel tasarım dili

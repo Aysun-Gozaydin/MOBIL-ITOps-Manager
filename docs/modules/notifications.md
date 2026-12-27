@@ -29,6 +29,9 @@ _Doldurulacak._
 `TicketStatus` ile Türkçeye çevirir (backend değişmez) ya da metni kullanmayıp yalnızca başlığı gösterir. Öbür bildirim türlerinin metinleri de aynı
 gözle kontrol edilir.
 
+**Önceden bilinen (Adım 10'da bulundu, 2026-12-27).** "Size cihaz zimmetlendi" bildirimi cihaz numarasını taşır, zimmet numarasını taşımaz.
+Bildirim cihaz detayını açar; oradan "Zimmet detayını aç" ile teslim onayına geçilir. İade ve devirde eski sahibine bildirim gitmez.
+
 ## API uç noktaları
 
 _Doldurulacak._

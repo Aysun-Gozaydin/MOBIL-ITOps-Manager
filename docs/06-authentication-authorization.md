@@ -107,6 +107,8 @@ oturum yeterli.
 | R: Tüm zimmetler | `GET /api/v1/assignments` | ✔ | ✔ | ✖ | FR-22 |
 | R: Kendi zimmetleri | `GET /api/v1/assignments/my` | ✔ | ✔ | ✔ | FR-23 |
 | R: Zimmet detayı | `GET /api/v1/assignments/{id}` | ✔ | ✔ | Kendi | FR-23 |
+| R: Cihazın zimmet geçmişi | `GET /api/v1/assets/{id}/assignments` | ✔ | ✔ | ✖ | FR-23 |
+| R: Çalışan listesi (seçim listesi) | `GET /api/v1/employees` | ✔ | ✔ | ✖ | FR-24, FR-27 |
 | C: Zimmetle | `POST /api/v1/assignments` | ✔ | ✔ | ✖ | FR-24 |
 | U: Teslimi onayla | `POST /api/v1/assignments/{id}/acknowledge` | Kendi | Kendi | Kendi | FR-25 |
 | U: İade al | `POST /api/v1/assignments/{id}/return` | ✔ | ✔ | ✖ | FR-26 |

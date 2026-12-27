@@ -86,6 +86,9 @@ Yok. Bu modül hiçbir tabloyu okumaz ve hiçbir tabloya yazmaz.
 | Kırmızı | Arızalı `error` | Yok |
 | Gri | Emekli `do_not_disturb_on` | Kapalı `do_not_disturb_on` |
 
+**Zimmet (Adım 10):** Teslim bekliyor turuncu `assignment_late` · Teslim alındı yeşil `check_circle` · İade edildi gri `assignment_return` ·
+Devredildi gri `swap_horiz`.
+
 Müsait ile Çözüldü ve Emekli ile Kapalı aynı anlamda (tamam, bitti) olduğu için ikonu paylaşır. Bakım ve hesap durumlarının ikonları Adım 12 ve
 13'te aynı kurala göre seçilir.
 
@@ -267,7 +270,8 @@ yine onay ister. Aynı iş detayda da vardır ve ekran okuyucuya özel işlem ol
 | `ADMIN`, `IT_STAFF` | Durumu değiştir; cihaz kilitliyse yerine nedeni yazar | Düzenle |
 | `EMPLOYEE` | "Sorun bildir": talep formu bu cihaz seçili açılır | Yok |
 
-Adım 10'da müsait cihazda birincil düğme "Zimmetle" olur, durum değiştirme ikincil menüye geçer. Çubuk içeriğin ve mesajların üstünü
+Adım 10'da (karar 2026-12-27) müsait ve kişisel cihazda birincil düğme "Zimmetle" olur, "Durumu değiştir" ve "Düzenle" "İşlemler" menüsüne
+geçer; zimmetli cihazda birincil düğme "İade al"dır. Ayrıntı: `assignments.md`. Çubuk içeriğin ve mesajların üstünü
 örtmez; tablette içerik genişliğindedir.
 
 ### Kısıtlarda açılan istisnalar

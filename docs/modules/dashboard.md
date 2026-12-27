@@ -63,8 +63,7 @@ Kullanıcı giriş yapınca rolüne uygun menüyü ve kendisini ilgilendiren say
 | `overdueMaintenance` | Durumu `PLANNED`, planlanan tarihi geçmiş bakımlar |
 | `upcomingMaintenance` | Durumu `PLANNED`, tarihi bugün ile 30 gün sonrası arasında olan bakımlar |
 
-`summary` içinde olup bu adımda okunmayanlar: `retiredAssets`, `activeAssignments`, `pendingAcknowledgements`,
-`warrantyExpiring`, `warrantyExpired`, `openFaults`, `repeatedFaultAssets`.
+`summary` içinde olup bu adımda okunmayanlar: `retiredAssets`, `warrantyExpiring`, `warrantyExpired`, `openFaults`, `repeatedFaultAssets`.
 
 `/overview` ayrıca dokuz liste döner: `assetStatus`, `categories`, `departmentDistribution`, `warranty`, `openTickets`,
 `maintenanceSchedule`, `repeatedFaults`, `workload`, `ticketTrend`. Bu adımda kullanılmazlar. **Dikkat:** `openTickets` iki
@@ -104,21 +103,26 @@ Kurum özeti `v_open_tickets` ve `v_maintenance_schedule` view'larını da kulla
 
 | Kart | Alan | Dokununca |
 |---|---|---|
-| Uyarı: "{n} cihaz teslim onayınızı bekliyor" (yalnızca n > 0, en üstte, tam genişlik) | `pendingAcknowledgements` | `/assignments` |
+| Uyarı: "{n} cihaz teslim onayınızı bekliyor" (yalnızca n > 0, en üstte, tam genişlik) | `pendingAcknowledgements` | `/assignments?filter=pending` |
 | Cihazlarım | `myAssets` | `/assets` |
 | Açık taleplerim | `myOpenTickets` | `/tickets` |
 | Tüm taleplerim | `myTotalTickets` | `/tickets` |
 
-**`ADMIN` ve `IT_STAFF`** (FR-11), üç başlık altında:
+**`ADMIN` ve `IT_STAFF`** (FR-11), dört başlık altında:
 
 | Başlık | Kartlar | Dokununca |
 |---|---|---|
 | Cihazlar | Toplam cihaz · Müsait · Zimmetli · Bakımda · Arızalı | `/assets` |
+| Zimmet (Adım 10) | Aktif zimmet | `/assignments`, aktif filtresiyle |
 | Talepler | Açık talep · Acil talep · Atanmamış talep | `/tickets` |
 | Bakım | Geciken bakım · Yaklaşan bakım (30 gün) | `/maintenance` |
 
 Arızalı, acil ve geciken sayıları 0'dan büyükse kart hata rengiyle vurgulanır; başlık her zaman yazılı olduğundan anlam
 yalnızca renge bağlı değildir. "Toplam cihaz" kartında "Emekli hariç" notu bulunur; yoksa diğer kartlarla karşılaştıran yanılır.
+
+"Zimmetli" kartı durumu Zimmetli olan cihazları, "Aktif zimmet" kartı (`activeAssignments`) açık zimmetleri sayar; sahibi olan bakımdaki cihazlar
+yalnızca ikincisindedir. Kartta "Bakımdaki cihazlar dahil" yazar, onay bekleyen varsa (`pendingAcknowledgements`) altına sayısı eklenir. "Müsait"
+kartının açıklaması "Boştaki ve ortak cihazlar"dır (2026-12-27, `assignments.md` iş kuralı 9).
 
 | Durum | Görünüm |
 |---|---|
