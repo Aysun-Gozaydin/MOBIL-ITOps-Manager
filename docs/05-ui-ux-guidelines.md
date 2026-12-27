@@ -129,6 +129,9 @@ flowchart TD
 
 - Alt menüdeki 4 sekme ve "Diğer" kök sayfalardır; aralarında geçiş geri yığınına (back stack) eklenmez.
   Her sekme kendi kaydırma konumunu korur.
+- **Android geri tuşu (2026-12-27):** açık diyalog, panel, detay veya form varsa önce o kapanır (formdaki kaydedilmemiş değişiklik onayı
+  geçerlidir). Bir sekmenin kök sayfasındayken Ana sayfa sekmesine dönülür; Ana sayfadayken uygulamadan çıkılır. Çıkışta ek mesaj
+  gösterilmez, Android'in kendi davranışıdır.
 - Liste → detay → form ileri gidiştir; Android geri tuşu ve sol üstteki geri oku bir önceki ekrana döner.
 - Detay ve form ekranları menünün üstünde tam ekran açılır.
 - Form kaydedilince form kapanır, önceki ekran yenilenir ve "Kaydedildi" SnackBar'ı gösterilir.
@@ -409,6 +412,7 @@ Ek kurallar:
 - Sonraki sayfa yüklenirken listenin altında küçük gösterge; sonraki sayfa hata verirse listenin altında "Tekrar dene".
 - Form gönderimi sırasında ekran kilitlenmez, yalnızca düğme kilitlenir.
 - Liste ekranları aşağı çekerek yenilenir (NFR-02); sayfalı olanlarda sonraki sayfa kendiliğinden yüklenir (NFR-09).
+  Sonraki sayfa beklenirken liste yenilenirse sayfa yeniden istenir; yenileme başarısızsa altta hata ve "Tekrar dene" çıkar.
 - İnternet yokken saklı liste varsa Error yerine liste ve üstünde "Çevrimdışı · Son güncelleme 25.12.2026 14:30" şeridi görünür;
   ekleme ve değiştirme düğmeleri kapalıdır (FR-63).
 - Yükleniyor durumu 300 ms'den kısa sürerse göz kırpmasın diye gösterge hemen çıkmayabilir (isteğe bağlı iyileştirme).

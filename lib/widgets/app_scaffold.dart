@@ -16,8 +16,20 @@ class AppScaffold extends StatelessWidget {
   /// Açık sekmenin sayfası; sekmelerin durumunu go_router korur.
   final StatefulNavigationShell shell;
 
+  static final _homeIndex = tabSections.indexOf(AppSection.home);
+
+  /// Android geri tuşu sekmenin kökünde Ana sayfaya döner, Ana sayfada uygulamadan çıkar (docs/05).
+  /// Üstte açık detay, form veya panel varsa tuş önce onlara gider, buraya ulaşmaz.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PopScope(
+    canPop: shell.currentIndex == _homeIndex,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) shell.goBranch(_homeIndex);
+    },
+    child: _frame(context),
+  );
+
+  Widget _frame(BuildContext context) {
     final role = context.select<AuthProvider, UserRole?>((a) => a.user?.role);
     // Çıkış anında, giriş ekranı açılmadan önceki kısa an.
     if (role == null) return const Scaffold();

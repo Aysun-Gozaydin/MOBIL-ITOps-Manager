@@ -93,6 +93,7 @@ Kurum özeti `v_open_tickets` ve `v_maintenance_schedule` view'larını da kulla
 - 600 dp altında `NavigationBar`, 600 dp ve üstünde solda `NavigationRail`. Öğeler ve sıra aynıdır.
 - Sekmeler: Ana sayfa · Cihazlar · Talepler · Bildirimler · Diğer. `EMPLOYEE`'de adlar "Cihazlarım" ve "Taleplerim" olur.
 - Sekmeler arasında geçiş geri yığınına eklenmez; her sekme durumunu korur.
+- Android geri tuşu sekmenin kökünde Ana sayfaya döner, Ana sayfada uygulamadan çıkar (`05` "Geçiş kuralları").
 - Bildirimler ikonunda okunmamış sayısı görünür. 0 ise rozet yoktur, 99'dan büyükse "99+" yazar.
 
 ### 4. Ana sayfa (`/home`)
@@ -261,6 +262,7 @@ Eksik alan 0 sayılmaz, hata sayılır; yoksa kullanıcı yanlış bir "0" gör�
 | T14 | "Diğer": parola ekranı ve çıkış | Parola ekranı açılır; çıkışta giriş ekranı | FR-05, FR-08 |
 | T15 | Kayıt değişti, sonra ana sayfaya dönüldü (sekmeden ve üstte açılan formdan); iki değişiklik; değişiklik yok | Bir istek, yeni sayı / bir istek / istek yok | FR-10, FR-11, NFR-02 |
 | T16 | Kendiliğinden yenileme hata aldı; yükleme sürerken kayıt değişti | Eski sayı, mesaj yok, sonraki dönüşte yeniden istek / ikinci istek | NFR-02, NFR-04 |
+| T17 | Android geri tuşu: sekme kökü × 3 rol, telefon ve tablet; detay, form ve "Diğer" bölümü açıkken | Ana sayfa, orada çıkış / önce üstteki kapanır, form onayı korunur | FR-09, NFR-08 |
 
 **Emülatörde, bulut backend'iyle** (parolaları kullanıcı girer)
 

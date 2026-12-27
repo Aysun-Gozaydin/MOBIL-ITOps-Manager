@@ -156,7 +156,7 @@ README, bağımsız denetim) ertelenmez.
 | 12 | Bakım ve grafikli raporlar | R05, R28 | ⬜ |
 | 13 | Kullanıcı ve rol yönetimi; genel arama; kategori, departman, denetim kaydı ve bunların yetki testi; Render'ın CI'ı beklediğinin doğrulanması | R05, R15, R16, R17, R28 | ⬜ |
 | 14a | Çevrimdışı okuma, form taslağı, üç rolün `integration_test` senaryosu, erişilebilirlik; son cila turu 1 | R08, R12, R15, R18, R23 | ⬜ |
-| 14b | **Bütün demo hesaplarının parolasının teslimden önce değiştirilmesi** (karar 2026-12-26); son cila turu 2 (ek notlar, 2026-12-27: seçilemeyen ortak cihazın satırında ikon da soluk görünsün; `assignment_form.dart` 300 satırın altına insin; alt menü sekmesinde geri tuşunun uygulamadan çıkması değerlendirilsin); bağımsız denetim, release APK, video, README, son doküman kontrolü, teslim | R01, R02, R09, R10, R13, R18-R24, R30-R33 | ⬜ |
+| 14b | **Bütün demo hesaplarının parolasının teslimden önce değiştirilmesi** (karar 2026-12-26); son cila turu 2 (ek notlar, 2026-12-27: seçilemeyen ortak cihazın satırında ikon da soluk görünsün; `assignment_form.dart` 300 satırın altına insin); bağımsız denetim, release APK, video, README, son doküman kontrolü, teslim | R01, R02, R09, R10, R13, R18-R24, R30-R33 | ⬜ |
 
 R19-R24 ve R29-R33 (doküman, prompt, iz, kod standardı) her modülün döngüsünde uygulanır, 14b'de son kez kontrol edilir. Dokümanlarda
 geçen "Adım 14", 14a ve 14b'nin ikisidir. R04, R11, R25 ve R26 tamamlandı; R34 kapsam dışıdır.

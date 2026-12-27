@@ -256,6 +256,6 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
   istek betikten geldi), gerçek telefon, ekran okuyucu.
 - **Kalıcı kayıtlar:** #394, #395 ve #396, üçü de kapalı. `MOB-TEST-002` "Müsait" ve "İyi". Demo hesaplarına bildirim gitti.
 - **Bilinen küçük işler (Adım 14b):** seçilemeyen cihazın ikonu soluk değil; alt menüdeki bir sekmede Android geri tuşu ana sayfaya dönmek
-  yerine uygulamadan çıkıyor. Başkasının yaptığı değişiklik ana sayfada kendiliğinden görünmez, aşağı çekmek gerekir (`dashboard.md` kuralı).
+  yerine uygulamadan çıkıyordu (aynı gün ayrı işte düzeltildi). Başkasının yaptığı değişiklik ana sayfada kendiliğinden görünmez, aşağı çekmek gerekir (`dashboard.md` kuralı).
 - **Güncellenen dokümanlar:** `07`, `modules/assignments.md`, `modules/dashboard.md`, `modules/assets.md`, `modules/design-system.md`,
   `PROMPT_LOG.md`, `CLAUDE.md`.
