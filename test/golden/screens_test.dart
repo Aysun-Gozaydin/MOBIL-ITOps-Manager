@@ -9,6 +9,7 @@ import '../fakes/fake_http_adapter.dart';
 import '../fakes/pump_app.dart';
 import '../fakes/sample_assets.dart';
 import '../fakes/sample_assignments.dart';
+import '../fakes/sample_notifications.dart';
 import '../fakes/sample_tickets.dart';
 import '../fakes/sample_user.dart';
 import 'golden_support.dart';
@@ -138,12 +139,23 @@ AppHarness _assignments() {
   return app;
 }
 
+/// Yedi türden birer bildirim; üçü okunmamış.
+AppHarness _notifications() {
+  final app = AppHarness(token: 't');
+  app.repo.onFetchMe = () async => sampleUser(role: 'IT_STAFF');
+  app.responses['/v1/notifications'] = () async =>
+      jsonResponse(pageJson(allNotificationTypes(), total: 7), 200);
+  app.responses['/v1/notifications/unread-count'] = () async =>
+      jsonResponse({'unread': 3}, 200);
+  return app;
+}
+
 Future<void> Function(WidgetTester) _go(String location) => (tester) async {
   GoRouter.of(tester.element(find.byType(Scaffold).last)).go(location);
   await tester.pumpAndSettle();
 };
 
-/// G2 - G10 (docs/modules/design-system.md "Golden testleri").
+/// G2 - G11 (docs/modules/design-system.md "Golden testleri").
 void main() {
   setUpAll(loadAppFonts);
 
@@ -163,5 +175,10 @@ void main() {
     'zimmet-detayi',
     harness: _assignments,
     open: _go('/assignments/7'),
+  );
+  goldenApp(
+    'bildirim-listesi',
+    harness: _notifications,
+    open: _go('/notifications'),
   );
 }

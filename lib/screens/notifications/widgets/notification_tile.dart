@@ -40,11 +40,13 @@ class NotificationTile extends StatelessWidget {
     required this.notification,
     required this.onOpen,
     required this.onMenu,
+    required this.onDelete,
   });
 
   final AppNotification notification;
   final VoidCallback onOpen;
-  final VoidCallback? onMenu;
+  final VoidCallback onMenu;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) => AppListRow(
@@ -71,12 +73,17 @@ class NotificationTile extends StatelessWidget {
       NotificationSeverity.info => null,
     },
     onTap: onOpen,
-    menu: onMenu == null
-        ? null
-        : IconButton(
-            onPressed: onMenu,
-            tooltip: 'Bildirim işlemleri',
-            icon: const Icon(AppIcons.moreVert),
-          ),
+    menu: IconButton(
+      onPressed: onMenu,
+      tooltip: 'Bildirim işlemleri',
+      icon: const Icon(AppIcons.moreVert),
+    ),
+    swipeAction: RowSwipeAction(
+      icon: AppIcons.delete,
+      label: 'Sil',
+      module: notification.type.module,
+      removesRow: true,
+      onTriggered: onDelete,
+    ),
   );
 }

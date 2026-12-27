@@ -1,19 +1,39 @@
+import 'dart:async';
+
 import '../core/app_exception.dart';
+import '../core/app_motion.dart';
 import '../models/app_notification.dart';
 import '../repositories/notification_repository.dart';
 import 'notification_badge_provider.dart';
 import 'paged_list_provider.dart';
 
-/// Bildirim listesinin durumu (FR-41, FR-43). Kendi işlemlerimiz listeyi baştan yüklemez.
+/// Bildirim listesinin durumu (FR-41, FR-43, FR-44). Kendi işlemlerimiz listeyi baştan yüklemez.
+///
+/// Backend silineni geri getiremez. "Geri al" bu yüzden isteği geciktirerek çalışır: satır hemen
+/// kalkar, istek [AppMotion.undoWindow] sonra gider (iş kuralı 3 ve 10).
 class NotificationListProvider extends PagedListProvider<AppNotification> {
   NotificationListProvider({
     required NotificationRepository repository,
     required this._badge,
+    this.onDeleteFailed,
   }) : _repo = repository,
        super(changes: _badge.reloads);
 
   final NotificationRepository _repo;
   final NotificationBadgeProvider _badge;
+
+  /// Silme isteği başarısız oldu, satır yerine kondu.
+  final void Function(AppException error)? onDeleteFailed;
+
+  /// Listeden kalkmış ama isteği henüz gitmemiş bildirim; "Geri al" bunun içindir.
+  AppNotification? _pending;
+  Timer? _undoTimer;
+
+  /// İsteği gönderilmiş, cevabı beklenen silmeler.
+  final Map<int, AppNotification> _deleting = {};
+
+  /// Silinenler: isteği daha önce atılmış bir liste cevabı onları geri getirmesin.
+  final Set<int> _deleted = {};
 
   bool _unreadOnly = false;
 
@@ -27,6 +47,8 @@ class NotificationListProvider extends PagedListProvider<AppNotification> {
   int _removed = 0;
 
   bool get unreadOnly => _unreadOnly;
+
+  AppNotification? get pendingDelete => _pending;
 
   @override
   bool get isFiltered => _unreadOnly;
@@ -45,7 +67,8 @@ class NotificationListProvider extends PagedListProvider<AppNotification> {
     final page = cursor == null
         ? 0
         : _passed ~/ NotificationRepository.pageSize;
-    final removedBefore = _removed;
+    // Yoldaki silmeler bu cevaptan önce de sonra da işlenebilir; çıkarılmış sayılır.
+    final removedBefore = _removed - _deleting.length;
     final result = await _repo.fetchNotifications(
       page: page,
       unreadOnly: _unreadOnly,
@@ -54,12 +77,16 @@ class NotificationListProvider extends PagedListProvider<AppNotification> {
     _passed =
         (page + 1) * NotificationRepository.pageSize -
         (_removed - removedBefore);
+    // Sunucuda duran ama ekranda gösterilmeyenler toplamdan düşülür.
+    final hidden = [?_pending, ..._deleting.values];
+    final hiddenIds = {..._deleted, for (final item in hidden) item.id};
     return (
       items: [
         for (final item in result.content)
-          _read.contains(item.id) ? item.asRead() : item,
+          if (!hiddenIds.contains(item.id))
+            _read.contains(item.id) ? item.asRead() : item,
       ],
-      total: result.totalElements,
+      total: result.totalElements - hidden.where(_counts).length,
       next: result.hasNext ? page + 1 : null,
     );
   }
@@ -93,10 +120,68 @@ class NotificationListProvider extends PagedListProvider<AppNotification> {
       return e;
     }
     if (_unreadOnly) _passed = 0;
+    _pending = _pending?.asRead();
     replaceItems([
       for (final item in items) item.asRead(),
     ], totalChange: _unreadOnly ? -total : 0);
     return null;
+  }
+
+  /// Satırı hemen kaldırır, isteği geciktirir (FR-44). Bekleyen başka silme varsa o şimdi gider.
+  void delete(AppNotification item) {
+    commitPendingDelete();
+    _pending = item;
+    _undoTimer = Timer(AppMotion.undoWindow, commitPendingDelete);
+    _remove(item);
+  }
+
+  /// "Geri al": istek hiç gitmez, satır yerine döner.
+  void undoDelete() {
+    final item = _pending;
+    if (item == null) return;
+    _undoTimer?.cancel();
+    _pending = null;
+    _putBack(item);
+  }
+
+  /// Bekleyen silmeyi beklemeden gönderir: süre dolunca, yeni silmede ve uygulama görünmez olunca.
+  /// Bekleyen yoksa bir şey yapmaz, bu yüzden aynı silme iki kez gitmez.
+  Future<void> commitPendingDelete() async {
+    final item = _pending;
+    if (item == null) return;
+    _undoTimer?.cancel();
+    _pending = null;
+    _deleting[item.id] = item;
+    if (_counts(item)) _leftServerList();
+    notify();
+    try {
+      await _repo.delete(item.id);
+      _deleting.remove(item.id);
+      _deleted.add(item.id);
+    } on AppException catch (e) {
+      _deleting.remove(item.id);
+      _putBack(item);
+      onDeleteFailed?.call(e);
+      return;
+    }
+    // Silme cevabında kalan okunmamış sayısı yoktur.
+    await _badge.refresh();
+  }
+
+  /// Satırı tarih sırasındaki yerine koyar.
+  void _putBack(AppNotification item) {
+    if (items.any((other) => other.id == item.id)) return;
+    final index = items.indexWhere((other) => _isNewer(item, other));
+    replaceItems(
+      [...items]..insert(index < 0 ? items.length : index, item),
+      totalChange: _counts(item) ? 1 : 0,
+    );
+  }
+
+  /// Backend'in sırası: en yeni üstte, aynı anda üretilenlerde büyük numara önce.
+  static bool _isNewer(AppNotification a, AppNotification b) {
+    final byTime = a.createdAt.compareTo(b.createdAt);
+    return byTime == 0 ? a.id > b.id : byTime > 0;
   }
 
   /// Kayıt sunucudaki listeden çıkıyor; arkasındakiler bir sıra öne kayar.
@@ -112,4 +197,12 @@ class NotificationListProvider extends PagedListProvider<AppNotification> {
 
   /// Üstteki toplam bu kaydı sayıyor mu?
   bool _counts(AppNotification item) => !_unreadOnly || !item.isRead;
+
+  /// Çıkışta bekleyen silme gönderilmez, bildirim durur.
+  @override
+  void dispose() {
+    _undoTimer?.cancel();
+    _pending = null;
+    super.dispose();
+  }
 }

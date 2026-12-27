@@ -366,4 +366,194 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('silme (FR-44)', () {
+    const deletePath = '$_path/7';
+    const first = 'Talebiniz güncellendi: #12';
+
+    Future<AppHarness> openForDelete(WidgetTester tester) => _open(
+      tester,
+      responses: {
+        deletePath: ok(null),
+        '$_path/6': ok(null),
+        '$_path/4': ok(null),
+      },
+    );
+
+    Future<void> swipe(WidgetTester tester, String title) async {
+      await tester.drag(find.text(title), const Offset(-380, 0));
+      // Yalnızca kaydırma animasyonu; "Geri al" süresi dolmaz.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    void lifecycle(WidgetTester tester, List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+    testWidgets('T11 kaydırınca satır kalkar, "Geri al" yerine koyar, istek '
+        'gitmez (NFR-08)', (tester) async {
+      final app = await openForDelete(tester);
+      await swipe(tester, first);
+      expect(find.text(first), findsNothing);
+      expect(find.text('Bildirim silindi'), findsOneWidget);
+      expect(find.text('6 bildirim'), findsOneWidget);
+      await tester.tap(find.text('Geri al'));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(find.text(first), findsOneWidget);
+      expect(find.text('7 bildirim'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      expect(app.requests, isNot(contains(deletePath)));
+    });
+
+    testWidgets('T11 süre dolunca istek bir kez gider, mesaj kapanır', (
+      tester,
+    ) async {
+      final app = await openForDelete(tester);
+      await swipe(tester, first);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(app.lastTo(deletePath).method, 'DELETE');
+      expect(app.requestCount(deletePath), 1);
+      expect(find.text('Geri al'), findsNothing);
+    });
+
+    testWidgets('T11 menüden silme; hatırlatmada yeniden gelebileceği yazar', (
+      tester,
+    ) async {
+      final app = await openForDelete(tester);
+      final row = find.widgetWithText(AppListRow, 'Bakım gecikti: A-0009');
+      await tester.tap(
+        find.descendant(
+          of: row,
+          matching: find.byTooltip('Bildirim işlemleri'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Sil'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      expect(row, findsNothing);
+      expect(
+        find.text('Bildirim silindi. İş tamamlanmadıysa yeniden gelebilir.'),
+        findsOneWidget,
+      );
+      expect(app.requests, isNot(contains('$_path/4')));
+      await tester.pump(const Duration(seconds: 7));
+      expect(app.requestCount('$_path/4'), 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('T11 arka arkaya iki silme: ilki hemen gider, "Geri al" '
+        'sonuncuyu getirir', (tester) async {
+      final app = await openForDelete(tester);
+      await swipe(tester, first);
+      await swipe(tester, 'Size talep atandı: #18');
+      expect(app.requestCount(deletePath), 1);
+      // Eski mesaj kapanır, yenisi açılır.
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Geri al'), findsOneWidget);
+      await tester.tap(find.text('Geri al'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.text('Size talep atandı: #18'), findsOneWidget);
+      expect(find.text(first), findsNothing);
+      expect(app.requests, isNot(contains('$_path/6')));
+    });
+
+    testWidgets('T11 silinemezse satır döner ve kullanıcı görür', (
+      tester,
+    ) async {
+      final app = await openForDelete(tester);
+      app.responses[deletePath] = networkError;
+      await swipe(tester, first);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(first), findsOneWidget);
+      expect(
+        find.text('Bildirim silinemedi. ${AppErrorMessages.network}'),
+        findsOneWidget,
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('T11 ekran okuyucu kaydırmadan silebilir (NFR-10)', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final app = await openForDelete(tester);
+      final widget = tester.widget<Semantics>(
+        find
+            .descendant(
+              of: find.widgetWithText(AppListRow, first),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Semantics &&
+                    (w.properties.customSemanticsActions?.isNotEmpty ?? false),
+              ),
+            )
+            .first,
+      );
+      final action = widget.properties.customSemanticsActions!.entries.single;
+      expect(action.key.label, 'Sil');
+      action.value();
+      await tester.pump(const Duration(seconds: 7));
+      expect(app.requestCount(deletePath), 1);
+      await tester.pumpAndSettle();
+      semantics.dispose();
+    });
+
+    for (final (name, closing, returning) in const [
+      (
+        'arka plana geçince',
+        [AppLifecycleState.inactive, AppLifecycleState.hidden],
+        [AppLifecycleState.inactive, AppLifecycleState.resumed],
+      ),
+      (
+        'kapanınca',
+        [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+          AppLifecycleState.detached,
+        ],
+        [AppLifecycleState.resumed],
+      ),
+    ]) {
+      testWidgets('T23 $name bekleyen silme hemen ve bir kez gider', (
+        tester,
+      ) async {
+        final app = await openForDelete(tester);
+        await swipe(tester, first);
+        expect(app.requests, isNot(contains(deletePath)));
+        lifecycle(tester, closing);
+        // `dio` isteği sıfır süreli bir sayaçla başlatır; 6 saniye dolmuş değildir.
+        await tester.pump(const Duration(milliseconds: 10));
+        expect(app.requestCount(deletePath), 1);
+        lifecycle(tester, returning);
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pumpAndSettle();
+        expect(app.requestCount(deletePath), 1);
+        // Sahte sunucu kaydı hâlâ dönse de silinen satır geri gelmez.
+        expect(find.text(first), findsNothing);
+        expect(find.text('Geri al'), findsNothing);
+      });
+    }
+
+    testWidgets('T23 geri alındıysa veya silme yoksa arka planda istek '
+        'gitmez', (tester) async {
+      final app = await openForDelete(tester);
+      await swipe(tester, first);
+      await tester.tap(find.text('Geri al'));
+      await tester.pumpAndSettle();
+      lifecycle(tester, [AppLifecycleState.inactive, AppLifecycleState.hidden]);
+      lifecycle(tester, [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+      await tester.pumpAndSettle();
+      expect(app.sent.where((r) => r.method == 'DELETE'), isEmpty);
+    });
+  });
 }

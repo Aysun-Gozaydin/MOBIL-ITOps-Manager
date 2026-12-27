@@ -160,26 +160,29 @@ void showSuccessMessage(BuildContext context, String message) {
 
 /// "Geri al" düğmeli mesaj. Yalnızca gerçekten geri alınabilen işlemde kullanılır
 /// (docs/modules/design-system.md iş kuralı 4).
-void showUndoMessage(
+///
+/// Dönen değer, mesaj ekrandan kalkınca tamamlanır.
+Future<void> showUndoMessage(
   BuildContext context,
   String message, {
   required VoidCallback onUndo,
 }) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: AppMotion.undoWindow,
-        // Düğmeli mesaj varsayılan olarak kapanmaz; süre bitince kapansın.
-        persist: false,
-        action: SnackBarAction(
-          label: 'Geri al',
-          onPressed: () {
-            AppHaptics.selection();
-            onUndo();
-          },
+  final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+  return messenger
+      .showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: AppMotion.undoWindow,
+          // Düğmeli mesaj varsayılan olarak kapanmaz; süre bitince kapansın.
+          persist: false,
+          action: SnackBarAction(
+            label: 'Geri al',
+            onPressed: () {
+              AppHaptics.selection();
+              onUndo();
+            },
+          ),
         ),
-      ),
-    );
+      )
+      .closed;
 }

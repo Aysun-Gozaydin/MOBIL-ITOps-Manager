@@ -36,6 +36,12 @@ class NotificationListScreen extends StatelessWidget {
       create: (context) => NotificationListProvider(
         repository: context.read<NotificationRepository>(),
         badge: context.read<NotificationBadgeProvider>(),
+        onDeleteFailed: (error) {
+          if (!context.mounted || error.type == AppErrorType.sessionExpired) {
+            return;
+          }
+          showMessage(context, 'Bildirim silinemedi. ${error.message}');
+        },
       )..load(),
       child: _NotificationListView(role: role),
     );
@@ -53,12 +59,53 @@ class _NotificationListView extends StatefulWidget {
 
 class _NotificationListViewState extends State<_NotificationListView> {
   final _scroll = ScrollController();
+  late final NotificationListProvider _list;
+  late final AppLifecycleListener _lifecycle;
 
-  NotificationListProvider get _list =>
-      context.read<NotificationListProvider>();
+  /// Ekrandaki "Geri al" mesajı; başka mesaj onun yerine geçtiyse veya kapandıysa null.
+  Object? _undoMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _list = context.read<NotificationListProvider>()
+      ..addListener(_closeUndoIfSent);
+    // Uygulama kapatılırsa bekleyen silme kaybolmasın (iş kuralı 10). Android kapatmadan önce
+    // uygulamayı arka plana alır.
+    _lifecycle = AppLifecycleListener(
+      onHide: _list.commitPendingDelete,
+      onDetach: _list.commitPendingDelete,
+    );
+  }
+
+  /// İstek gittiyse "Geri al" artık çalışmaz; mesaj da kalmaz.
+  void _closeUndoIfSent() {
+    if (_undoMessage == null || _list.pendingDelete != null) return;
+    _undoMessage = null;
+    ScaffoldMessenger.of(context).clearSnackBars();
+  }
+
+  void _delete(AppNotification notification) {
+    _list.delete(notification);
+    final message = _undoMessage = Object();
+    showUndoMessage(
+      context,
+      notification.type.isReminder
+          ? 'Bildirim silindi. İş tamamlanmadıysa yeniden gelebilir.'
+          : 'Bildirim silindi',
+      onUndo: () {
+        // Kullanıcı bu sırada çıkış yapmış olabilir.
+        if (mounted) _list.undoDelete();
+      },
+    ).then((_) {
+      if (_undoMessage == message) _undoMessage = null;
+    });
+  }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _list.removeListener(_closeUndoIfSent);
     _scroll.dispose();
     super.dispose();
   }
@@ -101,13 +148,23 @@ class _NotificationListViewState extends State<_NotificationListView> {
     title: notification.title,
     builder: (sheet) => Column(
       children: [
+        if (!notification.isRead)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(AppIcons.markEmailRead),
+            title: const Text('Okundu yap'),
+            onTap: () {
+              Navigator.pop(sheet);
+              _markRead(notification);
+            },
+          ),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(AppIcons.markEmailRead),
-          title: const Text('Okundu yap'),
+          leading: const Icon(AppIcons.delete),
+          title: const Text('Sil'),
           onTap: () {
             Navigator.pop(sheet);
-            _markRead(notification);
+            _delete(notification);
           },
         ),
       ],
@@ -145,7 +202,8 @@ class _NotificationListViewState extends State<_NotificationListView> {
           key: ValueKey(notification.id),
           notification: notification,
           onOpen: () => _open(notification),
-          onMenu: notification.isRead ? null : () => _openMenu(notification),
+          onMenu: () => _openMenu(notification),
+          onDelete: () => _delete(notification),
         ),
       ),
     );
@@ -187,19 +245,22 @@ class _FilterBar extends StatelessWidget {
       AppSizes.screenPadding,
       0,
     ),
-    child: Wrap(
-      spacing: AppSizes.sm,
-      children: [
-        for (final (value, label) in const [
-          (false, 'Tümü'),
-          (true, 'Okunmamış'),
-        ])
-          ChoiceChip(
-            label: Text(label),
-            selected: unreadOnly == value,
-            onSelected: (_) => onChanged(value),
-          ),
-      ],
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Wrap(
+        spacing: AppSizes.sm,
+        children: [
+          for (final (value, label) in const [
+            (false, 'Tümü'),
+            (true, 'Okunmamış'),
+          ])
+            ChoiceChip(
+              label: Text(label),
+              selected: unreadOnly == value,
+              onSelected: (_) => onChanged(value),
+            ),
+        ],
+      ),
     ),
   );
 }
