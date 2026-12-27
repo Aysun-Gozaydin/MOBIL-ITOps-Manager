@@ -99,6 +99,37 @@ void main() {
     expect(repo.requests, hasLength(1));
   });
 
+  test('T07 okundu cevabındaki sayı yazılır, ek istek gitmez; süren eski '
+      'istek onu ezmez (FR-42, FR-43)', () async {
+    await login();
+    await badge.follow(() async => 2);
+    expect(badge.unread, 2);
+    expect(repo.requests, hasLength(1));
+    await answer(0, 9);
+    expect(badge.unread, 2);
+    await badge.follow(() async => 0);
+    expect(badge.unread, 0);
+  });
+
+  test('T07 okundu isteğinin hatası çağırana döner, sayı kalır '
+      '(FR-42)', () async {
+    await login();
+    await answer(0, 3);
+    await expectLater(
+      badge.follow(() async => throw const AppException.network()),
+      throwsA(isA<AppException>()),
+    );
+    expect(badge.unread, 3);
+  });
+
+  test('sekmeye girince liste ve sayı birlikte yenilenir (FR-42)', () async {
+    await login();
+    var reloads = 0;
+    badge.reloads.addListener(() => reloads++);
+    badge.refreshAll();
+    expect((reloads, repo.requests.length), (1, 2));
+  });
+
   test('kapandıktan sonra gelen cevap hata vermez', () async {
     await login();
     badge.dispose();

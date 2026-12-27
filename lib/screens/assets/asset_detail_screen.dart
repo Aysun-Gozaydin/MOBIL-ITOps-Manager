@@ -95,6 +95,10 @@ class _AssetDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final detail = context.watch<AssetDetailProvider>();
     final asset = detail.asset;
+    final errorType = detail.error?.type;
+    final isUnreachable =
+        errorType == AppErrorType.notFound ||
+        errorType == AppErrorType.forbidden;
     return Scaffold(
       appBar: AppBar(title: Text(asset?.assetTag ?? 'Cihaz')),
       bottomNavigationBar:
@@ -111,10 +115,16 @@ class _AssetDetailView extends StatelessWidget {
               ),
             )
           : null,
-      body: detail.error?.type == AppErrorType.notFound
+      body: isUnreachable
           ? StatusMessage(
               icon: AppIcons.searchOff,
-              message: detail.error!.message,
+              // Çalışan bu ekranda yalnızca kendi cihazı olmadığı için 403 alır (örnek: iade ettiği
+              // cihazın eski bildirimi).
+              message:
+                  errorType == AppErrorType.forbidden &&
+                      !can(role, AppAction.assetListAll)
+                  ? 'Bu cihaz şu anda size zimmetli değil.'
+                  : detail.error!.message,
               isError: true,
               action: FilledButton.tonal(
                 onPressed: () => _goBack(context),

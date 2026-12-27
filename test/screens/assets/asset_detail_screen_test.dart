@@ -109,15 +109,19 @@ void main() {
     expect(find.text('Genel'), findsOneWidget);
   });
 
-  testWidgets('T10 başkasının cihazı 403 (FR-16, R14)', (tester) async {
+  testWidgets('T12 başkasının cihazı 403: neden yazar, "Geri dön" götürür '
+      '(FR-16, FR-45, R14)', (tester) async {
     await openAt(
       tester,
       'EMPLOYEE',
       '/assets/1',
       responses: {_detail: failure(403, 'Yalnızca size zimmetli')},
     );
-    expect(find.text(AppErrorMessages.forbidden), findsOneWidget);
+    expect(find.text('Bu cihaz şu anda size zimmetli değil.'), findsOneWidget);
     expect(find.text('Genel'), findsNothing);
+    expect(find.text('Tekrar dene'), findsNothing);
+    await tap(tester, find.text('Geri dön'));
+    expect(title('Cihazlarım'), findsOneWidget);
   });
 
   testWidgets('T10 olmayan cihaz 404, "Geri dön" listeye götürür (FR-16)', (

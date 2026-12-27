@@ -26,6 +26,25 @@ class NotificationBadgeProvider extends ChangeNotifier {
 
   int get unread => _unread;
 
+  final _reloads = ValueNotifier<int>(0);
+
+  /// Bildirim listesinin yenilenmesi gereken anlar ([refreshAll]).
+  Listenable get reloads => _reloads;
+
+  /// Bildirimler sekmesine girilince ve uygulama arka plandan dönünce: sayı ve açık liste tazelenir.
+  void refreshAll() {
+    _reloads.value++;
+    refresh();
+  }
+
+  /// Okundu yapma isteğinin cevabı kalan sayıyı taşır; sayı için ayrıca istek gitmez (FR-43).
+  /// İsteğin hatası çağırana döner.
+  Future<void> follow(Future<int> Function() request) async {
+    final id = ++_lastRequest;
+    final count = await request();
+    if (id == _lastRequest) _setUnread(count);
+  }
+
   /// Sayıyı yeniden alır. Oturum yoksa veya parola değişimi zorunluysa istek atmaz.
   Future<void> refresh() async {
     if (!_isActive) return;
@@ -61,6 +80,7 @@ class NotificationBadgeProvider extends ChangeNotifier {
   void dispose() {
     _lastRequest++;
     _auth.removeListener(_onAuthChanged);
+    _reloads.dispose();
     super.dispose();
   }
 }

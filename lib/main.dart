@@ -84,18 +84,20 @@ class ItOpsApp extends StatefulWidget {
 class _ItOpsAppState extends State<ItOpsApp> {
   // Router bir kez oluşturulur; her build'de yenilenseydi açık ekran kaybolurdu.
   late final _router = createRouter(widget.authProvider, widget.settings);
+  late final NotificationRepository _notifications;
   late final NotificationBadgeProvider _badge;
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _notifications = NotificationRepository(widget.apiClient);
     _badge = NotificationBadgeProvider(
-      repository: NotificationRepository(widget.apiClient),
+      repository: _notifications,
       auth: widget.authProvider,
     );
-    // Uygulama arka plandan dönünce okunmamış sayısı tazelenir (FR-42).
-    _lifecycle = AppLifecycleListener(onResume: _badge.refresh);
+    // Uygulama arka plandan dönünce okunmamış sayısı ve açık bildirim listesi tazelenir (FR-42).
+    _lifecycle = AppLifecycleListener(onResume: _badge.refreshAll);
   }
 
   @override
@@ -131,6 +133,7 @@ class _ItOpsAppState extends State<ItOpsApp> {
         Provider<DepartmentRepository>(
           create: (_) => DepartmentRepository(widget.apiClient),
         ),
+        Provider<NotificationRepository>.value(value: _notifications),
         Provider<Clock>.value(value: widget.clock),
         Provider<CodeReaderBuilder>.value(value: widget.codeReader),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.authProvider),

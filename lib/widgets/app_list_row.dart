@@ -6,21 +6,25 @@ import '../core/app_motion.dart';
 import '../core/app_theme.dart';
 import 'pressable.dart';
 
-/// Satır sola kaydırılınca açılan işlem. Satır silinmez, yerine döner.
+/// Satır sola kaydırılınca açılan işlem. [removesRow] değilse satır silinmez, yerine döner.
 class RowSwipeAction {
   const RowSwipeAction({
     required this.icon,
     required this.label,
     required this.module,
     required this.onTriggered,
+    this.removesRow = false,
   });
 
   final IconData icon;
   final String label;
   final AppModule module;
 
-  /// Kendisi işlem yapmaz; seçim paneli açar.
+  /// Kendisi işlem yapmaz; seçim paneli açar. [removesRow] ise satırı listeden hemen çıkarır.
   final VoidCallback onTriggered;
+
+  /// Silme: satır yerine dönmez, zemin hata rengindedir.
+  final bool removesRow;
 }
 
 /// Zengin liste satırı: ikon kutusu, başlık, gri ayrıntı, durum etiketi.
@@ -34,6 +38,9 @@ class AppListRow extends StatelessWidget {
     this.trailing,
     this.trailingBelowOnPhone = false,
     this.swipeAction,
+    this.note,
+    this.isUnread,
+    this.menu,
   });
 
   final Widget leading;
@@ -48,6 +55,32 @@ class AppListRow extends StatelessWidget {
   /// Yetkisi olmayan rolde veya kilitli kayıtta verilmez.
   final RowSwipeAction? swipeAction;
 
+  /// Ayrıntının altında ayrı satır; ayrıntı uzayınca kesilmez.
+  final String? note;
+
+  /// Okunma bilgisi olan listede verilir: okunmamış satır noktalı, kalın ve hafif renkli zeminlidir.
+  final bool? isUnread;
+
+  /// Satırın sağındaki ayrı düğme; dokunması satırı açmaz.
+  final Widget? menu;
+
+  Widget _title(ThemeData theme) => Text(
+    title,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: theme.textTheme.titleMedium?.copyWith(
+      fontWeight: switch (isUnread) {
+        true => FontWeight.w700,
+        false => FontWeight.w400,
+        null => null,
+      },
+    ),
+  );
+
+  /// Okunmamış satırın zemini.
+  static Color unreadColor(ColorScheme colors) =>
+      Color.alphaBlend(colors.primary.withValues(alpha: 0.08), colors.surface);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -56,7 +89,8 @@ class AppListRow extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(1) > AppSizes.largeTextScale ||
         (trailingBelowOnPhone &&
             MediaQuery.sizeOf(context).width < AppSizes.tabletBreakpoint);
-    final row = MergeSemantics(
+    final unread = isUnread ?? false;
+    Widget row = MergeSemantics(
       child: Pressable(
         onTap: onTap,
         child: Padding(
@@ -72,18 +106,30 @@ class AppListRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium,
-                    ),
+                    if (unread)
+                      // Renk tek başına anlatmaz: nokta ve kalın yazı da var (NFR-10).
+                      Row(
+                        spacing: AppSizes.sm,
+                        children: [
+                          _UnreadDot(theme.colorScheme.primary),
+                          Expanded(child: _title(theme)),
+                        ],
+                      )
+                    else
+                      _title(theme),
                     if (details != null)
                       Text(
                         details!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    if (note != null)
+                      Text(
+                        note!,
+                        style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -102,9 +148,27 @@ class AppListRow extends StatelessWidget {
       ),
     );
 
+    if (menu != null) {
+      row = Row(
+        children: [
+          Expanded(child: row),
+          menu!,
+        ],
+      );
+    }
+    final surface = unread
+        ? unreadColor(theme.colorScheme)
+        : theme.colorScheme.surface;
+
     final action = swipeAction;
-    if (action == null) return row;
+    if (action == null) {
+      return unread ? ColoredBox(color: surface, child: row) : row;
+    }
     final palette = context.moduleColors(action.module);
+    final (background, foreground) = action.removesRow
+        ? (theme.colorScheme.error, theme.colorScheme.onError)
+        : (palette.accent, palette.onAccent);
+    final duration = AppMotion.of(context, AppMotion.medium);
     return Semantics(
       // Kaydıramayan ekran okuyucu kullanıcısı aynı işi menüden açar.
       customSemanticsActions: {
@@ -114,14 +178,18 @@ class AppListRow extends StatelessWidget {
         // Aynı kayıt yeniden çizilince yarım kalan kaydırma sıfırlanmasın.
         key: ValueKey(key ?? title),
         direction: DismissDirection.endToStart,
-        movementDuration: AppMotion.of(context, AppMotion.medium),
+        movementDuration: duration,
+        // Animasyonlar kapalıyken satır beklemeden kalkar.
+        resizeDuration: duration == Duration.zero ? null : duration,
+        onDismissed: (_) => action.onTriggered(),
         confirmDismiss: (_) async {
+          if (action.removesRow) return true;
           // Panel açılırken satır yerine döner.
           action.onTriggered();
           return false;
         },
         background: ColoredBox(
-          color: palette.accent,
+          color: background,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.xl),
             child: Row(
@@ -131,18 +199,34 @@ class AppListRow extends StatelessWidget {
                 Text(
                   action.label,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: palette.onAccent,
+                    color: foreground,
                   ),
                 ),
                 // En sağda: kaydırmaya başlar başlamaz ilk görünen şey ikondur.
-                Icon(action.icon, color: palette.onAccent),
+                Icon(action.icon, color: foreground),
               ],
             ),
           ),
         ),
         // Kayan satırın altındaki renk, satır yerindeyken görünmesin.
-        child: ColoredBox(color: theme.colorScheme.surface, child: row),
+        child: ColoredBox(color: surface, child: row),
       ),
     );
   }
+}
+
+class _UnreadDot extends StatelessWidget {
+  const _UnreadDot(this.color);
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Okunmamış',
+    child: Container(
+      width: AppSizes.sm,
+      height: AppSizes.sm,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    ),
+  );
 }

@@ -38,7 +38,7 @@ class AppScaffold extends StatelessWidget {
     final selectedIndex = sections.indexOf(tabSections[shell.currentIndex]);
     void open(int index) {
       if (sections[index] == AppSection.notifications) {
-        context.read<NotificationBadgeProvider>().refresh();
+        context.read<NotificationBadgeProvider>().refreshAll();
       }
       final branch = tabSections.indexOf(sections[index]);
       // Açık sekmeye yeniden dokunulursa sekmenin ilk sayfasına dönülür.

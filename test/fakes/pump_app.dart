@@ -14,6 +14,7 @@ import 'fake_settings_storage.dart';
 import 'in_memory_token_storage.dart';
 import 'sample_assets.dart';
 import 'sample_assignments.dart';
+import 'sample_notifications.dart';
 import 'sample_summaries.dart';
 import 'sample_tickets.dart';
 
@@ -46,6 +47,8 @@ class AppHarness {
     '/v1/reports/overview': () async => jsonResponse(overviewJson(), 200),
     '/v1/notifications/unread-count': () async =>
         jsonResponse({'unread': 0}, 200),
+    '/v1/notifications': () async =>
+        jsonResponse(pageJson([notificationJson()]), 200),
     '/v1/assets': () async =>
         jsonResponse(pageJson([assetListItemJson()]), 200),
     '/v1/assets/my': () async => jsonResponse([assetListItemJson()], 200),

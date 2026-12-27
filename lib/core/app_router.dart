@@ -21,6 +21,7 @@ import '../screens/help/help_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/intro/intro_screen.dart';
 import '../screens/more/more_screen.dart';
+import '../screens/notifications/notification_list_screen.dart';
 import '../screens/startup/startup_screen.dart';
 import '../screens/tickets/ticket_detail_screen.dart';
 import '../screens/tickets/ticket_form_screen.dart';
@@ -165,6 +166,7 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
         AppSection.assignments => AssignmentListScreen(
           initialFilter: state.uri.queryParameters['filter'],
         ),
+        AppSection.notifications => const NotificationListScreen(),
         AppSection.more => const MoreScreen(),
         AppSection.help => const HelpScreen(),
         AppSection.about => const AboutScreen(),

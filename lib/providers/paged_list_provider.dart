@@ -140,6 +140,17 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
     });
   }
 
+  /// Yüklenmiş satırları sunucuya sormadan değiştirir: okundu yapma, silme, geri koyma.
+  /// Kullanıcı kaydırdığı yeri kaybetmez. Liste henüz gelmediyse bir şey yapmaz.
+  @protected
+  void replaceItems(List<T> items, {int totalChange = 0}) {
+    if (_status != ViewStatus.data && _status != ViewStatus.empty) return;
+    _items = items;
+    _total = _total + totalChange;
+    _status = items.isEmpty && !hasMore ? ViewStatus.empty : ViewStatus.data;
+    notify();
+  }
+
   /// Filtreler topluca değişirken arama metnini de değiştirir; yüklemeyi çağıran başlatır.
   @protected
   void replaceQuery(String text) => _query = text.trim();

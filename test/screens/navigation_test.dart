@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:itops_mobile/widgets/app_list_row.dart';
 import 'package:itops_mobile/widgets/gradient_header.dart';
 
 import '../fakes/pump_app.dart';
 import '../fakes/sample_user.dart';
 import '../fakes/screen_helpers.dart';
-
-const _comingSoon = 'Bu bölüm sonraki adımda eklenecek';
 
 void _setSize(WidgetTester tester, Size size, {required double textScale}) {
   tester.view.devicePixelRatio = 1;
@@ -105,7 +104,7 @@ void main() {
     for (final label in ['Bildirimler']) {
       await _tap(tester, _tab(label));
       expect(_title(label), findsOneWidget);
-      expect(find.text(_comingSoon), findsOneWidget);
+      expect(find.byType(AppListRow), findsOneWidget);
     }
   });
 
@@ -216,7 +215,7 @@ void main() {
         isRail ? findsNothing : findsOneWidget,
       );
       await _tap(tester, _tab('Bildirimler'));
-      expect(find.text(_comingSoon), findsOneWidget);
+      expect(find.byType(AppListRow), findsOneWidget);
       await _tap(tester, _tab('Diğer'));
       await tester.ensureVisible(find.text('Çıkış yap'));
       expect(tester.takeException(), isNull);
