@@ -267,7 +267,7 @@ Diğerleri:
 
 - `EMPLOYEE` talebini düzenleyemez, geri çekemez, kapatamaz; çözümü yetersiz bulursa yorum yazar. Kapalı talep için yeni talep açar.
 - İş yükü yalnızca İşlemde ve Beklemede olanları sayar; atanmış ama işleme alınmamış talep görünmez. Metin bu yüzden "işlemdeki talep"tir.
-- Talep değişince ana sayfadaki sayılar kendiliğinden değişmez; aşağı çekince yenilenir (cihazlarla aynı).
+- Talep değişince ana sayfadaki sayılar, ana sayfaya dönülünce kendiliğinden yenilenir (2026-12-27, `dashboard.md`).
 
 ## API uç noktaları
 

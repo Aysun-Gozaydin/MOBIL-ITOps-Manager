@@ -2,7 +2,7 @@
 
 > Bu modülün PDD tanımı. Prompt'lar bu dosyaya dayanır.
 
-**Durum:** Onaylandı · **Tarih:** 2026-12-25 · **Adım:** 7 · **Gereksinimler:** FR-09 - FR-12, FR-42 ·
+**Durum:** Onaylandı; kendiliğinden yenileme eklendi (2026-12-27) · **Tarih:** 2026-12-25 · **Adım:** 7 · **Gereksinimler:** FR-09 - FR-12, FR-42 ·
 **İsterler:** R06, R07, R08, R13, R14, R16, R17
 
 API alanları ve kurallar `backend/` kaynak kodundan okundu (`ReportController`, `ReportService`, `ReportQueryRepository`,
@@ -125,10 +125,23 @@ yalnızca renge bağlı değildir. "Toplam cihaz" kartında "Emekli hariç" notu
 | Loading | İlk yüklemede ortada gösterge |
 | Error | Türkçe mesaj ve "Tekrar dene"; menü kullanılabilir kalır |
 | Empty | `EMPLOYEE`: `myAssets` ve `myTotalTickets` 0 ise "Üzerinize kayıtlı cihaz veya talep yok". Diğerleri: gösterilen bütün sayılar 0 ise "Kurumda henüz kayıt yok". Altında "Yenile" düğmesi |
-| Data | Kartlar. Aşağı çekince yenilenir (NFR-02) |
+| Data | Kartlar. Aşağı çekince ve bir kayıt değişince yenilenir (NFR-02, "Kendiliğinden yenileme") |
 
 Kart sütunları ekran genişliğine göre: 600 dp altında 2, 600-899 dp'de 3, 900 dp ve üstünde 4. Kart yüksekliği sabit
 değildir; yazı büyütülünce kart uzar, metin taşmaz.
+
+**Kendiliğinden yenileme** (karar 2026-12-26). Uygulamada bir kayıt eklenince veya değişince ana sayfanın sayıları eskimiş
+sayılır. Kullanıcı ana sayfaya döndüğünde sayılar bir kez yeniden istenir.
+
+| Durum | İstek |
+|---|---|
+| Kayıt değişti, ana sayfa görünmüyor (başka sekme açık veya üstünde detay / form var) | Hemen gitmez; ana sayfaya dönülünce **bir** istek |
+| Dönmeden önce birkaç kayıt değişti | Yine **bir** istek |
+| Kayıt değişmeden sekme değiştirildi, detaya girilip dönüldü | Yok |
+| Sayılar yüklenirken bir kayıt değişti | Süren istek bitince bir istek daha; eski cevap son söz olmaz |
+| Kendiliğinden yenileme başarısız | Eski sayılar kalır, mesaj gösterilmez; ana sayfaya bir sonraki dönüşte yeniden denenir |
+
+Yenilenirken iskelet gösterilmez, eski sayılar yerinde durur ve yenisine sayarak geçer (`AnimatedCount`).
 
 ### "Diğer" sayfası (`/more`, ekran sayılmaz)
 
@@ -152,12 +165,17 @@ Başlıkta bölümün adı, ortada "Bu bölüm sonraki adımda eklenecek". Örne
 4. Rozet yardımcı bilgidir: isteği başarısız olursa hata gösterilmez, son bilinen sayı kalır.
 5. Çıkışta rozet sıfırlanır. Eski kullanıcının geç gelen cevabı yeni oturumda gösterilmez.
 6. Parola değişimi zorunluyken menü ve rozet yüklenmez (backend bu uçlara 403 döner).
-7. Ana sayfa yenilenirken hata olursa eski sayılar ekranda kalır, hata SnackBar'da gösterilir.
+7. Kullanıcı ana sayfayı aşağı çekerek yenilerken hata olursa eski sayılar ekranda kalır, hata SnackBar'da gösterilir.
+8. Kayıt değişikliğini repository'ler haber verir (`changes`; listelerin kullandığı bildirimle aynı). Yeni modül kendi
+   repository'sini ana sayfaya bağlar. Zamanlayıcı veya sürekli sorgulama yoktur.
+9. Kendiliğinden yenileme yalnızca özet ucunu çağırır, rozeti istemez (kural 3'teki "yenilenince" aşağı çekmedir): kullanıcının
+   kendi işlemi bildirimi çoğunlukla başkasına üretir.
 
 **Bilinen sınırlar**
 
 - Admin bir kullanıcının rolünü değiştirirse backend yeni rolü hemen uygular, mobil menü ise uygulama yeniden açılınca veya
   yeniden giriş yapılınca değişir. Arada yetkisiz istek 403 alır, veri sızmaz.
+- Başka bir kullanıcının yaptığı değişiklik kendiliğinden görünmez; aşağı çekince gelir. Sunucu telefona haber göndermez.
 - Uygulama açıkken sunucu uyursa ilk istek 20 sn sınırına takılabilir (`03`) ve "Tekrar dene" görünür.
 
 ## API uç noktaları
@@ -237,6 +255,8 @@ Eksik alan 0 sayılmaz, hata sayılır; yoksa kullanıcı yanlış bir "0" gör�
 | T12 | 360 dp'de %130 yazı | Taşma yok | NFR-05 |
 | T13 | Parola ekranında geri düğmesinin ipucu | "Geri" | Ortak |
 | T14 | "Diğer": parola ekranı ve çıkış | Parola ekranı açılır; çıkışta giriş ekranı | FR-05, FR-08 |
+| T15 | Kayıt değişti, sonra ana sayfaya dönüldü (sekmeden ve üstte açılan formdan); iki değişiklik; değişiklik yok | Bir istek, yeni sayı / bir istek / istek yok | FR-10, FR-11, NFR-02 |
+| T16 | Kendiliğinden yenileme hata aldı; yükleme sürerken kayıt değişti | Eski sayı, mesaj yok, sonraki dönüşte yeniden istek / ikinci istek | NFR-02, NFR-04 |
 
 **Emülatörde, bulut backend'iyle** (parolaları kullanıcı girer)
 
@@ -263,7 +283,7 @@ Genel kurallar: `03-technical-architecture.md`. Bu modüle özel olanlar:
 | `models/dashboard_summary.dart` | `MySummary`, `OrgSummary` |
 | `repositories/report_repository.dart` | `/reports/me` ve `/reports/overview` |
 | `repositories/notification_repository.dart` | Şimdilik yalnızca `/notifications/unread-count` |
-| `providers/dashboard_provider.dart` | Ana sayfanın durumu (ekran ömürlü) |
+| `providers/dashboard_provider.dart` | Ana sayfanın durumu (ekran ömürlü); kayıt değişikliklerini dinler, görünürken yeniler |
 | `providers/notification_badge_provider.dart` | Okunmamış sayısı (genel); oturumu dinler |
 | `widgets/app_scaffold.dart` | Alt menü veya yan ray |
 | `screens/home/`, `screens/more/` | Ana sayfa ve kartı; "Diğer" sayfası |

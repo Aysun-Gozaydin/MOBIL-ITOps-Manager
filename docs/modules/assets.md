@@ -243,7 +243,7 @@ Detay ve form menünün üstünde tam ekran açılır. Filtreler dar ekranda alt
   zorunlu alanı istenmeye devam eder; diğer alanlar tek tek boşaltılabilir.
 - **Çok kısa kod:** kodla arama en fazla 100 kayıt çeker. Yazılan kod 100'den fazla cihazda geçiyorsa (örnek: yalnızca "A") tam
   eşleşen kayıt bu sayfaya girmeyebilir. Gerçek etiket ve seri numaraları bundan uzundur.
-- Cihaz değişince ana sayfadaki sayılar kendiliğinden değişmez; aşağı çekince yenilenir.
+- Cihaz değişince ana sayfadaki sayılar, ana sayfaya dönülünce kendiliğinden yenilenir (2026-12-27, `dashboard.md`).
 
 ## API uç noktaları
 
