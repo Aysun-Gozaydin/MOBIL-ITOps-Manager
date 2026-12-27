@@ -11,6 +11,7 @@ import 'app_refresh.dart';
 import 'async_view.dart';
 import 'centered_content.dart';
 import 'form_widgets.dart';
+import 'section_header.dart';
 import 'skeleton.dart';
 
 /// Listenin boş görünümü.
@@ -42,6 +43,7 @@ class PagedListView<T> extends StatelessWidget {
     this.filterBar,
     this.totalText,
     this.hasFab = false,
+    this.sectionOf,
   });
 
   final PagedListProvider<T> list;
@@ -56,6 +58,10 @@ class PagedListView<T> extends StatelessWidget {
 
   /// Son satır yüzen düğmenin altında kalmasın.
   final bool hasFab;
+
+  /// Verilirse liste bölünür: bölümü değişen satırdan önce başlık, aynı bölümdeki satırlar arasında
+  /// ince çizgi olur. Kayıtlar bölüme göre sıralı gelmelidir.
+  final String Function(T item)? sectionOf;
 
   Future<void> _refresh(BuildContext context) async {
     final error = await list.refresh();
@@ -95,6 +101,33 @@ class PagedListView<T> extends StatelessWidget {
     ),
   );
 
+  Widget _row(int index) {
+    final item = list.items[index];
+    final row = itemBuilder(item);
+    if (sectionOf == null) return row;
+    final section = sectionOf!(item);
+    final startsSection =
+        index == 0 || sectionOf!(list.items[index - 1]) != section;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (startsSection)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.screenPadding,
+              AppSizes.lg,
+              AppSizes.screenPadding,
+              AppSizes.sm,
+            ),
+            child: SectionHeader(title: section),
+          )
+        else
+          const Divider(height: AppSizes.hairline),
+        row,
+      ],
+    );
+  }
+
   List<Widget> _rows(BuildContext context) => [
     if (totalText != null)
       SliverToBoxAdapter(
@@ -121,7 +154,7 @@ class PagedListView<T> extends StatelessWidget {
         itemCount: list.items.length + (list.hasMore ? 1 : 0),
         itemBuilder: (context, index) => CenteredContent(
           child: index < list.items.length
-              ? itemBuilder(list.items[index])
+              ? _row(index)
               : _NextPage(
                   // Her sayfadan ve yenilemeden sonra yeni bir satırdır, böylece sonraki sayfayı
                   // yeniden ister. Uzunluk yetmez: yenilenen liste aynı uzunlukta olabilir.

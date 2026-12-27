@@ -259,7 +259,7 @@ gösterilmez, tahmin yazılmaz.
 
 İkiden az işlem kalırsa şerit gösterilmez.
 
-**P5. Bölüm başlıkları.** `SectionHeader`: başlık ve "Tümünü gör ›". Bağlantı yalnızca hedef liste yapılmışsa görünür; dokunma alanı 48 dp.
+**P5. Bölüm başlıkları.** `SectionHeader`: başlık ve "Tümünü gör ›"; bağlantısız hali bildirim listesinde tarih bölümlerini ayırır. Bağlantı yalnızca hedef liste yapılmışsa görünür; dokunma alanı 48 dp.
 
 **P6. Kaydırma işlemi.** Cihaz satırı sola kaydırılınca durum seçme paneli açılır; satır silinmez, yerine döner. Yalnızca
 `assetChangeStatus` yetkisi varsa ve cihaz kilitli değilse çalışır. Kaydırma tek başına işlem yapmaz: durum panelde seçilir, "Emekli"

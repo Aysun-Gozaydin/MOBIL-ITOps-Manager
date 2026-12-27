@@ -142,6 +142,7 @@ AppHarness _assignments() {
 /// Yedi türden birer bildirim; üçü okunmamış.
 AppHarness _notifications() {
   final app = AppHarness(token: 't');
+  app.now = DateTime(2026, 12, 27, 14);
   app.repo.onFetchMe = () async => sampleUser(role: 'IT_STAFF');
   app.responses['/v1/notifications'] = () async =>
       jsonResponse(pageJson(allNotificationTypes(), total: 7), 200);

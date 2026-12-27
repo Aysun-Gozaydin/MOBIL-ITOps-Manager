@@ -25,11 +25,12 @@ Map<String, dynamic> notificationJson({
   'createdAt': createdAt,
 };
 
-/// Yedi türün hepsi, veritabanının yazdığı metinlerle (04_functions.sql, 05_triggers.sql).
+/// Yedi türün hepsi, tarihe göre dört bölümde (saat 27.12.2026 14:00 sayılırsa) ve veritabanının yazdığı metinlerle (04_functions.sql, 05_triggers.sql).
 List<Map<String, dynamic>> allNotificationTypes() => [
-  notificationJson(id: 7),
+  notificationJson(id: 7, createdAt: '2026-12-27T10:40:00Z'),
   notificationJson(
     id: 6,
+    createdAt: '2026-12-27T08:32:34Z',
     type: 'TICKET_ASSIGNED',
     severity: 'WARNING',
     title: 'Size talep atandı: #18',
@@ -38,6 +39,7 @@ List<Map<String, dynamic>> allNotificationTypes() => [
   ),
   notificationJson(
     id: 5,
+    createdAt: '2026-12-26T11:05:00Z',
     type: 'ASSET_ASSIGNED',
     title: 'Size cihaz zimmetlendi: A-0001',
     message: 'A-0001 etiketli cihaz adınıza zimmetlendi.',
@@ -47,6 +49,7 @@ List<Map<String, dynamic>> allNotificationTypes() => [
   ),
   notificationJson(
     id: 4,
+    createdAt: '2026-12-24T07:00:00Z',
     type: 'MAINTENANCE_OVERDUE',
     severity: 'CRITICAL',
     title: 'Bakım gecikti: A-0009',
@@ -58,6 +61,7 @@ List<Map<String, dynamic>> allNotificationTypes() => [
   ),
   notificationJson(
     id: 3,
+    createdAt: '2026-12-22T07:00:00Z',
     type: 'MAINTENANCE_UPCOMING',
     title: 'Yaklaşan bakım: A-0010',
     message: 'A-0010 için bakım 2026-12-23 tarihinde planlı.',
@@ -68,6 +72,7 @@ List<Map<String, dynamic>> allNotificationTypes() => [
   ),
   notificationJson(
     id: 2,
+    createdAt: '2026-12-18T07:00:00Z',
     type: 'WARRANTY_EXPIRING',
     severity: 'CRITICAL',
     title: 'Garanti bitiyor: A-0004',
@@ -80,6 +85,7 @@ List<Map<String, dynamic>> allNotificationTypes() => [
   ),
   notificationJson(
     id: 1,
+    createdAt: '2026-12-10T07:00:00Z',
     type: 'GENERAL',
     title: 'Sistem duyurusu',
     message: null,

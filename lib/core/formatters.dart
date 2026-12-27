@@ -18,6 +18,53 @@ String formatLongDate(DateTime date) =>
 String formatDateTime(DateTime time) =>
     DateFormat('dd.MM.yyyy HH:mm', 'tr').format(time.toLocal());
 
+/// Göreli zamanın değişebildiği en kısa süre; açık ekran bu aralıkla yeniden yazar.
+const relativeTimeStep = Duration(minutes: 1);
+
+/// "20 dakika önce", "3 saat önce", "Dün 14:05", "Perşembe 14:05", "18.12.2026 14:05".
+/// Gün sınırları telefonun yerel saatine göredir. [now] testte sabitlenir.
+String formatRelativeTime(DateTime time, DateTime now) {
+  final passed = now.difference(time);
+  // Telefonun saati geriyse zaman gelecekte görünebilir.
+  if (passed.inMinutes < 1) return 'Az önce';
+  if (passed.inHours < 1) return '${passed.inMinutes} dakika önce';
+  final clock = DateFormat('HH:mm', 'tr').format(time.toLocal());
+  return switch (DateGroup.of(time, now)) {
+    DateGroup.today => '${passed.inHours} saat önce',
+    DateGroup.yesterday => 'Dün $clock',
+    DateGroup.thisWeek =>
+      '${DateFormat('EEEE', 'tr').format(time.toLocal())} $clock',
+    DateGroup.older => formatDateTime(time),
+  };
+}
+
+/// Listelerin tarih bölümü.
+enum DateGroup {
+  today('Bugün'),
+  yesterday('Dün'),
+  thisWeek('Bu hafta'),
+  older('Daha eski');
+
+  const DateGroup(this.label);
+
+  final String label;
+
+  /// Hafta pazartesi başlar.
+  static DateGroup of(DateTime time, DateTime now) {
+    final currentDay = _day(now);
+    final days = currentDay.difference(_day(time)).inDays;
+    if (days <= 0) return today;
+    if (days == 1) return yesterday;
+    return days < currentDay.weekday ? thisWeek : older;
+  }
+
+  /// Yerel takvim günü. UTC olarak tutulur: yaz saatine geçilen gün 23 saat sürse de fark tam gündür.
+  static DateTime _day(DateTime time) {
+    final local = time.toLocal();
+    return DateTime.utc(local.year, local.month, local.day);
+  }
+}
+
 /// "45 dakika", "3 saat 5 dakika", "2 gün 3 saat". En çok iki birim yazılır.
 String formatMinutes(int minutes) {
   if (minutes < 1) return '1 dakikadan az';

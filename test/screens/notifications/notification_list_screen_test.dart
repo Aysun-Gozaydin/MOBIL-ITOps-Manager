@@ -60,7 +60,7 @@ String _badge(WidgetTester tester) =>
 void main() {
   testWidgets('T08 yedi türün ikonu ve modülü, Türkçe metinler, önem etiketi '
       '(FR-41, NFR-04)', (tester) async {
-    await _open(tester, size: const Size(400, 1600));
+    await _open(tester, size: const Size(400, 2000));
     expect(title('Bildirimler'), findsOneWidget);
     expect(find.text('7 bildirim'), findsOneWidget);
     expect(
@@ -97,7 +97,7 @@ void main() {
   testWidgets('T08 okunmamış satır renk olmadan da ayırt edilir '
       '(FR-41, NFR-10)', (tester) async {
     final semantics = tester.ensureSemantics();
-    await _open(tester, size: const Size(400, 1600));
+    await _open(tester, size: const Size(400, 2000));
     // Satır tek parça okunur: "Okunmamış" başlıktan önce gelir.
     expect(find.bySemanticsLabel(RegExp(r'Okunmamış\n?.*#12')), findsOneWidget);
     expect(
@@ -352,6 +352,98 @@ void main() {
     await tap(tester, find.widgetWithText(FilledButton, 'Okundu yap'));
     expect(find.text(AppErrorMessages.network), findsOneWidget);
     expect(_row(tester, 'Talebiniz güncellendi: #12').isUnread, isTrue);
+  });
+
+  testWidgets('T10 "Tümünü okundu yap" adını ekran okuyucuya ve uzun basınca '
+      'söyler; okunmamış yoksa soluktur (NFR-10)', (tester) async {
+    final semantics = tester.ensureSemantics();
+    Color iconColor() => tester
+        .widget<RichText>(
+          find.descendant(of: _markAll, matching: find.byType(RichText)),
+        )
+        .text
+        .style!
+        .color!;
+
+    await _open(tester);
+    expect(
+      tester.getSemantics(_markAll),
+      isSemantics(
+        tooltip: 'Tümünü okundu yap',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
+      ),
+    );
+    final active = iconColor();
+    await tester.longPress(_markAll);
+    await tester.pumpAndSettle();
+    expect(find.text('Tümünü okundu yap'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await _open(tester, unread: 0);
+    expect(
+      tester.getSemantics(_markAll),
+      isSemantics(
+        tooltip: 'Tümünü okundu yap',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+      ),
+    );
+    expect(iconColor().a, lessThan(active.a));
+    semantics.dispose();
+  });
+
+  testWidgets('T24 tarih bölümleri, göreli zaman ve ayraçlar; ekran açıkken '
+      'zaman ilerler (FR-41)', (tester) async {
+    Map<String, dynamic> at(int id, DateTime local) => notificationJson(
+      id: id,
+      title: 'Bildirim $id',
+      createdAt: local.toUtc().toIso8601String(),
+    );
+    final app = await _open(tester, rows: [], size: const Size(400, 1600));
+    app.now = DateTime(2026, 12, 27, 14);
+    app.responses[_path] = ok(
+      pageJson([
+        at(6, DateTime(2026, 12, 27, 13, 40)),
+        at(5, DateTime(2026, 12, 27, 12)),
+        at(4, DateTime(2026, 12, 26, 14, 5)),
+        at(3, DateTime(2026, 12, 24, 9)),
+        at(2, DateTime(2026, 12, 18, 9)),
+        at(1, DateTime(2026, 12, 17, 9)),
+      ]),
+    );
+    await tester.fling(
+      find.byType(CustomScrollView),
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    const order = [
+      'Bugün',
+      '20 dakika önce',
+      '2 saat önce',
+      'Dün',
+      'Dün 14:05',
+      'Bu hafta',
+      'Perşembe 09:00',
+      'Daha eski',
+      '18.12.2026 09:00',
+      '17.12.2026 09:00',
+    ];
+    final tops = [
+      for (final text in order) tester.getTopLeft(find.text(text)).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    // Yalnızca aynı bölümdeki satırların arasında: 6-5 ve 2-1.
+    expect(find.byType(Divider), findsNWidgets(2));
+
+    final requests = app.requestCount(_path);
+    app.now = DateTime(2026, 12, 27, 14, 1);
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('21 dakika önce'), findsOneWidget);
+    expect(app.requestCount(_path), requests);
   });
 
   for (final size in checkedSizes) {

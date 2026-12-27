@@ -9,6 +9,7 @@ import '../../core/app_exception.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_theme.dart';
+import '../../core/formatters.dart';
 import '../../core/notification_target.dart';
 import '../../core/permissions.dart';
 import '../../models/app_notification.dart';
@@ -21,6 +22,7 @@ import '../../widgets/app_sheet.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/paged_list_view.dart';
+import '../home/home_content.dart' show Clock;
 import 'widgets/notification_tile.dart';
 
 /// Ekran 16: Bildirimler. Her rol yalnızca kendi bildirimlerini görür (FR-41 - FR-45).
@@ -61,6 +63,7 @@ class _NotificationListViewState extends State<_NotificationListView> {
   final _scroll = ScrollController();
   late final NotificationListProvider _list;
   late final AppLifecycleListener _lifecycle;
+  late final Timer _clockTick;
 
   /// Ekrandaki "Geri al" mesajı; başka mesaj onun yerine geçtiyse veya kapandıysa null.
   Object? _undoMessage;
@@ -76,6 +79,8 @@ class _NotificationListViewState extends State<_NotificationListView> {
       onHide: _list.commitPendingDelete,
       onDetach: _list.commitPendingDelete,
     );
+    // "5 dakika önce" ekran açık kalınca eskimesin.
+    _clockTick = Timer.periodic(relativeTimeStep, (_) => setState(() {}));
   }
 
   /// İstek gittiyse "Geri al" artık çalışmaz; mesaj da kalmaz.
@@ -104,6 +109,7 @@ class _NotificationListViewState extends State<_NotificationListView> {
 
   @override
   void dispose() {
+    _clockTick.cancel();
     _lifecycle.dispose();
     _list.removeListener(_closeUndoIfSent);
     _scroll.dispose();
@@ -175,6 +181,7 @@ class _NotificationListViewState extends State<_NotificationListView> {
   Widget build(BuildContext context) {
     final list = context.watch<NotificationListProvider>();
     final unread = context.watch<NotificationBadgeProvider>().unread;
+    final now = context.read<Clock>()();
     return Scaffold(
       appBar: AppBar(
         title: Text(AppSection.notifications.label(widget.role)),
@@ -197,10 +204,13 @@ class _NotificationListViewState extends State<_NotificationListView> {
         totalText: list.unreadOnly
             ? '${list.total} okunmamış bildirim'
             : '${list.total} bildirim',
+        sectionOf: (notification) =>
+            DateGroup.of(notification.createdAt, now).label,
         empty: _emptyInfo(list),
         itemBuilder: (notification) => NotificationTile(
           key: ValueKey(notification.id),
           notification: notification,
+          now: now,
           onOpen: () => _open(notification),
           onMenu: () => _openMenu(notification),
           onDelete: () => _delete(notification),

@@ -55,8 +55,10 @@ Zorunlu alan eksikse hata olur, varsayılan uydurulmaz. (`?` = boş olabilir)
 |---|---|
 | Kimlik | `notificationId`, `notificationType`, `severity`, `createdAt` |
 | Metin | `title`, `message`? |
-| Bağlantı | `assetId`?, `assetTag`?, `ticketId`?, `maintenanceId`? |
-| Okunma | `read`, `readAt`? |
+| Bağlantı | `assetId`?, `ticketId`?, `maintenanceId`? |
+| Okunma | `read` |
+
+Cevaptaki `assetTag` ve `readAt` ekranda kullanılmadığı için modele alınmaz.
 
 **`NotificationType`** (`enums.dart`, yeni). Bilinmeyen değer listeyi bozmaz, `GENERAL` gibi gösterilir: bildirim yardımcı bilgidir ve türe göre
 işlem yapılmaz. Bu, diğer enum'lardan bilinçli bir farktır.
@@ -100,20 +102,35 @@ Sekmenin kök sayfasıdır. Bildirimin ayrı bir detay ekranı yoktur: metnin ta
 | Sol | `ModuleBadge`, türün ikonu | Aynı |
 | Başlık | Kalın, önünde ana renkte nokta | Normal kalınlık, nokta yok |
 | Zemin | Hafif ana renk tonu | Normal |
-| Ayrıntı | Metin (en çok iki satır) ve "27.12.2026 12:32" | Aynı |
+| Ayrıntı | Metin (en çok iki satır) ve göreli zaman (aşağıda) | Aynı |
 | Önem | `CRITICAL`: kırmızı "Acil" (`error`) · `WARNING`: turuncu "Önemli" (`priority_high`) · `INFO`: etiket yok | Aynı |
 | Sağ | "⋮" menüsü (48 dp): "Okundu yap", "Sil" | Yalnızca "Sil" |
 
 - Okunmamışlık yalnızca renkle anlatılmaz: nokta ve kalın yazı vardır, ekran okuyucu "Okunmamış" der (NFR-10).
 - "⋮" menüsü `showAppSheet` ile açılır. Kaydırma tek yol olursa kullanıcı silmeyi bulamayabilir; ayrıca kaydı açmadan okundu yapmanın yolu budur.
 - Hero kullanılmaz: hedef ekranın rozeti başka bir ikondur.
+- Aynı bölümdeki satırlar ince çizgiyle ayrılır; art arda gelen okunmamış satırlar tek blok gibi görünmez.
+
+**Bölümler ve zaman** (2026-12-27'de DUR 1'den sonra eklendi). Liste, `SectionHeader` ile tarihe göre bölünür; boş bölümün başlığı yazılmaz.
+
+| Bölüm | Hangi bildirimler? | Satırdaki zaman |
+|---|---|---|
+| "Bugün" | Bugünün tarihi | "2 saat önce" |
+| "Dün" | Dünün tarihi | "Dün 14:05" |
+| "Bu hafta" | Bu haftanın pazartesisinden dünden öncesine kadar | "Perşembe 14:05" |
+| "Daha eski" | Kalanlar | "18.12.2026 14:05" |
+
+- Son bir saatteki bildirimde bölüm ne olursa olsun "20 dakika önce", bir dakikadan yenide "Az önce" yazar. Gece yarısından hemen sonra "Dün"
+  bölümünde "20 dakika önce" görülebilir; ikisi de doğrudur.
+- Gün ve saat **telefonun yerel saatine** göredir; backend UTC gönderir. Telefonun saati geriyse gelecekteki zaman "Az önce" sayılır.
+- Ekran açık kaldıkça zamanlar dakikada bir yeniden yazılır; sunucuya istek gitmez.
 
 | Konu | Davranış |
 |---|---|
 | Kaynak | `GET /notifications`, 20'şer kayıt; en yeni üstte |
 | Filtre | İki çip: "Tümü" (seçili gelir), "Okunmamış" → `unread=true` |
 | Üst yazı | "{n} bildirim" / "{n} okunmamış bildirim" |
-| Başlık çubuğu | "Tümünü okundu yap" (`mark_email_read`); okunmamış yoksa pasif |
+| Başlık çubuğu | "Tümünü okundu yap" (`mark_email_read`): adı uzun basınca ipucu olarak çıkar, ekran okuyucu da okur; okunmamış yoksa pasif ve soluk |
 | Yenileme | Aşağı çekerek; sekmeye yeniden girilince; uygulama arka plandan dönünce. Hata olursa eski liste kalır |
 
 **Okundu yapma**
@@ -207,6 +224,7 @@ Backend'de bulunan uyumsuzluklar (backend değiştirilmedi):
 | 5 | İade edilen cihazın bildirimi durur, `EMPLOYEE`'ye 403 verir | Anlaşılır mesaj |
 | 6 | Silmenin geri alma ucu yok | İstek geciktirilir (iş kuralı 3) |
 | 7 | Silme cevabı okunmamış sayısını dönmez | Rozet yeniden istenir |
+| 8 | Bildirim cevabında cihazın adı yok, yalnızca etiketi var; zimmet metni başlıktaki etiketi tekrarlar | Metin olduğu gibi kalır; ad için ek istek atılmaz |
 
 Diğerleri:
 
@@ -282,6 +300,7 @@ Giriş alanı yoktur; doğrulama gerekmez.
 | K7 | Silme başarısızsa satır geri gelir ve kullanıcı bunu görür | FR-44 |
 | K8 | Silmeden sonra kaydırınca hiçbir bildirim atlanmaz | FR-44, NFR-09 |
 | K9 | İade edilmiş cihazın bildirimi `EMPLOYEE`'ye anlaşılır mesaj ve "Geri dön" gösterir | FR-45 |
+| K19 | Bildirimler tarihe göre bölünür, zaman yerel saatle ve göreli yazılır; satırlar birbirinden ayrılır | FR-41, NFR-04 |
 | K10 | Dört ekran durumu; 360, 800 dp, yatay ve %130 yazıda taşma yok | NFR-01, NFR-05, NFR-10 |
 
 **Otomatik testler** (sahte HTTP cevabı; yalnızca `test/` altında)
@@ -298,8 +317,9 @@ Giriş alanı yoktur; doğrulama gerekmez.
 | T07 | Birim | Rozet: tekli cevaptaki sayı, tümünde 0, silmeden sonra istek; geç gelen eski cevap yeni sayıyı ezmez | K5 |
 | T08 | Ekran | Dört durum, filtre, iki boş mesaj, satır içeriği, yedi ikon, önem etiketleri, ekran okuyucuda "Okunmamış" | K1, K2, K10 |
 | T09 | Ekran | Dokunma: talep, cihaz, bağlantısız; okundu isteği başarısız; geri dönünce konum | K4 |
-| T10 | Ekran | Tümünü okundu: "Vazgeç" istek göndermez, başarı, hata, okunmamış yokken pasif düğme | K5 |
+| T10 | Ekran | Tümünü okundu: "Vazgeç" istek göndermez, başarı, hata, okunmamış yokken pasif düğme; ipucu ve ekran okuyucu etiketi | K5, K10 |
 | T11 | Ekran | Kaydırarak ve menüden silme, "Geri al", hatırlatma notu, ekran okuyucu işlemi | K6 |
+| T24 | Birim, ekran | Sabit saatle: dakika, saat, dün, bu hafta, eski; gece yarısı, pazartesi, yıl başı, ileri saat; bölüm başlıkları ve ayraçlar; dakikada bir yenilenme | K19 |
 | T12 | Ekran | Cihaz detayı 403: `EMPLOYEE` mesajı ve "Geri dön"; 404 değişmedi | K9 |
 | T13 | Ekran | 360, 640 × 360, 800 dp, %130 yazı | K10 |
 | G11 | Golden | Bildirim listesi; telefon ve tablet, açık ve koyu (4 görüntü) | K2, K10 |
@@ -335,6 +355,8 @@ Genel kurallar: `03-technical-architecture.md`. Bu modüle özel olanlar:
 | `providers/paged_list_provider.dart` | Yüklenmiş satırı değiştirme, çıkarma, geri koyma |
 | `providers/notification_badge_provider.dart` | Bilinen sayıyı doğrudan yazma |
 | `screens/notifications/` | Ekran ve satır |
+| `core/formatters.dart` | Göreli zaman ve tarih bölümü; saf fonksiyonlar, saati dışarıdan alır |
+| `widgets/paged_list_view.dart` | İsteğe bağlı bölüm başlığı ve ayraç; diğer listeler değişmez |
 | `widgets/app_list_row.dart` | Okunmamış görünümü, satır menüsü, silen kaydırma |
 | `screens/assets/asset_detail_screen.dart` | 403 görünümü |
 

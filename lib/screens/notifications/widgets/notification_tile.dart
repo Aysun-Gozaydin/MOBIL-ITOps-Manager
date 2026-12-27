@@ -38,12 +38,16 @@ class NotificationTile extends StatelessWidget {
   const NotificationTile({
     super.key,
     required this.notification,
+    required this.now,
     required this.onOpen,
     required this.onMenu,
     required this.onDelete,
   });
 
   final AppNotification notification;
+
+  /// Göreli zaman buna göre yazılır.
+  final DateTime now;
   final VoidCallback onOpen;
   final VoidCallback onMenu;
   final VoidCallback onDelete;
@@ -56,7 +60,7 @@ class NotificationTile extends StatelessWidget {
     ),
     title: notification.title,
     details: notificationText(notification),
-    note: formatDateTime(notification.createdAt),
+    note: formatRelativeTime(notification.createdAt, now),
     isUnread: !notification.isRead,
     // Yanda "⋮" düğmesi de var; etiket telefonda alta iner.
     trailingBelowOnPhone: true,
