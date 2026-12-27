@@ -359,3 +359,30 @@ demekti.
 - Ana sayfa kartları listelerle aynı mı? Evet, beşi de.
 - Başka talebe dokunuldu mu? Hayır.
 - Her şey denendi mi? Hayır; internetsiz yorum yalnızca testli, gerçek telefon ve ekran okuyucu denenmedi.
+
+## Kayıt 14: Zimmet (Adım 10)
+
+**Tarih:** 2026-12-27
+
+**Projenin durumu:** 15 ekran ve 608 test vardı. Zimmet sekmesi "sonraki adımda eklenecek" sayfasıydı.
+
+**Neden verildi:** Zimmet, cihazı, çalışanı ve onayı birbirine bağlar; geri alınamayan işlemler içerir.
+
+**Prompt (düzenlenmiş):**
+
+> Kuralları backend kodundan doğrula, uyumsuzlukları listele ve sor. Parça parça yaz, görüntüleri göster, onaysız canlı veriye dokunma. Emülatörde yalnızca `MOB-TEST-002` ile dene; beklenmeyen kayıt oluşursa dur.
+
+**Sonuç:**
+
+- 3 yeni ekran (toplam 18) ve 727 test.
+- Yedi backend uyumsuzluğu, backend değişmeden mobilde karşılandı.
+- Çifte zimmet bulutta denendi: ikinci istek reddedildi, kayıt oluşmadı.
+- Üç görünüm hatası emülatörden önce, görüntülere bakılırken bulundu.
+- Ders: Kalıcı kayıt sayısını baştan yazmak, canlı denemeyi denetlenebilir yaptı.
+- Ders: Bozuk yazılan metin uygulama hatası gibi göründü, nedeni emülatörün belleğiydi. Düzeltmeden önce neden ölçülmeli.
+
+**Öz denetim:**
+
+- Başka cihazın zimmetine dokunuldu mu? Hayır.
+- Parola, giriş ekranı doğrulanmadan yazıldı mı? Hayır.
+- Her şey denendi mi? Hayır; bakımdaki ve arızalı cihaz yalnızca testli, gerçek telefon denenmedi.
