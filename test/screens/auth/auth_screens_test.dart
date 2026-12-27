@@ -278,11 +278,12 @@ void main() {
         final app = AppHarness(token: 't');
         await app.pump(tester);
         await _tap(tester, 'Diğer');
+        await _tap(tester, 'Profil');
         await _tap(tester, 'Parolamı değiştir');
         expect(find.byType(BackButton), findsOneWidget);
         expect(find.text('Çıkış yap'), findsNothing);
         await fill(tester);
-        expect(find.widgetWithText(AppBar, 'Diğer'), findsOneWidget);
+        expect(find.widgetWithText(AppBar, 'Profil'), findsOneWidget);
         expect(find.text('Parolanız değiştirildi'), findsOneWidget);
       },
     );
@@ -291,6 +292,7 @@ void main() {
       final app = AppHarness(token: 't');
       await app.pump(tester);
       await _tap(tester, 'Diğer');
+      await _tap(tester, 'Profil');
       await _tap(tester, 'Parolamı değiştir');
       await fill(tester, next: 'eski-parola');
       expect(
@@ -310,6 +312,7 @@ void main() {
       );
       await app.pump(tester);
       await _tap(tester, 'Diğer');
+      await _tap(tester, 'Profil');
       await _tap(tester, 'Parolamı değiştir');
       await fill(tester);
       expect(

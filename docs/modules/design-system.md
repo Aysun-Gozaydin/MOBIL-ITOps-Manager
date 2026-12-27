@@ -138,7 +138,7 @@ ait soruları görür. Sonuç yoksa: "Bu konuda bir soru yok" ve "Aramayı temiz
 |---|---|---|
 | Hesabım neden kilitlendi? | 5 hatalı denemeden sonra hesap 15 dakika kilitlenir (`auth.md`) | Hepsi |
 | Neden yeniden giriş yapmam istendi? | Oturum 8 saat sürer | Hepsi |
-| Parolamı nasıl değiştiririm? | "Diğer" → "Parolamı değiştir" | Hepsi |
+| Parolamı nasıl değiştiririm? | "Diğer" → Profil → "Parolamı değiştir" (Adım 11'de taşındı) | Hepsi |
 | Uygulama neden geç açılıyor? | Sunucu bir süre kullanılmayınca uyur, ilk açılış bir dakikayı bulabilir | Hepsi |
 | Etiket okunmuyor, ne yapmalıyım? | Kodu elle yazma seçeneği (FR-62) | Hepsi |
 | Bir cihaz listemde neden yok? | Yalnızca üzerinize zimmetli cihazlar görünür (FR-14) | Ç |
@@ -147,6 +147,9 @@ ait soruları görür. Sonuç yoksa: "Bu konuda bir soru yok" ve "Aramayı temiz
 
 **Adım 9'da eklenenler:** Talebimin durumunu nereden izlerim? (hepsi) · Çözülen veya kapatılan talep yeniden açılır mı? (hepsi) · Talep açarken
 önceliği neden seçemiyorum? (Ç) · Talebi neden kendime atayamıyorum? (A).
+
+**Adım 11'de eklenenler:** Koyu temayı nasıl açarım? (hepsi) · Adım, unvanım veya birimim yanlış, nasıl düzeltilir? (hepsi) · Bildirimdeki cihaz
+neden açılmıyor? (Ç) · Sildiğim hatırlatma neden yeniden geldi? (A, B).
 
 Sonraki her modül kendi sorularını, özelliği çalışır hale geldiğinde ekler (en az iki soru). Yapılmamış özellik için soru yazılmaz.
 

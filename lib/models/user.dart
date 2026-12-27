@@ -11,6 +11,7 @@ class User {
     required this.role,
     required this.accountStatus,
     required this.mustChangePassword,
+    required this.createdAt,
     this.phone,
     this.jobTitle,
     this.lastLoginAt,
@@ -30,6 +31,7 @@ class User {
       accountStatus: AccountStatus.fromApi(json['accountStatus'] as String),
       mustChangePassword: json['mustChangePassword'] as bool,
       lastLoginAt: lastLoginAt == null ? null : DateTime.parse(lastLoginAt),
+      createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
 
@@ -48,6 +50,9 @@ class User {
 
   final DateTime? lastLoginAt;
 
+  /// Hesabın açıldığı zaman.
+  final DateTime createdAt;
+
   String get fullName => '$firstName $lastName';
 
   /// Yalnızca parola zorunluluğu değişmiş kopya.
@@ -63,5 +68,6 @@ class User {
     accountStatus: accountStatus,
     mustChangePassword: value,
     lastLoginAt: lastLoginAt,
+    createdAt: createdAt,
   );
 }

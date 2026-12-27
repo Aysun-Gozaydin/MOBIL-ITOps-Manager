@@ -160,8 +160,12 @@ void main() {
     await _tap(tester, _tab('Diğer'));
     expect(find.text('Deneme Kişi'), findsOneWidget);
     expect(find.text('BT Personeli'), findsOneWidget);
+    expect(find.text('Parolamı değiştir'), findsNothing);
+    await _tap(tester, find.text('Deneme Kişi'));
+    expect(_title('Profil'), findsOneWidget);
     await _tap(tester, find.text('Parolamı değiştir'));
     expect(_title('Parola değiştirme'), findsOneWidget);
+    await _tap(tester, find.byTooltip('Geri'));
     await _tap(tester, find.byTooltip('Geri'));
     expect(find.text('Çıkış yap'), findsNothing);
     await _tap(tester, find.text('Ayarlar'));
@@ -219,7 +223,7 @@ void main() {
       await _tap(tester, _tab('Bildirimler'));
       expect(find.byType(AppListRow), findsOneWidget);
       await _tap(tester, _tab('Diğer'));
-      await tester.ensureVisible(find.text('Parolamı değiştir'));
+      await tester.ensureVisible(find.text('Hakkında'));
       expect(tester.takeException(), isNull);
     });
   }

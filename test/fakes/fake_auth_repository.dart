@@ -25,7 +25,11 @@ class FakeAuthRepository extends AuthRepository {
   Future<void> Function() onChangePassword = () async {};
   Future<void> Function() onLogout = () async {};
 
+  /// Verilmezse sunucu gibi davranır: boş metin telefonu siler.
+  Future<User> Function(String phone)? onUpdatePhone;
+
   String? lastEmail;
+  final List<String> phones = [];
 
   @override
   Future<String> login({required String email, required String password}) {
@@ -45,6 +49,22 @@ class FakeAuthRepository extends AuthRepository {
   Future<User> fetchMe() {
     calls.add('me');
     return onFetchMe();
+  }
+
+  @override
+  Future<User> updatePhone(String phone) async {
+    calls.add('updatePhone');
+    phones.add(phone);
+    final custom = onUpdatePhone;
+    if (custom != null) return custom(phone);
+    final saved = phone.trim();
+    final updated = await onFetchMe();
+    final user = User.fromJson({
+      ...userJson(role: updated.role.apiValue),
+      'phone': saved.isEmpty ? null : saved,
+    });
+    onFetchMe = () async => user;
+    return user;
   }
 
   @override

@@ -98,6 +98,20 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Oturumdaki kullanıcıyı sunucudan yeniler (Profil'de aşağı çekme). Hatada eski bilgiler kalır.
+  Future<void> refreshUser() async => applyUser(await _repo.fetchMe());
+
+  /// Telefonu kaydeder (FR-53). Dönen kullanıcı, açık panel kapandıktan sonra [applyUser] ile
+  /// uygulanır: oturum değişince router yığını yeniden kurar ve kapanan panel geri gelebilir.
+  Future<User> updatePhone(String phone) => _repo.updatePhone(phone);
+
+  /// Aynı kişinin güncel bilgisi. Bu sırada çıkış yapıldıysa veya başkası girdiyse yok sayılır.
+  void applyUser(User user) {
+    if (_user?.id != user.id) return;
+    _user = user;
+    notifyListeners();
+  }
+
   /// Çıkış yapar (FR-08). Sunucunun cevabı beklenmez, internet yokken de çalışır.
   Future<void> logout() async {
     unawaited(_repo.logout().catchError((Object _) {}));

@@ -156,7 +156,7 @@ Future<void> Function(WidgetTester) _go(String location) => (tester) async {
   await tester.pumpAndSettle();
 };
 
-/// G2 - G11 (docs/modules/design-system.md "Golden testleri").
+/// G2 - G13 (docs/modules/design-system.md "Golden testleri").
 void main() {
   setUpAll(loadAppFonts);
 
@@ -177,6 +177,8 @@ void main() {
     harness: _assignments,
     open: _go('/assignments/7'),
   );
+  goldenApp('profil', harness: _staff, open: _go('/profile'));
+  goldenApp('ayarlar', harness: _staff, open: _go('/settings'));
   goldenApp(
     'bildirim-listesi',
     harness: _notifications,

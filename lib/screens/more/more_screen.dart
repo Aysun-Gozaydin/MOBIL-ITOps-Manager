@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
-import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../providers/auth_provider.dart';
@@ -14,7 +13,8 @@ import '../../widgets/form_widgets.dart';
 import '../../widgets/initials_avatar.dart';
 import '../../widgets/module_badge.dart';
 
-/// "Diğer" sayfası: alt menüye sığmayan bölümler ve parola (FR-05, FR-09). Çıkış Ayarlar'dadır.
+/// "Diğer" sayfası: alt menüye sığmayan bölümler (FR-09). Üstteki kart Profil'i açar;
+/// parola Profil'de, çıkış Ayarlar'dadır.
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
@@ -30,6 +30,7 @@ class MoreScreen extends StatelessWidget {
       body: FormBody(
         children: [
           AppCard(
+            onTap: () => context.push(AppSection.profile.route),
             child: Padding(
               padding: const EdgeInsets.all(AppSizes.lg),
               child: Row(
@@ -47,6 +48,7 @@ class MoreScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const Icon(AppIcons.chevronRight),
                 ],
               ),
             ),
@@ -66,11 +68,6 @@ class MoreScreen extends StatelessWidget {
                   ),
               ],
             ),
-          ),
-          OutlinedButton.icon(
-            onPressed: () => context.push(AppRoutes.changePassword),
-            icon: const Icon(AppIcons.lock),
-            label: const Text('Parolamı değiştir'),
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import '../../core/app_haptics.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_router.dart';
+import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/settings_provider.dart';
@@ -46,6 +47,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(AppSection.settings.label(user.role))),
       body: FormBody(
+        maxWidth: AppSizes.maxListWidth,
         children: [
           SectionCard(
             title: 'Görünüm',

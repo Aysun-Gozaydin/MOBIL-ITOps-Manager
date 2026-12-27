@@ -93,6 +93,20 @@ abstract final class Validators {
     return _email.hasMatch(value!.trim()) ? null : 'Geçerli bir e-posta girin';
   }
 
+  static final _phoneCharacters = RegExp(r'^[\d\s+()-]+$');
+
+  /// Boş bırakılabilir. Backend yalnızca uzunluğa bakar; biçim kuralı mobildedir (FR-53).
+  static String? phone(String? value) {
+    final text = (value ?? '').trim();
+    if (text.isEmpty) return null;
+    final tooLong = maxLength(text, 30, 'Telefon en fazla 30 karakter');
+    if (tooLong != null) return tooLong;
+    final digits = text.replaceAll(RegExp(r'\D'), '').length;
+    return _phoneCharacters.hasMatch(text) && digits >= 7
+        ? null
+        : 'Geçerli bir telefon numarası girin';
+  }
+
   /// Yeni belirlenen parola (kayıt ve parola değiştirme).
   static String? newPassword(String? value) {
     final password = value ?? '';

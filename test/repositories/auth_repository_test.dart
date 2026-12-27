@@ -77,6 +77,22 @@ void main() {
     expect(adapter.requests.single.receiveTimeout, ApiClient.receiveTimeout);
   });
 
+  test('T14 telefon: alan her istekte vardır, boşluk atılır, güncel kullanıcı '
+      'döner (FR-53)', () async {
+    for (final (typed, sent) in [
+      (' 0555 000 00 00 ', '0555 000 00 00'),
+      ('', ''),
+      ('   ', ''),
+    ]) {
+      final user = await repository(
+        userJson()..['phone'] = sent.isEmpty ? null : sent,
+        200,
+      ).updatePhone(typed);
+      expectRequest('PUT', 'me', {'phone': sent});
+      expect(user.phone, sent.isEmpty ? isNull : sent);
+    }
+  });
+
   test('T02 parola değiştirme (FR-05)', () async {
     await repository(
       null,

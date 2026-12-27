@@ -31,7 +31,21 @@ const helpTopics = [
   ),
   HelpTopic(
     question: 'Parolamı nasıl değiştiririm?',
-    answer: '"Diğer" sayfasında "Parolamı değiştir" düğmesine dokunun.',
+    answer:
+        '"Diğer" sayfasından Profil\'i açın ve "Parolamı değiştir" düğmesine '
+        'dokunun.',
+  ),
+  HelpTopic(
+    question: 'Koyu temayı nasıl açarım?',
+    answer:
+        '"Diğer" sayfasından Ayarlar\'ı açın ve "Koyu"yu seçin. "Sistem" '
+        'seçiliyken uygulama telefonunuzun ayarını izler.',
+  ),
+  HelpTopic(
+    question: 'Adım, unvanım veya birimim yanlış, nasıl düzeltilir?',
+    answer:
+        'Bu bilgileri yalnızca yönetici değiştirir; yöneticinize bildirin. '
+        'Telefon numaranızı Profil ekranından kendiniz güncelleyebilirsiniz.',
   ),
   HelpTopic(
     question: 'Uygulama neden geç açılıyor?',
@@ -111,6 +125,20 @@ const helpTopics = [
         'Önceliği, bütün talepleri birlikte gören BT ekibi belirler. Sorunun '
         'işinizi nasıl etkilediğini açıklamaya yazın.',
     roles: {UserRole.employee},
+  ),
+  HelpTopic(
+    question: 'Bildirimdeki cihaz neden açılmıyor?',
+    answer:
+        'Cihaz artık size zimmetli değildir. Cihazı iade ettiğinizde eski '
+        'bildirimi listenizde kalır, ama ayrıntısını göremezsiniz.',
+    roles: {UserRole.employee},
+  ),
+  HelpTopic(
+    question: 'Sildiğim hatırlatma neden yeniden geldi?',
+    answer:
+        'Bakım yapılmadıysa veya garanti hâlâ bitmek üzereyse hatırlatma '
+        'yeniden oluşturulur.',
+    roles: _staff,
   ),
   HelpTopic(
     question: 'Talebi neden kendime atayamıyorum?',

@@ -1,6 +1,7 @@
 import '../core/app_exception.dart';
 import '../models/user.dart';
 import '../services/api_client.dart';
+import 'response_parser.dart';
 
 /// Kimlik doğrulama uçları (`/api/v1/auth`, docs/modules/auth.md).
 /// Yalnızca isteği atar ve cevabı çevirir; token'ı saklamak AuthProvider'ın işidir.
@@ -45,16 +46,15 @@ class AuthRepository {
   }
 
   /// Token'ın sahibini döner (FR-06).
-  Future<User> fetchMe() async {
-    final data = await _api.get('/v1/auth/me');
-    if (data is! Map<String, dynamic>) throw const AppException.server();
-    try {
-      return User.fromJson(data);
-    } on Object {
-      // Beklenmeyen biçim: teknik ayrıntı gösterilmez (NFR-04).
-      throw const AppException.server();
-    }
-  }
+  Future<User> fetchMe() async =>
+      parseObject(await _api.get('/v1/auth/me'), User.fromJson);
+
+  /// Kendi telefonunu değiştirir, güncel kullanıcıyı döner (FR-53). Boş metin telefonu siler.
+  /// Alan her zaman gönderilir: hiç yazılmazsa backend yine siler.
+  Future<User> updatePhone(String phone) async => parseObject(
+    await _api.put('/v1/auth/me', data: {'phone': phone.trim()}),
+    User.fromJson,
+  );
 
   /// Parolayı değiştirir; eldeki token geçerli kalır (FR-04, FR-05).
   Future<void> changePassword({

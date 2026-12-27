@@ -67,6 +67,7 @@ class AppHarness {
     '/v1/assets/1/assignments': () async =>
         jsonResponse([assignmentJson()], 200),
     '/v1/employees': () async => jsonResponse([employeeJson()], 200),
+    '/v1/employees/34': () async => jsonResponse(employeeJson(), 200),
     '/v1/departments': () async => jsonResponse([
       {'departmentId': 2, 'name': 'Muhasebe', 'active': true},
     ], 200),

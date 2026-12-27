@@ -14,6 +14,7 @@ void main() {
     expect(user.accountStatus, AccountStatus.active);
     expect(user.mustChangePassword, isFalse);
     expect(user.lastLoginAt!.toUtc().hour, 6);
+    expect(user.createdAt, DateTime.utc(2026, 12, 1, 8)); // T14, FR-53
   });
 
   test('T01 boş olabilen alanlar null gelebilir (FR-06)', () {
@@ -43,5 +44,6 @@ void main() {
     expect(changed.role, user.role);
     expect(changed.phone, user.phone);
     expect(changed.lastLoginAt, user.lastLoginAt);
+    expect(changed.createdAt, user.createdAt);
   });
 }

@@ -27,4 +27,26 @@ void main() {
     expect(Validators.repeatedPassword('a', 'b'), 'Parolalar eşleşmiyor');
     expect(Validators.repeatedPassword('a', 'a'), isNull);
   });
+
+  test('T15 telefon kuralı (FR-53, NFR-03)', () {
+    for (final good in [
+      null,
+      '',
+      '   ',
+      '1234567',
+      ' 0555 000 00 00 ',
+      '+90 (555) 000-00-00',
+      '0' * 30,
+    ]) {
+      expect(Validators.phone(good), isNull, reason: '$good');
+    }
+    for (final bad in ['123456', '0555 abc 00 00', '0555.000.00.00', '+()-']) {
+      expect(
+        Validators.phone(bad),
+        'Geçerli bir telefon numarası girin',
+        reason: bad,
+      );
+    }
+    expect(Validators.phone('0' * 31), 'Telefon en fazla 30 karakter');
+  });
 }

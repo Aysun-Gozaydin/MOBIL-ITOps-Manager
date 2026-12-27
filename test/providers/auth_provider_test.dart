@@ -87,6 +87,30 @@ void main() {
     });
   });
 
+  group('kullanıcı bilgisi (FR-53)', () {
+    test('kaydetme oturumu değiştirmez, uygulayınca değişir', () async {
+      setUpAuth(token: 't');
+      await auth.restoreSession();
+      var changes = 0;
+      auth.addListener(() => changes++);
+      final updated = await auth.updatePhone('0555 000 00 00');
+      expect(changes, 0);
+      auth.applyUser(updated);
+      expect(auth.user!.phone, '0555 000 00 00');
+      expect(changes, 1);
+    });
+
+    test('çıkıştan sonra gelen cevap oturumu geri açmaz', () async {
+      setUpAuth(token: 't');
+      await auth.restoreSession();
+      final updated = await auth.updatePhone('0555 000 00 00');
+      await auth.logout();
+      auth.applyUser(updated);
+      expect(auth.user, isNull);
+      expect(auth.status, AuthStatus.signedOut);
+    });
+  });
+
   group('giriş', () {
     test('T03 başarılı: token saklanır, rol /me\'den gelir (FR-01)', () async {
       setUpAuth();

@@ -12,9 +12,14 @@ import 'drawn_check.dart';
 
 /// Kaydırılabilir form gövdesi: klavye açılınca taşmaz, geniş ekranda ortalanır (docs/05).
 class FormBody extends StatelessWidget {
-  const FormBody({super.key, required this.children});
+  const FormBody({
+    super.key,
+    required this.children,
+    this.maxWidth = AppSizes.maxFormWidth,
+  });
 
   final List<Widget> children;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +27,7 @@ class FormBody extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.screenPadding),
         child: CenteredContent(
-          maxWidth: AppSizes.maxFormWidth,
+          maxWidth: maxWidth,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSizes.lg,

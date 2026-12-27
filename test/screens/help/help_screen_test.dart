@@ -12,6 +12,8 @@ const _common = [
   'Hesabım neden kilitlendi?',
   'Neden yeniden giriş yapmam istendi?',
   'Parolamı nasıl değiştiririm?',
+  'Koyu temayı nasıl açarım?',
+  'Adım, unvanım veya birimim yanlış, nasıl düzeltilir?',
   'Uygulama neden geç açılıyor?',
   'Etiket okunmuyor, ne yapmalıyım?',
 ];
@@ -24,6 +26,7 @@ const _tickets = [
   'Talebimin durumunu nereden izlerim?',
   'Çözülen veya kapatılan talep yeniden açılır mı?',
 ];
+const _reminder = 'Sildiğim hatırlatma neden yeniden geldi?';
 const _staff = [
   'Cihazın durumunu neden değiştiremiyorum?',
   'Cihazın konumunu kim değiştirir?',
@@ -35,9 +38,17 @@ const _expected = {
     _delivery,
     ..._assigning,
     ..._tickets,
+    _reminder,
     'Talebi neden kendime atayamıyorum?',
   ],
-  'IT_STAFF': [..._common, ..._staff, _delivery, ..._assigning, ..._tickets],
+  'IT_STAFF': [
+    ..._common,
+    ..._staff,
+    _delivery,
+    ..._assigning,
+    ..._tickets,
+    _reminder,
+  ],
   'EMPLOYEE': [
     ..._common,
     'Bir cihaz listemde neden yok?',
@@ -45,6 +56,7 @@ const _expected = {
     'Bana ait olmayan bir cihaz üzerimde görünüyor, ne yapmalıyım?',
     ..._tickets,
     'Talep açarken önceliği neden seçemiyorum?',
+    'Bildirimdeki cihaz neden açılmıyor?',
   ],
 };
 
