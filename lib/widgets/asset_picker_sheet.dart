@@ -2,19 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/app_colors.dart';
-import '../../../core/app_exception.dart';
-import '../../../core/app_haptics.dart';
-import '../../../core/app_icons.dart';
-import '../../../core/app_theme.dart';
-import '../../../models/asset.dart';
-import '../../../providers/paged_list_provider.dart';
-import '../../../repositories/asset_repository.dart';
-import '../../../widgets/app_search_bar.dart';
-import '../../../widgets/app_sheet.dart';
-import '../../../widgets/form_widgets.dart';
-import '../../../widgets/module_badge.dart';
-import '../../../widgets/skeleton.dart';
+import '../core/app_colors.dart';
+import '../core/app_exception.dart';
+import '../core/app_haptics.dart';
+import '../core/app_icons.dart';
+import '../core/app_theme.dart';
+import '../models/asset.dart';
+import '../providers/paged_list_provider.dart';
+import '../repositories/asset_repository.dart';
+import 'app_search_bar.dart';
+import 'app_sheet.dart';
+import 'form_widgets.dart';
+import 'module_badge.dart';
+import 'skeleton.dart';
 
 /// Talebe bağlanacak cihazı seçtirir (FR-30). [inAllAssets] false ise yalnızca kullanıcının
 /// kendi cihazları listelenir; çalışanda bütün cihazların ucu hiç çağrılmaz.
