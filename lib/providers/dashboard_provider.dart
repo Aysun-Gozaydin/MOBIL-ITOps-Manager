@@ -13,12 +13,26 @@ class DashboardProvider extends ChangeNotifier {
   DashboardProvider({
     required ReportRepository repository,
     required UserRole role,
+    required this._changes,
   }) : _repo = repository,
-       _showsOrganization = can(role, AppAction.reportOverview);
+       _showsOrganization = can(role, AppAction.reportOverview) {
+    _changes.addListener(_onRecordChanged);
+  }
 
   final ReportRepository _repo;
   final bool _showsOrganization;
+
+  /// Sayıları etkileyebilecek kayıt değişiklikleri (iş kuralı 8).
+  final Listenable _changes;
   bool _disposed = false;
+
+  /// Son istekten sonra bir kayıt değişti mi?
+  bool _isStale = false;
+  bool _isVisible = false;
+  int _activeRequests = 0;
+
+  /// Son isteğin numarası; daha eski istekten geç gelen cevap yok sayılır.
+  int _requestId = 0;
 
   ViewStatus _status = ViewStatus.loading;
   AppException? _error;
@@ -39,9 +53,11 @@ class DashboardProvider extends ChangeNotifier {
     _status = ViewStatus.loading;
     _error = null;
     _notify();
+    final id = ++_requestId;
     try {
-      await _fetch();
+      await _fetch(id);
     } on AppException catch (e) {
+      if (id != _requestId) return;
       _status = ViewStatus.error;
       _error = e;
     }
@@ -50,27 +66,67 @@ class DashboardProvider extends ChangeNotifier {
 
   /// Aşağı çekerek yenileme (NFR-02). Hata olursa eski sayılar kalır ve hata döner.
   Future<AppException?> refresh() async {
+    final id = ++_requestId;
     try {
-      await _fetch();
+      await _fetch(id);
       _notify();
       return null;
     } on AppException catch (e) {
-      return e;
+      return id == _requestId ? e : null;
     }
   }
 
-  Future<void> _fetch() async {
-    final bool isEmpty;
-    if (_showsOrganization) {
-      final summary = await _repo.fetchOrgSummary();
-      _organization = summary;
-      isEmpty = summary.isEmpty;
-    } else {
-      final summary = await _repo.fetchMySummary();
-      _mine = summary;
-      isEmpty = summary.isEmpty;
+  /// Ana sayfa göründü veya başka bir sayfanın arkasında kaldı. Görününce, arada bir kayıt
+  /// değiştiyse sayılar yenilenir; değişmediyse istek gitmez.
+  void setVisible(bool value) {
+    if (value == _isVisible) return;
+    _isVisible = value;
+    _refreshIfStale();
+  }
+
+  void _onRecordChanged() {
+    _isStale = true;
+    _refreshIfStale();
+  }
+
+  /// Hata gösterilmez: eski sayılar kalır, sonraki dönüşte yeniden denenir.
+  void _refreshIfStale() {
+    if (_isStale && _isVisible && !_disposed && _activeRequests == 0) refresh();
+  }
+
+  Future<void> _fetch(int id) async {
+    final wasStale = _isStale;
+    _isStale = false;
+    _activeRequests++;
+    var succeeded = false;
+    try {
+      final MySummary? mine;
+      final OrgSummary? organization;
+      final bool isEmpty;
+      if (_showsOrganization) {
+        mine = null;
+        organization = await _repo.fetchOrgSummary();
+        isEmpty = organization.isEmpty;
+      } else {
+        organization = null;
+        mine = await _repo.fetchMySummary();
+        isEmpty = mine.isEmpty;
+      }
+      succeeded = true;
+      if (id != _requestId) return;
+      _mine = mine;
+      _organization = organization;
+      _error = null;
+      _status = isEmpty ? ViewStatus.empty : ViewStatus.data;
+    } finally {
+      _activeRequests--;
+      if (succeeded) {
+        // İstek sürerken yeni bir kayıt değiştiyse gelen sayı eskimiş olabilir.
+        _refreshIfStale();
+      } else {
+        _isStale = _isStale || wasStale;
+      }
     }
-    _status = isEmpty ? ViewStatus.empty : ViewStatus.data;
   }
 
   /// Cevap, ekran kapandıktan sonra gelebilir.
@@ -81,6 +137,7 @@ class DashboardProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _changes.removeListener(_onRecordChanged);
     super.dispose();
   }
 }

@@ -17,7 +17,9 @@ import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/notification_badge_provider.dart';
 import '../../providers/ticket_list_request.dart';
+import '../../repositories/asset_repository.dart';
 import '../../repositories/report_repository.dart';
+import '../../repositories/ticket_repository.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_refresh.dart';
 import '../../widgets/async_view.dart';
@@ -42,16 +44,36 @@ class HomeScreen extends StatelessWidget {
       create: (context) => DashboardProvider(
         repository: context.read<ReportRepository>(),
         role: user.role,
+        // Yeni modül kendi repository'sini buraya ekler (dashboard.md iş kuralı 8).
+        changes: Listenable.merge([
+          context.read<AssetRepository>().changes,
+          context.read<TicketRepository>().changes,
+        ]),
       )..load(),
       child: _HomeView(user: user),
     );
   }
 }
 
-class _HomeView extends StatelessWidget {
+class _HomeView extends StatefulWidget {
   const _HomeView({required this.user});
 
   final User user;
+
+  @override
+  State<_HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<_HomeView> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Başka sekme açıkken veya üstte tam sayfa varken Flutter bu sayfanın animasyonlarını durdurur.
+    // Aynı bilgi "ana sayfa görünüyor mu?" sorusunun da cevabıdır.
+    context.read<DashboardProvider>().setVisible(
+      TickerMode.valuesOf(context).enabled,
+    );
+  }
 
   void _reload(BuildContext context) {
     context.read<NotificationBadgeProvider>().refresh();
@@ -71,6 +93,7 @@ class _HomeView extends StatelessWidget {
     final dashboard = context.watch<DashboardProvider>();
     final mine = dashboard.mine;
     final organization = dashboard.organization;
+    final user = widget.user;
 
     return Scaffold(
       body: TitlelessPage(
