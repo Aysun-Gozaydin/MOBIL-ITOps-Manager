@@ -123,8 +123,9 @@ class PagedListView<T> extends StatelessWidget {
           child: index < list.items.length
               ? itemBuilder(list.items[index])
               : _NextPage(
-                  // Her sayfadan sonra yeni bir satırdır, böylece sonraki sayfayı yeniden ister.
-                  key: ValueKey(list.items.length),
+                  // Her sayfadan ve yenilemeden sonra yeni bir satırdır, böylece sonraki sayfayı
+                  // yeniden ister. Uzunluk yetmez: yenilenen liste aynı uzunlukta olabilir.
+                  key: ObjectKey(list.items),
                   error: list.loadMoreError,
                   load: list.loadMore,
                 ),

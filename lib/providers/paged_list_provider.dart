@@ -87,7 +87,14 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
       notify();
       return null;
     } on AppException catch (e) {
-      return id == _requestId ? e : null;
+      if (id != _requestId) return null;
+      if (_isLoadingMore) {
+        // Beklenen sonraki sayfanın cevabı artık yok sayılır; gösterge dönüp kalmasın.
+        _isLoadingMore = false;
+        _loadMoreError = e;
+        notify();
+      }
+      return e;
     }
   }
 
