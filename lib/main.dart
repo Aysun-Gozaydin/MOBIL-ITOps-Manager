@@ -40,7 +40,7 @@ Future<void> main() async {
     tokenStorage: tokenStorage,
   )..attachTo(apiClient);
   final settings = SettingsProvider(PrefsSettingsStorage());
-  // Telefondan okunur, ağ beklenmez; ilk yönlendirme bu değere bakar.
+  // Telefondan okunur, ağ beklenmez; ilk yönlendirme ve ilk karenin teması bu değerlere bakar.
   await settings.load();
   runApp(
     ItOpsApp(
@@ -142,17 +142,20 @@ class _ItOpsAppState extends State<ItOpsApp> {
         ChangeNotifierProvider(create: (_) => AssetListRequest()),
         ChangeNotifierProvider(create: (_) => TicketListRequest()),
       ],
-      child: MaterialApp.router(
-        title: AppInfo.name,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.system,
-        // Telefonun dili ne olursa olsun hazır metinler ("Geri" gibi) Türkçe.
-        locale: const Locale('tr'),
-        supportedLocales: const [Locale('tr')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        routerConfig: _router,
+      child: Selector<SettingsProvider, ThemeMode>(
+        selector: (_, settings) => settings.themeMode,
+        builder: (context, themeMode, _) => MaterialApp.router(
+          title: AppInfo.name,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeMode,
+          // Telefonun dili ne olursa olsun hazır metinler ("Geri" gibi) Türkçe.
+          locale: const Locale('tr'),
+          supportedLocales: const [Locale('tr')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          routerConfig: _router,
+        ),
       ),
     );
   }

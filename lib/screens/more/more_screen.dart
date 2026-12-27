@@ -14,15 +14,13 @@ import '../../widgets/form_widgets.dart';
 import '../../widgets/initials_avatar.dart';
 import '../../widgets/module_badge.dart';
 
-/// "Diğer" sayfası: alt menüye sığmayan bölümler, parola ve çıkış (FR-05, FR-08, FR-09).
-/// Parola ve çıkış Adım 11'de Profil ve Ayarlar ekranlarına taşınacak.
+/// "Diğer" sayfası: alt menüye sığmayan bölümler ve parola (FR-05, FR-09). Çıkış Ayarlar'dadır.
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final user = auth.user;
+    final user = context.watch<AuthProvider>().user;
     // Çıkış anında, giriş ekranı açılmadan önceki kısa an.
     if (user == null) return const Scaffold();
     final textTheme = Theme.of(context).textTheme;
@@ -73,11 +71,6 @@ class MoreScreen extends StatelessWidget {
             onPressed: () => context.push(AppRoutes.changePassword),
             icon: const Icon(AppIcons.lock),
             label: const Text('Parolamı değiştir'),
-          ),
-          OutlinedButton.icon(
-            onPressed: auth.logout,
-            icon: const Icon(AppIcons.logout),
-            label: const Text('Çıkış yap'),
           ),
         ],
       ),

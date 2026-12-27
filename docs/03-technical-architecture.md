@@ -238,6 +238,7 @@ Hata mesajları `core/app_exception.dart` içinde tek yerde tanımlanır; ekranl
 | Ne saklanmaz? | Parola hiçbir yerde saklanmaz. Rol ve kullanıcı bilgisi diske yazılmaz, her açılışta `/auth/me`'den alınır |
 | Tema tercihi | `shared_preferences` (gizli bilgi değil); telefona aittir, çıkışta silinmez (FR-54) |
 | Tanıtım görüldü mü? | `shared_preferences`, anahtar `intro_seen`. Kullanıcı bilgisi değildir, çıkışta silinmez (FR-68) |
+| Tema | `shared_preferences`, anahtar `theme_mode`: `light`, `dark`, `system`. Telefona aittir, çıkışta silinmez (FR-54) |
 | Token log'a yazılır mı? | Hayır. Dio log'u açıksa `Authorization` başlığı gizlenir |
 | Oturum süresi | 8 saat (Adım 4a'da backend'de ayarlanacak). Refresh token yok |
 

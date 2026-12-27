@@ -56,6 +56,7 @@ void main() {
         expect(find.text('Deneme Kişi'), findsOneWidget);
         expect(find.text('BT Personeli'), findsOneWidget);
 
+        await _tap(tester, 'Ayarlar');
         await _tap(tester, 'Çıkış yap');
         expect(find.text('Giriş yap'), findsOneWidget);
         expect(app.storage.token, isNull);
