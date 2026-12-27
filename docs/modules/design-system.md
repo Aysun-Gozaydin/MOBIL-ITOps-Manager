@@ -74,6 +74,7 @@ Yok. Bu modül hiçbir tabloyu okumaz ve hiçbir tabloya yazmaz.
 | `AppRefresh` | `widgets/app_refresh.dart` | Aşağı çekip yenileme göstergesi, modül renginde |
 | `AppTimeline` | `widgets/app_timeline.dart` | Dikey çizgi üzerinde ikonlu olaylar, `TimelineEntry` listesi alır. Cihaz yaşam döngüsü (FR-21) bununla yeniden yazılır; talep geçmişi (FR-31) ve bakım geçmişi (Adım 12) aynısını kullanır |
 | `SectionCard` | `widgets/section_card.dart` | `screens/assets/widgets/` altından taşınır, davranışı değişmez. `footer` verilirse kartın en altında durur |
+| `SearchPicker` | `widgets/search_picker.dart` | Panelden kayıt seçme: arama çubuğu, iskelet, hata ve "Tekrar dene", boş mesaj, satırlar. Cihaz ve çalışan panelleri kullanır (2026-12-27) |
 | `CardAction` | `widgets/card_action.dart` | Kartın son satırındaki yazı düğmesi ("Cihaz detayını aç", bölümün "Tekrar dene"si). 48 dp'lik dokunma alanı kartın alt boşluğuna yayılır, yazının altı diğer kartlarla aynı kalır (2026-12-27) |
 
 **Durum etiketleri** (`StatusChip`; güncellendi 2026-12-26). Renk ve ikon birlikte ayırt eder: aynı renkteki iki etiketin ikonu farklıdır.

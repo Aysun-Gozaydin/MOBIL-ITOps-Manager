@@ -44,7 +44,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Görünüm (Adım 3, 2026-12-26'da genişledi): Material 3, indigo (`#283593`), modül başına vurgu rengi, gömülü Inter, 8 pt ızgara;
   telefonda alt menü, tablette yan ray. Değerler: `docs/05`; bileşenler: `docs/modules/design-system.md`.
 
-## Mevcut durum (2026-12-26)
+## Mevcut durum (2026-12-27)
 - Flutter 3.47.5, Dart 3.13.4. Adım 5 (Flutter temeli) tamam: tema, API istemcisi, token deposu, ortak widget'lar,
   geçici açılış ekranı; 85 test. Emülatörde (Pixel_8, API 36) buluta bağlandığı görüldü (2026-12-22).
 - İlk Gradle derlemesi ~6 GB indirdi (NDK vb.); disk dar, derleme öncesi boş alan kontrol edilir.
@@ -79,6 +79,10 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   "MOB-TEST Talep 2" (#310) Kapalı olarak kalıcıdır. Sayfalı listeler `PagedListProvider` ve `PagedListView` ile kurulur.
 - Emülatörde parola yalnızca giriş ekranı görüldükten sonra yazılır; betik bunu denetler.
 - Bütün demo hesaplarının parolası Adım 14b'de, teslimden önce değiştirilecek (karar 2026-12-26).
-- Ana sayfa sayıları, kayıt değişince ve ana sayfaya dönülünce kendiliğinden yenilenir (2026-12-27; 613 test, emülatörde henüz denenmedi).
+- Ana sayfa sayıları, kayıt değişince ve ana sayfaya dönülünce kendiliğinden yenilenir (2026-12-27, emülatörde bulutla denendi).
   Yeni modül repository'sinin `changes` bildirimini `home_screen.dart`'ta bağlar.
-- Sıradaki iş: Adım 10 (zimmet). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 10 (zimmet) tamam: 727 test, 18 ekran, emülatörde bulutla üç rolle denendi (2026-12-27). Bulutta #394, #395 ve #396 numaralı test
+  zimmetleri kapalı olarak kalıcıdır; `MOB-TEST-002` "Müsait" ve "İyi".
+- Emülatör `-gpu host -dns-server 8.8.8.8` ile açılır; yoksa bellek azken yavaşlar, yazılan metin bozulur. Derlemeden kalan Gradle süreci
+  denemeden önce kapatılır.
+- Sıradaki iş: Adım 11 (bildirim, profil, ayarlar). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

@@ -164,23 +164,23 @@ Deneme yarıda kesilirse ilk iş açık zimmeti iade almaktır.
 
 Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazılır.
 
-- [ ] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
-- [ ] Alan adları, sınırlar, mesajlar ve durum etkileri backend dosyalarıyla karşılaştırıldı mı?
-- [ ] `EMPLOYEE`'de bütün zimmetler, cihaz geçmişi veya çalışan ucu çağrılıyor mu? (Beklenen: hayır)
-- [ ] `ADMIN` başkasının zimmetinde "Teslim aldım" görüyor mu? (Beklenen: hayır)
-- [ ] Onay sorusunda "Vazgeç" istek gönderiyor mu? (Beklenen: hayır)
-- [ ] İade veya devirde fiziksel durum seçilmeden istek gidiyor mu? (Beklenen: hayır)
-- [ ] Bakımdaki cihazda "Devret" veya "Arızalı yap" görünüyor mu? (Beklenen: hayır)
-- [ ] `AVAILABLE` veya `DAMAGED` metni herhangi bir ekranda görünüyor mu? (Beklenen: hayır)
-- [ ] "Aktif zimmet", "Zimmetli" ve "Müsait" kartlarının sayısı açtığı listenin toplamıyla aynı mı? Emülatördeki sayılar kaç?
-- [ ] Zimmet değişince ana sayfa, cihaz detayı ve cihaz listesi elle yenilenmeden değişti mi?
-- [ ] Panel taşınınca talep testleri beklentisi değişmeden geçti mi?
-- [ ] `git diff --stat` içinde `backend/` veya `database/` var mı? (Beklenen: hayır)
-- [ ] `docs/modules/assignments.md` ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
-- [ ] `MOB-TEST-002` Müsait, "İyi" ve zimmetsiz mi? Bulutta başka cihazın zimmeti değişti mi? (Beklenen: evet; hayır)
-- [ ] Parola, giriş ekranı ve odak doğrulanmadan gönderildi mi? (Beklenen: hayır)
-- [ ] Gizli bilgi veya sahte veri `lib/`, `test/` ve görüntülere girdi mi? (Beklenen: hayır)
-- [ ] Denenmeyenler ayrı listelendi mi?
+- [x] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
+- [x] Alan adları, sınırlar, mesajlar ve durum etkileri backend dosyalarıyla karşılaştırıldı mı?
+- [x] `EMPLOYEE`'de bütün zimmetler, cihaz geçmişi veya çalışan ucu çağrılıyor mu? (Beklenen: hayır)
+- [x] `ADMIN` başkasının zimmetinde "Teslim aldım" görüyor mu? (Beklenen: hayır)
+- [x] Onay sorusunda "Vazgeç" istek gönderiyor mu? (Beklenen: hayır)
+- [x] İade veya devirde fiziksel durum seçilmeden istek gidiyor mu? (Beklenen: hayır)
+- [x] Bakımdaki cihazda "Devret" veya "Arızalı yap" görünüyor mu? (Beklenen: hayır)
+- [x] `AVAILABLE` veya `DAMAGED` metni herhangi bir ekranda görünüyor mu? (Beklenen: hayır)
+- [x] "Aktif zimmet", "Zimmetli" ve "Müsait" kartlarının sayısı açtığı listenin toplamıyla aynı mı? Emülatördeki sayılar kaç?
+- [x] Zimmet değişince ana sayfa, cihaz detayı ve cihaz listesi elle yenilenmeden değişti mi?
+- [x] Panel taşınınca talep testleri beklentisi değişmeden geçti mi?
+- [x] `git diff --stat` içinde `backend/` veya `database/` var mı? (Beklenen: hayır)
+- [x] `docs/modules/assignments.md` ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
+- [x] `MOB-TEST-002` Müsait, "İyi" ve zimmetsiz mi? Bulutta başka cihazın zimmeti değişti mi? (Beklenen: evet; hayır)
+- [x] Parola, giriş ekranı ve odak doğrulanmadan gönderildi mi? (Beklenen: hayır)
+- [x] Gizli bilgi veya sahte veri `lib/`, `test/` ve görüntülere girdi mi? (Beklenen: hayır)
+- [x] Denenmeyenler ayrı listelendi mi?
 
 ## 9. Bilinen riskler
 
@@ -206,14 +206,56 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 
 ## 10. Sonuç ve sapmalar
 
-_İş bitince doldurulur._
+- **Tarih ve commit'ler:** 2026-12-27. `0483dab`, `d70fecf` (dokümanlar), `50ddb37` (model, repository, kurallar), `5041971` (liste, kart),
+  `2a33b39` (detay, onay), `61eeff3` (DUR 1 düzeltmeleri), `fc7b602` (cihaz panelinin taşınması), `a9d1a46` (üç form), `239598c`
+  (bağlantılar) ve kapanış commit'i.
+- **Test sonucu:** 727 test geçti, analiz 0 sorun, CI yeşil. Emülatör denemesinden sonra kod değişmedi.
 
-- **Tarih ve commit'ler:**
-- **Test sonucu:**
-- **Emülatör sonuçları (E0 - E9):**
-- **Sapmalar (ne değişti, neden):**
-- **Bulunan ve düzeltilen hatalar:**
+**Emülatör sonuçları** (Pixel_8, API 36, profile sürümü, bulut, üç rol)
+
+| No | Sonuç |
+|---|---|
+| E0 | Geçti; cihaz Müsait, "İyi", geçmişi boş |
+| E1 | Geçti; #394. Ana sayfaya dönünce Müsait 60 → 59, Zimmetli 62 → 63, Aktif zimmet 65 → 66, elle yenilemeden |
+| E2 | Geçti; "Vazgeç" sonrası sunucuda onay yok, "Teslim aldım" sonrası var. Uyarı kartı kalktı, iade ve devir düğmesi yok |
+| E3 | Geçti; #394 "Devredildi" olarak kapandı, #395 açıldı, geçmişte iki kayıt |
+| E4 | Geçti; yönetici kendi teslimini onayladı, açıklamasız "Hasarlı" iade gönderilmedi, "İyi" ile iade edildi |
+| E5 | Geçti; betiğin kaydı #396, formdaki ikinci istek "Bu cihaz artık zimmetlenemez" ile reddedildi. Kayıt sayısı 2 → 3, dördüncü kayıt yok |
+| E6 | Geçti; Müsait 60, Zimmetli 62, Aktif zimmet 65: hepsi açılan listenin toplamıyla aynı |
+| E7 | Geçti; internetsiz form ve onay mesaj verdi, kayıt değişmedi; liste "Tekrar dene" ile geldi |
+| E8 | Geçti; koyu tema, 800 dp, yatay, animasyonsuz. Açık temada tablet ve yatay ayrıca denenmedi |
+| E9 | Geçti; cihaz Müsait, "İyi", aktif zimmeti yok |
+
+- **Sapmalar:**
+  - Liste ve detay golden'ları DUR 1'de göstermek için Parça 5'ten öne alındı.
+  - İki yeni ortak bileşen yazıldı: `CardAction` ve `SearchPicker`. Doküman yeni bileşen beklemiyordu.
+  - Müsait cihaz paneli 20 yerine 100 kayıt ister: seçilemeyen ortak cihazlar ilk sayfayı dolduruyor (emülatörde de görüldü).
+  - Onaylı çubuk tablosu nedeniyle cihaz detayının bazı beklentileri değişti ("Durumu değiştir" artık "İşlemler" altında). Hızlı işlem ve
+    Yardım listelerinin beklentileri yeni maddelerle güncellendi; tanıtım testi düğmeye önce kaydırıyor.
+  - Arızalı cihazda devir yerine "Arızalı cihaz devredilemez" yazılır; `EMPLOYEE`'nin filtreli boş listesine ayrı mesaj eklendi.
+  - `assignment_form.dart` 308 satır (sınır 300); Adım 14b'de bölünecek.
+- **Bulunan ve düzeltilen hatalar:** görüntü incelemesinde bulundu: kart altındaki fazla boşluk, devir formunun yanlış bölüm başlığı,
+  "Arızalı yap" satırının boşluğu. Emülatör denemesinde düzeltme gerektiren hata çıkmadı.
+- **Emülatörle ilgili sorunlar (uygulama değil):** emülatörün DNS'i çalışmadı, sabit DNS ile açıldı. Mac'te bellek azalınca emülatör ekranı
+  yazılımla çizdi, yazılan metin bozuldu ("MOB-TEST" yerine "MM"); `-gpu host` ile beş denemenin beşinde metin doğru yazıldı.
 - **Öz denetim cevapları:**
-- **Denenmeyenler:**
-- **Kalıcı kayıtlar:**
-- **Güncellenen dokümanlar:**
+  - Bölüm 7'deki her satırın testi var mı? Evet, geçiyor (T01 - T18).
+  - Alanlar, sınırlar, mesajlar ve durum etkileri backend ile karşılaştırıldı mı? Evet; bulutta üç rolle doğrulandı.
+  - `EMPLOYEE` bütün zimmetleri, cihaz geçmişini veya çalışan ucunu çağırıyor mu? Hayır (T07).
+  - `ADMIN` başkasının zimmetinde "Teslim aldım" görüyor mu? Hayır (T09). Emülatörde yalnızca kendi zimmetinde görüldü.
+  - "Vazgeç" istek gönderiyor mu? Hayır (T10, E2). Fiziksel durum seçilmeden istek gidiyor mu? Hayır (T13, T14).
+  - Bakımdaki cihazda "Devret" veya "Arızalı yap" var mı? Hayır (T09, T13); emülatörde denenmedi.
+  - Ham durum adı ekranda görünüyor mu? Hayır (T12, T13, E5).
+  - Üç kart listeyle aynı mı? Evet (E6).
+  - Zimmet değişince ekranlar elle yenilenmeden değişti mi? Evet: ana sayfa E1 ve E2'de, cihaz detayı ve listesi testte (T16).
+  - Panel taşınınca talep testleri değişmeden geçti mi? Evet. `backend/` veya `database/` değişti mi? Hayır.
+  - Modül dokümanı ile kod aynı mı? Evet, farklar yukarıda.
+  - Bulutta başka cihazın zimmeti değişti mi? Bizden giden yazma isteklerinin hepsi `MOB-TEST-002` içindi; sayılar başlangıçtaki hâline döndü.
+  - Parola doğrulanmadan gönderildi mi? Hayır. Gizli bilgi sızdı mı? Hayır.
+- **Denenmeyenler:** bakımdaki ve arızalı cihazın zimmeti, "Arızalı yap" (yalnızca testli), iki telefonun aynı anda göndermesi (E5'te ilk
+  istek betikten geldi), gerçek telefon, ekran okuyucu.
+- **Kalıcı kayıtlar:** #394, #395 ve #396, üçü de kapalı. `MOB-TEST-002` "Müsait" ve "İyi". Demo hesaplarına bildirim gitti.
+- **Bilinen küçük işler (Adım 14b):** seçilemeyen cihazın ikonu soluk değil; alt menüdeki bir sekmede Android geri tuşu ana sayfaya dönmek
+  yerine uygulamadan çıkıyor. Başkasının yaptığı değişiklik ana sayfada kendiliğinden görünmez, aşağı çekmek gerekir (`dashboard.md` kuralı).
+- **Güncellenen dokümanlar:** `07`, `modules/assignments.md`, `modules/dashboard.md`, `modules/assets.md`, `modules/design-system.md`,
+  `PROMPT_LOG.md`, `CLAUDE.md`.
