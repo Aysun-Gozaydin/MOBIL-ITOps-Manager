@@ -30,12 +30,12 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 13 | Yeni talep | `/tickets/new` | Talep formu; Ç öncelik seçemez, yalnızca kendi cihazını seçer | Hepsi | FR-30, FR-64 |
 | 14 | Bakım listesi | `/maintenance` | Bakımlar; gecikenler kırmızı etiketle ayrılır | A, B | FR-37 |
 | 15 | Bakım detayı / formu | `/maintenance/new`, `/maintenance/:id` | Bakım planlama, durum değiştirme, maliyet ve parça girişi | A, B | FR-38, FR-39, FR-40, FR-64 |
-| 16 | Bildirimler | `/notifications` | Kendi bildirimleri; okundu yapma, silme, ilgili kayda gitme | Hepsi | FR-41, FR-43, FR-44, FR-45, FR-63 |
+| 16 | Bildirimler | `/notifications` | Kendi bildirimleri; okundu yapma, silme ("Geri al" ile), ilgili kayda gitme (bakım bildirimi Adım 12'ye kadar cihaz detayını açar) | Hepsi | FR-41, FR-43, FR-44, FR-45, FR-63 |
 | 17 | Raporlar | `/reports` | Cihaz, talep, bakım grafikleri; maliyet bölümü | A, B (maliyet yalnızca A) | FR-46, FR-47 |
 | 18 | Kullanıcı listesi | `/users` | Kullanıcılar; "onay bekleyenler" filtresi | A, B (B salt okunur) | FR-48 |
 | 19 | Kullanıcı detayı ve rol | `/users/:id`, `/users/new` | Onay/ret, rol değiştirme, pasifleştirme; çalışana hesap açma | A (B salt okunur) | FR-49-FR-52 |
-| 20 | Profil | `/profile` | Kendi bilgileri; telefon güncelleme; parola değiştirmeye geçiş | Hepsi | FR-53, FR-05 |
-| 21 | Ayarlar | `/settings` | Tema seçimi, çıkış | Hepsi | FR-54, FR-08 |
+| 20 | Profil | `/profile` | Kendi bilgileri ve birimi; telefon güncelleme; parola değiştirmeye geçiş | Hepsi | FR-53, FR-05 |
+| 21 | Ayarlar | `/settings` | Tema seçimi, Yardım, tanıtım ve Hakkında'ya geçiş, çıkış | Hepsi | FR-54, FR-08, FR-68 - FR-70 |
 | 22 | QR / barkod okutma | `/assets/scan` | Etiketi okutup cihazı bulma; elle yazma seçeneği | Hepsi (Ç: kendi) | FR-62 |
 | 23 | Kategori listesi | `/categories` | Kategoriler, cihaz sayısı, bakım aralığı | A, B | FR-55 |
 | 24 | Kategori ekle / düzenle | `/categories/new`, `/categories/:id/edit` | Ad, teknik özellik türü, bakım aralığı | A, B | FR-56 |
@@ -391,7 +391,7 @@ renginde olur (genel modülde 10,39).
 | Liste öğesi | Solda `ModuleBadge`, başlık, alt satırda ikincil bilgi, sağda ikonlu `StatusChip` |
 | Arama ve filtre | Arama kutusu listenin üstünde, filtreler alttan açılan panelde. Etkin filtre çip olarak görünür ve tek tek kaldırılır |
 | Birincil işlem | Listede sağ altta modül renginde `ModuleFab` (örnek: "Yeni talep"); formda en altta tam genişlik `FilledButton` |
-| Geri bildirim | Başarı ve kısa hata: `SnackBar`; backend'in geri alabildiği işlemde "Geri al" düğmesiyle. Silme ve geri alınamaz işlem (örnek: cihazı emekliye ayırma): onay diyaloğu (NFR-08). 409 çakışma mesajı: diyalog. Hatırlatma bildirimi silinirken "İş tamamlanmadıysa bu hatırlatma yeniden gelebilir" notu eklenir |
+| Geri bildirim | Başarı ve kısa hata: `SnackBar`; backend'in geri alabildiği işlemde "Geri al" düğmesiyle. Silme ve geri alınamaz işlem (örnek: yorum silme, cihazı emekliye ayırma): onay diyaloğu (NFR-08). Bildirim silmede onay yerine "Geri al" vardır; istek 6 saniye sonra gider (`modules/notifications.md`). 409 çakışma mesajı: diyalog. Hatırlatma bildirimi silinirken "İş tamamlanmadıysa bu hatırlatma yeniden gelebilir" notu eklenir |
 | Form | Hata alanın altında (NFR-03); zorunlu alan `*` ile; gönderilirken düğme kilitli ve içinde küçük gösterge |
 | İkonlar ve çizimler | Material Symbols Rounded ve kodla çizim; başka görsel eklenmez |
 

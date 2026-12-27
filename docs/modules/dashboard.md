@@ -152,7 +152,7 @@ Yenilenirken iskelet gösterilmez, eski sayılar yerinde durur ve yenisine sayar
 
 1. Bilgi kartı: ad, e-posta, rol (geçici ana sayfadan taşınır).
 2. Role göre satırlar (`05`): Zimmetler (`EMPLOYEE`'de "Zimmetlerim"), Bakımlar, Raporlar, Kullanıcılar, Profil, Ayarlar.
-3. "Parolamı değiştir" ve "Çıkış yap". Adım 11'de Profil ve Ayarlar ekranlarına taşınacak.
+3. "Parolamı değiştir" ve "Çıkış yap". Adım 11'de taşınır: parola Profil'e, çıkış Ayarlar'a; bilgi kartı Profil'i açar (`profile-settings.md`).
 
 Satırlar sayfayı menünün üstüne tam ekran açar; geri oku ve Android geri tuşu gelinen sayfaya döner.
 
@@ -237,7 +237,7 @@ Eksik alan 0 sayılmaz, hata sayılır; yoksa kullanıcı yanlış bir "0" gör�
 
 - **Auth (Adım 6):** rol ve ad `AuthProvider.user`'dan gelir; parola ekranı ve çıkış "Diğer" sayfasından açılır.
 - **Adım 8-13:** her modül kendi boş bölüm sayfasını gerçek ekranıyla değiştirir; menü tanımı değişmez.
-- **Bildirimler (Adım 11):** okundu yapma ve silmeden sonra rozet sayısını günceller.
+- **Bildirimler (Adım 11):** okundu yapınca rozete cevaptaki sayı yazılır, silme isteği bittikten sonra sayı yeniden alınır (`notifications.md` iş kuralı 6).
 - **Raporlar (Adım 12):** `/overview` cevabındaki listeleri kullanabilir.
 
 ## Test senaryoları

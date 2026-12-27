@@ -40,6 +40,10 @@ _Doldurulacak._
 
 _Doldurulacak._
 
+**Önceden bilinen (Adım 11'de kararlaştırıldı, 2026-12-27).** Bakım bildirimleri (`MAINTENANCE_UPCOMING`, `MAINTENANCE_OVERDUE`) Adım 12'ye kadar
+cihaz detayını açar. Bakım detayı yapılınca hedef `/maintenance/{maintenanceId}` olur: `core/notification_target.dart`, testi (`notifications.md`
+T03) ve `notifications.md`'deki tür tablosu birlikte güncellenir.
+
 ## Test senaryoları
 
 _Doldurulacak._

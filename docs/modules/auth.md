@@ -201,7 +201,7 @@ atılır, parolaya dokunulmaz.
 
 - **Bütün modüller** `AuthProvider.user` üzerinden rolü ve kullanıcıyı okur; token'ı `ApiClient` kendisi ekler.
 - **Dashboard ve menü (Adım 7):** geçici ana sayfanın yerini alır, `redirect`'e rol kontrolü ekler.
-- **Profil ve Ayarlar (Adım 11):** parola değiştirme ekranını açar, çıkış düğmesini barındırır.
+- **Profil ve Ayarlar (Adım 11):** parola değiştirme ekranını Profil açar, çıkış düğmesi Ayarlar'dadır (`profile-settings.md`).
 - **Kullanıcı yönetimi (Adım 13):** başvuruyu onaylar; geçici parolayla açılan hesap FR-04'ü tetikler.
 
 ## Test senaryoları

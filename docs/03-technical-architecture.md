@@ -121,7 +121,8 @@ Ekran bu alanları ortak `AsyncView` widget'ına verir; Loading/Error/Empty gös
   bildirimi `Listenable.merge` ile birlikte dinler.
 - **Sayfalı listeler** `PagedListProvider`'dan türer (Adım 9): ilk sayfa, sonraki sayfa, yenileme, tekrar eden kayıt ve geç gelen eski
   cevabın atılması tek yerdedir. Alt sınıf yalnızca isteği ve filtrelerini tanımlar. Cihaz, talep ve zimmet listeleri kullanır; bakım,
-  bildirim ve denetim kaydı da kullanacak.
+  bildirim ve denetim kaydı da kullanacak. Satırı listeden silinen ekranda (bildirim, Adım 11) sonraki sayfanın numarası, sunucuda hâlâ listede
+  olan yüklenmiş kayıt sayısından bulunur; yoksa sıra kayar ve bir kayıt atlanır.
 - `context.watch` yalnızca `build` içinde, `context.read` yalnızca olaylarda (`onPressed`) kullanılır.
 
 ## API istemcisi
@@ -235,7 +236,7 @@ Hata mesajları `core/app_exception.dart` içinde tek yerde tanımlanır; ekranl
 |---|---|
 | Token nerede? | `flutter_secure_storage` (Android Keystore / iOS Keychain). Anahtar: `access_token` |
 | Ne saklanmaz? | Parola hiçbir yerde saklanmaz. Rol ve kullanıcı bilgisi diske yazılmaz, her açılışta `/auth/me`'den alınır |
-| Tema tercihi | `shared_preferences` (gizli bilgi değil) (FR-54) |
+| Tema tercihi | `shared_preferences` (gizli bilgi değil); telefona aittir, çıkışta silinmez (FR-54) |
 | Tanıtım görüldü mü? | `shared_preferences`, anahtar `intro_seen`. Kullanıcı bilgisi değildir, çıkışta silinmez (FR-68) |
 | Token log'a yazılır mı? | Hayır. Dio log'u açıksa `Authorization` başlığı gizlenir |
 | Oturum süresi | 8 saat (Adım 4a'da backend'de ayarlanacak). Refresh token yok |

@@ -329,8 +329,9 @@ dokunmak olur.
 2. Modül rengi `AppSection`'dan seçilir. Ekran hangi renkte olduğunu kendisi yazmaz.
 3. Telefonda animasyonlar kapalıysa (`MediaQuery.disableAnimations`) geçişler ve sayaç anında biter, iskeletin ışığı durur.
 4. **"Geri al" yalnızca backend'in gerçekten geri alabildiği işlemde çıkar:** cihazın "Müsait" ↔ "Arızalı" geçişi ve filtre
-   temizleme. Cihazda "Geri al" ikinci bir istektir; denetim kaydında iki satır oluşur ve bu gizlenmez. "Emekli" ve silme geri
-   alınamaz; onlarda onay diyaloğu sürer (NFR-08).
+   temizleme. Cihazda "Geri al" ikinci bir istektir; denetim kaydında iki satır oluşur ve bu gizlenmez. "Emekli" ve yorum silme geri
+   alınamaz; onlarda onay diyaloğu sürer (NFR-08). **İstisna, bildirim silme (2026-12-27):** backend silineni geri getiremez, bu yüzden istek
+   "Geri al" süresi dolana kadar gönderilmez; uygulama arka plana geçer veya kapanırsa hemen gider (`notifications.md`).
 5. Renk tek başına bilgi taşımaz: durum etiketinde ikon ve yazı, sorun kartında ikon kutusu ve başlık vardır.
 6. Hero ve FAB etiketleri modül adını içerir (`assets-12`). Sekmeler aynı anda bellekte durduğu için iki sekmede aynı etiket olursa
    Flutter detay açılırken hata verir.

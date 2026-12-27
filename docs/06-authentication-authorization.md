@@ -172,8 +172,8 @@ testinin denediğini gösterir.
 Okuma uçları (`GET /asset-categories`, `GET /departments`) üç role de açıktır, çünkü seçim listesi olarak kullanılır. Yönetim
 ekranlarını görme yetkisi ise yazma yetkisiyle aynıdır. Bu tablolarda silme ucu yoktur.
 
-**Bilinen eksik:** Backend, departman ve parola değişikliklerini `audit_logs` tablosuna yazmaz (`DepartmentService`,
-`AuthService.changePassword`). Bu işlemler denetim kaydı ekranında görünmez.
+**Bilinen eksik:** Backend, departman, parola ve kullanıcının kendi telefon değişikliğini `audit_logs` tablosuna yazmaz (`DepartmentService`,
+`AuthService.changePassword`, `AuthService.updateMyProfile`). Bu işlemler denetim kaydı ekranında görünmez.
 
 ### Kullanıcı, rol ve profil
 

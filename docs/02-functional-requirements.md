@@ -175,7 +175,7 @@
 | NFR-05 | Ekranlar küçük telefonda (360 dp) ve tablette (800 dp) taşma olmadan çalışır. |
 | NFR-06 | Yayın sürümü backend ile yalnızca HTTPS üzerinden konuşur; token güvenli depoda saklanır, parola saklanmaz. |
 | NFR-07 | Uygulama Android'de çalışır. iOS süre nedeniyle kapsam dışıdır. |
-| NFR-08 | Silme ve geri alınamayan işlemlerden önce onay istenir. |
+| NFR-08 | Silme ve geri alınamayan işlemlerden önce onay istenir. İstisna: bildirim silmede onay yerine "Geri al" sunulur; silme isteği bu süre dolunca gider (karar 2026-12-27). |
 | NFR-09 | Backend'in sayfalı döndüğü listelerde (cihaz, zimmet, talep, bakım, bildirim, denetim kaydı) sona yaklaşınca sonraki sayfa kendiliğinden yüklenir. |
 | NFR-10 | Ekranlar erişilebilirdir: ikon düğmelerinin sesli okuma etiketi vardır, dokunma alanı en az 48 dp'dir, renk tek başına anlam taşımaz, %130 yazıda taşma olmaz. |
 | NFR-11 | Renk, boşluk, köşe, gölge ve yazı ölçüleri tek yerdeki tasarım değişkenlerinden gelir; açık ve koyu temada yazılar en az 4,5:1 (WCAG AA) kontrast taşır. |

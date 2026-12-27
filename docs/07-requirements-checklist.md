@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen, sürüyor veya mobilde henüz denenmedi · ✅ tamam ve denendi (doküman isterlerinde: yazıldı ve onaylandı)
 
-**Son güncelleme:** 2026-12-27 · **Sıradaki adım:** Adım 10, zimmet · **Teslim:** 2027-01-01
+**Son güncelleme:** 2026-12-27 · **Sıradaki adım:** Adım 11, Parça 1 (doküman ve prompt onaylandı) · **Teslim:** 2027-01-01
 
 ## 1. İsterler
 
@@ -152,11 +152,11 @@ README, bağımsız denetim) ertelenmez.
 | 8.5 | Tasarım sistemi; açılış, tanıtım, yardım, hakkında; Adım 6-8 ekranlarının geçişi | R05-R08, R32 | ✅ 6 parça; tema, ortak bileşenler, dört ek ekran, Adım 6-8 ekranlarının geçişi, 24 golden. 498 test geçti. Emülatörde bulutla üç rolle denendi (E1 - E7, 2026-12-26); bulunan üç hata düzeltildi. Kalan incelikler Adım 14b'de |
 | 9 | GitHub Actions; destek talepleri | R03, R05, R14, R23 | ✅ GitHub Actions; talep listesi, detayı ve formu, yorum, durum akışı. 608 test; emülatörde bulutla üç rolle denendi, bulunan iki hata düzeltildi (2026-12-26). Denenmeyenler: `prompts/tickets.md` |
 | 10 | Zimmet; ana sayfa sayılarının kendiliğinden yenilenmesi | R05, R14, R27 | ✅ Zimmet listesi, detayı ve formu (zimmetleme, iade, devir), teslim onayı, ana sayfa ve cihaz detayı bağlantıları. 727 test; emülatörde bulutla üç rolle denendi (E0 - E9, 2026-12-27). Denenmeyenler: `prompts/assignments.md` |
-| 11 | Bildirim, profil, ayarlar | R03, R05 | ⬜ |
+| 11 | Bildirim, profil, ayarlar | R03, R05 | ⬜ Modül dokümanları ve prompt onaylandı (2026-12-27); kod başlamadı |
 | 12 | Bakım ve grafikli raporlar | R05, R28 | ⬜ |
 | 13 | Kullanıcı ve rol yönetimi; genel arama; kategori, departman, denetim kaydı ve bunların yetki testi; Render'ın CI'ı beklediğinin doğrulanması | R05, R15, R16, R17, R28 | ⬜ |
 | 14a | Çevrimdışı okuma, form taslağı, üç rolün `integration_test` senaryosu, erişilebilirlik; son cila turu 1 | R08, R12, R15, R18, R23 | ⬜ |
-| 14b | **Bütün demo hesaplarının parolasının teslimden önce değiştirilmesi** (karar 2026-12-26); son cila turu 2 (ek notlar, 2026-12-27: seçilemeyen ortak cihazın satırında ikon da soluk görünsün; `assignment_form.dart` 300 satırın altına insin); bağımsız denetim, release APK, video, README, son doküman kontrolü, teslim | R01, R02, R09, R10, R13, R18-R24, R30-R33 | ⬜ |
+| 14b | **Bütün demo hesaplarının parolasının teslimden önce değiştirilmesi** (karar 2026-12-26); son cila turu 2 (ek notlar, 2026-12-27: seçilemeyen ortak cihazın satırında ikon da soluk görünsün; `assignment_form.dart` 300 satırın altına insin); **bulutta üretilmeyen bakım ve garanti hatırlatmaları için karar** (videodan önce; `modules/notifications.md` bilinen kısıt 1); bağımsız denetim, release APK, video, README, son doküman kontrolü, teslim | R01, R02, R09, R10, R13, R18-R24, R30-R33 | ⬜ |
 
 R19-R24 ve R29-R33 (doküman, prompt, iz, kod standardı) her modülün döngüsünde uygulanır, 14b'de son kez kontrol edilir. Dokümanlarda
 geçen "Adım 14", 14a ve 14b'nin ikisidir. R04, R11, R25 ve R26 tamamlandı; R34 kapsam dışıdır.
