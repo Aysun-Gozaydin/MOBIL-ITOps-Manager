@@ -182,6 +182,17 @@ bool canTransfer(UserRole role, Assignment assignment) =>
     assignment.assetStatus == AssetStatus.assigned &&
     can(role, AppAction.assignmentTransfer);
 
+/// Aktif zimmetteki cihaz devredilemiyorsa nedeni; devredilebiliyorsa null (iş kuralı 5).
+String? transferLockReason(Assignment assignment) => !assignment.state.isActive
+    ? null
+    : switch (assignment.assetStatus) {
+        AssetStatus.assigned => null,
+        AssetStatus.inMaintenance => 'Bakımdaki cihaz devredilemez',
+        AssetStatus.faulty => 'Arızalı cihaz devredilemez',
+        AssetStatus.available ||
+        AssetStatus.retired => 'Bu cihaz şu anda devredilemez',
+      };
+
 /// Yalnızca müsait ve ortak kullanımda olmayan cihaz kişiye zimmetlenir (FR-24, iş kuralı 2).
 /// [departmentId] doluysa cihaz departmanın ortak cihazıdır.
 bool canAssignAsset(UserRole role, AssetStatus status, int? departmentId) =>

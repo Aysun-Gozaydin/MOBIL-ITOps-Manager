@@ -68,6 +68,10 @@ class AssignmentSections extends StatelessWidget {
         InfoRow(label: 'Kategori', value: a.categoryName),
         if (a.serialNumber case final serial?)
           InfoRow(label: 'Seri no', value: serial),
+        // Devret düğmesinin neden olmadığı, düğmeyi bekleyen role yazılır.
+        if (can(role, AppAction.assignmentTransfer))
+          if (transferLockReason(a) case final reason?)
+            Text(reason, style: Theme.of(context).textTheme.bodySmall),
       ],
       footer: opensAsset
           ? CardAction(

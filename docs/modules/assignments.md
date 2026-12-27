@@ -157,7 +157,7 @@ Onaylanmadan iade edilen kayıtta onay satırı "Onaylanmadı" yazar; akışta o
 |---|---|---|
 | Teslim bekliyor, **bana** zimmetli | Birincil "Teslim aldım", ikincil "İşlemler" (İade al, Devret) | Birincil "Teslim aldım" |
 | Aktif, diğer | Birincil "İade al", ikincil "Devret" | Çubuk yok |
-| Aktif, cihaz "Bakımda" veya "Arızalı" | Birincil "İade al"; "Devret" yok, detayda "Bakımdaki cihaz devredilemez" (iş kuralı 5) | Aynı kural: yalnızca onay |
+| Aktif, cihaz "Bakımda" veya "Arızalı" | Birincil "İade al"; "Devret" yok, "Cihaz" bölümünde "Bakımdaki cihaz devredilemez" veya "Arızalı cihaz devredilemez" (iş kuralı 5) | Aynı kural: yalnızca onay |
 | İade edildi, Devredildi | Düğme yok: "Kapanan zimmet değiştirilemez" | Çubuk yok |
 
 **Teslim onayı:** `showConfirmDialog`: "Cihazı teslim aldınız mı?", "{marka model} ({etiket}) cihazını aldığınızı onaylıyorsunuz. Onay geri alınamaz.",
@@ -186,7 +186,7 @@ Tek ekran, üç kip (`05`). Kayıt gerektiren iki kipte üstte cihaz ve şimdiki
 
 Uyarı ve adı açık düğme onay yerine geçer; üstüne ikinci bir onay kutusu açılmaz (taleplerle aynı).
 
-**Cihaz paneli:** `GET /assets?status=AVAILABLE&q=`; arama kutusu, iskelet, hata ve "Tekrar dene". Ortak kullanımdaki cihaz listede **pasif**
+**Cihaz paneli:** `GET /assets?status=AVAILABLE&size=100&q=` (panelde sonraki sayfa yoktur, pasif satırlar ilk 20'yi doldurmasın); arama kutusu, iskelet, hata ve "Tekrar dene". Ortak kullanımdaki cihaz listede **pasif**
 görünür: "Ortak kullanımda, zimmetlenemez". Boşsa "Müsait cihaz yok" veya "Aramanızla eşleşen müsait cihaz yok".
 
 **Çalışan paneli:** `GET /employees?active=true` bir kez istenir; arama telefonda yapılır (ad, birim, unvan; Türkçe harf ve büyük-küçük harf farkı

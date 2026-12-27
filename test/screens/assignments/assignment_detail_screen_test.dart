@@ -247,6 +247,51 @@ void main() {
       });
     }
 
+    testWidgets('işlem çubuğu tablosu (FR-26, FR-27, K8, K9)', (tester) async {
+      const closed = 'Kapanan zimmet değiştirilemez';
+      const locked = 'Bakımdaki cihaz devredilemez';
+      const all = [
+        'Teslim aldım', 'İşlemler', 'İade al', 'Devret', closed, locked, //
+      ];
+      final mine = assignmentJson();
+      final others = assignmentJson(employeeId: 12);
+      for (final (role, detail, shown) in [
+        ('IT_STAFF', mine, ['Teslim aldım', 'İşlemler']),
+        ('ADMIN', others, ['İade al', 'Devret']),
+        ('IT_STAFF', assignmentJson(acknowledged: true), ['İade al', 'Devret']),
+        (
+          'ADMIN',
+          {...others, 'assetStatus': 'IN_MAINTENANCE'},
+          ['İade al', locked],
+        ),
+        ('IT_STAFF', assignmentJson(returnType: 'RETURN'), [closed]),
+        ('ADMIN', assignmentJson(returnType: 'TRANSFER'), [closed]),
+        ('EMPLOYEE', mine, ['Teslim aldım']),
+        (
+          'EMPLOYEE',
+          {...mine, 'assetStatus': 'IN_MAINTENANCE'},
+          ['Teslim aldım'],
+        ),
+        ('EMPLOYEE', assignmentJson(acknowledged: true), <String>[]),
+        ('EMPLOYEE', assignmentJson(returnType: 'RETURN'), <String>[]),
+      ]) {
+        await open(tester, role, detail: detail);
+        expect(
+          [
+            for (final text in all)
+              if (find.text(text).evaluate().isNotEmpty) text,
+          ],
+          shown,
+          reason: '$role $detail',
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
+      await open(tester, 'IT_STAFF', detail: mine);
+      await tap(tester, find.text('İşlemler'));
+      expect(find.widgetWithText(ListTile, 'İade al'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Devret'), findsOneWidget);
+    });
+
     testWidgets('"Vazgeç" istek göndermez, "Teslim aldım" bir istek gönderir '
         've cevabı gösterir', (tester) async {
       final app = await open(

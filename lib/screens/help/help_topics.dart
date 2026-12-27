@@ -1,3 +1,4 @@
+import '../../core/text_search.dart';
 import '../../models/enums.dart';
 
 /// Yardım'daki bir soru. Yalnızca çalışan özellikler anlatılır; her modül kendi sorusunu ekler.
@@ -94,20 +95,11 @@ const helpTopics = [
 
 /// Rolün sorularından aranan metni içerenler.
 List<HelpTopic> searchHelp(UserRole role, String query) {
-  final wanted = _fold(query.trim());
+  final wanted = foldForSearch(query.trim());
   return [
     for (final topic in helpTopics)
       if (topic.roles.contains(role) &&
-          _fold('${topic.question} ${topic.answer}').contains(wanted))
+          foldForSearch('${topic.question} ${topic.answer}').contains(wanted))
         topic,
   ];
-}
-
-/// Büyük-küçük harf ve Türkçe harf farkını kaldırır: "OTURUM", "sifre", "ŞİFRE".
-String _fold(String text) {
-  const plain = {
-    'ı': 'i', 'I': 'i', 'İ': 'i', 'ş': 's', 'Ş': 's', 'ğ': 'g', 'Ğ': 'g', //
-    'ü': 'u', 'Ü': 'u', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c',
-  };
-  return text.split('').map((c) => plain[c] ?? c).join().toLowerCase();
 }

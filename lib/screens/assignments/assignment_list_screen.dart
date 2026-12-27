@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
+import '../../core/app_router.dart';
 import '../../core/formatters.dart';
 import '../../core/permissions.dart';
 import '../../models/assignment.dart';
@@ -17,6 +18,7 @@ import '../../widgets/app_illustration.dart';
 import '../../widgets/app_list_row.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/module_badge.dart';
+import '../../widgets/module_fab.dart';
 import '../../widgets/paged_list_view.dart';
 import '../../widgets/status_chip.dart';
 import 'widgets/assignment_filter_bar.dart';
@@ -85,10 +87,25 @@ class _AssignmentListViewState extends State<_AssignmentListView> {
     );
   }
 
+  void _openForm() {
+    // Odak aramada kalırsa dönünce klavye yeniden açılır.
+    FocusManager.instance.primaryFocus?.unfocus();
+    context.push(AppRoutes.assignmentNew);
+  }
+
   @override
   Widget build(BuildContext context) {
     final list = context.watch<AssignmentListProvider>();
+    final canCreate = can(widget.user.role, AppAction.assignmentCreate);
     return Scaffold(
+      floatingActionButton: canCreate
+          ? ModuleFab(
+              module: AppModule.assignments,
+              icon: AppIcons.add,
+              label: 'Zimmetle',
+              onPressed: _openForm,
+            )
+          : null,
       appBar: AppBar(
         title: Text(AppSection.assignments.label(widget.user.role)),
       ),
@@ -96,6 +113,7 @@ class _AssignmentListViewState extends State<_AssignmentListView> {
         list: list,
         module: AppModule.assignments,
         scrollController: _scroll,
+        hasFab: canCreate,
         filterBar: AssignmentFilterBar(searchController: _search),
         totalText: '${list.total} zimmet',
         empty: _emptyInfo(list),
@@ -133,6 +151,12 @@ class _AssignmentListViewState extends State<_AssignmentListView> {
       hint: list.showsAll
           ? 'Çalışanlara verilen cihazlar burada görünür.'
           : 'Size bir cihaz verildiğinde burada görünür.',
+      action: list.showsAll
+          ? FilledButton.tonal(
+              onPressed: _openForm,
+              child: const Text('Zimmetle'),
+            )
+          : null,
     );
   }
 }

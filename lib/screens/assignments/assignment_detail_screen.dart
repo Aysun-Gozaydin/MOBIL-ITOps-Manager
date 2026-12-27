@@ -24,7 +24,7 @@ import '../../widgets/status_chip.dart';
 import 'widgets/assignment_action_bar.dart';
 import 'widgets/assignment_sections.dart';
 
-/// Ekran 9: Zimmet detayı, teslim onayı ve cihazın zimmet geçmişi (FR-23, FR-25).
+/// Ekran 9: Zimmet detayı, işlemleri ve cihazın zimmet geçmişi (FR-23, FR-25 - FR-27).
 class AssignmentDetailScreen extends StatelessWidget {
   const AssignmentDetailScreen({
     super.key,
@@ -90,8 +90,8 @@ class _AssignmentDetailView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Zimmet #${provider.assignmentId}')),
       bottomNavigationBar:
-          assignment != null && canAcknowledge(user, assignment)
-          ? AssignmentActionBar(assignment: assignment)
+          assignment != null && AssignmentActionBar.isShownFor(user, assignment)
+          ? AssignmentActionBar(assignment: assignment, user: user)
           : null,
       body: isUnreachable
           ? StatusMessage(

@@ -16,7 +16,7 @@ class AssetRepository {
   static const pageSize = 20;
 
   /// Backend'in izin verdiği en büyük sayfa.
-  static const _maxPageSize = 100;
+  static const maxPageSize = 100;
 
   /// Seri numarasının sınırı; daha uzun kod hiçbir cihaza ait olamaz.
   static const maxCodeLength = 100;
@@ -67,7 +67,7 @@ class AssetRepository {
     final wanted = code.trim().toLowerCase();
     if (wanted.isEmpty || wanted.length > maxCodeLength) return null;
     final assets = inAllAssets
-        ? (await fetchAssets(query: code, size: _maxPageSize)).content
+        ? (await fetchAssets(query: code, size: maxPageSize)).content
         : await fetchMyAssets();
     return assets
             .where((a) => a.assetTag.toLowerCase() == wanted)

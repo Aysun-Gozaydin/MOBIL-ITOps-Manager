@@ -72,6 +72,12 @@ class AssignmentDetailProvider extends ChangeNotifier {
     }
   }
 
+  /// İade formunun döndürdüğü güncel kayıt.
+  void show(Assignment updated) {
+    _assignment = updated;
+    _notify();
+  }
+
   /// Kayıt başka ekranda değişti. Bu ekranın kendi işleminde güncel kayıt zaten cevapta gelir.
   void _onChanged() {
     if (!_isAcknowledging) refresh();

@@ -11,6 +11,7 @@ import '../screens/assets/asset_form_screen.dart';
 import '../screens/assets/asset_list_screen.dart';
 import '../screens/assets/asset_scan_screen.dart';
 import '../screens/assignments/assignment_detail_screen.dart';
+import '../screens/assignments/assignment_form_screen.dart';
 import '../screens/assignments/assignment_list_screen.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -41,11 +42,19 @@ abstract final class AppRoutes {
   /// Okutma ekranı, elle yazma alanı odaklı.
   static const assetTypeCode = '$assetScan?type=1';
   static const ticketNew = '/tickets/new';
+  static const assignmentNew = '/assignments/new';
 
   /// Zimmet listesi, istenen filtreyle (`AssignmentFilters.initial`).
   static const assignmentsPending = '/assignments?filter=pending';
   static const assignmentsActive = '/assignments?filter=active';
   static const assignmentsAll = '/assignments?filter=all';
+
+  /// Yeni zimmet, [assetId] cihazı seçili.
+  static String assignmentNewFor(int assetId) =>
+      '$assignmentNew?assetId=$assetId';
+  static String assignment(int id) => '/assignments/$id';
+  static String assignmentReturn(int id) => '/assignments/$id/return';
+  static String assignmentTransfer(int id) => '/assignments/$id/transfer';
 
   /// Yeni talep, [assetId] cihazı seçili.
   static String ticketNewFor(int assetId) => '$ticketNew?assetId=$assetId';
@@ -210,7 +219,27 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
             ),
           ),
         ],
-        if (section == AppSection.assignments)
+        if (section == AppSection.assignments) ...[
+          // ":id" yalnızca rakam kabul eder; yine de sabit adres önce gelir.
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => AssignmentFormScreen.assign(
+              assetId: int.tryParse(state.uri.queryParameters['assetId'] ?? ''),
+            ),
+          ),
+          GoRoute(
+            path: r':id(\d+)/return',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) =>
+                AssignmentFormScreen.giveBack(assignmentId: _id(state)),
+          ),
+          GoRoute(
+            path: r':id(\d+)/transfer',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) =>
+                AssignmentFormScreen.transfer(assignmentId: _id(state)),
+          ),
           GoRoute(
             path: r':id(\d+)',
             parentNavigatorKey: rootKey,
@@ -219,6 +248,7 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
               state: AssignmentState.values.asNameMap()[state.extra],
             ),
           ),
+        ],
       ],
     );
 
