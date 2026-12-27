@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen, sürüyor veya mobilde henüz denenmedi · ✅ tamam ve denendi (doküman isterlerinde: yazıldı ve onaylandı)
 
-**Son güncelleme:** 2026-12-26 · **Sıradaki adım:** ana sayfa sayılarının kendiliğinden yenilenmesi, sonra Adım 10, zimmet · **Teslim:** 2027-01-01
+**Son güncelleme:** 2026-12-27 · **Sıradaki adım:** Adım 10, zimmet · **Teslim:** 2027-01-01
 
 ## 1. İsterler
 
@@ -151,7 +151,7 @@ README, bağımsız denetim) ertelenmez.
 | 8 | Cihazlar, QR / barkod | R03, R05-R08, R14, R17 | ✅ 341 test; emülatörde bulutla üç rolle denendi, QR sanal kamerayla okundu, bulunan üç arayüz hatası düzeltildi (2026-12-26). Denenmeyenler: `prompts/assets.md` |
 | 8.5 | Tasarım sistemi; açılış, tanıtım, yardım, hakkında; Adım 6-8 ekranlarının geçişi | R05-R08, R32 | ✅ 6 parça; tema, ortak bileşenler, dört ek ekran, Adım 6-8 ekranlarının geçişi, 24 golden. 498 test geçti. Emülatörde bulutla üç rolle denendi (E1 - E7, 2026-12-26); bulunan üç hata düzeltildi. Kalan incelikler Adım 14b'de |
 | 9 | GitHub Actions; destek talepleri | R03, R05, R14, R23 | ✅ GitHub Actions; talep listesi, detayı ve formu, yorum, durum akışı. 608 test; emülatörde bulutla üç rolle denendi, bulunan iki hata düzeltildi (2026-12-26). Denenmeyenler: `prompts/tickets.md` |
-| 10 | **Önce:** kayıt değişince ana sayfa sayılarının kendiliğinden yenilenmesi (önce `dashboard.md`; onay 2026-12-26). Sonra zimmet | R05, R14, R27 | ⬜ |
+| 10 | Ana sayfa sayılarının kendiliğinden yenilenmesi: yazıldı, 613 test geçti (2026-12-27), emülatörde zimmet denemesiyle birlikte bakılacak. Zimmet: başlanmadı | R05, R14, R27 | ⬜ |
 | 11 | Bildirim, profil, ayarlar | R03, R05 | ⬜ |
 | 12 | Bakım ve grafikli raporlar | R05, R28 | ⬜ |
 | 13 | Kullanıcı ve rol yönetimi; genel arama; kategori, departman, denetim kaydı ve bunların yetki testi; Render'ın CI'ı beklediğinin doğrulanması | R05, R15, R16, R17, R28 | ⬜ |

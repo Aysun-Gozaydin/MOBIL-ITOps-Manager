@@ -79,5 +79,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   "MOB-TEST Talep 2" (#310) Kapalı olarak kalıcıdır. Sayfalı listeler `PagedListProvider` ve `PagedListView` ile kurulur.
 - Emülatörde parola yalnızca giriş ekranı görüldükten sonra yazılır; betik bunu denetler.
 - Bütün demo hesaplarının parolası Adım 14b'de, teslimden önce değiştirilecek (karar 2026-12-26).
-- Sıradaki iş: önce ana sayfa sayılarının, kayıt oluşunca veya değişince ve ana sayfaya dönülünce kendiliğinden yenilenmesi (onaylı; önce
-  `dashboard.md` güncellenir), sonra Adım 10 (zimmet). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Ana sayfa sayıları, kayıt değişince ve ana sayfaya dönülünce kendiliğinden yenilenir (2026-12-27; 613 test, emülatörde henüz denenmedi).
+  Yeni modül repository'sinin `changes` bildirimini `home_screen.dart`'ta bağlar.
+- Sıradaki iş: Adım 10 (zimmet). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
