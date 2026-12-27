@@ -99,12 +99,17 @@ class AssignmentConditionFields extends StatelessWidget {
           ),
         ),
       if (onMarkFaultyChanged != null)
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Cihazı "Arızalı" yap'),
-          subtitle: const Text('Kapalıysa cihaz "Müsait" olur'),
-          value: markFaulty,
-          onChanged: onMarkFaultyChanged,
+        // Satırın kendi iç boşluğu kartın alt boşluğuna eklenmesin; dokunma alanı 48 dp kalır.
+        ListTileTheme.merge(
+          minTileHeight: AppSizes.minTouchTarget,
+          minVerticalPadding: 0,
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Cihazı "Arızalı" yap'),
+            subtitle: const Text('Kapalıysa cihaz "Müsait" olur'),
+            value: markFaulty,
+            onChanged: onMarkFaultyChanged,
+          ),
         ),
     ],
   );

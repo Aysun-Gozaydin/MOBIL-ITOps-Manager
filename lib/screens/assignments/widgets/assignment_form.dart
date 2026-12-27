@@ -245,25 +245,29 @@ class _AssignmentFormState extends State<AssignmentForm> {
               if (assignment != null)
                 CurrentAssignmentCard(assignment: assignment),
               if (_mode != AssignmentFormMode.giveBack)
-                _section('Kime, ne?', AppIcons.assignmentInd, [
-                  if (_isAssign)
+                _section(
+                  _isAssign ? 'Cihaz ve çalışan' : 'Yeni sahibi',
+                  AppIcons.assignmentInd,
+                  [
+                    if (_isAssign)
+                      PickerField(
+                        label: 'Cihaz',
+                        value: _asset?.label,
+                        emptyError: 'Cihaz zorunludur',
+                        serverError: form.fieldError('assetId'),
+                        onPick: _pickAsset,
+                      ),
                     PickerField(
-                      label: 'Cihaz',
-                      value: _asset?.label,
-                      emptyError: 'Cihaz zorunludur',
-                      serverError: form.fieldError('assetId'),
-                      onPick: _pickAsset,
+                      label: employeeLabel,
+                      value: _employee?.label,
+                      emptyError: '$employeeLabel zorunludur',
+                      serverError: form.fieldError(
+                        _isAssign ? 'employeeId' : 'newEmployeeId',
+                      ),
+                      onPick: _pickEmployee,
                     ),
-                  PickerField(
-                    label: employeeLabel,
-                    value: _employee?.label,
-                    emptyError: '$employeeLabel zorunludur',
-                    serverError: form.fieldError(
-                      _isAssign ? 'employeeId' : 'newEmployeeId',
-                    ),
-                    onPick: _pickEmployee,
-                  ),
-                ]),
+                  ],
+                ),
               _section('Fiziksel durum', AppIcons.info, [
                 AssignmentConditionFields(
                   mode: _mode,

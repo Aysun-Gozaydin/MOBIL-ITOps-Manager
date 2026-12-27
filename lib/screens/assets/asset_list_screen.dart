@@ -13,6 +13,7 @@ import '../../providers/asset_list_provider.dart';
 import '../../providers/asset_list_request.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
+import '../../repositories/assignment_repository.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/app_list_row.dart';
 import '../../widgets/form_widgets.dart';
@@ -37,6 +38,7 @@ class AssetListScreen extends StatelessWidget {
       create: (context) => AssetListProvider(
         repository: context.read<AssetRepository>(),
         role: role,
+        assignmentChanges: context.read<AssignmentRepository>().changes,
         // Ana sayfa kartıyla açıldıysa istenen filtre (FR-12).
         status: context.read<AssetListRequest>().take(),
       )..load(),

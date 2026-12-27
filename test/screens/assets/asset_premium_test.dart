@@ -139,6 +139,7 @@ void main() {
           _status: ok(_asset('FAULTY')),
         },
       );
+      await tap(tester, find.text('İşlemler'));
       await tap(tester, find.text('Durumu değiştir'));
       await tap(tester, find.text('Arızalı'));
       app.responses[_status] = ok(_asset('AVAILABLE'));
@@ -161,6 +162,7 @@ void main() {
           _status: ok(_asset('FAULTY')),
         },
       );
+      await tap(tester, find.text('İşlemler'));
       await tap(tester, find.text('Durumu değiştir'));
       await tap(tester, find.text('Arızalı'));
       app.responses[_status] = networkError;
@@ -178,6 +180,7 @@ void main() {
       );
       app.responses[_detail] = ok(_asset('AVAILABLE'));
       await tap(tester, find.text('Dell Latitude 5440'));
+      await tap(tester, find.text('İşlemler'));
       await tap(tester, find.text('Durumu değiştir'));
       await tap(tester, find.text('Arızalı'));
       await tap(tester, find.byTooltip('Geri'));
@@ -290,12 +293,17 @@ void main() {
 
   group('T29 detayda sabit çubuk (K27)', () {
     testWidgets('kilitli cihazda neden, yanında "Düzenle"', (tester) async {
-      await openAt(tester, 'IT_STAFF', '/assets/1');
+      await openAt(
+        tester,
+        'IT_STAFF',
+        '/assets/1',
+        responses: {_detail: ok(_asset('IN_MAINTENANCE'))},
+      );
       final bar = find.byType(ActionBar);
       expect(
         find.descendant(
           of: bar,
-          matching: find.textContaining('iade alınınca'),
+          matching: find.textContaining('bakım kaydı kapatılınca'),
         ),
         findsOneWidget,
       );
@@ -353,7 +361,8 @@ void main() {
           tester.getBottomLeft(find.text('Kaydedildi')).dy,
           lessThanOrEqualTo(barTop),
         );
-        expect(tester.getSize(find.text('Düzenle')).height, lessThan(60));
+        expect(tester.getSize(find.text('İşlemler')).height, lessThan(60));
+        await tap(tester, find.text('İşlemler'));
         await tap(tester, find.text('Durumu değiştir'));
         await tap(tester, find.text('Arızalı'));
         expect(

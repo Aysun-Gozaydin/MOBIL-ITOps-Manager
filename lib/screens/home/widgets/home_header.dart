@@ -103,8 +103,7 @@ class _SummaryLine extends StatelessWidget {
 }
 
 /// Role göre hızlı işlemler (FR-74). İkiden azsa şerit gösterilmez.
-/// Her modül kendi işlemini, ekranı çalışır olunca buraya ekler: Zimmetle (Adım 10),
-/// Bakım planla (Adım 12).
+/// Her modül kendi işlemini, ekranı çalışır olunca buraya ekler: Bakım planla (Adım 12).
 class HomeQuickActions extends StatelessWidget {
   const HomeQuickActions({super.key, required this.user});
 
@@ -133,6 +132,13 @@ class HomeQuickActions extends StatelessWidget {
           label: 'Talep aç',
           module: AppModule.tickets,
           onTap: () => context.push(AppRoutes.ticketNew),
+        ),
+      if (can(user.role, AppAction.assignmentCreate))
+        QuickAction(
+          icon: AppIcons.assignmentInd,
+          label: 'Zimmetle',
+          module: AppModule.assignments,
+          onTap: () => context.push(AppRoutes.assignmentNew),
         ),
     ];
     if (actions.length < 2) return const SizedBox.shrink();

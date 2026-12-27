@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../core/app_exception.dart';
 import '../core/permissions.dart';
 import '../models/asset.dart';
@@ -21,10 +23,14 @@ class AssetListProvider extends PagedListProvider<AssetListItem> {
     required AssetRepository repository,
     required UserRole role,
     AssetStatus? status,
+    Listenable? assignmentChanges,
   }) : _repo = repository,
        _statusFilter = status,
        showsAll = can(role, AppAction.assetListAll),
-       super(changes: repository.changes);
+       super(
+         // Zimmet ve iade cihazın durumunu değiştirir.
+         changes: Listenable.merge([repository.changes, assignmentChanges]),
+       );
 
   final AssetRepository _repo;
   final bool showsAll;

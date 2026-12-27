@@ -99,7 +99,14 @@ void main() {
       await app.pump(tester);
       await tapAndSettle(tester, find.text('Diğer'));
       await tapAndSettle(tester, find.text('Yardım'));
-      await tapAndSettle(tester, find.text('Tanıtımı yeniden göster'));
+      // Düğme soruların altındadır; liste uzun olduğu için ekrana kaydırılınca oluşur.
+      final replay = find.text('Tanıtımı yeniden göster');
+      await tester.scrollUntilVisible(
+        replay,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tapAndSettle(tester, replay);
       expect(find.text(_first), findsOneWidget);
       await tapAndSettle(tester, find.text('Atla'));
       expect(find.widgetWithText(AppBar, 'Yardım'), findsOneWidget);

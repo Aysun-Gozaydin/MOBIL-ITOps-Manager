@@ -66,6 +66,34 @@ const helpTopics = [
     roles: _staff,
   ),
   HelpTopic(
+    question: 'Teslim onayı ne işe yarar?',
+    answer:
+        'Cihazı gerçekten aldığınızı kayda geçirir. Zimmetin detayında '
+        '"Teslim aldım" düğmesine dokunun. Onayı yalnızca cihazı alan kişi '
+        'verir ve onay geri alınamaz.',
+  ),
+  HelpTopic(
+    question: 'Bana ait olmayan bir cihaz üzerimde görünüyor, ne yapmalıyım?',
+    answer:
+        'Teslim onayı vermeyin ve bir talep açın. BT ekibi zimmeti düzeltir.',
+    roles: {UserRole.employee},
+  ),
+  HelpTopic(
+    question: 'Bir cihazı neden zimmetleyemiyorum?',
+    answer:
+        'Yalnızca "Müsait" cihaz zimmetlenir. Bir departmanın ortak '
+        'kullandığı cihaz kişiye zimmetlenemez; listede pasif görünür.',
+    roles: _staff,
+  ),
+  HelpTopic(
+    question: 'Bakımdaki cihazı neden devredemiyorum?',
+    answer:
+        'Devir yalnızca "Zimmetli" cihazda yapılır. Bakım bitince cihaz '
+        'yeniden "Zimmetli" olur ve devredilebilir. İade her zaman '
+        'alınabilir.',
+    roles: _staff,
+  ),
+  HelpTopic(
     question: 'Talebimin durumunu nereden izlerim?',
     answer:
         'Talepler sekmesinde talebe dokunun. Durum geçmişi, yorumlar ve çözüm '

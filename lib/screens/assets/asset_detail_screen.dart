@@ -9,12 +9,12 @@ import '../../core/app_menu.dart';
 import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
-import '../../models/asset.dart';
 import '../../models/enums.dart';
 import '../../providers/asset_detail_provider.dart';
 import '../../providers/asset_timeline_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
+import '../../repositories/assignment_repository.dart';
 import '../../widgets/action_bar.dart';
 import '../../widgets/app_refresh.dart';
 import '../../widgets/async_view.dart';
@@ -23,8 +23,8 @@ import '../../widgets/gradient_header.dart';
 import '../../widgets/module_badge.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/status_chip.dart';
+import 'widgets/asset_action_bar.dart';
 import 'widgets/asset_detail_sections.dart';
-import 'widgets/asset_status_action.dart';
 
 /// Ekran 6: Cihaz detayı. Çalışan yalnızca kendi cihazını, fiyat bilgisi olmadan görür (FR-16).
 class AssetDetailScreen extends StatelessWidget {
@@ -47,6 +47,7 @@ class AssetDetailScreen extends StatelessWidget {
           create: (context) => AssetDetailProvider(
             repository: context.read<AssetRepository>(),
             assetId: assetId,
+            assignmentChanges: context.read<AssignmentRepository>().changes,
           )..load(),
         ),
         // Yalnızca bölümü gösterilen rolde oluşur; EMPLOYEE'de istek hiç gitmez.
@@ -54,6 +55,7 @@ class AssetDetailScreen extends StatelessWidget {
           create: (context) => AssetTimelineProvider(
             repository: context.read<AssetRepository>(),
             assetId: assetId,
+            assignmentChanges: context.read<AssignmentRepository>().changes,
           )..load(),
         ),
       ],
@@ -77,14 +79,6 @@ class _AssetDetailView extends StatelessWidget {
     if (context.mounted) showMessage(context, error.message);
   }
 
-  Future<void> _edit(BuildContext context) async {
-    final detail = context.read<AssetDetailProvider>();
-    final updated = await context.push<AssetDetail>(
-      '${AppSection.assets.route}/${detail.assetId}/edit',
-    );
-    if (updated != null) detail.show(updated);
-  }
-
   Widget _badge(BuildContext context, SpecType? type) {
     final shown = type ?? SpecType.none;
     return IconBox(
@@ -105,14 +99,7 @@ class _AssetDetailView extends StatelessWidget {
       appBar: AppBar(title: Text(asset?.assetTag ?? 'Cihaz')),
       bottomNavigationBar:
           asset != null && can(role, AppAction.assetChangeStatus)
-          ? ActionBar(
-              secondary: OutlinedButton.icon(
-                onPressed: () => _edit(context),
-                icon: const Icon(AppIcons.edit),
-                label: const Text('Düzenle'),
-              ),
-              primary: AssetStatusAction(role: role),
-            )
+          ? AssetActionBar(role: role)
           // Cihazı yönetemeyen kullanıcı kendi cihazındaki sorunu bildirir (FR-30).
           : asset != null && can(role, AppAction.ticketCreate)
           ? ActionBar(

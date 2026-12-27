@@ -21,6 +21,12 @@ Map<String, dynamic> _asset(String status) => {
 
 Finder _button() => find.widgetWithText(FilledButton, 'Durumu değiştir');
 
+/// Müsait cihazda birincil düğme "Zimmetle"dir, durum "İşlemler" menüsünden değişir (Adım 10).
+Future<void> _openFromMenu(WidgetTester tester) async {
+  await tap(tester, find.text('İşlemler'));
+  await tap(tester, find.widgetWithText(ListTile, 'Durumu değiştir'));
+}
+
 Future<AppHarness> _open(
   WidgetTester tester,
   String status, {
@@ -37,7 +43,7 @@ void main() {
     tester,
   ) async {
     final app = await _open(tester, 'AVAILABLE', answer: ok(_asset('FAULTY')));
-    await tap(tester, _button());
+    await _openFromMenu(tester);
     await tap(tester, find.text('Arızalı'));
     final request = app.lastTo(_status);
     expect(request.method, 'PATCH');
@@ -68,7 +74,7 @@ void main() {
   ) async {
     const message = 'Zimmetli cihazın durumu elle değiştirilemez';
     final app = await _open(tester, 'AVAILABLE', answer: failure(409, message));
-    await tap(tester, _button());
+    await _openFromMenu(tester);
     app.responses[_detail] = ok(_asset('ASSIGNED'));
     await tap(tester, find.text('Arızalı'));
     expect(find.widgetWithText(AlertDialog, message), findsOneWidget);
@@ -81,11 +87,12 @@ void main() {
     tester,
   ) async {
     await _open(tester, 'AVAILABLE', answer: networkError);
-    await tap(tester, _button());
+    await _openFromMenu(tester);
     await tap(tester, find.text('Arızalı'));
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('Müsait'), findsOneWidget);
-    expect(tester.widget<FilledButton>(_button()).onPressed, isNotNull);
+    await _openFromMenu(tester);
+    expect(find.text('Yeni durum'), findsOneWidget);
   });
 
   for (final (status, reason) in const [

@@ -38,7 +38,7 @@ AppHarness _admin() {
   app.responses['/v1/assets'] = () async =>
       jsonResponse(pageJson(_rows(), total: 5), 200);
   app.responses['/v1/assets/1'] = () async =>
-      jsonResponse({...assetDetailJson(), 'status': 'AVAILABLE'}, 200);
+      jsonResponse(assetDetailJson(), 200);
   return app;
 }
 

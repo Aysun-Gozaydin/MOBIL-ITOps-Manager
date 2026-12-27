@@ -15,6 +15,11 @@ const _common = [
   'Uygulama neden geç açılıyor?',
   'Etiket okunmuyor, ne yapmalıyım?',
 ];
+const _delivery = 'Teslim onayı ne işe yarar?';
+const _assigning = [
+  'Bir cihazı neden zimmetleyemiyorum?',
+  'Bakımdaki cihazı neden devredemiyorum?',
+];
 const _tickets = [
   'Talebimin durumunu nereden izlerim?',
   'Çözülen veya kapatılan talep yeniden açılır mı?',
@@ -27,19 +32,23 @@ const _expected = {
   'ADMIN': [
     ..._common,
     ..._staff,
+    _delivery,
+    ..._assigning,
     ..._tickets,
     'Talebi neden kendime atayamıyorum?',
   ],
-  'IT_STAFF': [..._common, ..._staff, ..._tickets],
+  'IT_STAFF': [..._common, ..._staff, _delivery, ..._assigning, ..._tickets],
   'EMPLOYEE': [
     ..._common,
     'Bir cihaz listemde neden yok?',
+    _delivery,
+    'Bana ait olmayan bir cihaz üzerimde görünüyor, ne yapmalıyım?',
     ..._tickets,
     'Talep açarken önceliği neden seçemiyorum?',
   ],
 };
 
-/// T13: Yardım (FR-69, AC-25).
+/// T13: Yardım (FR-69, AC-25). Zimmet soruları: assignments.md T18.
 void main() {
   Future<AppHarness> openHelp(
     WidgetTester tester, {

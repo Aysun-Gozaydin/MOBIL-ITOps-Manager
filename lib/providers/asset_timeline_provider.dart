@@ -10,12 +10,15 @@ class AssetTimelineProvider extends ChangeNotifier {
   AssetTimelineProvider({
     required AssetRepository repository,
     required this.assetId,
-  }) : _repo = repository {
-    // Konum gibi bir değişiklik geçmişe yeni olay ekler.
-    _repo.changes.addListener(refresh);
+    required Listenable assignmentChanges,
+  }) : _repo = repository,
+       _changes = Listenable.merge([repository.changes, assignmentChanges]) {
+    // Konum veya zimmet değişikliği geçmişe yeni olay ekler.
+    _changes.addListener(refresh);
   }
 
   final AssetRepository _repo;
+  final Listenable _changes;
   final int assetId;
   bool _disposed = false;
 
@@ -57,7 +60,7 @@ class AssetTimelineProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _repo.changes.removeListener(refresh);
+    _changes.removeListener(refresh);
     super.dispose();
   }
 }

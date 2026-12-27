@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/app_colors.dart';
 import '../../../core/app_icons.dart';
+import '../../../core/app_router.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../core/permissions.dart';
 import '../../../models/asset.dart';
 import '../../../models/asset_specs.dart';
 import '../../../models/enums.dart';
+import '../../../widgets/card_action.dart';
 import '../../../widgets/info_row.dart';
 import '../../../widgets/section_card.dart';
 import 'asset_location_action.dart';
@@ -40,12 +43,31 @@ class AssetDetailSections extends StatelessWidget {
       for (final field in specFieldsOf(asset.specType))
         (field.label, field.display(asset.specs[field.key])),
     ], emptyText: 'Teknik özellik girilmemiş');
-    final assignment = _Section(AppIcons.assignmentInd, 'Zimmet', [
-      ('Sahibi', asset.holderName),
-      ('Veriliş', _dateTime(asset.assignedAt)),
-      if (asset.activeAssignmentId != null)
-        ('Teslim onayı', _dateTime(asset.acknowledgedAt) ?? 'Bekliyor'),
-    ], emptyText: 'Kimseye zimmetli değil');
+    final assignment = _Section(
+      AppIcons.assignmentInd,
+      'Zimmet',
+      [
+        ('Sahibi', asset.holderName),
+        ('Veriliş', _dateTime(asset.assignedAt)),
+        if (asset.activeAssignmentId != null)
+          ('Teslim onayı', _dateTime(asset.acknowledgedAt) ?? 'Bekliyor'),
+      ],
+      emptyText: 'Kimseye zimmetli değil',
+      // Çubukta "İade al" durduğu için durumun neden değişmediği burada yazar.
+      note:
+          asset.status == AssetStatus.assigned &&
+              can(role, AppAction.assetChangeStatus)
+          ? statusLockReason(asset.status)
+          : null,
+      footer: switch (asset.activeAssignmentId) {
+        final id? => CardAction(
+          label: 'Zimmet detayını aç',
+          icon: AppIcons.chevronRight,
+          onPressed: () => context.push(AppRoutes.assignment(id)),
+        ),
+        null => null,
+      },
+    );
     final location = asset.currentLocation;
     final place = _Section(
       AppIcons.locationOn,
@@ -137,6 +159,8 @@ class _Section extends StatelessWidget {
     this.rows, {
     this.emptyText,
     this.action,
+    this.note,
+    this.footer,
   });
 
   final IconData icon;
@@ -144,6 +168,10 @@ class _Section extends StatelessWidget {
   final List<(String, String?)> rows;
   final String? emptyText;
   final Widget? action;
+
+  /// Satırların altındaki küçük açıklama.
+  final String? note;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -155,10 +183,13 @@ class _Section extends StatelessWidget {
       title: title,
       icon: icon,
       module: AppModule.assets,
+      footer: footer,
       children: [
         if (filled.isEmpty && emptyText != null) Text(emptyText!),
         for (final (label, value) in filled)
           InfoRow(label: label, value: value),
+        if (note != null)
+          Text(note!, style: Theme.of(context).textTheme.bodySmall),
         ?action,
       ],
     );

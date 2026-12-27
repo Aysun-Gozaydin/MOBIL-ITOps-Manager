@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/widgets/section_card.dart';
 
 import '../../fakes/fake_http_adapter.dart';
 import '../../fakes/pump_app.dart';
@@ -339,6 +340,21 @@ void main() {
       expect(title('Zimmet #7'), findsOneWidget);
       expect(find.text('İade alındı. Cihaz: Müsait'), findsOneWidget);
       expect(find.text('Kapanan zimmet değiştirilemez'), findsOneWidget);
+    });
+
+    testWidgets('"Arızalı yap" satırı 48 dp ve kartın altında fazla boşluk '
+        'bırakmaz (NFR-05)', (tester) async {
+      await openReturn(tester);
+      final tile = tester.getRect(find.byType(SwitchListTile));
+      final card = tester.getRect(
+        find.ancestor(
+          of: find.byType(SwitchListTile),
+          matching: find.byType(SectionCard),
+        ),
+      );
+      final subtitle = tester.getRect(find.textContaining('Kapalıysa cihaz'));
+      expect(tile.height, greaterThanOrEqualTo(48));
+      expect(card.bottom - subtitle.bottom, lessThanOrEqualTo(16 + 4));
     });
 
     testWidgets('"Arızalı yap" gönderilir; mesaj isteği değil cevaptaki '
