@@ -17,7 +17,7 @@ void main() {
     );
   });
 
-  test('T01 OrgSummary alanları doğru okunur (FR-11)', () {
+  test('T01 OrgSummary alanları doğru okunur (FR-11, FR-12)', () {
     final summary = OrgSummary.fromJson(orgSummaryJson());
     expect(
       [
@@ -26,13 +26,15 @@ void main() {
         summary.assignedAssets,
         summary.maintenanceAssets,
         summary.faultyAssets,
+        summary.activeAssignments,
+        summary.pendingAcknowledgements,
         summary.openTickets,
         summary.urgentOpenTickets,
         summary.unassignedTickets,
         summary.overdueMaintenance,
         summary.upcomingMaintenance,
       ],
-      [100, 31, 52, 11, 6, 24, 7, 5, 2, 14],
+      [100, 31, 52, 11, 6, 53, 8, 24, 7, 5, 2, 14],
     );
   });
 
@@ -52,6 +54,8 @@ void main() {
       'assignedAssets',
       'maintenanceAssets',
       'faultyAssets',
+      'activeAssignments',
+      'pendingAcknowledgements',
       'openTickets',
       'urgentOpenTickets',
       'unassignedTickets',

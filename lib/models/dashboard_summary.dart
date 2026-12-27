@@ -41,6 +41,8 @@ class OrgSummary {
     required this.assignedAssets,
     required this.maintenanceAssets,
     required this.faultyAssets,
+    required this.activeAssignments,
+    required this.pendingAcknowledgements,
     required this.openTickets,
     required this.urgentOpenTickets,
     required this.unassignedTickets,
@@ -73,6 +75,8 @@ class OrgSummary {
     assignedAssets: _count(json, 'assignedAssets'),
     maintenanceAssets: _count(json, 'maintenanceAssets'),
     faultyAssets: _count(json, 'faultyAssets'),
+    activeAssignments: _count(json, 'activeAssignments'),
+    pendingAcknowledgements: _count(json, 'pendingAcknowledgements'),
     openTickets: _count(json, 'openTickets'),
     urgentOpenTickets: _count(json, 'urgentOpenTickets'),
     unassignedTickets: _count(json, 'unassignedTickets'),
@@ -86,6 +90,13 @@ class OrgSummary {
   final int assignedAssets;
   final int maintenanceAssets;
   final int faultyAssets;
+
+  /// Kapanmamış zimmetler. Sahibi olan bakımdaki cihazlar da sayıldığı için
+  /// [assignedAssets]'ten büyük olabilir.
+  final int activeAssignments;
+
+  /// Teslimi henüz onaylanmamış olanlar ([activeAssignments] içindedir).
+  final int pendingAcknowledgements;
 
   final int openTickets;
 
@@ -108,6 +119,7 @@ class OrgSummary {
     assignedAssets,
     maintenanceAssets,
     faultyAssets,
+    activeAssignments,
     openTickets,
     urgentOpenTickets,
     unassignedTickets,

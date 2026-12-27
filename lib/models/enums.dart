@@ -78,6 +78,17 @@ enum AssetStatus implements LabeledEnum {
   final String label;
 }
 
+/// Kapanan zimmet nasıl kapandı? Ekrandaki adı `AssignmentState`'ten gelir.
+enum ReturnType implements ApiEnum {
+  returned('RETURN'),
+  transferred('TRANSFER');
+
+  const ReturnType(this.apiValue);
+
+  @override
+  final String apiValue;
+}
+
 /// Cihazın fiziksel durumu.
 enum PhysicalCondition implements LabeledEnum {
   isNew('NEW', 'Yeni'),

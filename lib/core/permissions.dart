@@ -10,6 +10,7 @@
 
 import 'dart:math' as math;
 
+import '../models/assignment.dart';
 import '../models/enums.dart';
 import '../models/ticket.dart';
 import '../models/user.dart';
@@ -127,6 +128,16 @@ AppAction? actionForPath(String location) {
     return AppAction.assetUpdate;
   }
   if (RegExp(r'^/assets/\d+$').hasMatch(location)) return AppAction.assetView;
+  if (location == '/assignments/new') return AppAction.assignmentCreate;
+  if (RegExp(r'^/assignments/\d+/return$').hasMatch(location)) {
+    return AppAction.assignmentReturn;
+  }
+  if (RegExp(r'^/assignments/\d+/transfer$').hasMatch(location)) {
+    return AppAction.assignmentTransfer;
+  }
+  if (RegExp(r'^/assignments/\d+$').hasMatch(location)) {
+    return AppAction.assignmentView;
+  }
   if (location == '/tickets/new') return AppAction.ticketCreate;
   if (RegExp(r'^/tickets/\d+$').hasMatch(location)) return AppAction.ticketView;
   return null;
@@ -153,6 +164,30 @@ String? statusLockReason(AssetStatus current) => switch (current) {
   AssetStatus.retired => 'Emekli cihazın durumu değiştirilemez',
   AssetStatus.available || AssetStatus.faulty => null,
 };
+
+/// Teslimi yalnızca cihazı alan kişi onaylar; ADMIN başkasının yerine onaylayamaz (FR-25).
+bool canAcknowledge(User user, Assignment assignment) =>
+    assignment.state == AssignmentState.pending &&
+    can(user.role, AppAction.assignmentAcknowledge) &&
+    assignment.employeeId == user.employeeId;
+
+/// Aktif zimmet her durumda iade alınabilir; cihaz bakımda olsa bile (FR-26).
+bool canReturn(UserRole role, Assignment assignment) =>
+    assignment.state.isActive && can(role, AppAction.assignmentReturn);
+
+/// Devir yalnızca cihaz "Zimmetli" iken olur. Bakımdaki cihazın da sahibi olabilir ama backend
+/// devrini reddeder (FR-27, iş kuralı 5).
+bool canTransfer(UserRole role, Assignment assignment) =>
+    assignment.state.isActive &&
+    assignment.assetStatus == AssetStatus.assigned &&
+    can(role, AppAction.assignmentTransfer);
+
+/// Yalnızca müsait ve ortak kullanımda olmayan cihaz kişiye zimmetlenir (FR-24, iş kuralı 2).
+/// [departmentId] doluysa cihaz departmanın ortak cihazıdır.
+bool canAssignAsset(UserRole role, AssetStatus status, int? departmentId) =>
+    status == AssetStatus.available &&
+    departmentId == null &&
+    can(role, AppAction.assignmentCreate);
 
 /// Talebin geçebileceği durumlar (FR-36). Kuralı veritabanı uygular (`fn_tickets_guard`);
 /// çözülen talep yeniden işleme alınmaz, kapanan talep hiç değişmez.
