@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../fakes/fake_http_adapter.dart';
 import '../fakes/pump_app.dart';
 import '../fakes/sample_assets.dart';
+import '../fakes/sample_assignments.dart';
 import '../fakes/sample_tickets.dart';
 import '../fakes/sample_user.dart';
 import 'golden_support.dart';
@@ -99,12 +100,50 @@ AppHarness _staff() {
   return app;
 }
 
+/// Dört zimmet durumundan birer satır; detayda kullanıcının onay bekleyen zimmeti ve cihazın geçmişi.
+AppHarness _assignments() {
+  final app = AppHarness(token: 't');
+  app.repo.onFetchMe = () async => sampleUser(role: 'IT_STAFF');
+  final rows = [
+    for (final (id, brand, model, person, acknowledged, type) in const [
+      (7, 'Lenovo', 'ThinkPad T14 Gen 5', 'Deneme Kişi', false, null),
+      (6, 'Dell', 'U2723QE', 'Işıl İnce', true, null),
+      (5, 'HP', 'LaserJet M404', 'Mert Şahin', true, 'RETURN'),
+      (4, 'Logitech', 'MeetUp', 'Ayşe Çelik', false, 'TRANSFER'),
+    ])
+      {
+        ...assignmentJson(
+          id: id,
+          assetTag: 'A-000$id',
+          employeeName: person,
+          acknowledged: acknowledged,
+          returnType: type,
+        ),
+        'brand': brand,
+        'model': model,
+      },
+  ];
+  app.responses['/v1/assignments'] = () async =>
+      jsonResponse(pageJson(rows, total: 4), 200);
+  app.responses['/v1/assignments/7'] = () async => jsonResponse(rows[0], 200);
+  app.responses['/v1/assets/1/assignments'] = () async => jsonResponse([
+    rows[0],
+    assignmentJson(
+      id: 3,
+      employeeName: 'Ayşe Çelik',
+      acknowledged: true,
+      returnType: 'RETURN',
+    ),
+  ], 200);
+  return app;
+}
+
 Future<void> Function(WidgetTester) _go(String location) => (tester) async {
   GoRouter.of(tester.element(find.byType(Scaffold).last)).go(location);
   await tester.pumpAndSettle();
 };
 
-/// G2 - G8 (docs/modules/design-system.md "Golden testleri").
+/// G2 - G10 (docs/modules/design-system.md "Golden testleri").
 void main() {
   setUpAll(loadAppFonts);
 
@@ -115,4 +154,14 @@ void main() {
   goldenApp('cihaz-detayi', harness: _admin, open: _go('/assets/1'));
   goldenApp('talep-listesi', harness: _staff, open: _go('/tickets'));
   goldenApp('talep-detayi', harness: _staff, open: _go('/tickets/12'));
+  goldenApp(
+    'zimmet-listesi',
+    harness: _assignments,
+    open: _go('/assignments?filter=all'),
+  );
+  goldenApp(
+    'zimmet-detayi',
+    harness: _assignments,
+    open: _go('/assignments/7'),
+  );
 }

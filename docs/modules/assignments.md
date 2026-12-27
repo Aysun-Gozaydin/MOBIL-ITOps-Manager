@@ -114,7 +114,7 @@ Bileşenler `design-system.md`'dendir; modül rengi `AppModule.assignments` (koy
 ### 8. Zimmet listesi (`/assignments`)
 
 **Satır** (`AppListRow`): solda durum ikonlu zimmet kutusu (`ModuleBadge`, Hero), marka ve model (en çok iki satır), altında "{etiket} · {çalışan}" ve
-"{tarih} tarihinde verildi"; geçmişte "{veriliş} - {iade}". Sağda durum etiketi. `EMPLOYEE`'de çalışan adı yazılmaz.
+"{tarih} tarihinde verildi"; geçmişte "{veriliş} - {iade}". Durum etiketi tablette sağda, telefonda altta: uzun etiket yanda model adını ve tarihi kesiyordu. `EMPLOYEE`'de çalışan adı yazılmaz.
 
 Kutuda cihaz türünün ikonu **yoktur**: zimmet cevabında `specType` bulunmaz, kategori adından tür tahmin edilmez.
 
@@ -147,7 +147,7 @@ Kutuda cihaz türünün ikonu **yoktur**: zimmet cevabında `specType` bulunmaz,
 | Teslim | Veriliş zamanı, veren, teslim durumu, not, teslim onayı zamanı veya "Bekliyor" | Hepsi |
 | İade | İade zamanı, alan, türü, durumu, hasar açıklaması. Yalnızca geçmiş zimmette | Hepsi |
 | Zimmet akışı (`AppTimeline`) | "Zimmetlendi", "Teslim onaylandı", "İade alındı" / "Devredildi"; en yeni üstte. Bu kaydın tarihlerinden kurulur, istek yoktur | Hepsi |
-| Cihazın zimmet geçmişi (`AppTimeline`) | `GET /assets/{id}/assignments`: cihazı bugüne kadar kullananlar, en yeni üstte; açık olan kayıt işaretli. Kendi yükleme, hata ve "Tekrar dene" durumu vardır | `ADMIN`, `IT_STAFF` |
+| Cihazın zimmet geçmişi (`AppTimeline`) | `GET /assets/{id}/assignments`: cihazı bugüne kadar kullananlar, en yeni üstte; bakılan kayıt "Şu an baktığınız kayıt" diye işaretli. Kendi yükleme, hata ve "Tekrar dene" durumu vardır | `ADMIN`, `IT_STAFF` |
 
 Onaylanmadan iade edilen kayıtta onay satırı "Onaylanmadı" yazar; akışta o adım görünmez.
 

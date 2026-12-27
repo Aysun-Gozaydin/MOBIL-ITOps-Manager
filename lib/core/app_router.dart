@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../models/assignment.dart';
 import '../models/enums.dart';
 import '../providers/auth_provider.dart';
 import '../providers/settings_provider.dart';
@@ -9,6 +10,7 @@ import '../screens/assets/asset_detail_screen.dart';
 import '../screens/assets/asset_form_screen.dart';
 import '../screens/assets/asset_list_screen.dart';
 import '../screens/assets/asset_scan_screen.dart';
+import '../screens/assignments/assignment_detail_screen.dart';
 import '../screens/assignments/assignment_list_screen.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -209,11 +211,13 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
           ),
         ],
         if (section == AppSection.assignments)
-          // Detay sıradaki parçada.
           GoRoute(
             path: r':id(\d+)',
             parentNavigatorKey: rootKey,
-            builder: (context, state) => ComingSoonScreen(section: section),
+            builder: (context, state) => AssignmentDetailScreen(
+              assignmentId: _id(state),
+              state: AssignmentState.values.asNameMap()[state.extra],
+            ),
           ),
       ],
     );

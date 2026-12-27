@@ -32,6 +32,7 @@ class AppListRow extends StatelessWidget {
     required this.onTap,
     this.details,
     this.trailing,
+    this.trailingBelowOnPhone = false,
     this.swipeAction,
   });
 
@@ -39,6 +40,9 @@ class AppListRow extends StatelessWidget {
   final String title;
   final String? details;
   final Widget? trailing;
+
+  /// Etiketi uzun olan listede telefonda etiket alta iner; yanda kalsa başlığı ve ayrıntıyı keser.
+  final bool trailingBelowOnPhone;
   final VoidCallback onTap;
 
   /// Yetkisi olmayan rolde veya kilitli kayıtta verilmez.
@@ -49,7 +53,9 @@ class AppListRow extends StatelessWidget {
     final theme = Theme.of(context);
     // Yazı büyütülünce etiket başlığa yer bırakmaz; alta geçer.
     final stacked =
-        MediaQuery.textScalerOf(context).scale(1) > AppSizes.largeTextScale;
+        MediaQuery.textScalerOf(context).scale(1) > AppSizes.largeTextScale ||
+        (trailingBelowOnPhone &&
+            MediaQuery.sizeOf(context).width < AppSizes.tabletBreakpoint);
     final row = MergeSemantics(
       child: Pressable(
         onTap: onTap,

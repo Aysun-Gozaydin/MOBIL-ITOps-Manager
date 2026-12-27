@@ -72,6 +72,20 @@ void main() {
     }
   });
 
+  testWidgets('T06 etiket telefonda altta, tablette sağda; model ve tarih '
+      'kesilmez (NFR-05)', (tester) async {
+    for (final (size, isBelow) in const [
+      (Size(360, 640), true),
+      (Size(800, 1000), false),
+    ]) {
+      await openAt(tester, 'ADMIN', '/assignments', size: size);
+      final details = tester.getRect(find.textContaining('tarihinde verildi'));
+      final chip = tester.getRect(find.text('Teslim bekliyor'));
+      expect(chip.top >= details.bottom, isBelow, reason: '$size');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('T06 yükleniyor, hata ve "Tekrar dene" (NFR-01)', (tester) async {
     final pending = Completer<ResponseBody>();
     final app = await openAt(

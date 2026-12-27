@@ -168,6 +168,7 @@ class _AssignmentTile extends StatelessWidget {
           '${[a.assetTag, if (showsEmployee) a.employeeName].join(' · ')}'
           '\n$dates',
       trailing: StatusChip.assignment(a.state),
+      trailingBelowOnPhone: true,
       onTap: () {
         // Odak aramada kalırsa detaydan dönünce klavye yeniden açılır.
         FocusManager.instance.primaryFocus?.unfocus();
