@@ -132,7 +132,7 @@ Kutuda cihaz türünün ikonu **yoktur**: zimmet cevabında `specType` bulunmaz,
 |---|---|---|
 | Loading | `SkeletonList`; sonraki sayfada listenin altında gösterge | `SkeletonList` |
 | Error | Çizim, mesaj, "Tekrar dene"; sonraki sayfa hatası listenin altında | Aynı |
-| Empty | Filtresiz: "Henüz zimmet yok" ve "Zimmetle". Filtreli: "Aramanızla eşleşen zimmet yok" ve "Filtreleri temizle" ("Geri al" ile) | "Üzerinize zimmetli cihaz yok", "Size bir cihaz verildiğinde burada görünür." Filtreli: aynı |
+| Empty | Filtresiz: "Henüz zimmet yok" ve "Zimmetle". Filtreli: "Aramanızla eşleşen zimmet yok" ve "Filtreleri temizle" ("Geri al" ile) | "Üzerinize zimmetli cihaz yok", "Size bir cihaz verildiğinde burada görünür." Filtreli: "Bu durumda zimmetiniz yok" ve "Filtreleri temizle" (arama olmadığı için) |
 | Yenileme | Aşağı çekerek; hata olursa eski liste kalır | Aynı |
 
 "Filtreleri temizle" ilk açılıştaki "Aktif" filtresini de kaldırır.

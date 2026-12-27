@@ -91,6 +91,7 @@ void main() {
         'Zimmetli': 52,
         'Bakımda': 11,
         'Arızalı': 6,
+        'Aktif zimmet': 53,
         'Açık talep': 24,
         'Acil talep': 7,
         'Atanmamış talep': 5,
@@ -241,6 +242,7 @@ void main() {
       'Zimmetli': 'Cihazlar',
       'Bakımda': 'Cihazlar',
       'Arızalı': 'Cihazlar',
+      'Aktif zimmet': 'Zimmetler',
       'Açık talep': 'Talepler',
       'Acil talep': 'Talepler',
       'Atanmamış talep': 'Talepler',
@@ -250,7 +252,7 @@ void main() {
     for (final MapEntry(key: card, value: section) in targets.entries) {
       await _tap(tester, find.widgetWithText(StatCard, card));
       expect(_title(section), findsOneWidget, reason: card);
-      final isTab = section != 'Bakımlar';
+      final isTab = !{'Bakımlar', 'Zimmetler'}.contains(section);
       expect(find.byType(NavigationBar), isTab ? findsOneWidget : findsNothing);
       await _tap(
         tester,

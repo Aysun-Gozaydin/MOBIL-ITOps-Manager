@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/app_icons.dart';
 import '../core/app_theme.dart';
+import '../models/assignment.dart';
 import '../models/enums.dart';
 
 /// Kaydın durumunu renk, ikon ve yazıyla gösteren etiket. Renk tek başına anlam taşımaz (docs/05).
@@ -23,6 +24,11 @@ class StatusChip extends StatelessWidget {
     : label = status.label,
       tone = ticketToneOf(status),
       icon = ticketIconOf(status);
+
+  StatusChip.assignment(AssignmentState state, {super.key})
+    : label = state.label,
+      tone = assignmentToneOf(state),
+      icon = assignmentIconOf(state);
 
   final String label;
   final StatusTone tone;
@@ -54,6 +60,21 @@ class StatusChip extends StatelessWidget {
     TicketStatus.waiting => AppIcons.hourglassTop,
     TicketStatus.resolved => AppIcons.checkCircle,
     TicketStatus.closed => AppIcons.doNotDisturbOn,
+  };
+
+  /// Zimmet durumunun tonu; zimmet akışı da bunu kullanır (docs/modules/assignments.md "Etiketler").
+  static StatusTone assignmentToneOf(AssignmentState state) => switch (state) {
+    AssignmentState.pending => StatusTone.warning,
+    AssignmentState.received => StatusTone.positive,
+    AssignmentState.returned ||
+    AssignmentState.transferred => StatusTone.neutral,
+  };
+
+  static IconData assignmentIconOf(AssignmentState state) => switch (state) {
+    AssignmentState.pending => AppIcons.assignmentLate,
+    AssignmentState.received => AppIcons.checkCircle,
+    AssignmentState.returned => AppIcons.assignmentReturn,
+    AssignmentState.transferred => AppIcons.swapHoriz,
   };
 
   /// Renkleri ayırt edemeyen kullanıcı için her tonun ikonu farklıdır (NFR-10).

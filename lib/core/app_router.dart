@@ -9,6 +9,7 @@ import '../screens/assets/asset_detail_screen.dart';
 import '../screens/assets/asset_form_screen.dart';
 import '../screens/assets/asset_list_screen.dart';
 import '../screens/assets/asset_scan_screen.dart';
+import '../screens/assignments/assignment_list_screen.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
@@ -38,6 +39,11 @@ abstract final class AppRoutes {
   /// Okutma ekranı, elle yazma alanı odaklı.
   static const assetTypeCode = '$assetScan?type=1';
   static const ticketNew = '/tickets/new';
+
+  /// Zimmet listesi, istenen filtreyle (`AssignmentFilters.initial`).
+  static const assignmentsPending = '/assignments?filter=pending';
+  static const assignmentsActive = '/assignments?filter=active';
+  static const assignmentsAll = '/assignments?filter=all';
 
   /// Yeni talep, [assetId] cihazı seçili.
   static String ticketNewFor(int assetId) => '$ticketNew?assetId=$assetId';
@@ -145,6 +151,9 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
         AppSection.home => const HomeScreen(),
         AppSection.assets => const AssetListScreen(),
         AppSection.tickets => const TicketListScreen(),
+        AppSection.assignments => AssignmentListScreen(
+          initialFilter: state.uri.queryParameters['filter'],
+        ),
         AppSection.more => const MoreScreen(),
         AppSection.help => const HelpScreen(),
         AppSection.about => const AboutScreen(),
@@ -199,6 +208,13 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
             ),
           ),
         ],
+        if (section == AppSection.assignments)
+          // Detay sıradaki parçada.
+          GoRoute(
+            path: r':id(\d+)',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => ComingSoonScreen(section: section),
+          ),
       ],
     );
 

@@ -201,11 +201,19 @@ void main() {
     tester,
   ) async {
     await openAt(tester, 'ADMIN', '/home');
-    expect(sectionsWithList.map((s) => s.route), ['/assets', '/tickets']);
+    expect(sectionsWithList.map((s) => s.route), [
+      '/assets',
+      '/tickets',
+      '/assignments',
+    ]);
     final links = find.text('Tümünü gör ›');
     // Bakım listesi henüz yok.
-    expect(links, findsNWidgets(2));
-    for (final (index, section) in ['Cihazlar', 'Talepler'].indexed) {
+    expect(links, findsNWidgets(3));
+    for (final (index, section) in [
+      'Cihazlar',
+      'Zimmetler',
+      'Talepler',
+    ].indexed) {
       expect(
         tester
             .getSize(find.widgetWithText(TextButton, 'Tümünü gör ›').at(index))
@@ -214,12 +222,15 @@ void main() {
       );
       await tap(tester, links.at(index));
       expect(title(section), findsOneWidget);
+      // Zimmet alt menüde değildir, ana sayfanın üstünde açılır.
       await tap(
         tester,
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text('Ana sayfa'),
-        ),
+        section == 'Zimmetler'
+            ? find.byTooltip('Geri')
+            : find.descendant(
+                of: find.byType(NavigationBar),
+                matching: find.text('Ana sayfa'),
+              ),
       );
     }
   });

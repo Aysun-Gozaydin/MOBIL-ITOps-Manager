@@ -6,6 +6,7 @@ import '../../core/app_colors.dart';
 import '../../core/app_exception.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
+import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../models/dashboard_summary.dart';
@@ -18,6 +19,7 @@ import '../../providers/dashboard_provider.dart';
 import '../../providers/notification_badge_provider.dart';
 import '../../providers/ticket_list_request.dart';
 import '../../repositories/asset_repository.dart';
+import '../../repositories/assignment_repository.dart';
 import '../../repositories/report_repository.dart';
 import '../../repositories/ticket_repository.dart';
 import '../../widgets/app_card.dart';
@@ -48,6 +50,7 @@ class HomeScreen extends StatelessWidget {
         changes: Listenable.merge([
           context.read<AssetRepository>().changes,
           context.read<TicketRepository>().changes,
+          context.read<AssignmentRepository>().changes,
         ]),
       )..load(),
       child: _HomeView(user: user),
@@ -176,7 +179,7 @@ class _MySummaryCards extends StatelessWidget {
                 'bekliyor',
               ),
               trailing: const Icon(AppIcons.chevronRight),
-              onTap: _opener(context, AppSection.assignments),
+              onTap: () => context.push(AppRoutes.assignmentsPending),
             ),
           ),
         StatCardGrid(
@@ -231,6 +234,7 @@ class _OrgSummaryCards extends StatelessWidget {
       _ when !sectionsWithList.contains(section) => null,
       AppSection.assets => openAssets(null),
       AppSection.tickets => _openTickets(context, const TicketFilters()),
+      AppSection.assignments => () => context.push(AppRoutes.assignmentsAll),
       _ => _opener(context, section),
     };
     final openMaintenance = _opener(context, AppSection.maintenance);
@@ -258,7 +262,7 @@ class _OrgSummaryCards extends StatelessWidget {
               title: 'Müsait',
               openLabel: 'Müsait cihazların listesini aç',
               tone: StatusChip.toneOf(AssetStatus.available),
-              note: 'Zimmete hazır',
+              note: 'Boştaki ve ortak cihazlar',
               onTap: openAssets(AssetStatus.available),
             ),
             StatCard(
@@ -291,6 +295,28 @@ class _OrgSummaryCards extends StatelessWidget {
               note: 'Onarım bekleyen cihazlar',
               isAlert: true,
               onTap: openAssets(AssetStatus.faulty),
+            ),
+          ],
+        ),
+        SectionHeader(
+          title: 'Zimmet',
+          onSeeAll: seeAll(AppSection.assignments),
+        ),
+        StatCardGrid(
+          cards: [
+            StatCard(
+              module: AppModule.assignments,
+              icon: AppIcons.assignmentInd,
+              count: summary.activeAssignments,
+              title: 'Aktif zimmet',
+              openLabel: 'Aktif zimmetlerin listesini aç',
+              // "Zimmetli" kartından farkı: bakımdaki cihazın da sahibi olabilir.
+              note: [
+                'Bakımdaki cihazlar dahil',
+                if (summary.pendingAcknowledgements > 0)
+                  '${summary.pendingAcknowledgements} teslim onayı bekliyor',
+              ].join('\n'),
+              onTap: () => context.push(AppRoutes.assignmentsActive),
             ),
           ],
         ),

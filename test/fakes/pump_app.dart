@@ -13,6 +13,7 @@ import 'fake_http_adapter.dart';
 import 'fake_settings_storage.dart';
 import 'in_memory_token_storage.dart';
 import 'sample_assets.dart';
+import 'sample_assignments.dart';
 import 'sample_summaries.dart';
 import 'sample_tickets.dart';
 
@@ -56,6 +57,13 @@ class AppHarness {
     '/v1/tickets': () async => jsonResponse(pageJson([ticketItemJson()]), 200),
     '/v1/tickets/12': () async => jsonResponse(ticketDetailJson(), 200),
     '/v1/tickets/workload': () async => jsonResponse(workloadJson(), 200),
+    '/v1/assignments': () async =>
+        jsonResponse(pageJson([assignmentJson()]), 200),
+    '/v1/assignments/my': () async => jsonResponse([assignmentJson()], 200),
+    '/v1/assignments/7': () async => jsonResponse(assignmentJson(), 200),
+    '/v1/assets/1/assignments': () async =>
+        jsonResponse([assignmentJson()], 200),
+    '/v1/employees': () async => jsonResponse([employeeJson()], 200),
     '/v1/departments': () async => jsonResponse([
       {'departmentId': 2, 'name': 'Muhasebe', 'active': true},
     ], 200),
