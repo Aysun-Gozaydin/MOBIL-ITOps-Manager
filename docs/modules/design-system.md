@@ -73,7 +73,8 @@ Yok. Bu modül hiçbir tabloyu okumaz ve hiçbir tabloya yazmaz.
 | `AppHaptics` | `core/app_haptics.dart` | Seçim, başarı ve uyarı için üç ayrı titreşim; başka yerde `HapticFeedback` çağrılmaz |
 | `AppRefresh` | `widgets/app_refresh.dart` | Aşağı çekip yenileme göstergesi, modül renginde |
 | `AppTimeline` | `widgets/app_timeline.dart` | Dikey çizgi üzerinde ikonlu olaylar, `TimelineEntry` listesi alır. Cihaz yaşam döngüsü (FR-21) bununla yeniden yazılır; talep geçmişi (FR-31) ve bakım geçmişi (Adım 12) aynısını kullanır |
-| `SectionCard` | `widgets/section_card.dart` | `screens/assets/widgets/` altından taşınır, davranışı değişmez |
+| `SectionCard` | `widgets/section_card.dart` | `screens/assets/widgets/` altından taşınır, davranışı değişmez. `footer` verilirse kartın en altında durur |
+| `CardAction` | `widgets/card_action.dart` | Kartın son satırındaki yazı düğmesi ("Cihaz detayını aç", bölümün "Tekrar dene"si). 48 dp'lik dokunma alanı kartın alt boşluğuna yayılır, yazının altı diğer kartlarla aynı kalır (2026-12-27) |
 
 **Durum etiketleri** (`StatusChip`; güncellendi 2026-12-26). Renk ve ikon birlikte ayırt eder: aynı renkteki iki etiketin ikonu farklıdır.
 Üçgen uyarı işareti yalnızca gerçek bir sorun bildiren durumda kullanılır.

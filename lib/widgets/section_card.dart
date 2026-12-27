@@ -13,6 +13,7 @@ class SectionCard extends StatelessWidget {
     this.icon,
     this.module = AppModule.general,
     this.spacing = AppSizes.sm,
+    this.footer,
   });
 
   final String title;
@@ -25,33 +26,46 @@ class SectionCard extends StatelessWidget {
   /// Satırların arası; form alanlarında daha geniştir.
   final double spacing;
 
+  /// Kartın en altındaki işlem (`CardAction`); alt boşluğu kendisi taşır.
+  final Widget? footer;
+
   @override
   Widget build(BuildContext context) => AppCard(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSizes.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: spacing,
-        children: [
-          Row(
-            spacing: AppSizes.sm,
+    child: Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSizes.lg,
+            AppSizes.lg,
+            AppSizes.lg,
+            footer == null ? AppSizes.lg : 0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: spacing,
             children: [
-              if (icon != null)
-                Icon(icon, color: context.moduleColors(module).accent),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium,
+              Row(
+                spacing: AppSizes.sm,
+                children: [
+                  if (icon != null)
+                    Icon(icon, color: context.moduleColors(module).accent),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
+              ...children,
             ],
           ),
-          ...children,
-        ],
-      ),
+        ),
+        ?footer,
+      ],
     ),
   );
 }

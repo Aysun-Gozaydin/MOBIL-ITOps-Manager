@@ -9,6 +9,7 @@ import '../../../core/view_status.dart';
 import '../../../models/assignment.dart';
 import '../../../providers/assignment_history_provider.dart';
 import '../../../widgets/app_timeline.dart';
+import '../../../widgets/card_action.dart';
 import '../../../widgets/section_card.dart';
 import '../../../widgets/skeleton.dart';
 import '../../../widgets/status_chip.dart';
@@ -28,6 +29,14 @@ class AssignmentHistorySection extends StatelessWidget {
       icon: AppIcons.devices,
       module: AppModule.assignments,
       spacing: AppSizes.lg,
+      footer: history.status == ViewStatus.error
+          ? CardAction(
+              label: 'Tekrar dene',
+              icon: AppIcons.refresh,
+              iconAlignment: IconAlignment.start,
+              onPressed: history.load,
+            )
+          : null,
       children: switch (history.status) {
         ViewStatus.loading => const [
           AppSkeleton(
@@ -40,14 +49,7 @@ class AssignmentHistorySection extends StatelessWidget {
             ),
           ),
         ],
-        ViewStatus.error => [
-          Text(history.error!.message),
-          TextButton.icon(
-            onPressed: history.load,
-            icon: const Icon(AppIcons.refresh),
-            label: const Text('Tekrar dene'),
-          ),
-        ],
+        ViewStatus.error => [Text(history.error!.message)],
         ViewStatus.empty => const [Text('Henüz zimmet yok')],
         ViewStatus.data => [
           AppTimeline(entries: [for (final a in history.items) _entryOf(a)]),

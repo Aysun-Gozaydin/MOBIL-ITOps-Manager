@@ -161,7 +161,7 @@ Onaylanmadan iade edilen kayıtta onay satırı "Onaylanmadı" yazar; akışta o
 | İade edildi, Devredildi | Düğme yok: "Kapanan zimmet değiştirilemez" | Çubuk yok |
 
 **Teslim onayı:** `showConfirmDialog`: "Cihazı teslim aldınız mı?", "{marka model} ({etiket}) cihazını aldığınızı onaylıyorsunuz. Onay geri alınamaz.",
-"Vazgeç" / "Teslim aldım". Sonuç: `showSuccessMessage` "Teslim onaylandı".
+"Vazgeç" / "Teslim aldım". Bu sorudan önce istek gitmez (test: T10). Sonuç: `showSuccessMessage` "Teslim onaylandı".
 
 | Durum | Görünüm |
 |---|---|
@@ -378,7 +378,7 @@ kaydedilmiş olabileceği için formda ağ hatasına "İşlem kaydedilmiş olabi
   dönülünce yenilenir (`dashboard.md` "Kendiliğinden yenileme").
 - **Cihazlar (Adım 8):** detay çubuğu ve "Zimmet" bölümü değişir; cihazın yaşam döngüsü zimmet olaylarını zaten gösterir. Cihaz seçme paneli talep
   modülünden ortak `widgets/` altına taşınır.
-- **Tasarım sistemi:** yeni bileşen gerekmez; `StatusChip.assignment` eklenir.
+- **Tasarım sistemi:** `StatusChip.assignment` ve kartın son satırındaki işlem için `CardAction` eklenir; cihaz detayı da onu kullanır.
 - **Yardım (FR-69):** dört soru: "Teslim onayı ne işe yarar?" (hepsi), "Bana ait olmayan bir cihaz üzerimde görünüyor, ne yapmalıyım?" (`EMPLOYEE`),
   "Bir cihazı neden zimmetleyemiyorum?" ve "Bakımdaki cihazı neden devredemiyorum?" (`ADMIN`, `IT_STAFF`).
 - **Bildirimler (Adım 11):** "Size cihaz zimmetlendi" bildirimi cihaz detayını açar (kısıt 7).

@@ -10,6 +10,7 @@ import '../../../core/permissions.dart';
 import '../../../models/assignment.dart';
 import '../../../models/enums.dart';
 import '../../../widgets/app_timeline.dart';
+import '../../../widgets/card_action.dart';
 import '../../../widgets/info_row.dart';
 import '../../../widgets/initials_avatar.dart';
 import '../../../widgets/section_card.dart';
@@ -59,22 +60,24 @@ class AssignmentSections extends StatelessWidget {
     final a = assignment;
     // İade edilen cihaz artık çalışanın değildir, detayı ona 403 döner.
     final opensAsset = can(role, AppAction.assetListAll) || a.state.isActive;
-    return _section('Cihaz', AppIcons.devices, [
-      InfoRow(label: 'Etiket', value: a.assetTag),
-      InfoRow(label: 'Kategori', value: a.categoryName),
-      if (a.serialNumber case final serial?)
-        InfoRow(label: 'Seri no', value: serial),
-      if (opensAsset)
-        TextButton.icon(
-          // Yazı üstteki satırlarla aynı hizada başlasın.
-          style: TextButton.styleFrom(padding: EdgeInsets.zero),
-          onPressed: () =>
-              context.push('${AppSection.assets.route}/${a.assetId}'),
-          icon: const Icon(AppIcons.chevronRight),
-          iconAlignment: IconAlignment.end,
-          label: const Text('Cihaz detayını aç'),
-        ),
-    ]);
+    return _section(
+      'Cihaz',
+      AppIcons.devices,
+      [
+        InfoRow(label: 'Etiket', value: a.assetTag),
+        InfoRow(label: 'Kategori', value: a.categoryName),
+        if (a.serialNumber case final serial?)
+          InfoRow(label: 'Seri no', value: serial),
+      ],
+      footer: opensAsset
+          ? CardAction(
+              label: 'Cihaz detayını aç',
+              icon: AppIcons.chevronRight,
+              onPressed: () =>
+                  context.push('${AppSection.assets.route}/${a.assetId}'),
+            )
+          : null,
+    );
   }
 
   Widget _person(BuildContext context) {
@@ -178,11 +181,13 @@ class AssignmentSections extends StatelessWidget {
     IconData icon,
     List<Widget> children, {
     double spacing = AppSizes.sm,
+    Widget? footer,
   }) => SectionCard(
     title: title,
     icon: icon,
     module: AppModule.assignments,
     spacing: spacing,
+    footer: footer,
     children: children,
   );
 

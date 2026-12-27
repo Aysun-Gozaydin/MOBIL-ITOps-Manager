@@ -8,6 +8,7 @@ import '../../../core/view_status.dart';
 import '../../../models/asset_event.dart';
 import '../../../providers/asset_timeline_provider.dart';
 import '../../../widgets/app_timeline.dart';
+import '../../../widgets/card_action.dart';
 import '../../../widgets/section_card.dart';
 import '../../../widgets/skeleton.dart';
 
@@ -23,6 +24,14 @@ class AssetTimelineSection extends StatelessWidget {
       icon: AppIcons.history,
       module: AppModule.assets,
       spacing: AppSizes.lg,
+      footer: timeline.status == ViewStatus.error
+          ? CardAction(
+              label: 'Tekrar dene',
+              icon: AppIcons.refresh,
+              iconAlignment: IconAlignment.start,
+              onPressed: timeline.load,
+            )
+          : null,
       children: switch (timeline.status) {
         ViewStatus.loading => const [
           AppSkeleton(
@@ -35,14 +44,7 @@ class AssetTimelineSection extends StatelessWidget {
             ),
           ),
         ],
-        ViewStatus.error => [
-          Text(timeline.error!.message),
-          TextButton.icon(
-            onPressed: timeline.load,
-            icon: const Icon(AppIcons.refresh),
-            label: const Text('Tekrar dene'),
-          ),
-        ],
+        ViewStatus.error => [Text(timeline.error!.message)],
         ViewStatus.empty => const [Text('Henüz olay yok')],
         ViewStatus.data => [
           AppTimeline(

@@ -4,7 +4,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/core/app_theme.dart';
 import 'package:itops_mobile/widgets/app_timeline.dart';
+import 'package:itops_mobile/widgets/card_action.dart';
+import 'package:itops_mobile/widgets/section_card.dart';
 import 'package:itops_mobile/widgets/skeleton.dart';
 
 import '../../fakes/fake_http_adapter.dart';
@@ -106,6 +109,35 @@ void main() {
         );
         // Ham durum adı hiçbir yerde görünmez (NFR-04).
         expect(find.textContaining('DAMAGED'), findsNothing);
+      });
+    }
+
+    for (final textScale in [1.0, 1.3]) {
+      testWidgets('kart işleminin altındaki boşluk diğer kartlarla aynı, '
+          'dokunma alanı 48 dp; %${(textScale * 100).toInt()} yazı (NFR-05)', (
+        tester,
+      ) async {
+        double gapBelow(Finder last) =>
+            tester
+                .getRect(
+                  find.ancestor(of: last, matching: find.byType(SectionCard)),
+                )
+                .bottom -
+            tester.getRect(last).bottom;
+
+        await open(
+          tester,
+          'IT_STAFF',
+          textScale: textScale,
+          responses: {_history: networkError},
+        );
+        for (final label in ['Cihaz detayını aç', 'Tekrar dene']) {
+          expect(gapBelow(find.text(label)), AppSizes.lg);
+          expect(
+            tester.getSize(find.widgetWithText(CardAction, label)).height,
+            greaterThanOrEqualTo(48),
+          );
+        }
       });
     }
 
@@ -224,7 +256,14 @@ void main() {
       );
       await tap(tester, button);
       expect(find.text('Cihazı teslim aldınız mı?'), findsOneWidget);
-      expect(find.textContaining('Onay geri alınamaz'), findsOneWidget);
+      // Hangi cihaz olduğu ve geri dönüşü olmadığı onaydan önce okunur.
+      expect(
+        find.text(
+          'Dell Latitude 5440 (A-0001) cihazını aldığınızı onaylıyorsunuz. '
+          'Onay geri alınamaz.',
+        ),
+        findsOneWidget,
+      );
       await tap(tester, find.text('Vazgeç'));
       expect(app.requestCount(_acknowledge), 0);
 
