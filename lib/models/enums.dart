@@ -269,3 +269,45 @@ enum TicketType implements LabeledEnum {
   @override
   final String label;
 }
+
+/// Bildirimin türü (docs/modules/notifications.md "Türler").
+enum NotificationType implements ApiEnum {
+  ticketAssigned('TICKET_ASSIGNED'),
+  ticketStatusChanged('TICKET_STATUS_CHANGED'),
+  assetAssigned('ASSET_ASSIGNED'),
+  maintenanceUpcoming('MAINTENANCE_UPCOMING'),
+  maintenanceOverdue('MAINTENANCE_OVERDUE'),
+  warrantyExpiring('WARRANTY_EXPIRING'),
+  general('GENERAL');
+
+  const NotificationType(this.apiValue);
+
+  @override
+  final String apiValue;
+
+  /// Diğer enum'lardan farklı olarak bilinmeyen değer hata değildir: bildirim yardımcı bilgidir,
+  /// yeni bir tür bütün listeyi açılmaz hale getirmesin.
+  static NotificationType fromApi(String value) =>
+      values.firstWhere((t) => t.apiValue == value, orElse: () => general);
+
+  /// Günlük hatırlatma mı? İş sürüyorsa silinince yeniden oluşabilir.
+  bool get isReminder => switch (this) {
+    maintenanceUpcoming || maintenanceOverdue || warrantyExpiring => true,
+    ticketAssigned || ticketStatusChanged || assetAssigned || general => false,
+  };
+}
+
+/// Bildirimin önemi. Bilinmeyen değer sıradan sayılır.
+enum NotificationSeverity implements ApiEnum {
+  info('INFO'),
+  warning('WARNING'),
+  critical('CRITICAL');
+
+  const NotificationSeverity(this.apiValue);
+
+  @override
+  final String apiValue;
+
+  static NotificationSeverity fromApi(String value) =>
+      values.firstWhere((s) => s.apiValue == value, orElse: () => info);
+}
