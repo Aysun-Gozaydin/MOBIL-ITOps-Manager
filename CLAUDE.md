@@ -86,4 +86,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Emülatör `-gpu host -dns-server 8.8.8.8` ile açılır; yoksa bellek azken yavaşlar, yazılan metin bozulur. Derlemeden kalan Gradle süreci
   denemeden önce kapatılır.
 - Android geri tuşu sekmeden Ana sayfaya döner, Ana sayfada çıkar (2026-12-27; 741 test, emülatörde denendi).
-- Sıradaki iş: Adım 11 (bildirim, profil, ayarlar). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 11'in modül dokümanları (`notifications.md`, `profile-settings.md`) ve prompt'u (`notifications-profile-settings.md`) onaylandı (2026-12-27);
+  kod başlamadı. Bulutta bakım ve garanti hatırlatmaları üretilmiyor: bilinen kısıt, karar Adım 14b'de. `POST /notifications/generate` çağrılmaz.
+- Sıradaki iş: Adım 11, Parça 1 (model, metin, hedef, repository). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
