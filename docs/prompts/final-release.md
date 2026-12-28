@@ -261,7 +261,7 @@ _Parça bittikçe doldurulur._
 | `05`, `dashboard.md`, `design-system.md`: silinen `ComingSoonScreen` duruyordu | "Kaldırıldı" yazıldı |
 | `design-system.md` K14: 32 golden | 106 yapıldı |
 | `01`: backend'in kopyalanması gelecek zamandaydı | Güncellendi |
-| `pubspec.yaml`: `cupertino_icons` kullanılmıyor, `03`'te de yazmıyordu | Belgelendi; Parça 3'te kaldırılacak |
+| `pubspec.yaml`: `cupertino_icons` kullanılmıyor, `03`'te de yazmıyordu | Kaldırıldı (Parça 3a) |
 | README: "Geliştirme aşamasında" ve bulut ayarı olmayan `flutter run` | Parça 9'da |
 
 Karşılaştırılıp fark bulunmayanlar: 22 tablonun kolonları, 32 ekranın rotaları, yetki tablosu, mobilin çağırdığı 64 uç, modül dokümanlarının 11 başlığı, doküman ve prompt'un
@@ -280,6 +280,19 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 - **Sapma:** ayar dosyaları değişmedi, çünkü `app.scheduling.enabled` anahtarı zaten vardı ve testte kapalıydı. Onların yerine `SchedulingConfig.java` ve `SchedulingConfigTest.java` değişti.
 - **Bulutta henüz görülmeyenler (testli):** aynı gün ikinci açılışta üretim olmaması, silinen hatırlatmanın ertesi gün dönmesi.
 - Backend push'u, önceki doküman commit'inin (`744a449`) süren CI'ını iptal etti; içeriği `5aaca16` ile sınandı.
+
+**Parça 3a (2026-12-28).** Parça 3 kullanıcı kararıyla ikiye bölündü: 3a emülatör gerektirmeyen kısım, 3b senaryoların emülatörde ve bulutta çalıştırılması ile AC-15.
+
+| Kontrol | Sonuç |
+|---|---|
+| Yazılanlar | Üç rolün akışı (I1 - I5, AC-07 dahil), AC-15 tek akış, yazma bekçisi ve 6 testi, çalıştırma ve kapatma betiği |
+| Emülatörsüz prova | İki senaryo da Mac'te yerel sunucuyla geçti; yarıda kalma ve zorla kapatma denendi (`testing.md` "Buluta yazma güvenliği") |
+| `cupertino_icons` | Kaldırıldı |
+| Testler | 1235 mobil test geçti (6 yeni), analiz 0. Senaryolu profile APK derlendi, içinde parola yok; telefonda açılmadı |
+
+- **Sapmalar:** Planda olmayan dosyalar: `integration_test/scenario_test.dart`, `integration_test/support/`, `tool/integration_run.py`, `tool/local_run/`, `test/integration_support/`. CI'ın biçim
+  denetimi yeni klasörleri de kapsar; senaryolar CI'da çalışmaz. Üç rol, tek bir akış yerine rol başına bir testtir; I4 ve I5 ayrı test değil, rolün akışının içindedir.
+- **3b için sıra:** emülatörde `rehearsal` (yerel sunucu) → `roles cloud` iki kez → `ac15 cloud` bir kez. AC-15'in bulutta tek hakkı vardır.
 
 - **Tarih ve commit'ler:**
 - **Test sonucu:**

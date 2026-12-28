@@ -1,0 +1,350 @@
+"""Uçtan uca testleri güvenle çalıştırır: önce durumu denetler, testi başlatır, sonra sonucu denetler.
+
+  roles    Üç rolün akışı. Yalnızca MOB-TEST-002'nin durumu değişir ve geri döner.
+  ac15     Örnek senaryo, bir kez. En fazla 1 talep ve 1 bakım kalır.
+  recover  Test çalıştırmaz; yarıda kalan denemenin kayıtlarını kapatır.
+
+  local      Mac'te, yerel sunucuyla: http://localhost:8099 (emülatör gerekmez)
+  rehearsal  Emülatörde, aynı yerel sunucuyla
+  cloud      Emülatörde, buluttaki sunucuyla
+
+Çıkış kodu: 0 başarılı, 1 test başarısız, 2 DUR (durum beklenenden farklı).
+"""
+
+import http.server
+import json
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+PORT = 8765
+PACKAGE = "com.itops.itops_mobile"
+SERVERS = {
+    "local": "http://localhost:8099",
+    "rehearsal": "http://localhost:8099",
+    "cloud": "https://mobil-itops-manager.onrender.com",
+}
+ADMIN = "ahmet.yilmaz@itops.local"
+STAFF = "elif.demir@itops.local"
+EMPLOYEE = "ayse.celik@itops.local"
+TEST_ASSET = "MOB-TEST-002"
+TITLE = "MOB-TEST AC-15 Bilgisayar açılmıyor"
+CLOSED_MAINTENANCE = ("COMPLETED", "CANCELLED")
+
+
+class Stop(Exception):
+    """Durum beklenenden farklı: hiçbir şey yapılmadan durulur."""
+
+
+class Api:
+    """Betiğin kendi istekleri. Yazma yalnızca `recover_*` içinden, izinli iki yola yapılır."""
+
+    WRITABLE = re.compile(r"^/v1/(assets|tickets|maintenance)/\d+/status$")
+
+    def __init__(self, server, email, password):
+        self.server = server
+        # Yanlış parola yeniden denenmez: üst üste hata hesabı kilitler.
+        body = {"email": email, "password": password}
+        self.token = None
+        self.token = self._send("POST", "/v1/auth/login", body)["accessToken"]
+
+    def _send(self, method, path, body=None):
+        headers = {"Content-Type": "application/json"}
+        if self.token:
+            headers["Authorization"] = "Bearer " + self.token
+        data = None if body is None else json.dumps(body).encode()
+        request = urllib.request.Request(self.server + "/api" + path, data, headers, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.loads(response.read() or b"null")
+        except urllib.error.HTTPError as e:
+            raise Stop(f"{method} {path}: {e.code}") from None
+
+    def get(self, path):
+        return self._send("GET", path)
+
+    def change_status(self, path, body):
+        if not self.WRITABLE.match(path):
+            raise Stop("Betiğin yazmasına izin verilmeyen yol: " + path)
+        return self._send("PATCH", path, body)
+
+    def pages(self, path):
+        items, page = [], 0
+        while True:
+            result = self.get(f"{path}{'&' if '?' in path else '?'}page={page}&size=100")
+            items += result["content"]
+            page += 1
+            if page >= result["totalPages"]:
+                return items
+
+
+def wake(server):
+    print("Sunucu bekleniyor:", server)
+    for _ in range(5):
+        try:
+            with urllib.request.urlopen(server + "/api/health", timeout=60) as response:
+                if json.load(response)["status"] == "UP":
+                    return
+        except (OSError, ValueError):
+            time.sleep(5)
+    raise Stop("Sunucu açılmadı")
+
+
+def counts(admin):
+    total = lambda path: admin.get(path + "?page=0&size=1")["totalElements"]
+    return {
+        "talep": total("/v1/tickets"),
+        "bakım": total("/v1/maintenance"),
+        "zimmet": total("/v1/assignments"),
+        "cihaz": total("/v1/assets"),
+        "kullanıcı": len(admin.get("/v1/users")),
+        "kategori": len(admin.get("/v1/asset-categories")),
+        "departman": len(admin.get("/v1/departments")),
+    }
+
+
+def test_asset(admin):
+    found = [a for a in admin.pages("/v1/assets?q=" + TEST_ASSET) if a["assetTag"] == TEST_ASSET]
+    if len(found) != 1:
+        raise Stop(TEST_ASSET + " bulunamadı")
+    return found[0]
+
+
+def snapshot(admin, asset_id):
+    """Cihazın deneme sonunda aynı kalması gereken hali."""
+    asset = admin.get(f"/v1/assets/{asset_id}")
+    return {k: asset[k] for k in ("assetTag", "status", "physicalCondition", "holderName", "activeAssignmentId")}
+
+
+def scenario_tickets(admin):
+    return [t for t in admin.pages("/v1/tickets") if t["title"] == TITLE]
+
+
+def scenario_maintenance(admin, tickets):
+    ids = {t["ticketId"] for t in tickets}
+    return [m for m in admin.pages("/v1/maintenance") if m["ticketId"] in ids]
+
+
+def employee_asset(admin, employee):
+    """Çalışanın açık talebi, açık bakımı ve bekleyen teslim onayı olmayan zimmetli cihazı."""
+    busy = {t["assetId"] for t in admin.pages("/v1/tickets") if t["status"] != "CLOSED"}
+    busy |= {m["assetId"] for m in admin.pages("/v1/maintenance") if m["status"] not in CLOSED_MAINTENANCE}
+    for item in employee.get("/v1/assignments/my"):
+        if (
+            item["returnedAt"] is None
+            and item["acknowledgedAt"]
+            and item["assetStatus"] == "ASSIGNED"
+            and item["assetId"] not in busy
+        ):
+            return item["assetId"]
+    raise Stop("Çalışanın bu denemeye uygun cihazı yok")
+
+
+# ------------------------------------------------------------------ yarıda kalanı kapatma
+
+
+def recover_roles(admin, staff):
+    """Cihaz "Arızalı" kaldıysa "Müsait" yapar. Döner: düzeltme yapıldı mı?"""
+    asset = test_asset(admin)
+    if asset["status"] == "AVAILABLE":
+        return False
+    if asset["status"] != "FAULTY":
+        raise Stop(f"{TEST_ASSET} beklenmeyen durumda: {asset['status']}")
+    staff.change_status(f"/v1/assets/{asset['assetId']}/status", {"status": "AVAILABLE"})
+    print(f"DÜZELTİLDİ: {TEST_ASSET} yeniden Müsait")
+    return True
+
+
+def recover_ac15(admin, staff):
+    """Önce bakımı iptal eder (cihaz sahibinde "Zimmetli" olur), sonra talebi kapatır."""
+    fixed = False
+    tickets = scenario_tickets(admin)
+    for record in scenario_maintenance(admin, tickets):
+        if record["status"] not in CLOSED_MAINTENANCE:
+            path = f"/v1/maintenance/{record['maintenanceId']}/status"
+            staff.change_status(path, {"status": "CANCELLED"})
+            print(f"DÜZELTİLDİ: bakım #{record['maintenanceId']} iptal edildi")
+            fixed = True
+    for ticket in tickets:
+        if ticket["status"] != "CLOSED":
+            body = {"status": "CLOSED", "note": "MOB-TEST: yarıda kalan deneme kapatıldı"}
+            staff.change_status(f"/v1/tickets/{ticket['ticketId']}/status", body)
+            print(f"DÜZELTİLDİ: talep #{ticket['ticketId']} kapatıldı")
+            fixed = True
+    return fixed
+
+
+# ------------------------------------------------------------------ testi çalıştırma
+
+
+def serve_plan(plan):
+    """Planı yalnızca bu bilgisayardan okunur biçimde verir. Kapı doluysa başka deneme sürüyordur."""
+    body = json.dumps(plan).encode()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            found = self.path == "/plan"
+            self.send_response(200 if found else 404)
+            self.end_headers()
+            if found:
+                self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    try:
+        server = http.server.HTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError:
+        raise Stop(f"{PORT} kapısı dolu: başka bir deneme sürüyor olabilir") from None
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def emulator():
+    lines = subprocess.run(["adb", "devices"], capture_output=True, text=True, check=True).stdout.splitlines()
+    devices = [line.split()[0] for line in lines[1:] if line.endswith("\tdevice")]
+    if len(devices) != 1 or not devices[0].startswith("emulator-"):
+        raise Stop(f"Tek bir açık emülatör gerekir, bulunan: {devices}")
+    return devices[0]
+
+
+def run_test(command, target, password):
+    name = {"roles": "roles", "ac15": "scenario"}[command]
+    if target == "local":
+        args = ["flutter", "test", "--no-pub", f"tool/local_run/{name}_test.dart"]
+        args += ["--dart-define=API_BASE_URL=" + SERVERS["local"], "--timeout=10m"]
+        return stream(args, password)
+    device = emulator()
+    adb = ["adb", "-s", device]
+    ports = [PORT] if target == "cloud" else [PORT, 8099]
+    for port in ports:
+        subprocess.run(adb + ["reverse", f"tcp:{port}", f"tcp:{port}"], check=True, capture_output=True)
+    try:
+        return stream(
+            ["flutter", "drive", "--profile", "-d", device, "--no-pub"]
+            + ["--driver=test_driver/integration_test.dart", f"--target=integration_test/{name}_test.dart"]
+            + ["--dart-define=API_BASE_URL=" + SERVERS[target]],
+            password,
+        )
+    finally:
+        # Test yarıda kaldıysa uygulama yeni istek göndermesin.
+        subprocess.run(adb + ["shell", "am", "force-stop", PACKAGE], check=False)
+        for port in ports:
+            subprocess.run(adb + ["reverse", "--remove", f"tcp:{port}"], check=False, capture_output=True)
+
+
+def stream(args, password):
+    """Testin çıktısını gösterir; parola bir hata metnine girse bile yazılmaz."""
+    process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        for line in process.stdout:
+            print(line.replace(password, "***"), end="", flush=True)
+        return process.wait()
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            process.wait()
+
+
+# ------------------------------------------------------------------ denetim
+
+
+def expect(differences, what, actual, expected):
+    print(f"  {'✓' if actual == expected else '✗'} {what}: {actual}")
+    if actual != expected:
+        differences.append(f"{what}: beklenen {expected}, bulunan {actual}")
+
+
+def main(command, target):
+    password = sys.stdin.read()
+    if not password:
+        raise Stop("DEMO_PASSWORD boş")
+    server = SERVERS[target]
+    wake(server)
+    admin, staff, employee = (Api(server, email, password) for email in (ADMIN, STAFF, EMPLOYEE))
+
+    if command == "recover":
+        fixed = [recover_ac15(admin, staff), recover_roles(admin, staff)]
+        print("Kapatılan kayıt var" if any(fixed) else "Yarıda kalan kayıt yok")
+        return 0
+
+    # Önce durum: uygun değilse hiçbir şey yazılmadan durulur.
+    if command == "roles":
+        asset_id = test_asset(admin)["assetId"]
+        before = snapshot(admin, asset_id)
+        if (before["status"], before["physicalCondition"]) != ("AVAILABLE", "GOOD"):
+            raise Stop(f"{TEST_ASSET} Müsait ve İyi değil: {before}")
+    else:
+        if scenario_tickets(admin):
+            raise Stop("AC-15 talebi zaten var; deneme yalnızca bir kez yapılır (yarıda kaldıysa: recover)")
+        asset_id = employee_asset(admin, employee)
+        before = snapshot(admin, asset_id)
+    totals = counts(admin)
+    print("Başlangıç:", totals, before)
+
+    own = {t["ticketId"] for t in employee.pages("/v1/tickets")}
+    plan = {
+        "apiBaseUrl": server,
+        "scenario": command,
+        "password": password,
+        "admin": ADMIN,
+        "itStaff": STAFF,
+        "employee": EMPLOYEE,
+        "assetId": asset_id,
+        "assetTag": before["assetTag"],
+        "title": TITLE,
+        "foreignTicketId": next(t["ticketId"] for t in admin.pages("/v1/tickets") if t["ticketId"] not in own),
+    }
+    plan_server = serve_plan(plan)
+    result, fixed = 1, False
+    try:
+        result = run_test(command, target, password)
+    finally:
+        plan_server.shutdown()
+        plan_server.server_close()
+        if result != 0:
+            # Yolda kalmış son istek sunucuya ulaşmış olabilir.
+            time.sleep(5)
+        fixed = (recover_roles if command == "roles" else recover_ac15)(admin, staff)
+
+    print("Sonuç denetimi:")
+    differences = []
+    expected = dict(totals)
+    if command == "ac15":
+        tickets = scenario_tickets(admin)
+        records = scenario_maintenance(admin, tickets)
+        done = result == 0
+        expected["talep"] += 1 if done else len(tickets)
+        expected["bakım"] += 1 if done else len(records)
+        expect(differences, "en fazla 1 talep ve 1 bakım", len(tickets) <= 1 and len(records) <= 1, True)
+        expect(differences, "talepler kapalı", all(t["status"] == "CLOSED" for t in tickets), True)
+        expect(differences, "bakımlar kapalı", all(m["status"] in CLOSED_MAINTENANCE for m in records), True)
+        print("  Kalıcı:", [f"talep #{t['ticketId']}" for t in tickets], [f"bakım #{m['maintenanceId']}" for m in records])
+    expect(differences, "kayıt sayıları", counts(admin), expected)
+    expect(differences, "cihaz", snapshot(admin, asset_id), before)
+    if differences:
+        raise Stop("; ".join(differences))
+    if result != 0:
+        print("TEST BAŞARISIZ; bulunan durum temiz")
+        return 1
+    if fixed:
+        raise Stop("Test geçti ama açık kayıt bırakmıştı; kapatıldı, nedeni incelenmeli")
+    print("TEST GEÇTİ")
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("roles", "ac15", "recover") or sys.argv[2] not in SERVERS:
+        sys.exit(__doc__)
+    # Dışarıdan kapatılırsa da `finally` çalışsın, açık kayıt kalmasın.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    try:
+        sys.exit(main(sys.argv[1], sys.argv[2]))
+    except Stop as stop:
+        print("DUR:", stop)
+        sys.exit(2)

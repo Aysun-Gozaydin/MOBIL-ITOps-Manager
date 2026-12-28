@@ -73,7 +73,7 @@ Silinemeyen kayıt bırakabilecek ret denemeleri, kontrol telefondaysa internet 
 | Birim ve ekran testleri | `test/`, `lib/` ile aynı klasör yapısında |
 | Golden testleri ve görüntüleri | `test/golden/screens_test.dart`, `test/golden/component_board_test.dart`, `test/golden/images/` |
 | Backend testleri | `backend/src/test/java/com/itops/manager/` |
-| Uçtan uca test | `integration_test/` (Adım 14, Parça 3'te yazılacak) |
+| Uçtan uca test | `integration_test/`, `test_driver/`, `tool/integration_test.sh`, `tool/local_run/` (emülatörsüz prova) |
 | Emülatör sonuçları | Modül prompt'unun 10. bölümü, `docs/screenshots/` |
 
 Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
@@ -90,12 +90,13 @@ Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 | Bileşen | Ortak widget'lar: dört durum, sayfalı liste, etiketler, grafikler | `test/widgets` | 58 | Aynı |
 | Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 644 | Aynı |
 | Golden | Görünümün istenmeden değişmesi | `test/golden` | 106 görüntü, 32 sahne | Yalnızca bu Mac'te, push'tan önce |
-| **Mobil toplam** | | 105 dosya | **1229** | CI'da golden hariç 1123 |
+| Uçtan uca testin yazma bekçisi | İzinsiz veya fazla yazma isteğinin buluta gitmesi | `test/integration_support` | 6 | Aynı |
+| **Mobil toplam** | | 106 dosya | **1235** | CI'da golden hariç 1129 |
 | Backend birim | Servis kuralları, JWT, hata çevirme, açılışta üretim | `service`, `security`, `exception`, `config` | 77 | Her push'ta CI |
 | Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
 | Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 136 | Aynı |
 | **Backend toplam** | | | **246** | |
-| Uçtan uca (`integration_test`) | Gerçek uygulama ve gerçek backend, üç rol | `integration_test/` | Henüz yok | Parça 3'te; elle, emülatörde |
+| Uçtan uca (`integration_test`) | Gerçek uygulama ve gerçek backend, üç rol | `integration_test/` | 4 senaryo: üç rol (I1 - I5) ve AC-15 | Yazıldı, Mac'te yerel sunucuyla prova edildi; **emülatörde ve bulutta henüz çalıştırılmadı** (Parça 3b) |
 | Emülatör senaryosu | Bulut, kamera, klavye, çentik, gerçek veri | Adım 6-13, E numaraları | Prompt'ların 10. bölümünde | Her modülün sonunda |
 
 `test/core` içindeki rota testleri uygulamayı da açar; tablo klasöre göre sayar.
@@ -148,7 +149,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-04 | Bulut, kısmen | Açılışta süre dolması: `docs/screenshots/adim8-oturum-suresi-doldu.png`. Kullanım sırasında 401: Test |
 | AC-05 | Bulut | `navigation-and-roles.md` E1 |
 | AC-06 | Test ve canlı istek | `PermissionMatrixIntegrationTest`; canlıda 18/18 (2026-12-18). Telefondan: Parça 3, I5 |
-| AC-07 | Test | `TicketIntegrationTest`, `ticket_detail_screen_test.dart`. Telefondan: Parça 3, I5'e eklenecek |
+| AC-07 | Test | `TicketIntegrationTest`, `ticket_detail_screen_test.dart`. Telefondan: Parça 3b, I5 (senaryoya eklendi) |
 | AC-08 | Bulut | `assignments.md` E5 |
 | AC-09 | Bulut | `assignments.md` E4 |
 | AC-10 | Bulut, kısmen | Açıklamasız çözme `tickets.md` E2; açıklamasız kapatma: Test (T11) |
@@ -156,7 +157,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-12 | Bulut | `maintenance-reports.md` E3, E5 |
 | AC-13 | Test | `UserServiceTest`, `AuthIntegrationTest`, `user_detail_screen_test.dart` |
 | AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma gelince Parça 7'de yeniden denenir |
-| AC-15 | **Eksik** | Adımların her biri ayrı ayrı denendi (`tickets.md` E1, E2, E4; `maintenance-reports.md` E3, E5); baştan sona tek akış olarak denenmedi. Parça 3, E7: bulutta, çalışanın kendi cihazıyla, en fazla 2 kalıcı kayıtla |
+| AC-15 | **Eksik** | Adımların her biri ayrı ayrı denendi (`tickets.md` E1, E2, E4; `maintenance-reports.md` E3, E5); baştan sona tek akış olarak denenmedi. Senaryosu yazıldı, yerel sunucuyla geçti (2026-12-28). Parça 3b, E7: bulutta, çalışanın kendi cihazıyla, en fazla 2 kalıcı kayıtla |
 | AC-16 | Bulut | `assets.md` E9 (sanal kamera) |
 | AC-17 | Bulut | `administration-and-search.md` E5 |
 | AC-18 | Bulut | `administration-and-search.md` E6 |
@@ -174,6 +175,47 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-30 | Bulut, kısmen | Kaydırma `design-system.md` E7. Zimmetli satırın kaymaması: Test (`asset_premium_test.dart`) |
 | AC-31 | Bulut | `design-system.md` E7 |
 
+### Buluta yazma güvenliği (`integration_test`)
+
+Senaryolar yalnızca `tool/integration_test.sh` ile başlatılır; plan verilmeden açılan test hemen durur. Bulutta beklenmeyen kayıt kalmaması için dört katman vardır:
+
+| Katman | Ne yapar? | Nerede |
+|---|---|---|
+| 1. Ön denetim | Üç hesapla birer kez giriş yapar, sayıları ve cihazın halini yazar. `roles`: `MOB-TEST-002` "Müsait" ve "İyi" değilse; `ac15`: aynı başlıklı talep varsa veya çalışanın uygun cihazı yoksa **test başlamadan** durur | `tool/integration_run.py` |
+| 2. Yazma bekçisi | Uygulama ile ağ arasındadır. Yazma isteği yalnızca izin listesindeyse (yol, gövde, en fazla kaç kez) gider; değilse **ağa çıkmadan** senaryo durur. Cevabı gelmeyen istek de sayılır, yeniden denenmez | `integration_test/support/write_guard.dart` |
+| 3. Kapatma | Test yarıda kalırsa uygulama durdurulur, açık bakım iptal edilir (cihaz sahibinde "Zimmetli" olur), sonra talep kapatılır; `MOB-TEST-002` "Arızalı" kaldıysa "Müsait" yapılır | `recover_ac15`, `recover_roles` |
+| 4. Son denetim | Bütün sayılar, cihazın durumu, fiziksel durumu, sahibi ve zimmeti başlangıçla karşılaştırılır. Fark varsa "DUR" yazar, çıkış kodu 2 | `main` |
+
+**İzin listesi**
+
+| Senaryo | Yazma | Sınır |
+|---|---|---|
+| Hepsi | Giriş, çıkış | Her oturum için 1 |
+| `roles` | `MOB-TEST-002`'nin durumu (`FAULTY`, `AVAILABLE`) | 2 |
+| `roles` | 403 beklenen istekler: boş gövdeyle ve 0 numaralı kayda. Yetki bozuk olsaydı da kayıt oluşmazdı. `POST /notifications/generate` çağrılmaz | Her biri 1 |
+| `ac15` | Talep: başlık ve cihaz plandakiyle aynı | 1 |
+| `ac15` | Bakım: aynı cihaz, aynı talep, açıklama `MOB-TEST` ile başlar (bakımın başlık alanı yoktur) | 1 |
+| `ac15` | Bu talebin önceliği 1, durumu 3; bu bakımın durumu 2; bildirimi okundu yapma 1 | Yazan kadar |
+
+- **Betik de ölürse** (Mac kapanırsa): `tool/integration_test.sh recover cloud` açık kayıtları bulup kapatır; test çalıştırmaz.
+- **AC-15 bulutta bir kez:** başlık bulutta varsa ikinci deneme reddedilir. Yarıda kalan deneme hakkı bitirir; yeniden denemek için kullanıcı kararı gerekir.
+- **Yan etkiler:** durum geçmişi, bildirim, giriş ve denetim satırları oluşur; bunlar silinemez.
+- **Parola:** `~/.itops-env`'den okunur, standart girdiden betiğe, `127.0.0.1` üzerinden teste geçer. Komut satırında, APK'da ve dosyada yer almaz; çıktıda geçerse `***` yazılır. Yanlış
+  parola yeniden denenmez, çünkü hesap kilitlenir.
+- Bu sırada başka biri kayıt açarsa son denetim de "DUR" der; fark elle incelenir.
+
+**Emülatörsüz prova (2026-12-28):** aynı senaryolar Mac'te gerçek backend ve `itops_mobile`'ın geçici kopyasıyla çalıştırıldı.
+
+| Prova | Sonuç |
+|---|---|
+| `roles`, üç rol | Geçti; sayılar ve cihaz aynı |
+| `ac15`, baştan sona | Geçti; 1 talep (Kapalı), 1 bakım (Tamamlandı), cihaz aynı kişide "Zimmetli" |
+| Test yarıda kaldı (bekçi durdurdu) | Betik açık talebi kapattı, son denetim temiz |
+| Bakım sürerken test ve betik zorla öldürüldü | `recover` bakımı iptal etti, talebi kapattı; cihaz "Zimmetli" |
+| İkinci `ac15` | Reddedildi, hiçbir şey yazılmadı |
+
+Prova; Android eklentilerini (güvenli depo, tercih), klavyeyi, gerçek ekranı ve bulutu denemez. Bunlar Parça 3b'dedir.
+
 ### Komutlar
 
 | Komut | Ne yapar? |
@@ -181,6 +223,10 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | `flutter analyze` | Kod standardı |
 | `flutter test -j 6` | Mobil testlerin tamamı, golden dahil (bu Mac'te yaklaşık 1,5 dakika) |
 | `flutter test --exclude-tags golden` | GitHub'daki ile aynı (Linux ve Windows'ta da) |
+| `tool/integration_test.sh roles\|ac15 local` | Uçtan uca senaryo, Mac'te; 8099'da yerel sunucu ister |
+| `tool/integration_test.sh roles\|ac15 rehearsal` | Aynısı, emülatörde ve yerel sunucuyla |
+| `tool/integration_test.sh roles\|ac15 cloud` | Emülatörde ve bulutta; `ac15` yalnızca bir kez |
+| `tool/integration_test.sh recover cloud` | Yarıda kalan denemenin kayıtlarını kapatır |
 | `cd backend && mvn test` | Backend; `DB_PASSWORD` ve `JWT_SECRET` ister |
 
 ## 8. Öz denetim listesi
@@ -207,7 +253,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 ## 10. Sonuç ve sapmalar
 
 - **Tarih:** 2026-12-28 (Adım 14, Parça 1). Commit numarası `final-release.md` bölüm 10'da.
-- **Test sonucu:** 1229 mobil test geçti, 0 hata; analiz 0 sorun; biçim farkı 0. Backend 241 test CI'da geçti (`adfa813`). Parça 2'den sonra 246 (`5aaca16`, yerelde ve CI'da).
+- **Test sonucu:** 1229 mobil test geçti, 0 hata; analiz 0 sorun; biçim farkı 0. Backend 241 test CI'da geçti (`adfa813`). Parça 2'den sonra 246 (`5aaca16`, yerelde ve CI'da). Parça 3a'dan sonra mobil 1235.
 - **Sapmalar:** Golden dışındaki 1123 testin 933'ünün adında FR veya NFR numarası var; 190'ında yok (çoğu ortak bileşen, tasarım değişkeni ve modül T numaralı test).
   FR-67'nin testleri `startup_screen_test.dart` içindedir ama adlarında numara yazmaz.
 - **Denenmeyenler:** bölüm 7'deki iki liste.

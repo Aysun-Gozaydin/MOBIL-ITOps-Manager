@@ -359,7 +359,7 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 | Ortam | Ubuntu 24.04, Flutter **3.47.5** (sabit) | Ubuntu 24.04, Java **25** (Temurin), Maven |
 | Veritabanı | Yok; testler sahte HTTP cevabı kullanır | PostgreSQL **18** konteyneri, `itops_mobile_test` |
 | Adımlar | `flutter pub get --enforce-lockfile` → `dart format` kontrolü → `flutter analyze` → `flutter test` | Şemayı yükle (`database/01` - `05`) → `mvn test` |
-| Test sayısı (2026-12-28) | 1123 (106 golden hariç) | 246 |
+| Test sayısı (2026-12-28) | 1129 (106 golden hariç) | 246 |
 
 **Kararlar**
 
@@ -382,7 +382,7 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 ## Kullanılacak paketler
 
 Sürümler `flutter pub add` ile o günkü kararlı sürüm alınarak `pubspec.yaml`'a yazıldı. Flutter'ın proje şablonundan gelen `cupertino_icons` kodda
-kullanılmıyor (2026-12-28'de tarandı); Adım 14, Parça 3'te `pubspec.yaml` değişirken kaldırılacak.
+kullanılmıyordu, kaldırıldı (2026-12-28).
 
 | Paket | Neden gerekli? | Karşıladığı |
 |---|---|---|

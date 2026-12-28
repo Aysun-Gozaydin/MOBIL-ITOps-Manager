@@ -102,6 +102,9 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
 - Adım 14, Parça 1 (zorunlu kapanış) yapıldı (2026-12-28): doküman ile kod karşılaştırıldı, farklar düzeltildi, `docs/prompts/testing.md` dolduruldu. Test türleri,
   sayıları ve AC tablosu oradadır; test sayısı değişince orası da güncellenir. Onaylandı.
-- Sıradaki iş: Adım 14a, Parça 3: `integration_test` ve AC-15 (`docs/prompts/final-release.md`). AC-15'te çalışanın kendi cihazı kullanılır, en fazla 1 talep ve 1 bakım
-  (`MOB-TEST`) kalıcı olur, cihaz sonunda "Zimmetli" kalır. Ayrıntı her zaman
+- Adım 14, Parça 3a yapıldı (2026-12-28): `integration_test/` senaryoları (üç rol, AC-15) yazıldı, Mac'te yerel sunucuyla prova edildi; emülatörde ve bulutta **çalıştırılmadı**. 1235 mobil
+  test. Yalnızca `tool/integration_test.sh` ile başlatılır; güvenlik kuralları `docs/prompts/testing.md` "Buluta yazma güvenliği"ndedir.
+- Sıradaki iş: Adım 14a, Parça 3b: senaryoların emülatörde çalıştırılması ve AC-15. Sıra: `rehearsal` (yerel sunucu) → `roles cloud` iki kez → `ac15 cloud` **bir kez**. Yarıda kalırsa
+  `recover cloud`; AC-15 ikinci kez denenmez, kullanıcıya sorulur. Kalıcı sınır 1 talep ve 1 bakım (`MOB-TEST`), çalışanın cihazı sonunda aynı kişide ve "Zimmetli". Yerel provada
+  `itops_mobile`'daki Elif ve Ayşe'nin parolası `DEMO_PASSWORD` değildir: geçici kopya veritabanı kullanılır. Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.
