@@ -132,8 +132,8 @@ Ekran bu alanları ortak `AsyncView` widget'ına verir; Loading/Error/Empty gös
 | Ayar | Değer |
 |---|---|
 | Ana adres | `--dart-define=API_BASE_URL=...` ile verilir, `core/app_config.dart` okur. Adres kodda sabit yazılmaz |
-| Geliştirme adresi | Android emülatörü: `http://10.0.2.2:8080`. HTTP yalnızca debug sürümünde açıktır |
-| Yayın adresi | Render (`https://...onrender.com`), yalnızca `https://` (NFR-06). Kesin adres Adım 4b'de servis açılınca yazılacak |
+| Geliştirme adresi | Android emülatörü: `http://10.0.2.2:8080`. HTTP yalnızca release dışındaki sürümlerde (debug, profile) kabul edilir |
+| Yayın adresi | `https://mobil-itops-manager.onrender.com` (`config/cloud.json`), yalnızca `https://` (NFR-06) |
 | Zaman aşımı | Normal istek: bağlanma 10 sn, cevap 20 sn. Uyanma kontrolü, giriş ve kayıt için ayrı kural: aşağıdaki "Sunucunun uyanması" |
 | Ön ek | Bütün uçlar `/api/v1/...` |
 | Token | Interceptor her isteğe `Authorization: Bearer <token>` ekler (giriş ve kayıt hariç) |
@@ -190,7 +190,7 @@ formda gösterilir. Diğer isteklerde 20 sn sınırı sürer. Ayrıntı: `module
 **Ölçüm (2026-12-22, `curl`, `GET /api/health`):** servis birkaç gün kullanılmamışken (Render ve Neon ikisi de uykuda)
 ilk istek **75,7 sn**'de 200 döndü; hemen ardından uyanık istek **0,7 sn**. İlk tahmin olan 90 sn ölçülen sürenin üstünde
 ama pay dar (Neon'un uyanması ve yavaş mobil ağ eklenebilir), bu yüzden sınır **120 sn** yapıldı. Ölçüm tek seferliktir;
-mobil uygulama bağlanınca gerçek cihazda tekrar bakılacak.
+gerçek telefonda denenmedi.
 
 **İki sağlık ucu:**
 
@@ -240,7 +240,7 @@ Hata mesajları `core/app_exception.dart` içinde tek yerde tanımlanır; ekranl
 | Tanıtım görüldü mü? | `shared_preferences`, anahtar `intro_seen`. Kullanıcı bilgisi değildir, çıkışta silinmez (FR-68) |
 | Tema | `shared_preferences`, anahtar `theme_mode`: `light`, `dark`, `system`. Telefona aittir, çıkışta silinmez (FR-54) |
 | Token log'a yazılır mı? | Hayır. Dio log'u açıksa `Authorization` başlığı gizlenir |
-| Oturum süresi | 8 saat (Adım 4a'da backend'de ayarlanacak). Refresh token yok |
+| Oturum süresi | 8 saat (Adım 4a'da backend'de ayarlandı). Refresh token yok |
 
 **Uygulama açılışı (FR-06):**
 
@@ -293,7 +293,8 @@ provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
 ## Tek merkezi yetki dosyası
 
 Hangi rolün neyi yapabildiği yalnızca `lib/core/permissions.dart` içinde tanımlanır (R17). Ekranlarda
-`role == 'ADMIN'` gibi kontrol yazılmaz.
+`role == 'ADMIN'` gibi yetki kontrolü yazılmaz. Yetki kararı olmayan iki kullanım serbesttir: metnin role göre seçilmesi (ana sayfa özeti, Yardım soruları)
+ve hedef kullanıcının rolüne göre uyarı (`user_action_bar.dart`).
 
 | Parça | Görevi |
 |---|---|
@@ -358,13 +359,13 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 | Ortam | Ubuntu 24.04, Flutter **3.47.5** (sabit) | Ubuntu 24.04, Java **25** (Temurin), Maven |
 | Veritabanı | Yok; testler sahte HTTP cevabı kullanır | PostgreSQL **18** konteyneri, `itops_mobile_test` |
 | Adımlar | `flutter pub get --enforce-lockfile` → `dart format` kontrolü → `flutter analyze` → `flutter test` | Şemayı yükle (`database/01` - `05`) → `mvn test` |
-| Test sayısı | 474 (24 golden hariç) | 228 |
+| Test sayısı (2026-12-28) | 1123 (106 golden hariç) | 241 |
 
 **Kararlar**
 
 - **İki iş paralel çalışır** ve klasör süzgeci yoktur: her push'ta ikisi de koşar. Yalnızca doküman değişse bile sonuç tam olur.
 - **Golden testleri atlanır** (`--exclude-tags golden`). Yazılar Linux'ta birkaç piksel farklı çizilir; gerekçe:
-  `modules/design-system.md` "Golden testleri". Bu 24 test Mac'te çalıştırılır. Başka hiçbir test atlanmaz.
+  `modules/design-system.md` "Golden testleri". Bu testler Mac'te çalıştırılır. Başka hiçbir test atlanmaz.
 - **PostgreSQL 18**, buluttaki Neon sürümüyle aynıdır.
 - **Gizli bilgi yoktur.** Veritabanı parolası, yalnızca o çalışma boyunca yaşayan konteynere özgü bir metindir. `JWT_SECRET` her
   çalışmada rastgele üretilir. GitHub'a secret tanımlanmaz; Neon ve Render adresi dosyada geçmez.
@@ -380,7 +381,8 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 
 ## Kullanılacak paketler
 
-Sürümler Adım 5'te `flutter pub add` ile o günkü kararlı sürüm alınarak `pubspec.yaml`'a yazılır.
+Sürümler `flutter pub add` ile o günkü kararlı sürüm alınarak `pubspec.yaml`'a yazıldı. Flutter'ın proje şablonundan gelen `cupertino_icons` kodda
+kullanılmıyor (2026-12-28'de tarandı); Adım 14, Parça 3'te `pubspec.yaml` değişirken kaldırılacak.
 
 | Paket | Neden gerekli? | Karşıladığı |
 |---|---|---|
@@ -388,7 +390,7 @@ Sürümler Adım 5'te `flutter pub add` ile o günkü kararlı sürüm alınarak
 | `go_router` | Rotalar, rota koruması, adresle ekran açma (bildirimden ilgili kayda gitme) | R06, R13, FR-45 |
 | `dio` | HTTP istekleri; token ekleme ve hata yakalama için interceptor | R09, R10 |
 | `flutter_secure_storage` | Token'ı Keystore/Keychain'de saklama | R12, NFR-06 |
-| `shared_preferences` | Tanıtımın görüldüğü bilgisi (Adım 8.5'te bununla eklenir), tema tercihi, son görülen listeler ve form taslağı. Gizli bilgi yazılmaz. Birkaç küçük JSON metni için yeterli; yerel veritabanı (`sqflite`, `hive`) eklenmez | FR-68, FR-54, FR-63, FR-64 |
+| `shared_preferences` | Tanıtımın görüldüğü bilgisi (Adım 8.5'te bununla eklendi), tema tercihi, son görülen listeler ve form taslağı. Gizli bilgi yazılmaz. Birkaç küçük JSON metni için yeterli; yerel veritabanı (`sqflite`, `hive`) eklenmez | FR-68, FR-54, FR-63, FR-64 |
 | `mobile_scanner` | Kamerayla QR ve barkod okuma. 7.5.1 incelendi (2026-12-25): Android 6.0 (API 23) ve üstü ister, bizim sınırımız API 24; kamera iznini kendi bildirir. Okuyucu uygulamanın içinde gelir, uygulamayı 3-10 MB büyütür | FR-62 |
 | `flutter_localizations` (Flutter SDK) | Hazır widget metinlerinin Türkçesi ("Back" yerine "Geri") | NFR-04 |
 | `intl` | Türkçe tarih ve para biçimi | NFR-04 |

@@ -50,9 +50,9 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 33 | Hakkında | `/about` | Sürüm, proje bilgisi, açık kaynak lisansları | Hepsi | FR-70 |
 | 34 | Genel arama | `/search` | Cihaz, talep, zimmet ve bakımda tek kutudan arama | A, B | FR-71 |
 
-**Ekran sayılmayan yardımcı sayfalar:** "Diğer" menüsü (`/more`, yalnızca bağlantı listesi), boş bölüm sayfası ve Flutter'ın hazır
+**Ekran sayılmayan yardımcı sayfalar:** "Diğer" menüsü (`/more`, yalnızca bağlantı listesi) ve Flutter'ın hazır
 lisans sayfası. Denetim kaydının ayrıntısı da ayrı ekran sayılmaz: tek kayıt ucu yoktur, değerler listeyle gelir. Açılış, Adım 8.5'e
-kadar yalnızca göstergeydi ve sayılmıyordu; kendi tasarımı ve dört durumu olunca sayıldı. 28 ve 29 yalnızca yapılırsa sayılır.
+kadar yalnızca göstergeydi ve sayılmıyordu; kendi tasarımı ve dört durumu olunca sayıldı. 28 ve 29 yapılmadığı için sayılmaz.
 
 30-33 numaralı ekranlar backend verisi göstermez; metinleri arayüzün parçasıdır, mock veri değildir (gerekçe:
 `modules/design-system.md`). Bu dördü hiç sayılmasa da 28 kesin ekran kalır ve 15 şartı sağlanır.

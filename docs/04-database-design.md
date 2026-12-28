@@ -11,7 +11,7 @@ Bu doküman, şema boş bir PostgreSQL 16 veritabanına kurulup tabloların ger�
 
 | # | Tablo | Ne tutar? | Mobilde kullanılıyor mu? |
 |---|---|---|---|
-| 1 | `departments` | Departmanlar | Dolaylı |
+| 1 | `departments` | Departmanlar | Evet |
 | 2 | `employees` | Tüm çalışanlar. Ayrılan çalışan silinmez, pasif yapılır | Evet |
 | 3 | `users` | Giriş hesabı ve rol. Giriş adı çalışanın e-postasıdır | Evet |
 | 4 | `asset_categories` | Cihaz türleri (dizüstü, yazıcı...) ve bakım aralığı | Evet |
@@ -32,10 +32,10 @@ Bu doküman, şema boş bir PostgreSQL 16 veritabanına kurulup tabloların ger�
 | 19 | `suppliers` | Tedarikçiler | Dolaylı |
 | 20 | `purchases` | Satın alma ve fatura bilgisi | Dolaylı |
 | 21 | `warranty_service_records` | Garanti servisine gönderim kayıtları | Dolaylı |
-| 22 | `audit_logs` | Kim, ne zaman, neyi değiştirdi kaydı | Hayır |
+| 22 | `audit_logs` | Kim, ne zaman, neyi değiştirdi kaydı | Evet (salt okunur) |
 
-**Evet:** ekranda gösterilir veya değiştirilir. **Dolaylı:** kendi ekranı yok; bilgisi başka bir ekranda görünür.
-**Hayır:** yalnızca backend yazar.
+**Evet:** ekranda gösterilir veya değiştirilir. **Dolaylı:** kendi ekranı yok; bilgisi başka bir ekranda görünür: arıza ve garanti servisi cihazın yaşam döngüsünde,
+tedarikçi ve fatura cihaz detayında. Departman ve denetim kaydı ekranları kapsam ekiyle Adım 13'te geldi. Kullanılmayan tablo yoktur (2026-12-28'de denetlendi).
 
 ## İlişkiler (ER)
 
@@ -538,8 +538,8 @@ Test veritabanında denendi: yorum ve bildirim silinebiliyor; cihaz ve denetim k
 
 ## Mobil için gereken değişiklikler
 
-**Yeni tablo veya alan gerekmiyor.** Silme için yalnızca iki yeni API ucu eklenecek (`06-authentication-authorization.md`).
+**Yeni tablo veya alan gerekmiyor.** Silme için yalnızca iki yeni API ucu eklendi, Adım 4a (`06-authentication-authorization.md`).
 
 Dikkat edilecek nokta: bakım ve garanti hatırlatmaları her gün otomatik üretilir. Kullanıcı böyle bir bildirimi silerse
-ve iş hâlâ yapılmadıysa bildirim ertesi gün **yeniden oluşur**. Bu davranış korunacak, çünkü hatırlatma konusu hâlâ geçerlidir.
-Silme onayında bu durum kullanıcıya belirtilir.
+ve iş hâlâ yapılmadıysa bildirim ertesi gün **yeniden oluşur**. Bu davranış korundu, çünkü hatırlatma konusu hâlâ geçerlidir.
+Nedeni Yardım'da yazar ("Sildiğim hatırlatma neden yeniden geldi?").

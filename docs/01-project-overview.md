@@ -67,5 +67,5 @@ Son dört satırın uçları backend'de vardır; mobil ekranları süre kısıtl
 - Kimlik doğrulama JWT ile yapılır; her istekte token gönderilir.
 - **Yetki kararını backend verir.** Mobilde buton gizlemek yalnızca kullanım kolaylığıdır.
 - İş kuralları (örneğin bir cihazın aynı anda tek kişide olması) backend ve veritabanında zorlanır.
-- Backend, aynı öğrencinin ITOps Manager projesinden bu repoya kopyalanacak ve mobil ihtiyaçlara göre geliştirilecek
-  (Adım 4a; buluta alma Adım 4b). Şu an bilinen eksikler: `07-requirements-checklist.md` bölüm 2.
+- Backend, aynı öğrencinin ITOps Manager projesinden bu repoya kopyalandı ve mobil ihtiyaçlara göre geliştirildi
+  (Adım 4a; buluta alma Adım 4b). Başta bulunan eksikler ve düzeltmeleri: `07-requirements-checklist.md` bölüm 2.

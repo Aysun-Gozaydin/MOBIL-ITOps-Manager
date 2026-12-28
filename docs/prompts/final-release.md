@@ -241,11 +241,30 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 
 ## 10. Sonuç ve sapmalar
 
-_İş bitince doldurulur._
+_Parça bittikçe doldurulur._
+
+**Parça 1 (2026-12-28).** Kod ve backend değişmedi. Bulunan farklar:
+
+| Fark | Yapılan |
+|---|---|
+| `03`: CI test sayıları (474, 228), bulut adresi, oturum süresi ve paket satırları eskiydi | Güncellendi (1123, 241) |
+| `03`: "HTTP yalnızca debug sürümünde" yazıyordu; kod profile sürümünde de kabul ediyor | Doküman düzeltildi. Release'te reddedilmesi testli, Parça 9'da denenecek |
+| `03`: `role == ...` yasağı, metin seçiminde kullanılan üç yeri açıklamıyordu | Kural netleştirildi: yasak, yetki kararı içindir |
+| `04`: `audit_logs` "mobilde yok", `departments` "dolaylı" yazıyordu; ekranları Adım 13'te geldi | Güncellendi |
+| `04`: hatırlatmanın yeniden oluşacağı silme onayında yazıyor deniyordu; Yardım'da yazıyor | Güncellendi |
+| `05`, `dashboard.md`, `design-system.md`: silinen `ComingSoonScreen` duruyordu | "Kaldırıldı" yazıldı |
+| `design-system.md` K14: 32 golden | 106 yapıldı |
+| `01`: backend'in kopyalanması gelecek zamandaydı | Güncellendi |
+| `pubspec.yaml`: `cupertino_icons` kullanılmıyor, `03`'te de yazmıyordu | Belgelendi; Parça 3'te kaldırılacak |
+| README: "Geliştirme aşamasında" ve bulut ayarı olmayan `flutter run` | Parça 9'da |
+
+Karşılaştırılıp fark bulunmayanlar: 22 tablonun kolonları, 32 ekranın rotaları, yetki tablosu, mobilin çağırdığı 64 uç, modül dokümanlarının 11 başlığı, doküman ve prompt'un
+koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül dokümanlarındaki alan ve mesajlar yeniden tek tek okunmadı; onlar kendi adımlarında denetlenmişti.
 
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
-- **Sapmalar (ne değişti, neden):**
+- **Sapmalar (ne değişti, neden):** Bölüm 7, R19, R30, R31, R32 ve R33'ün Parça 1'de kapanacağını yazıyordu. Kapanmadılar: ilk üçü `testing.md`'nin onayını, R32 uzun
+  dosyaların bölünmesini (Parça 5), R33 kalan parçaları bekliyor.
 - **Bağımsız denetimin bulguları ve sonuçları:**
 - **Bulunan ve düzeltilen hatalar:**
 - **Öz denetim cevapları:**

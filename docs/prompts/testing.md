@@ -1,22 +1,214 @@
-# Prompt: Testler
+# Prompt: Testler ve Test Stratejisi
 
-> Yapay zekâya verilecek prompt. Dayandığı dokümanlar başta belirtilir.
+> Bu prompt PROMPT_STANDARD.md'ye uyar. Dayandığı dokümanlar: `docs/02-functional-requirements.md` (AC-01 - AC-31), `docs/03-technical-architecture.md`
+> ("Sürekli entegrasyon") ve modül dokümanlarının "Test senaryoları" bölümleri. Test ayrı bir modül olmadığı için ayrı modül dokümanı yoktur.
 
-**Durum:** Taslak (henüz doldurulmadı)
+**Durum:** Onay bekliyor · **Tarih:** 2026-12-28 · **Adım:** 14 (Parça 1)
 
-## Dayandığı dokümanlar
+Testler her modülle birlikte yazıldı. Bu dosya, modül prompt'larına dağılmış test yaklaşımını toplar; yeni bir özellik eklenirken de bu kurallar geçerlidir.
 
-_Doldurulacak._
+## 1. Rol ve bağlam
 
-## Prompt metni
+Flutter ve Spring Boot bilen bir test mühendisi olarak çalışıyorsun. Uygulama 32 ekrandır ve buluttaki gerçek backend'e bağlanır. Kullanıcı testleri hocaya
+anlatacak: her testin neyi koruduğu adından anlaşılmalıdır.
 
-_Doldurulacak._
+## 2. Amaç
 
-## Beklenen çıktı
+Her gereksinimin en az bir testle korunması ve neyin **gerçekten denendiğinin**, neyin yalnızca otomatik testle doğrulandığının açıkça bilinmesi.
 
-_Doldurulacak._
+- **FR:** FR-01 - FR-64, FR-67 - FR-76 (FR-65 ve FR-66 kapsam dışı) · **NFR:** NFR-01 - NFR-13 · **AC:** bölüm 7'deki tablo · **R:** R07, R15, R18, R22, R23
 
-## Sonuç ve notlar
+## 3. Girdiler
 
-_Doldurulacak._
+| Kaynak | Kullanılacak kısım |
+|---|---|
+| `docs/02-functional-requirements.md` | Gereksinimler ve kabul kriterleri |
+| `docs/06-authentication-authorization.md` | Rol × işlem tablosu; beklenen değerler buradan **elle** yazılır |
+| `docs/modules/*.md` | "Test senaryoları": K, T, G ve E numaraları |
+| `docs/modules/design-system.md` | Golden kuralları |
+| `test/fakes/`, `test/golden/golden_support.dart` | Hazır sahte sunucu ve golden aracı |
+| `dart_test.yaml`, `.github/workflows/ci.yml` | `golden` etiketi, GitHub'da çalışanlar |
+| `backend/src/test/` | Backend testleri |
 
+## 4. Kısıtlar
+
+- Otomatik testler gerçek sunucuya istek atmaz. Tek istisna, elle başlatılan `integration_test`'tir (Adım 14, Parça 3).
+- Sahte veri yalnızca `test/` altındadır; `lib/` altında bulunmaz.
+- Test geçsin diye beklenti değiştirilmez. Davranış bilerek değiştiyse nedeni prompt'un 10. bölümüne yazılır.
+- Hata düzeltirken önce hatayı gösteren kırmızı test yazılır.
+- `flutter test` aynı anda iki süreçte çalıştırılmaz (`build/` içinde çakışır).
+- Backend testleri yalnızca `itops_mobile_test` veritabanını kullanır.
+- Test adında FR veya NFR numarası geçer. Parola ve token teste, çıktıya, görüntüye yazılmaz.
+
+## 5. Adımlar ve onay noktaları
+
+1. Modül dokümanındaki senaryoyu ve backend'deki kuralı oku; beklenen değeri dokümandan al, koddan üretme.
+2. Bölüm 7'deki türlerden **en hızlı yakalayan** türü seç: kural ise birim, görünen davranış ise ekran, yerleşim ise golden, bağlantı ise emülatör.
+3. Kodu ve testi yaz; `dart format`, `flutter analyze`, `flutter test -j 6`.
+4. Golden değiştiyse yenile (`flutter test --update-goldens test/golden`) ve yenilenen **her görüntüye bak**. **DUR:** görüntüleri göster.
+5. Push et, GitHub Actions'ın iki işinin de yeşil olduğunu gör.
+6. Modül bitince emülatör denemesini yap (aşağıda). Planda olmayan kalıcı kayıt görülürse **DUR**.
+7. Denenmeyenleri ayrı yaz.
+
+**Emülatör denemesinin yöntemi**
+
+| Konu | Uygulanan |
+|---|---|
+| Ortam | Pixel 8, Android API 36; `-gpu host`, sabit DNS; **profile** sürümü (debug sürümü bu Mac'te emülatörü takıyor); buluttaki gerçek backend |
+| Kim? | Üç rol: `ADMIN`, `IT_STAFF`, `EMPLOYEE` |
+| Başlangıç ve bitiş | E0'da kayıt sayıları API'den okunur, son senaryoda yeniden okunup karşılaştırılır |
+| Yazma | Yalnızca planlanan `MOB-TEST` kayıtlarıyla; başka kayda dokunulmaz |
+| Doğruluk | Ekrandaki sayı ve değerler API cevabıyla karşılaştırılır |
+| Koşullar | İnternetsiz, koyu tema, 800 dp, yatay, animasyonlar kapalı |
+| Parola | Yalnızca giriş ekranı görüldükten sonra yazılır; çıktıya ve görüntüye girmez |
+| Kanıt | `docs/screenshots/adim*-*.png` ve ilgili prompt'un 10. bölümündeki E tablosu |
+| Hata bulunursa | Önce kırmızı test, sonra düzeltme, sonra emülatörde yeniden deneme |
+
+Silinemeyen kayıt bırakabilecek ret denemeleri, kontrol telefondaysa internet kapalıyken yapılır (örnek: benzer kategori adı).
+
+## 6. Beklenen çıktı biçimi
+
+| Ne? | Nerede? |
+|---|---|
+| Birim ve ekran testleri | `test/`, `lib/` ile aynı klasör yapısında |
+| Golden testleri ve görüntüleri | `test/golden/screens_test.dart`, `test/golden/component_board_test.dart`, `test/golden/images/` |
+| Backend testleri | `backend/src/test/java/com/itops/manager/` |
+| Uçtan uca test | `integration_test/` (Adım 14, Parça 3'te yazılacak) |
+| Emülatör sonuçları | Modül prompt'unun 10. bölümü, `docs/screenshots/` |
+
+Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
+
+## 7. Kabul kriterleri ve test planı
+
+### Test türleri ve sayıları
+
+2026-12-28'de komut çıktısından alındı.
+
+| Tür | Neyi yakalar? | Nerede | Sayı | Ne zaman |
+|---|---|---|---|---|
+| Birim | Kurallar, yetki tablosu, JSON okuma, istek adresi ve gövdesi, provider durumları, hata çevirme | `test/core` 184, `models` 72, `repositories` 80, `providers` 71, `services` 14 | 421 | Her commit'ten önce; her push'ta CI |
+| Bileşen | Ortak widget'lar: dört durum, sayfalı liste, etiketler, grafikler | `test/widgets` | 58 | Aynı |
+| Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 644 | Aynı |
+| Golden | Görünümün istenmeden değişmesi | `test/golden` | 106 görüntü, 32 sahne | Yalnızca bu Mac'te, push'tan önce |
+| **Mobil toplam** | | 105 dosya | **1229** | CI'da golden hariç 1123 |
+| Backend birim | Servis kuralları, JWT, hata çevirme | `service`, `security`, `exception` | 75 | Her push'ta CI |
+| Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
+| Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 133 | Aynı |
+| **Backend toplam** | | | **241** | |
+| Uçtan uca (`integration_test`) | Gerçek uygulama ve gerçek backend, üç rol | `integration_test/` | Henüz yok | Parça 3'te; elle, emülatörde |
+| Emülatör senaryosu | Bulut, kamera, klavye, çentik, gerçek veri | Adım 6-13, E numaraları | Prompt'ların 10. bölümünde | Her modülün sonunda |
+
+`test/core` içindeki rota testleri uygulamayı da açar; tablo klasöre göre sayar.
+
+**Ekran testleri nasıl çalışır?** Uygulama gerçek router, provider ve repository koduyla açılır; yalnızca en alttaki HTTP cevabı sahtedir. Böylece yanlış adres, eksik
+alan veya yanlış rol yönlendirmesi de ekran testinde yakalanır.
+
+**Yetki iki tarafta denenir:** `test/core/permissions_test.dart` mobil tabloyu, `PermissionMatrixIntegrationTest` backend'i (59 işlem × 3 rol) denetler. Beklenen değerler
+ikisinde de `docs/06`'dan elle yazılmıştır.
+
+### Golden testleri neden yalnızca macOS'ta denetlenir?
+
+Golden testi ekranı piksel piksel kayıtlı görüntüyle karşılaştırır. Yazıları işletim sistemi çizer; aynı kod Linux'ta birkaç piksel farklı görünür. Görüntüler bu Mac'te
+üretildiği için GitHub'ın Linux makinesinde kod doğruyken de kırmızı olurdu. Bu yüzden testler `golden` etiketi taşır ve CI `--exclude-tags golden` ile atlar.
+
+- **Bedeli:** görünüm bozulması CI'da yakalanmaz. Önlem: push'tan önce testlerin tamamı bu Mac'te çalıştırılır.
+- **Neden CI'ı macOS yapmadık?** Mac makinesi de farklı sürümle farklı çizebilir; bu denenmedi.
+- Yerleşim hatalarının (taşma, 48 dp, dar ekran) çoğu ekran testlerinde de vardır ve onlar CI'da çalışır.
+
+### Yalnızca otomatik testle doğrulananlar
+
+Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
+
+| Ne? | Neden emülatörde denenmedi? | Kapanacağı yer |
+|---|---|---|
+| Parolanın başarıyla değişmesi (FR-05) | Ortak demo parolası bozulurdu | Yalnızca testli kalır; Parça 10'da parola uygulamadan değil veritabanından değişir |
+| Zorunlu parola değişimi (FR-04), hesap açma (FR-52) | Hesabı olmayan aktif çalışan yok; açılan hesap silinemez | Yalnızca testli kalır |
+| Başvuruyu reddetme (FR-49) | Kalan tek başvuruya (Burak Arslan) dokunulmaz | Yalnızca testli kalır |
+| Son aktif yöneticinin korunması (AC-13) | Kontrol bozuk olsaydı bulutta yönetici kalmazdı. Kural backend'de üç test sınıfında denenir | Yalnızca testli kalır |
+| Aynı anda iki kişinin işlem yapması (409) | İkinci telefon yok. Zimmette ikinci istek betikten gönderilerek denendi (AC-08) | Yalnızca testli kalır |
+| Kullanım sırasında 401 (AC-04) | 8 saat beklemek gerekir. Ertesi gün açılışta "süre doldu" mesajı görüldü | Yalnızca testli kalır |
+| Bakımdaki ve arızalı cihazın zimmeti, zimmetli cihazın bakımdan dönüşü | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Yalnızca testli kalır |
+| İnternetsiz yorum ve bakım durumu değiştirme | O sırada açık test kaydı yoktu. Formun internetsiz gönderimi denendi | Yalnızca testli kalır |
+| Yetkisiz adrese gitme (R13) | Menü bu bölümleri göstermez, elle gidilemez | Parça 3, I4 |
+| Yetkisiz isteğin telefondan reddi (R15) | Uygulama bu isteği hiç göndermez. Token ile dışarıdan denendi: 403 | Parça 3, I5 |
+| %130 yazı | Ekran testlerinde var, emülatörde denenmedi | Parça 4 |
+
+**Hiç denenmeyenler:** ekran okuyucu (Parça 4), release sürümü (Parça 9), gerçek telefon ve gerçek tablet, titreşimin hissi, CI kırmızıyken Render'ın durması, gece
+00.00 - 03.00 arasındaki denetim kaydının tarih süzgeci.
+
+### Kabul kriterlerinin durumu
+
+**Bulut:** emülatörde gerçek backend ile denendi. **Test:** yalnızca otomatik test.
+
+| No | Durum | Kanıt |
+|---|---|---|
+| AC-01 | Bulut | `authentication.md` E2, 2026-12-25 |
+| AC-02 | Bulut | `authentication.md` E3; `administration-and-search.md` E2 |
+| AC-03 | Bulut | `authentication.md` E4 |
+| AC-04 | Bulut, kısmen | Açılışta süre dolması: `docs/screenshots/adim8-oturum-suresi-doldu.png`. Kullanım sırasında 401: Test |
+| AC-05 | Bulut | `navigation-and-roles.md` E1 |
+| AC-06 | Test ve canlı istek | `PermissionMatrixIntegrationTest`; canlıda 18/18 (2026-12-18). Telefondan: Parça 3, I5 |
+| AC-07 | Test | `TicketIntegrationTest`, `ticket_detail_screen_test.dart`. Telefondan: Parça 3, I5'e eklenecek |
+| AC-08 | Bulut | `assignments.md` E5 |
+| AC-09 | Bulut | `assignments.md` E4 |
+| AC-10 | Bulut, kısmen | Açıklamasız çözme `tickets.md` E2; açıklamasız kapatma: Test (T11) |
+| AC-11 | Bulut, kısmen | Kendi yorumu E1, yöneticinin başkasınınkini silmesi E4. `EMPLOYEE`'nin başkasınınkini silememesi: Test |
+| AC-12 | Bulut | `maintenance-reports.md` E3, E5 |
+| AC-13 | Test | `UserServiceTest`, `AuthIntegrationTest`, `user_detail_screen_test.dart` |
+| AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma gelince Parça 7'de yeniden denenir |
+| AC-15 | **Eksik** | Adımların her biri ayrı ayrı denendi (`tickets.md` E1, E2, E4; `maintenance-reports.md` E3, E5); baştan sona tek akış olarak denenmedi |
+| AC-16 | Bulut | `assets.md` E9 (sanal kamera) |
+| AC-17 | Bulut | `administration-and-search.md` E5 |
+| AC-18 | Bulut | `administration-and-search.md` E6 |
+| AC-19 | Bulut | `administration-and-search.md` E7 |
+| AC-20 | **Eksik** | Özellik yok; Parça 7 |
+| AC-21 | **Eksik** | Özellik yok; Parça 8 |
+| AC-22 | Bulut | `notifications-profile-settings.md` E8 |
+| AC-23 | Kapsam dışı | Karar 2026-12-28 |
+| AC-24 | Bulut | `design-system.md` E1 |
+| AC-25 | Bulut | `design-system.md` E2 |
+| AC-26 | Bulut, kısmen | Lisans listesi E2. Sürümün aynılığı: Test (`about_screen_test.dart`) |
+| AC-27 | Bulut | `design-system.md` E5 |
+| AC-28 | Bulut, kısmen | Arama `administration-and-search.md` E8. `EMPLOYEE`'nin adrese gitmesi: Test; Parça 3, I4 |
+| AC-29 | Bulut | `design-system.md` E2, E7; `administration-and-search.md` E8, E9 |
+| AC-30 | Bulut, kısmen | Kaydırma `design-system.md` E7. Zimmetli satırın kaymaması: Test (`asset_premium_test.dart`) |
+| AC-31 | Bulut | `design-system.md` E7 |
+
+### Komutlar
+
+| Komut | Ne yapar? |
+|---|---|
+| `flutter analyze` | Kod standardı |
+| `flutter test -j 6` | Mobil testlerin tamamı, golden dahil (bu Mac'te yaklaşık 1,5 dakika) |
+| `flutter test --exclude-tags golden` | GitHub'daki ile aynı (Linux ve Windows'ta da) |
+| `cd backend && mvn test` | Backend; `DB_PASSWORD` ve `JWT_SECRET` ister |
+
+## 8. Öz denetim listesi
+
+- [ ] Beklenen değer dokümandan veya backend'den mi alındı, yoksa koddan mı kopyalandı?
+- [ ] Test, kod bozulunca gerçekten kırmızı oluyor mu?
+- [ ] Yükleniyor, hata, boş ve veri durumlarının dördü de var mı?
+- [ ] Üç rol ve yetkisiz durum denendi mi?
+- [ ] Test adında FR veya NFR numarası var mı?
+- [ ] Beklentisi değişen test varsa nedeni yazıldı mı?
+- [ ] Yenilenen golden görüntülerine bakıldı mı?
+- [ ] Emülatörde denenmeyen, "denenmedi" diye yazıldı mı?
+
+## 9. Bilinen riskler
+
+| Risk | Etkisi | Önlemi |
+|---|---|---|
+| Sahte HTTP cevabı gerçek cevaptan farklı olur | Test yeşil, uygulama bozuk | Alanlar backend kaynağından yazılır; her modül bulutla denenir |
+| Test yazı tipi harfleri farklı genişlikte çizer | Taşma görülmez (Adım 8'de konum kutusunda oldu) | Golden'da gerçek Inter yüklenir; emülatörde bakılır |
+| Test ekranında çentik yoktur | Yatay hizalama hatası kaçar (Adım 7 ve 13'te oldu) | Çentik payı veren testler; Parça 5'te diğer ekranlar |
+| Golden CI'da çalışmaz | Görünüm bozulması gözden kaçar | Push'tan önce tam test |
+| Buluttaki veri değişir | Emülatör sayıları tutmaz | Beklenen sayı, o an API'den okunur |
+
+## 10. Sonuç ve sapmalar
+
+- **Tarih:** 2026-12-28 (Adım 14, Parça 1). Commit numarası `final-release.md` bölüm 10'da.
+- **Test sonucu:** 1229 mobil test geçti, 0 hata; analiz 0 sorun; biçim farkı 0. Backend 241 test CI'da geçti (`adfa813`); yerelde yeniden çalıştırılmadı, çünkü backend değişmedi.
+- **Sapmalar:** Golden dışındaki 1123 testin 933'ünün adında FR veya NFR numarası var; 190'ında yok (çoğu ortak bileşen, tasarım değişkeni ve modül T numaralı test).
+  FR-67'nin testleri `startup_screen_test.dart` içindedir ama adlarında numara yazmaz.
+- **Denenmeyenler:** bölüm 7'deki iki liste.
+- **Güncellenecek:** Parça 3, 4, 7, 8 ve 9 bitince sayılar ve AC tablosu.

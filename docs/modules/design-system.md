@@ -185,7 +185,7 @@ Sürüm için paket eklenmez: `core/app_info.dart` içindeki sabit, testte `pubs
 | 6 Cihaz detayı | Başlıkta Hero'lu `ModuleBadge`; bölümler ikonlu; yaşam döngüsü `AppTimeline`; "Müsait" ve "Arızalı" geçişinde "Geri al"; `SkeletonDetail` | Bölümlerin rolü, kilit nedenleri, 409 ve 404 davranışı |
 | 7 Cihaz ekle / düzenle | Alanlar başlıklı bölümlere ayrılır, boşluklar yeni ızgaraya geçer | Alanlar, doğrulama, `purchaseId` korunması |
 | 22 QR okutma | Okutma çerçevesi, okununca titreşim | Kamera izni, elle yazma, sonuç mesajları |
-| Boş bölüm sayfası | `AppIllustration` | Son modülde silinir |
+| Boş bölüm sayfası | `AppIllustration` | Son modülde silindi (Adım 13) |
 
 **Bozmadan geçiş**
 
@@ -413,7 +413,7 @@ Yardım aramasından başka giriş alanı yoktur; doğrulama gerekmez.
 | K11 | Performans | Yüklenen listede bekleyen animasyon karesi yok; iskelette tek denetleyici; profile sürümünde kaydırmanın ortalama kare süresi eskisinden en çok %10 uzun | NFR-13 | T10, E6 |
 | K12 | Ek ekranlar | Tanıtım bir kez; Yardım role göre; Hakkında doğru sürüm, geliştirici, ders ve OFL metni | FR-67 - FR-70 | T11 - T14 |
 | K13 | Bozulmama | Adım 6-8'in davranış testleri değişmeden geçer | NFR-01, NFR-05 | T15 |
-| K14 | Görünüm sabitliği | 32 golden görüntü eşleşir | NFR-05, NFR-11 | G1 - G8 |
+| K14 | Görünüm sabitliği | Golden görüntülerin hepsi eşleşir (Adım 8.5'te 24, 2026-12-28'de 106) | NFR-05, NFR-11 | G1 - G19 |
 | K15 | Ortak parçalar | Listeden detaya rozet Hero ile taşınır ve iki sekmede aynı etiket yoktur; FAB ve yenileme göstergesi modül renginde; avatar baş harfleri Türkçe | NFR-02, NFR-11 | T17 |
 
 **Otomatik testler**

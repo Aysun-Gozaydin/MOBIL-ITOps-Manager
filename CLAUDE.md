@@ -98,5 +98,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   denendi (E0-E9, 2026-12-28). Bulutta kategori #21 "MOB-TEST Kategori" ve pasif departman #26 "MOB-TEST Departman" kalıcıdır; Fatma Şahin (#110) aktif Çalışan,
   Burak Arslan (#9) "Onay bekliyor" (dokunulmaz).
 - Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
-- Sıradaki iş: Adım 14a, Parça 1 (`docs/prompts/final-release.md`; plan ve S1 - S6 kararları onaylandı). Ayrıntı her zaman
+- Adım 14, Parça 1 (zorunlu kapanış) yapıldı (2026-12-28): doküman ile kod karşılaştırıldı, farklar düzeltildi, `docs/prompts/testing.md` dolduruldu. Test türleri,
+  sayıları ve AC tablosu oradadır; test sayısı değişince orası da güncellenir. DUR 1 onayı bekleniyor.
+- Sıradaki iş: Adım 14a, Parça 2: hatırlatmalar (`docs/prompts/final-release.md`; plan ve S1 - S6 kararları onaylandı). Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

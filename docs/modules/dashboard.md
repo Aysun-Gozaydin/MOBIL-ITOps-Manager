@@ -158,7 +158,8 @@ Satırlar sayfayı menünün üstüne tam ekran açar; geri oku ve Android geri 
 
 ### Boş bölüm sayfası (ekran sayılmaz)
 
-Başlıkta bölümün adı, ortada "Bu bölüm sonraki adımda eklenecek". Örnek veya sahte veri gösterilmez.
+**Kaldırıldı (Adım 13, 2026-12-28):** bütün bölümler yazılınca `ComingSoonScreen` silindi. Adım 7-12 arasında şöyleydi: başlıkta bölümün adı, ortada "Bu bölüm
+sonraki adımda eklenecek". Örnek veya sahte veri gösterilmez.
 
 ## İş kuralları
 
@@ -288,12 +289,12 @@ Genel kurallar: `03-technical-architecture.md`. Bu modüle özel olanlar:
 | `core/app_router.dart` | Sekmeler (`StatefulShellRoute`), tam ekran sayfalar, `redirect`'e rol kontrolü |
 | `models/dashboard_summary.dart` | `MySummary`, `OrgSummary` |
 | `repositories/report_repository.dart` | `/reports/me` ve `/reports/overview` |
-| `repositories/notification_repository.dart` | Şimdilik yalnızca `/notifications/unread-count` |
+| `repositories/notification_repository.dart` | `/notifications/unread-count`; diğer uçlar Adım 11'de eklendi (`notifications.md`) |
 | `providers/dashboard_provider.dart` | Ana sayfanın durumu (ekran ömürlü); kayıt değişikliklerini dinler, görünürken yeniler |
 | `providers/notification_badge_provider.dart` | Okunmamış sayısı (genel); oturumu dinler |
 | `widgets/app_scaffold.dart` | Alt menü veya yan ray |
 | `screens/home/`, `screens/more/` | Ana sayfa ve kartı; "Diğer" sayfası |
-| `screens/coming_soon_screen.dart` | Boş bölüm sayfası. Son modül yazılınca silinir |
+| `screens/coming_soon_screen.dart` | Boş bölüm sayfası; son modül yazılınca Adım 13'te silindi |
 
 - Yeni paket yalnızca `flutter_localizations` (Flutter SDK'sının parçası). Uygulama dili Türkçe olarak sabittir; telefonun dili
   İngilizce olsa da hazır metinler ("Back" gibi) Türkçe görünür.
