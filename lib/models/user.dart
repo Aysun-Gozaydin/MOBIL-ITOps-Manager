@@ -1,6 +1,7 @@
 import 'enums.dart';
 
-/// Oturumdaki kullanıcı: `GET /api/v1/auth/me` cevabı (backend `UserResponse`).
+/// Kullanıcı hesabı (backend `UserResponse`): oturumdaki kişi (`GET /auth/me`) ve yönetim ekranları
+/// (`GET /users`).
 class User {
   const User({
     required this.id,
@@ -15,10 +16,13 @@ class User {
     this.phone,
     this.jobTitle,
     this.lastLoginAt,
+    this.approvedAt,
+    this.approvedById,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
     final lastLoginAt = json['lastLoginAt'] as String?;
+    final approvedAt = json['approvedAt'] as String?;
     return User(
       id: (json['userId'] as num).toInt(),
       employeeId: (json['employeeId'] as num).toInt(),
@@ -32,6 +36,8 @@ class User {
       mustChangePassword: json['mustChangePassword'] as bool,
       lastLoginAt: lastLoginAt == null ? null : DateTime.parse(lastLoginAt),
       createdAt: DateTime.parse(json['createdAt'] as String),
+      approvedAt: approvedAt == null ? null : DateTime.parse(approvedAt),
+      approvedById: (json['approvedById'] as num?)?.toInt(),
     );
   }
 
@@ -53,6 +59,10 @@ class User {
   /// Hesabın açıldığı zaman.
   final DateTime createdAt;
 
+  /// Hiç onaylanmadıysa null; kapalı hesapta "reddedildi" anlamına gelir (FR-49).
+  final DateTime? approvedAt;
+  final int? approvedById;
+
   String get fullName => '$firstName $lastName';
 
   /// Yalnızca parola zorunluluğu değişmiş kopya.
@@ -69,5 +79,7 @@ class User {
     mustChangePassword: value,
     lastLoginAt: lastLoginAt,
     createdAt: createdAt,
+    approvedAt: approvedAt,
+    approvedById: approvedById,
   );
 }

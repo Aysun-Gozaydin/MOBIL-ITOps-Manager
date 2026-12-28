@@ -1,15 +1,15 @@
 /// Kullanıcı rolleri (docs/06 "Roller"). Backend değerleri: ADMIN, IT_STAFF, EMPLOYEE.
-enum UserRole {
+enum UserRole implements LabeledEnum {
   admin('ADMIN', 'Yönetici'),
   itStaff('IT_STAFF', 'BT Personeli'),
   employee('EMPLOYEE', 'Çalışan');
 
   const UserRole(this.apiValue, this.label);
 
-  /// Backend'in JSON'da kullandığı değer.
+  @override
   final String apiValue;
 
-  /// Ekranda gösterilen Türkçe ad.
+  @override
   final String label;
 
   /// Backend değerini enum'a çevirir. Bilinmeyen değer bir hatadır: sessizce yanlış rol verilmez.

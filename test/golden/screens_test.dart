@@ -244,12 +244,25 @@ AppHarness _maintenance() {
   return app;
 }
 
+/// Dört durumdan birer kişi; 22 onay bekliyor, 21 aktif, 12 oturumdaki yönetici.
+AppHarness _users() {
+  final app = AppHarness(token: 't');
+  app.repo.onFetchMe = () async => sampleUser(role: 'ADMIN');
+  for (final user in accountsJson()) {
+    app.responses['/v1/users/${user['userId']}'] = () async =>
+        jsonResponse(user, 200);
+    app.responses['/v1/employees/${user['employeeId']}'] = () async =>
+        jsonResponse(employeeJson(id: user['employeeId'] as int), 200);
+  }
+  return app;
+}
+
 Future<void> Function(WidgetTester) _go(String location) => (tester) async {
   GoRouter.of(tester.element(find.byType(Scaffold).last)).go(location);
   await tester.pumpAndSettle();
 };
 
-/// G2 - G14 (docs/modules/design-system.md "Golden testleri").
+/// G2 - G17 (docs/modules/design-system.md "Golden testleri").
 void main() {
   setUpAll(loadAppFonts);
 
@@ -304,6 +317,20 @@ void main() {
     'bakim-formu',
     harness: _maintenance,
     open: _go('/maintenance/5/edit'),
+  );
+  goldenApp('kullanici-listesi', harness: _users, open: _go('/users'));
+  goldenApp('kullanici-detayi', harness: _users, open: _go('/users/22'));
+  goldenApp(
+    'kullanici-detayi-aktif',
+    harness: _users,
+    devices: const {'telefon'},
+    open: _go('/users/21'),
+  );
+  goldenApp(
+    'kullanici-detayi-kendi',
+    harness: _users,
+    devices: const {'telefon'},
+    open: _go('/users/12'),
   );
   goldenApp(
     'rapor-cihazlar',

@@ -43,6 +43,7 @@ Map<String, dynamic> employeeJson({
   String lastName = 'Kişi',
   String department = 'Muhasebe',
   String? jobTitle = 'Uzman',
+  bool active = true,
 }) => {
   'employeeId': id,
   'departmentId': 3,
@@ -53,7 +54,7 @@ Map<String, dynamic> employeeJson({
   'phone': null,
   'jobTitle': jobTitle,
   'hireDate': '2024-01-01',
-  'active': true,
+  'active': active,
   'createdAt': '2026-12-01T08:00:00Z',
   'updatedAt': '2026-12-01T08:00:00Z',
 };

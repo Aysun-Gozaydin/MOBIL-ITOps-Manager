@@ -24,7 +24,7 @@ import 'assignment_errors.dart';
 import 'assignment_condition_fields.dart';
 import 'assignment_form_fields.dart';
 import 'assignment_form_mode.dart';
-import 'employee_picker_sheet.dart';
+import '../../../widgets/employee_picker_sheet.dart';
 
 /// Seçilen kaydın formda gösterilen kısmı.
 typedef _Picked = ({int id, String label});
@@ -121,7 +121,7 @@ class _AssignmentFormState extends State<AssignmentForm> {
   Future<void> _pickEmployee() async {
     final picked = await showEmployeePicker(
       context,
-      repository: context.read<EmployeeRepository>(),
+      load: context.read<EmployeeRepository>().fetchActive,
       holderId: widget.assignment?.employeeId,
     );
     if (picked == null || !mounted) return;

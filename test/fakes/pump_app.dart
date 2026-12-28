@@ -19,6 +19,7 @@ import 'sample_notifications.dart';
 import 'sample_reports.dart';
 import 'sample_summaries.dart';
 import 'sample_tickets.dart';
+import 'sample_user.dart';
 
 /// Uygulamanın tamamını sahte sunucuyla açar: açılış kontrolü ve router gerçek kodla çalışır.
 class AppHarness {
@@ -79,6 +80,7 @@ class AppHarness {
         jsonResponse([assignmentJson()], 200),
     '/v1/employees': () async => jsonResponse([employeeJson()], 200),
     '/v1/employees/34': () async => jsonResponse(employeeJson(), 200),
+    '/v1/users': () async => jsonResponse(accountsJson(), 200),
     '/v1/departments': () async => jsonResponse([
       {'departmentId': 2, 'name': 'Muhasebe', 'active': true},
     ], 200),

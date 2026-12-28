@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_icons.dart';
+import '../core/app_icons.dart';
 
 /// Gizli yazılan, göster/gizle düğmeli parola alanı.
 class PasswordField extends StatefulWidget {

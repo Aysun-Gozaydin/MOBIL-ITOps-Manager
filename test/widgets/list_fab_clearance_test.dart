@@ -24,6 +24,11 @@ void main() {
       '/v1/assignments',
       (i) => assignmentJson(id: i),
     ),
+    'kullanıcı': (
+      '/users',
+      '/v1/users',
+      (i) => accountJson(id: i, firstName: 'Kişi $i'),
+    ),
     'bakım': (
       '/maintenance?filter=all',
       '/v1/maintenance',
@@ -47,8 +52,10 @@ void main() {
           addTearDown(tester.view.reset);
           final app = AppHarness(token: 't');
           app.repo.onFetchMe = () async => sampleUser(role: 'ADMIN');
+          final rows = [for (var i = 1; i <= 12; i++) row(i)];
           app.responses[api] = () async => jsonResponse(
-            pageJson([for (var i = 1; i <= 12; i++) row(i)], total: 12),
+            // Kullanıcı ucu sayfasızdır.
+            api == '/v1/users' ? rows : pageJson(rows, total: 12),
             200,
           );
           await app.pump(tester);

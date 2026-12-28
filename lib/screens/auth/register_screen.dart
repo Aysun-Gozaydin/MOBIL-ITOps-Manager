@@ -12,7 +12,7 @@ import '../../widgets/form_widgets.dart';
 import '../../widgets/titleless_page.dart';
 import 'widgets/auth_layout.dart';
 import 'widgets/email_field.dart';
-import 'widgets/password_field.dart';
+import '../../widgets/password_field.dart';
 
 /// Ekran 2: Kayıt başvurusu (FR-02) ve sonrasındaki bilgi (FR-03).
 class RegisterScreen extends StatelessWidget {

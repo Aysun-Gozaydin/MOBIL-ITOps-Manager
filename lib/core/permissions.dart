@@ -145,6 +145,8 @@ AppAction? actionForPath(String location) {
   if (RegExp(r'^/maintenance/\d+$').hasMatch(location)) {
     return AppAction.maintenanceView;
   }
+  if (location == '/users/new') return AppAction.userCreate;
+  if (RegExp(r'^/users/\d+$').hasMatch(location)) return AppAction.userView;
   if (location == '/tickets/new') return AppAction.ticketCreate;
   if (RegExp(r'^/tickets/\d+$').hasMatch(location)) return AppAction.ticketView;
   return null;

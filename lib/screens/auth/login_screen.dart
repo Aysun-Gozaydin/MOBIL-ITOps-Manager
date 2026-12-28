@@ -10,7 +10,7 @@ import '../../providers/form_submit_provider.dart';
 import '../../widgets/form_widgets.dart';
 import 'widgets/auth_layout.dart';
 import 'widgets/email_field.dart';
-import 'widgets/password_field.dart';
+import '../../widgets/password_field.dart';
 
 /// Ekran 1: Giriş (FR-01, FR-07). Başarılı girişten sonra yönlendirmeyi router yapar.
 class LoginScreen extends StatelessWidget {

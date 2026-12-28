@@ -29,6 +29,15 @@ void main() {
     expect(user.lastLoginAt, isNull);
   });
 
+  test('T01 onay alanları dolu veya boş gelebilir (FR-48, FR-49)', () {
+    final approved = User.fromJson(userJson());
+    expect(approved.approvedAt, DateTime.utc(2026, 12, 1, 9));
+    expect(approved.approvedById, 1);
+    expect(approved.withMustChangePassword(true).approvedAt, isNotNull);
+    final pending = User.fromJson(accountJson(approved: false));
+    expect((pending.approvedAt, pending.approvedById), (null, null));
+  });
+
   test('T01 bilinmeyen rol hata verir', () {
     expect(
       () => User.fromJson(userJson(role: 'SUPER_ADMIN')),

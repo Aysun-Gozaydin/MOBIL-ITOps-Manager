@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/app_icons.dart';
 import '../core/app_theme.dart';
+import '../core/user_rules.dart';
 import '../models/assignment.dart';
 import '../models/enums.dart';
 
@@ -38,6 +39,11 @@ class StatusChip extends StatelessWidget {
   }) : label = isOverdue ? 'Gecikti' : status.label,
        tone = maintenanceToneOf(status, isOverdue: isOverdue),
        icon = maintenanceIconOf(status, isOverdue: isOverdue);
+
+  StatusChip.account(AccountState state, {super.key})
+    : label = state.label,
+      tone = accountToneOf(state),
+      icon = accountIconOf(state);
 
   final String label;
   final StatusTone tone;
@@ -109,6 +115,21 @@ class StatusChip extends StatelessWidget {
     MaintenanceStatus.waiting => AppIcons.hourglassTop,
     MaintenanceStatus.completed => AppIcons.checkCircle,
     MaintenanceStatus.cancelled => AppIcons.doNotDisturbOn,
+  };
+
+  /// Hesap durumunun tonu (docs/modules/user-role-management.md "Veri modelleri").
+  static StatusTone accountToneOf(AccountState state) => switch (state) {
+    AccountState.pending => StatusTone.warning,
+    AccountState.active => StatusTone.positive,
+    AccountState.disabled => StatusTone.neutral,
+    AccountState.rejected => StatusTone.danger,
+  };
+
+  static IconData accountIconOf(AccountState state) => switch (state) {
+    AccountState.pending => AppIcons.hourglassTop,
+    AccountState.active => AppIcons.checkCircle,
+    AccountState.disabled => AppIcons.lock,
+    AccountState.rejected => AppIcons.doNotDisturbOn,
   };
 
   /// Renkleri ayırt edemeyen kullanıcı için her tonun ikonu farklıdır (NFR-10).

@@ -12,9 +12,10 @@ import '../../widgets/app_card.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/initials_avatar.dart';
 import '../../widgets/module_badge.dart';
+import 'widgets/pending_users_text.dart';
 
 /// "Diğer" sayfası: alt menüye sığmayan bölümler (FR-09). Üstteki kart Profil'i açar;
-/// parola Profil'de, çıkış Ayarlar'dadır.
+/// parola Profil'de, çıkış Ayarlar'dadır. Başvuruları onaylayan rol bekleyenlerin sayısını görür (FR-48).
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
@@ -63,6 +64,11 @@ class MoreScreen extends StatelessWidget {
                       icon: section.icon,
                     ),
                     title: Text(section.label(user.role)),
+                    subtitle:
+                        section == AppSection.users &&
+                            can(user.role, AppAction.userChangeStatus)
+                        ? const PendingUsersText()
+                        : null,
                     trailing: const Icon(AppIcons.chevronRight),
                     onTap: () => context.push(section.route),
                   ),

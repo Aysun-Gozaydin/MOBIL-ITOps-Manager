@@ -12,7 +12,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/form_submit_provider.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/gradient_header.dart';
-import 'widgets/password_field.dart';
+import '../../widgets/password_field.dart';
 
 /// Ekran 3: Parola değiştirme. Geçici parolada zorunlu (FR-04), diğer durumda isteğe bağlı (FR-05).
 class ChangePasswordScreen extends StatelessWidget {
