@@ -21,7 +21,9 @@ enum AppModule {
     AppSection.assignments => assignments,
     AppSection.maintenance => maintenance,
     AppSection.reports => reports,
-    AppSection.users => management,
+    AppSection.users ||
+    AppSection.categories ||
+    AppSection.departments => management,
     AppSection.home ||
     AppSection.notifications ||
     AppSection.more ||

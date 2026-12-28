@@ -7,8 +7,8 @@ import 'package:itops_mobile/models/enums.dart';
 /// Backend'deki PermissionMatrixIntegrationTest aynı tabloyu canlı API ile dener.
 const _table = <(AppAction, bool, bool, bool)>[
   // Cihazlar
-  // docs/06'daki kategori ve departman listesinin AppAction'ı yoktur: iki uç yalnızca yetkili
-  // ekranların seçim listesidir, ayrı bir düğme veya rota açmaz.
+  // docs/06'daki kategori ve departman listesinin AppAction'ı yoktur: iki uç yetkili
+  // ekranların seçim listesidir. Yönetim ekranları tablonun sonundadır.
   (AppAction.assetListAll, true, true, false),
   (AppAction.assetListOwn, true, true, true),
   (AppAction.assetView, true, true, true), // EMPLOYEE: kendi, fiyatsız
@@ -55,6 +55,9 @@ const _table = <(AppAction, bool, bool, bool)>[
   (AppAction.userChangeRole, true, false, false),
   (AppAction.profileView, true, true, true),
   (AppAction.profileUpdate, true, true, true),
+  // Yönetim ekranları
+  (AppAction.categoryManage, true, true, false),
+  (AppAction.departmentManage, true, false, false),
 ];
 
 void main() {

@@ -64,6 +64,9 @@ enum AppAction {
   userChangeRole, // PATCH /users/{id}/role (FR-50)
   profileView, // GET /auth/me (FR-53)
   profileUpdate, // PUT /auth/me (FR-53)
+  // Yönetim ekranları. Okuma uçları seçim listesi olarak herkese açıktır; ekran yazma yetkisi ister.
+  categoryManage, // GET, POST /asset-categories, PUT /{id} (FR-55, FR-56)
+  departmentManage, // GET, POST /departments, PUT /{id}, PATCH /{id}/status (FR-57 - FR-59)
 }
 
 const _everyone = {UserRole.admin, UserRole.itStaff, UserRole.employee};
@@ -113,6 +116,8 @@ Set<UserRole> allowedRoles(AppAction action) => switch (action) {
   AppAction.userChangeRole => _adminOnly,
   AppAction.profileView => _everyone,
   AppAction.profileUpdate => _everyone,
+  AppAction.categoryManage => _staff,
+  AppAction.departmentManage => _adminOnly,
 };
 
 /// Rol bu işlemi yapabilir mi? Ekranlarda `role == ...` yazılmaz, bu fonksiyon kullanılır.
@@ -147,6 +152,12 @@ AppAction? actionForPath(String location) {
   }
   if (location == '/users/new') return AppAction.userCreate;
   if (RegExp(r'^/users/\d+$').hasMatch(location)) return AppAction.userView;
+  if (RegExp(r'^/categories/(new|\d+/edit)$').hasMatch(location)) {
+    return AppAction.categoryManage;
+  }
+  if (RegExp(r'^/departments/(new|\d+/edit)$').hasMatch(location)) {
+    return AppAction.departmentManage;
+  }
   if (location == '/tickets/new') return AppAction.ticketCreate;
   if (RegExp(r'^/tickets/\d+$').hasMatch(location)) return AppAction.ticketView;
   return null;
@@ -265,6 +276,8 @@ enum AppSection {
   maintenance,
   reports,
   users,
+  categories,
+  departments,
   profile,
   settings,
   help,
@@ -282,6 +295,8 @@ AppAction? requiredAction(AppSection section) => switch (section) {
   AppSection.maintenance => AppAction.maintenanceView,
   AppSection.reports => AppAction.reportOverview,
   AppSection.users => AppAction.userView,
+  AppSection.categories => AppAction.categoryManage,
+  AppSection.departments => AppAction.departmentManage,
   AppSection.profile => AppAction.profileView,
   AppSection.settings => null,
   AppSection.help => null,
@@ -309,6 +324,8 @@ const moreSections = [
   AppSection.maintenance,
   AppSection.reports,
   AppSection.users,
+  AppSection.categories,
+  AppSection.departments,
   AppSection.profile,
   AppSection.settings,
   AppSection.help,

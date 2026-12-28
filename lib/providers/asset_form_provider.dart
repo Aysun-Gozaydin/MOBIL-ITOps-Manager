@@ -6,6 +6,7 @@ import '../models/asset.dart';
 import '../models/asset_category.dart';
 import '../models/department.dart';
 import '../repositories/asset_repository.dart';
+import '../repositories/category_repository.dart';
 import '../repositories/department_repository.dart';
 import 'form_submit_provider.dart';
 
@@ -13,11 +14,13 @@ import 'form_submit_provider.dart';
 class AssetFormProvider extends FormSubmitProvider {
   AssetFormProvider({
     required this._assets,
+    required this._categoryRepo,
     required this._departments,
     this.assetId,
   });
 
   final AssetRepository _assets;
+  final CategoryRepository _categoryRepo;
   final DepartmentRepository _departments;
 
   /// Düzenlenen cihaz; eklemede null.
@@ -48,7 +51,7 @@ class AssetFormProvider extends FormSubmitProvider {
     try {
       final id = assetId;
       final (categories, departments, asset) = await (
-        _assets.fetchCategories(),
+        _categoryRepo.fetchAll(),
         _departments.fetchActive(),
         id == null ? Future<AssetDetail?>.value() : _assets.fetchAsset(id),
       ).wait;

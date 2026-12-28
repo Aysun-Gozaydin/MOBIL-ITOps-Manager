@@ -9,6 +9,7 @@ import '../fakes/fake_http_adapter.dart';
 import '../fakes/pump_app.dart';
 import '../fakes/sample_assets.dart';
 import '../fakes/sample_assignments.dart';
+import '../fakes/sample_catalog.dart';
 import '../fakes/sample_maintenance.dart';
 import '../fakes/sample_notifications.dart';
 import '../fakes/sample_tickets.dart';
@@ -257,12 +258,21 @@ AppHarness _users() {
   return app;
 }
 
+/// Beş türden kategoriler; biri boş. İki aktif, bir pasif departman; "Muhasebe"nin iki çalışanı var.
+AppHarness _catalog() => _admin()
+  ..responses['/v1/asset-categories'] = (() async =>
+      jsonResponse(categoriesJson(), 200))
+  ..responses['/v1/departments'] = (() async =>
+      jsonResponse(departmentsJson(), 200))
+  ..responses['/v1/employees'] = (() async =>
+      jsonResponse([employeeJson(), employeeJson(id: 35)], 200));
+
 Future<void> Function(WidgetTester) _go(String location) => (tester) async {
   GoRouter.of(tester.element(find.byType(Scaffold).last)).go(location);
   await tester.pumpAndSettle();
 };
 
-/// G2 - G17 (docs/modules/design-system.md "Golden testleri").
+/// G2 - G18 (docs/modules/design-system.md "Golden testleri").
 void main() {
   setUpAll(loadAppFonts);
 
@@ -332,6 +342,19 @@ void main() {
     devices: const {'telefon'},
     open: _go('/users/12'),
   );
+  for (final (name, route) in const [
+    ('kategori-listesi', '/categories'),
+    ('kategori-formu', '/categories/1/edit'),
+    ('departman-listesi', '/departments'),
+    ('departman-formu', '/departments/3/edit'),
+  ]) {
+    goldenApp(
+      name,
+      harness: _catalog,
+      devices: const {'telefon'},
+      open: _go(route),
+    );
+  }
   goldenApp(
     'rapor-cihazlar',
     harness: _staff,

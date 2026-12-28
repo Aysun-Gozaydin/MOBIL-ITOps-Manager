@@ -16,7 +16,11 @@ void main() {
 
   setUp(() {
     repo = FakeAssetRepository();
-    list = AssetListProvider(repository: repo, role: UserRole.admin);
+    list = AssetListProvider(
+      repository: repo,
+      categoryRepo: FakeCategoryRepository(),
+      role: UserRole.admin,
+    );
   });
 
   List<int> ids() => [for (final item in list.items) item.id];

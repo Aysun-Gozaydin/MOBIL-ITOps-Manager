@@ -4,6 +4,7 @@ import 'package:itops_mobile/models/asset_category.dart';
 import 'package:itops_mobile/models/enums.dart';
 import 'package:itops_mobile/models/page_result.dart';
 import 'package:itops_mobile/repositories/asset_repository.dart';
+import 'package:itops_mobile/repositories/category_repository.dart';
 
 import 'sample_assets.dart';
 
@@ -13,6 +14,15 @@ typedef AssetPageRequest = ({
   AssetStatus? status,
   int? categoryId,
 });
+
+/// Süzgeçteki kategoriler boş gelir.
+class FakeCategoryRepository implements CategoryRepository {
+  @override
+  Future<List<AssetCategory>> fetchAll() async => [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 /// Cevapları testin verdiği cihaz repository'si.
 class FakeAssetRepository implements AssetRepository {
@@ -61,9 +71,6 @@ class FakeAssetRepository implements AssetRepository {
 
   @override
   Future<List<AssetListItem>> fetchMyAssets() => onFetchMyAssets();
-
-  @override
-  Future<List<AssetCategory>> fetchCategories() async => [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

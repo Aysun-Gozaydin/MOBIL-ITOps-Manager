@@ -8,4 +8,18 @@ void main() {
     }
     expect(foldForSearch('ÇĞÖÜ çğöü'), 'cgou cgou');
   });
+
+  test(
+    'T12 benzer ad: yalnızca büyük-küçük harf farkı yok sayılır (FR-56)',
+    () {
+      for (final name in ['yazıcı', 'YAZICI', ' Yazıcı ']) {
+        expect(isSameName(name, 'Yazıcı'), isTrue, reason: name);
+      }
+      expect(isSameName('PRINTER', 'printer'), isTrue);
+      expect(isSameName('İSTANBUL', 'istanbul'), isTrue);
+      // Farklı harf farklı addır.
+      expect(isSameName('Kaşa', 'Kasa'), isFalse);
+      expect(isSameName('Yazıcılar', 'Yazıcı'), isFalse);
+    },
+  );
 }

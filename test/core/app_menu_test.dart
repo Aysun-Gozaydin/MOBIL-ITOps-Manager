@@ -13,19 +13,32 @@ const _staffTabs = [
   'Bildirimler',
   'Diğer',
 ];
-const _staffMore = [
+const _adminMore = [
   'Zimmetler',
   'Bakımlar',
   'Raporlar',
   'Kullanıcılar',
+  'Kategoriler',
+  'Departmanlar',
+  'Profil',
+  'Ayarlar',
+  'Yardım',
+  'Hakkında',
+];
+const _itStaffMore = [
+  'Zimmetler',
+  'Bakımlar',
+  'Raporlar',
+  'Kullanıcılar',
+  'Kategoriler',
   'Profil',
   'Ayarlar',
   'Yardım',
   'Hakkında',
 ];
 const _expected = {
-  UserRole.admin: (_staffTabs, _staffMore),
-  UserRole.itStaff: (_staffTabs, _staffMore),
+  UserRole.admin: (_staffTabs, _adminMore),
+  UserRole.itStaff: (_staffTabs, _itStaffMore),
   UserRole.employee: (
     ['Ana sayfa', 'Cihazlarım', 'Taleplerim', 'Bildirimler', 'Diğer'],
     ['Zimmetlerim', 'Profil', 'Ayarlar', 'Yardım', 'Hakkında'],
@@ -43,6 +56,8 @@ const _access = {
   '/maintenance': (true, true, false),
   '/reports': (true, true, false),
   '/users': (true, true, false),
+  '/categories': (true, true, false),
+  '/departments': (true, false, false),
   '/profile': (true, true, true),
   '/settings': (true, true, true),
   '/help': (true, true, true),

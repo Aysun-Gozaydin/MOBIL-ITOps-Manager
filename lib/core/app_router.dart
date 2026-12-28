@@ -17,6 +17,10 @@ import '../screens/assignments/assignment_list_screen.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
+import '../screens/categories/category_form_screen.dart';
+import '../screens/categories/category_list_screen.dart';
+import '../screens/departments/department_form_screen.dart';
+import '../screens/departments/department_list_screen.dart';
 import '../screens/help/help_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/intro/intro_screen.dart';
@@ -32,10 +36,10 @@ import '../screens/startup/startup_screen.dart';
 import '../screens/tickets/ticket_detail_screen.dart';
 import '../screens/tickets/ticket_form_screen.dart';
 import '../screens/tickets/ticket_list_screen.dart';
-import '../widgets/app_scaffold.dart';
 import '../screens/users/user_detail_screen.dart';
 import '../screens/users/user_form_screen.dart';
 import '../screens/users/user_list_screen.dart';
+import '../widgets/app_scaffold.dart';
 import '../widgets/status_chip.dart';
 import 'app_menu.dart';
 import 'permissions.dart';
@@ -83,6 +87,11 @@ abstract final class AppRoutes {
 
   static const userNew = '/users/new';
   static String user(int id) => '/users/$id';
+
+  static const categoryNew = '/categories/new';
+  static String categoryEdit(int id) => '/categories/$id/edit';
+  static const departmentNew = '/departments/new';
+  static String departmentEdit(int id) => '/departments/$id/edit';
 
   /// Yeni talep, [assetId] cihazı seçili.
   static String ticketNewFor(int assetId) => '$ticketNew?assetId=$assetId';
@@ -198,6 +207,8 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
           assetId: int.tryParse(state.uri.queryParameters['assetId'] ?? ''),
         ),
         AppSection.reports => const ReportsScreen(),
+        AppSection.categories => const CategoryListScreen(),
+        AppSection.departments => const DepartmentListScreen(),
         AppSection.notifications => const NotificationListScreen(),
         AppSection.more => const MoreScreen(),
         AppSection.profile => const ProfileScreen(),
@@ -310,6 +321,30 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
               maintenanceId: _id(state),
               icon: _maintenanceIcon(state.extra),
             ),
+          ),
+        ],
+        if (section == AppSection.categories) ...[
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => const CategoryFormScreen(),
+          ),
+          GoRoute(
+            path: r':id(\d+)/edit',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => CategoryFormScreen(id: _id(state)),
+          ),
+        ],
+        if (section == AppSection.departments) ...[
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => const DepartmentFormScreen(),
+          ),
+          GoRoute(
+            path: r':id(\d+)/edit',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => DepartmentFormScreen(id: _id(state)),
           ),
         ],
         if (section == AppSection.users) ...[

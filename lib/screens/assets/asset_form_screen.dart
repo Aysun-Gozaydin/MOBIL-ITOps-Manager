@@ -9,6 +9,7 @@ import '../../core/permissions.dart';
 import '../../models/asset.dart';
 import '../../providers/asset_form_provider.dart';
 import '../../repositories/asset_repository.dart';
+import '../../repositories/category_repository.dart';
 import '../../repositories/department_repository.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/confirm_dialog.dart';
@@ -26,6 +27,7 @@ class AssetFormScreen extends StatelessWidget {
   Widget build(BuildContext context) => ChangeNotifierProvider(
     create: (context) => AssetFormProvider(
       assets: context.read<AssetRepository>(),
+      categoryRepo: context.read<CategoryRepository>(),
       departments: context.read<DepartmentRepository>(),
       assetId: assetId,
     )..load(),

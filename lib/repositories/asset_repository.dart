@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/asset.dart';
-import '../models/asset_category.dart';
 import '../models/asset_event.dart';
 import '../models/enums.dart';
 import '../models/page_result.dart';
@@ -124,9 +123,6 @@ class AssetRepository {
   /// Yaşam döngüsü olayları, en yeni üstte; ADMIN ve IT_STAFF (FR-21).
   Future<List<AssetEvent>> fetchTimeline(int id) async =>
       parseList(await _api.get('/v1/assets/$id/timeline'), AssetEvent.fromJson);
-
-  Future<List<AssetCategory>> fetchCategories() async =>
-      parseList(await _api.get('/v1/asset-categories'), AssetCategory.fromJson);
 
   AssetDetail _changed(Object? data) {
     // Cevap okunamasa bile kayıt değişmiştir.

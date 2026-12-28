@@ -14,6 +14,15 @@ class EmployeeRepository {
     EmployeeOption.fromJson,
   );
 
+  /// Departman numarası → aktif çalışan sayısı. Departman cevabında sayı yoktur (FR-57, FR-59).
+  Future<Map<int, int>> countActiveByDepartment() async {
+    final counts = <int, int>{};
+    for (final employee in await fetchActive()) {
+      counts.update(employee.departmentId, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return counts;
+  }
+
   /// Tek çalışan; Profil'de birim adı için (FR-53).
   Future<EmployeeOption> fetchById(int id) async =>
       parseObject(await _api.get('/v1/employees/$id'), EmployeeOption.fromJson);

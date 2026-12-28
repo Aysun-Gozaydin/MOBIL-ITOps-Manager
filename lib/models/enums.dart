@@ -122,17 +122,20 @@ enum WarrantyState implements LabeledEnum {
 
 /// Kategorinin teknik özellik türü: formda ve detayda hangi alanların çıkacağını belirler.
 /// Ekranda gösterilmez, bu yüzden Türkçe adı yoktur.
-enum SpecType implements ApiEnum {
-  computer('COMPUTER'),
-  printer('PRINTER'),
-  network('NETWORK'),
-  monitor('MONITOR'),
-  none('NONE');
+enum SpecType implements LabeledEnum {
+  computer('COMPUTER', 'Bilgisayar'),
+  printer('PRINTER', 'Yazıcı'),
+  network('NETWORK', 'Ağ cihazı'),
+  monitor('MONITOR', 'Monitör'),
+  none('NONE', 'Yok');
 
-  const SpecType(this.apiValue);
+  const SpecType(this.apiValue, this.label);
 
   @override
   final String apiValue;
+
+  @override
+  final String label;
 }
 
 /// Arıza önemi ve talep önceliği; ikisinin değerleri aynıdır.

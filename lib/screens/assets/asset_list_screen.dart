@@ -13,6 +13,7 @@ import '../../providers/asset_list_provider.dart';
 import '../../providers/asset_list_request.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
+import '../../repositories/category_repository.dart';
 import '../../repositories/assignment_repository.dart';
 import '../../repositories/maintenance_repository.dart';
 import '../../widgets/app_illustration.dart';
@@ -38,6 +39,7 @@ class AssetListScreen extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (context) => AssetListProvider(
         repository: context.read<AssetRepository>(),
+        categoryRepo: context.read<CategoryRepository>(),
         role: role,
         relatedChanges: Listenable.merge([
           context.read<AssignmentRepository>().changes,

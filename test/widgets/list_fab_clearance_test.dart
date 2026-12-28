@@ -9,6 +9,7 @@ import '../fakes/fake_http_adapter.dart';
 import '../fakes/pump_app.dart';
 import '../fakes/sample_assets.dart';
 import '../fakes/sample_assignments.dart';
+import '../fakes/sample_catalog.dart';
 import '../fakes/sample_maintenance.dart';
 import '../fakes/sample_tickets.dart';
 import '../fakes/sample_user.dart';
@@ -29,12 +30,24 @@ void main() {
       '/v1/users',
       (i) => accountJson(id: i, firstName: 'Kişi $i'),
     ),
+    'kategori': (
+      '/categories',
+      '/v1/asset-categories',
+      (i) => categoryJson(id: i, name: 'Kategori $i'),
+    ),
+    'departman': (
+      '/departments',
+      '/v1/departments',
+      (i) => departmentJson(id: i, name: 'Departman $i'),
+    ),
     'bakım': (
       '/maintenance?filter=all',
       '/v1/maintenance',
       (i) => maintenanceJson(id: i),
     ),
   };
+
+  const unpaged = {'/v1/users', '/v1/asset-categories', '/v1/departments'};
 
   for (final MapEntry(key: name, value: (route, api, row)) in lists.entries) {
     for (final (navigation, inset) in const [
@@ -54,8 +67,8 @@ void main() {
           app.repo.onFetchMe = () async => sampleUser(role: 'ADMIN');
           final rows = [for (var i = 1; i <= 12; i++) row(i)];
           app.responses[api] = () async => jsonResponse(
-            // Kullanıcı ucu sayfasızdır.
-            api == '/v1/users' ? rows : pageJson(rows, total: 12),
+            // Yönetim uçları sayfasızdır.
+            unpaged.contains(api) ? rows : pageJson(rows, total: 12),
             200,
           );
           await app.pump(tester);

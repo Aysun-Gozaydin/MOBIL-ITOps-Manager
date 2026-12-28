@@ -8,6 +8,7 @@ import '../models/asset.dart';
 import '../models/asset_category.dart';
 import '../models/enums.dart';
 import '../repositories/asset_repository.dart';
+import '../repositories/category_repository.dart';
 import 'paged_list_provider.dart';
 
 typedef AssetFilters = ({
@@ -21,6 +22,7 @@ typedef AssetFilters = ({
 class AssetListProvider extends PagedListProvider<AssetListItem> {
   AssetListProvider({
     required AssetRepository repository,
+    required this._categoryRepo,
     required UserRole role,
     AssetStatus? status,
     Listenable? relatedChanges,
@@ -33,6 +35,7 @@ class AssetListProvider extends PagedListProvider<AssetListItem> {
        );
 
   final AssetRepository _repo;
+  final CategoryRepository _categoryRepo;
   final bool showsAll;
 
   List<AssetCategory> _categories = const [];
@@ -117,7 +120,7 @@ class AssetListProvider extends PagedListProvider<AssetListItem> {
   /// Kategoriler yalnızca filtre içindir; gelmezse liste yine çalışır, yenilemede tekrar denenir.
   Future<void> _loadCategories() async {
     try {
-      _categories = await _repo.fetchCategories();
+      _categories = await _categoryRepo.fetchAll();
       notify();
     } on AppException {
       // Filtre gösterilmez.

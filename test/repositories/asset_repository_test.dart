@@ -6,7 +6,6 @@ import 'package:itops_mobile/models/asset.dart';
 import 'package:itops_mobile/models/asset_event.dart';
 import 'package:itops_mobile/models/enums.dart';
 import 'package:itops_mobile/repositories/asset_repository.dart';
-import 'package:itops_mobile/repositories/department_repository.dart';
 import 'package:itops_mobile/services/api_client.dart';
 
 import '../fakes/fake_http_adapter.dart';
@@ -217,26 +216,6 @@ void main() {
     });
   });
 
-  test('T02 kategori ve aktif departman listeleri (FR-15, FR-17)', () async {
-    final categories = await AssetRepository(
-      api([
-        {'categoryId': 1, 'name': 'Yazıcı', 'specType': 'PRINTER'},
-      ]),
-    ).fetchCategories();
-    expectRequest('GET', 'asset-categories');
-    expect(categories.single.specType, SpecType.printer);
-
-    final departments = await DepartmentRepository(
-      api([
-        {'departmentId': 1, 'name': 'BT', 'active': true},
-      ]),
-    ).fetchActive();
-    expect(expectRequest('GET', 'departments').uri.queryParameters, {
-      'active': 'true',
-    });
-    expect(departments.single.name, 'BT');
-  });
-
   test('T02 okunamayan cevap server hatası olur (NFR-04)', () {
     for (final body in <Object?>[
       null,
@@ -250,7 +229,6 @@ void main() {
       expect(repository.fetchAssets(), throwsType(AppErrorType.server));
       expect(repository.fetchMyAssets(), throwsType(AppErrorType.server));
       expect(repository.fetchAsset(1), throwsType(AppErrorType.server));
-      expect(repository.fetchCategories(), throwsType(AppErrorType.server));
     }
   });
 
