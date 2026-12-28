@@ -386,3 +386,30 @@ demekti.
 - Başka cihazın zimmetine dokunuldu mu? Hayır.
 - Parola, giriş ekranı doğrulanmadan yazıldı mı? Hayır.
 - Her şey denendi mi? Hayır; bakımdaki ve arızalı cihaz yalnızca testli, gerçek telefon denenmedi.
+
+## Kayıt 15: Bildirimler, profil ve ayarlar (Adım 11)
+
+**Tarih:** 2026-12-28
+
+**Projenin durumu:** 18 ekran ve 741 test vardı. Bildirimler, Profil ve Ayarlar "sonraki adımda eklenecek" sayfasıydı.
+
+**Neden verildi:** Mobilde bildirim silme eksikti; bildirimler talep ve cihaz ekranlarını birbirine bağlıyordu.
+
+**Prompt (düzenlenmiş):**
+
+> Kuralları backend kodundan doğrula, uyumsuzlukları listele ve sor. Silmede onay yerine "Geri al" kullan; uygulama kapanırsa bekleyen silme hemen gitsin. Parça parça yaz, görüntüleri göster. Emülatörde demo parolasını değiştirme, telefonu eski değerine döndür, beklenmeyen kalıcı değişiklikte dur.
+
+**Sonuç:**
+
+- 3 yeni ekran (toplam 21) ve 846 test.
+- Backend değişmedi; ham durum adları ve eskiyen gün sayıları mobilde düzeltildi.
+- Emülatörde üç rolle denendi, düzeltme gerektiren hata çıkmadı.
+- Bir bildirim planlandığı gibi kalıcı silindi; telefon eski değerinde, parola aynı.
+- Ders: Deneme aracı "Geri al" süresinden yavaştı ve tek silme hakkı erken harcandı. Süreli işlemler önce internetsiz prova edilmeli.
+- Ders: Betik 25 bildirimin 24'ünü gördü; hata uygulamada değil, hızlı kaydıran betikteydi. Düzeltmeden önce ikinci bir ölçüm yapılmalı.
+
+**Öz denetim:**
+
+- Planlanandan fazla kayıt silindi mi? Hayır.
+- Parola, giriş ekranı doğrulanmadan yazıldı mı? Hayır.
+- Her şey denendi mi? Hayır; arka planda silme internet açıkken yalnızca testli, gerçek telefon denenmedi.
