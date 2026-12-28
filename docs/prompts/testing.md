@@ -91,10 +91,10 @@ Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 | Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 644 | Aynı |
 | Golden | Görünümün istenmeden değişmesi | `test/golden` | 106 görüntü, 32 sahne | Yalnızca bu Mac'te, push'tan önce |
 | **Mobil toplam** | | 105 dosya | **1229** | CI'da golden hariç 1123 |
-| Backend birim | Servis kuralları, JWT, hata çevirme | `service`, `security`, `exception` | 75 | Her push'ta CI |
+| Backend birim | Servis kuralları, JWT, hata çevirme, açılışta üretim | `service`, `security`, `exception`, `config` | 77 | Her push'ta CI |
 | Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
-| Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 133 | Aynı |
-| **Backend toplam** | | | **241** | |
+| Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 136 | Aynı |
+| **Backend toplam** | | | **246** | |
 | Uçtan uca (`integration_test`) | Gerçek uygulama ve gerçek backend, üç rol | `integration_test/` | Henüz yok | Parça 3'te; elle, emülatörde |
 | Emülatör senaryosu | Bulut, kamera, klavye, çentik, gerçek veri | Adım 6-13, E numaraları | Prompt'ların 10. bölümünde | Her modülün sonunda |
 
@@ -127,7 +127,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | Son aktif yöneticinin korunması (AC-13) | Kontrol bozuk olsaydı bulutta yönetici kalmazdı. Kural backend'de üç test sınıfında denenir | Yalnızca testli kalır |
 | Aynı anda iki kişinin işlem yapması (409) | İkinci telefon yok. Zimmette ikinci istek betikten gönderilerek denendi (AC-08) | Yalnızca testli kalır |
 | Kullanım sırasında 401 (AC-04) | 8 saat beklemek gerekir. Ertesi gün açılışta "süre doldu" mesajı görüldü | Yalnızca testli kalır |
-| Bakımdaki ve arızalı cihazın zimmeti, zimmetli cihazın bakımdan dönüşü | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Yalnızca testli kalır |
+| Bakımdaki ve arızalı cihazın zimmeti, zimmetli cihazın bakımdan dönüşü | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Bakımdan dönüş Parça 3'te (AC-15); diğerleri testli kalır |
 | İnternetsiz yorum ve bakım durumu değiştirme | O sırada açık test kaydı yoktu. Formun internetsiz gönderimi denendi | Yalnızca testli kalır |
 | Yetkisiz adrese gitme (R13) | Menü bu bölümleri göstermez, elle gidilemez | Parça 3, I4 |
 | Yetkisiz isteğin telefondan reddi (R15) | Uygulama bu isteği hiç göndermez. Token ile dışarıdan denendi: 403 | Parça 3, I5 |
@@ -156,7 +156,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-12 | Bulut | `maintenance-reports.md` E3, E5 |
 | AC-13 | Test | `UserServiceTest`, `AuthIntegrationTest`, `user_detail_screen_test.dart` |
 | AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma gelince Parça 7'de yeniden denenir |
-| AC-15 | **Eksik** | Adımların her biri ayrı ayrı denendi (`tickets.md` E1, E2, E4; `maintenance-reports.md` E3, E5); baştan sona tek akış olarak denenmedi. Parça 3, E7: bulutta, en fazla 2 kalıcı kayıtla |
+| AC-15 | **Eksik** | Adımların her biri ayrı ayrı denendi (`tickets.md` E1, E2, E4; `maintenance-reports.md` E3, E5); baştan sona tek akış olarak denenmedi. Parça 3, E7: bulutta, çalışanın kendi cihazıyla, en fazla 2 kalıcı kayıtla |
 | AC-16 | Bulut | `assets.md` E9 (sanal kamera) |
 | AC-17 | Bulut | `administration-and-search.md` E5 |
 | AC-18 | Bulut | `administration-and-search.md` E6 |
@@ -207,7 +207,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 ## 10. Sonuç ve sapmalar
 
 - **Tarih:** 2026-12-28 (Adım 14, Parça 1). Commit numarası `final-release.md` bölüm 10'da.
-- **Test sonucu:** 1229 mobil test geçti, 0 hata; analiz 0 sorun; biçim farkı 0. Backend 241 test CI'da geçti (`adfa813`); yerelde yeniden çalıştırılmadı, çünkü backend değişmedi.
+- **Test sonucu:** 1229 mobil test geçti, 0 hata; analiz 0 sorun; biçim farkı 0. Backend 241 test CI'da geçti (`adfa813`). Parça 2'den sonra 246 (`5aaca16`, yerelde ve CI'da).
 - **Sapmalar:** Golden dışındaki 1123 testin 933'ünün adında FR veya NFR numarası var; 190'ında yok (çoğu ortak bileşen, tasarım değişkeni ve modül T numaralı test).
   FR-67'nin testleri `startup_screen_test.dart` içindedir ama adlarında numara yazmaz.
 - **Denenmeyenler:** bölüm 7'deki iki liste.

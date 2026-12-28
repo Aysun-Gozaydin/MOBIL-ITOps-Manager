@@ -50,7 +50,7 @@ Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
 - `backend/` yalnızca Parça 2'de ve yalnızca bölüm 6'daki dosyalarda değişir.
 - Eklenen tek paket `integration_test`'tir (Flutter SDK, geliştirme bağımlılığı). İkon üreten paket eklenmez.
 - `POST /notifications/generate` çağrılmaz.
-- **Bulutta izin verilen yazmalar:** Parça 2'nin hatırlatmaları (S1), Parça 3'te `MOB-TEST-002`'nin durumunun değişip geri dönmesi ve AC-15 için en fazla 2 kalıcı kayıt (S5), Parça 10'da parola özetleri. Giriş kayıtları
+- **Bulutta izin verilen yazmalar:** Parça 2'nin hatırlatmaları (S1), Parça 3'te `MOB-TEST-002`'nin durumunun değişip geri dönmesi ve AC-15 için en fazla 2 kalıcı kayıt ile çalışanın kendi cihazının geçici olarak "Bakımda" olması (S5), Parça 10'da parola özetleri. Giriş kayıtları
   oluşur. Bunların dışında kalıcı kayıt görülürse **DUR**.
 - Kullanıcı rolleri değişmez; Burak Arslan'a dokunulmaz. `MOB-TEST-002` sonunda "Müsait" ve "İyi" kalır.
 - Parola, token, imza anahtarı ve özet; koda, komut metnine, çıktıya, dokümana, ekran görüntüsüne veya APK'ya girmez.
@@ -83,6 +83,8 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
    3. Test yarıda kalırsa betik `MOB-TEST-002`'nin durumunu API'den okur; "Müsait" değilse düzeltir ve bildirir.
    4. **AC-15, örnek senaryo:** baştan sona tek akış, bulutta, **bir kez** ve `integration_test`'ten ayrı (E7). En fazla 1 talep ve 1 bakım oluşur, ikisinin başlığı da
       `MOB-TEST` ile başlar; sonunda talep kapalı, bakım tamamlanmış veya iptaldir. Önce ve sonra sayılar API'den okunur; fazlası oluşursa **DUR**.
+      **Cihaz:** çalışanın kendi zimmetli cihazı. Açık talebi, açık bakımı ve bekleyen teslim onayı olmayan cihaz seçilir; başlangıç hâli (durum, fiziksel durum, sahip,
+      aktif zimmet) yazılır. Cihaz deneme sırasında "Bakımda", sonunda yeniden "Zimmetli" ve aynı kişide olmalıdır; değilse **DUR**.
 5. **Parça 4: Erişilebilirlik (NFR-10, NFR-11)** · 29 Aralık
    1. Bütün ekranlarda otomatik denetim: etiketli düğme, 48 dp dokunma alanı, yazı kontrastı, %130 yazı. Test: T01, T02.
    2. Emülatörde TalkBack turu (E1). TalkBack bu emülatörde yoksa veya konuşma metni okunamıyorsa **denenmedi** yazılır.
@@ -200,7 +202,7 @@ Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştiriler
 | E4 | Yeni talebi yarıda bırak → uygulamayı kapat → aç → taslak gelir → sil. Gönderilmez |
 | E5 | Release APK: kurulum, üç rolle giriş, cihaz, talep, rapor, kamera izni |
 | E6 | Release'ten indirilen APK ve yeni parolayla son deneme |
-| E7 | AC-15 (Parça 3): `docs/01`'deki altı adım, üç rolle tek akış |
+| E7 | AC-15 (Parça 3): `docs/01`'deki altı adım, üç rolle tek akış; çalışanın kendi cihazı "Zimmetli" → "Bakımda" → "Zimmetli" |
 
 **Komutlar:** `flutter analyze` 0 sorun; `flutter test -j 6` tamamı geçer (golden dahil, bu Mac'te, tek süreçte); `mvn test` tamamı geçer (Parça 2); CI iki işte de yeşil.
 
@@ -214,6 +216,7 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 - [ ] `git diff --stat` içinde `backend/` altından yalnızca Parça 2'nin dosyaları mı var? `database/` var mı? (Beklenen: hayır)
 - [ ] Hatırlatmalarda beklenen sayı ile oluşan sayı aynı mı? İkisi kaç?
 - [ ] `integration_test` arka arkaya iki kez geçti mi? `MOB-TEST-002` "Müsait" ve "İyi" mi?
+- [ ] AC-15'te en fazla 1 talep ve 1 bakım mı oluştu? Çalışanın cihazı yeniden "Zimmetli" ve aynı kişide mi?
 - [ ] Parola; repo geçmişinde, APK'da, derleme günlüğünde veya ekran görüntüsünde geçiyor mu? (Beklenen: hayır)
 - [ ] 401 veya 403 alan kullanıcıya saklı veri gösteriliyor mu? (Beklenen: hayır) Hangi test bunu deniyor?
 - [ ] Çıkıştan sonra telefonda kopya veya taslak kalıyor mu? (Beklenen: hayır)
@@ -264,6 +267,20 @@ _Parça bittikçe doldurulur._
 Karşılaştırılıp fark bulunmayanlar: 22 tablonun kolonları, 32 ekranın rotaları, yetki tablosu, mobilin çağırdığı 64 uç, modül dokümanlarının 11 başlığı, doküman ve prompt'un
 koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül dokümanlarındaki alan ve mesajlar yeniden tek tek okunmadı; onlar kendi adımlarında denetlenmişti.
 
+**Parça 2 (2026-12-28), `5aaca16`.** Sunucu açılınca ve 07.00'de aynı üretim çalışır; sistem o gün ürettiyse ikincisi bir şey yapmaz.
+
+| Kontrol | Sonuç |
+|---|---|
+| Testler | Backend 246 geçti (5 yeni; ikisi önce kırmızıydı). Yerel `itops_mobile` ile sunucu iki kez açıldı: 147, sonra 0 bildirim |
+| Beklenen / oluşan | 135 / 135 (84 garanti, 51 geciken bakım); altı alıcının her birinde de aynı. Toplam bildirim 850 → 985 |
+| CI ve deploy (UTC) | Backend işi 17.40.00, mobil iş 17.42.10'da bitti; yeni sürüm 17.43.58'de açılıp üretimi yaptı. Backend işi bittikten sonra mobil iş sürerken üretim yoktu. Render'ın Events sayfasına bakılmadı |
+| Sağlık | `/api/health` 200 (0,98 sn), `/api/health/live` 200, tokensız istek 401 |
+| Kalıcı kayıt | 135 bildirim, 1 denetim satırı (#206) |
+
+- **Sapma:** ayar dosyaları değişmedi, çünkü `app.scheduling.enabled` anahtarı zaten vardı ve testte kapalıydı. Onların yerine `SchedulingConfig.java` ve `SchedulingConfigTest.java` değişti.
+- **Bulutta henüz görülmeyenler (testli):** aynı gün ikinci açılışta üretim olmaması, silinen hatırlatmanın ertesi gün dönmesi.
+- Backend push'u, önceki doküman commit'inin (`744a449`) süren CI'ını iptal etti; içeriği `5aaca16` ile sınandı.
+
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):** Bölüm 7, R19, R30, R31, R32 ve R33'ün Parça 1'de kapanacağını yazıyordu. Kapanmadılar: ilk üçü `testing.md`'nin onayını, R32 uzun
@@ -282,5 +299,5 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 | S2 | Arıza kaydı (FR-65, FR-66) | Kapsam dışı; gerekçesi `docs/01` ve `docs/02`'de |
 | S3 | APK imzası | Kendi anahtarımızla; anahtar repo dışında, parolasını kullanıcı girer |
 | S4 | Form taslağı | Yalnızca yeni kayıt formlarında: eski taslak, bu sırada başkasının yaptığı değişikliği ezebilir |
-| S5 | `integration_test`'in buluta yazması | Yalnızca `MOB-TEST-002`: "Arızalı" → "Müsait"; her çalıştırma kalıcı denetim satırları bırakır. **Ek (2026-12-28):** AC-15 bulutta denenir; en fazla 2 kalıcı kayıt (1 talep, 1 bakım), başlıkları `MOB-TEST` ile başlar, talep kapalı, bakım tamamlanmış veya iptal bırakılır; fazlası oluşursa durulur |
+| S5 | `integration_test`'in buluta yazması | Yalnızca `MOB-TEST-002`: "Arızalı" → "Müsait"; her çalıştırma kalıcı denetim satırları bırakır. **Ek (2026-12-28):** AC-15 bulutta denenir; en fazla 2 kalıcı kayıt (1 talep, 1 bakım), başlıkları `MOB-TEST` ile başlar, talep kapalı, bakım tamamlanmış veya iptal bırakılır; fazlası oluşursa durulur. Çalışanın kendi cihazı kullanılır: deneme sırasında "Bakımda", sonunda "Zimmetli" |
 | S6 | Demo parolaları | Ortak parolalı bütün hesaplar (Burak Arslan hariç) tek işlemle; yeni parolayı yalnızca kullanıcı `read -s` ile girer |

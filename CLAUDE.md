@@ -90,7 +90,9 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   Bulutta 1651 numaralı bildirim kalıcı silindi. İnternet açıkken arka planda silme yalnızca testli.
 - Emülatörde "Geri al" gibi süreli mesajlar `uiautomator` ile yakalanamıyor (okuma 5 sn'yi aşıyor); koordinatla dokunulur, önce internetsiz prova edilir.
 - Emülatör, kullanıcı Docker (Jenkins) ve diğer Claude oturumu için "kapattım" demeden açılmaz; o süreçlere dokunulmaz.
-- Bulutta bakım ve garanti hatırlatmaları üretilmiyor: bilinen kısıt, karar Adım 14b'de. `POST /notifications/generate` çağrılmaz.
+- Bakım ve garanti hatırlatmaları sunucu açılınca günde bir kez üretilir (`5aaca16`, 2026-12-28; bulutta 135 bildirim, beklenenle aynı; 246 backend testi). Emülatör
+  denemelerinde her yeni günün ilk açılışında bildirim ve denetim sayısı artabilir. `POST /notifications/generate` çağrılmaz. `itops_mobile_test` ile sunucu açılmaz: kalıcı
+  denetim satırı günlük üretim testlerini bozar.
 - Adım 12 (bakım ve raporlar) tamam: 1024 test (76 golden), 24 ekran, emülatörde bulutla üç rolle denendi (E0-E9, 2026-12-28). Bulutta bakım #200
   (Tamamlandı) ve #201 (İptal edildi) kalıcıdır; `MOB-TEST-002` "Müsait" ve "İyi". Grafikler `lib/widgets/charts/` ile çizilir, `fl_chart` yalnızca orada.
 - Emülatörde klavye açıkken kaydırma harf yazar: betik önce klavyeyi kapatır, göndermeden önce metni ekrandan doğrular.
@@ -100,5 +102,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
 - Adım 14, Parça 1 (zorunlu kapanış) yapıldı (2026-12-28): doküman ile kod karşılaştırıldı, farklar düzeltildi, `docs/prompts/testing.md` dolduruldu. Test türleri,
   sayıları ve AC tablosu oradadır; test sayısı değişince orası da güncellenir. Onaylandı.
-- Sıradaki iş: Adım 14a, Parça 2: hatırlatmalar (`docs/prompts/final-release.md`; plan ve S1 - S6 kararları onaylandı). Ayrıntı her zaman
+- Sıradaki iş: Adım 14a, Parça 3: `integration_test` ve AC-15 (`docs/prompts/final-release.md`). AC-15'te çalışanın kendi cihazı kullanılır, en fazla 1 talep ve 1 bakım
+  (`MOB-TEST`) kalıcı olur, cihaz sonunda "Zimmetli" kalır. Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

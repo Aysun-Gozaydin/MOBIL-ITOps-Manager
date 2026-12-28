@@ -213,11 +213,11 @@ karşılaşılır. Cihaz detayı bugün "Bu işlem için yetkiniz yok." ve işe 
 
 **Bilinen kısıtlar**
 
-Backend'de bulunan uyumsuzluklar (backend değiştirilmedi):
+Backend'de bulunan uyumsuzluklar (1 numara dışında backend değiştirilmedi):
 
 | No | Uyumsuzluk | Mobildeki karşılığı |
 |---|---|---|
-| 1 | Hatırlatmalar bulutta üretilmiyor: günlük iş 07.00'ye kurulu. Canlıda tarihi geçmiş 9 planlı bakım var, demo `IT_STAFF` hesabında hiç bakım veya garanti bildirimi yok; `ADMIN`'dekiler 18 Aralık'tan. Olası neden, ücretsiz sunucunun o saatte uyuması (kayıtlardan doğrulanmadı) | Yok; ekran geleni gösterir. Karar (2026-12-28): sunucu açılınca günde bir kez üretecek; Adım 14, Parça 2'de yapılacak |
+| 1 | **Çözüldü (2026-12-28, `5aaca16`).** Günlük iş 07.00'ye kuruluydu ve bulutta hiç çalışmamıştı (denetim kaydında sistem satırı yoktu); olası neden, ücretsiz sunucunun o saatte uyuması. Artık sunucu açılınca da denenir, sistem günde bir kez üretir | İlk açılışta 135 bildirim oluştu, beklenen sayının aynısı. Gün UTC'ye göredir: Türkiye'de 03.00'te değişir. Sunucu o gün hiç açılmazsa üretim de olmaz |
 | 2 | Durum bildiriminde ham durum adı | Türkçeleştirilir |
 | 3 | Bakım ve garanti metninde ISO tarih ve eskiyen gün sayısı | Tarih çevrilir, gün sayısı atılır |
 | 4 | Zimmet bildirimi zimmet numarası taşımaz | Cihaz detayı açılır, oradan zimmete geçilir |
@@ -229,7 +229,7 @@ Backend'de bulunan uyumsuzluklar (backend değiştirilmedi):
 Diğerleri:
 
 - İade ve devirde cihazın eski sahibine, talebe yorum yazılınca kimseye bildirim gitmez.
-- Silinen bakım veya garanti hatırlatması, iş hâlâ açıksa bir sonraki günlük üretimde yeniden oluşur.
+- Silinen bakım veya garanti hatırlatması, iş hâlâ açıksa ertesi günkü üretimde yeniden oluşur; aynı gün geri gelmez.
 - Yeni bildirim uygulama açıkken kendiliğinden belirmez; yenileme anlarında gelir (`dashboard.md` iş kuralı 3).
 
 ## API uç noktaları
