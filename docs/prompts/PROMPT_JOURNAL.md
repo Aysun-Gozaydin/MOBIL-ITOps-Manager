@@ -413,3 +413,30 @@ demekti.
 - Planlanandan fazla kayıt silindi mi? Hayır.
 - Parola, giriş ekranı doğrulanmadan yazıldı mı? Hayır.
 - Her şey denendi mi? Hayır; arka planda silme internet açıkken yalnızca testli, gerçek telefon denenmedi.
+
+## Kayıt 16: Bakım ve raporlar (Adım 12)
+
+**Tarih:** 2026-12-28
+
+**Projenin durumu:** 21 ekran ve 846 test vardı. Bakımlar ve Raporlar "sonraki adımda eklenecek" sayfasıydı.
+
+**Neden verildi:** Cihazın bakım süreci mobilde izlenemiyordu; toplanan veriyi özetleyen bir rapor ekranı da yoktu.
+
+**Prompt (düzenlenmiş):**
+
+> Kuralları backend kodundan doğrula, uyumsuzlukları listele ve sor. Parça parça yaz; bakım ekranlarında ve rapor grafiklerinde dur, görüntüleri göster. Rapor değerleri yalnızca backend'den gelsin. Emülatörde yalnızca `MOB-TEST-002`'yi kullan; iki bakım kaydından fazlası oluşursa dur, sonunda cihaz Müsait ve İyi kalsın.
+
+**Sonuç:**
+
+- 3 yeni ekran (toplam 24), dokuz grafik ve 1024 test.
+- Backend değişmedi; altı uyumsuzluk mobilde karşılandı.
+- İncelemede iki rötuş yapıldı: son satır artık yüzen düğmenin altında kalmıyor, rapor özetleri istatistik kutusu oldu.
+- Emülatörde iki hata bulundu ve düzeltildi: seçimden sonra kalan tarih hatası ve yanlış "açık bakım" metni.
+- Ders: Testler geçtiği hâlde "açık bakım" metni yanlıştı; sayının anlamı ancak gerçek veriyle karşılaştırınca anlaşıldı.
+- Ders: Betik klavye açıkken kaydırınca açıklamaya harf yazdı. Göndermeden önceki denetim bunu yakaladı, bozuk kayıt oluşmadı.
+
+**Öz denetim:**
+
+- Planlanandan fazla kayıt oluştu mu? Hayır, tam iki kayıt (#200, #201).
+- Rapor değerleri API ile aynı mı? Evet.
+- Her şey denendi mi? Hayır; internetsiz durum değiştirme ve talebe bağlı bakım yalnızca testli, gerçek telefon denenmedi.
