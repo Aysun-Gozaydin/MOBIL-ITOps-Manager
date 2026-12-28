@@ -100,18 +100,28 @@ void main() {
       NotificationType.ticketStatusChanged: '/tickets/12',
       NotificationType.ticketAssigned: '/tickets/18',
       NotificationType.assetAssigned: '/assets/1',
-      // Adım 12'de bakım detayına döner.
-      NotificationType.maintenanceOverdue: '/assets/9',
-      NotificationType.maintenanceUpcoming: '/assets/10',
+      NotificationType.maintenanceOverdue: '/maintenance/6',
+      NotificationType.maintenanceUpcoming: '/maintenance/7',
       NotificationType.warrantyExpiring: '/assets/4',
       NotificationType.general: null,
     };
     for (final role in UserRole.values) {
       for (final json in allNotificationTypes()) {
         final item = AppNotification.fromJson(json);
-        expect(notificationTarget(item, role), expected[item.type]);
+        // Çalışan bakım ekranlarını açamaz; elindeki cihazı açar.
+        final target = role == UserRole.employee && item.maintenanceId != null
+            ? '/assets/${item.assetId}'
+            : expected[item.type];
+        expect(notificationTarget(item, role), target);
       }
     }
+  });
+
+  test('T05 numarası olmayan bakım bildirimi cihazı açar (FR-45)', () {
+    final item = AppNotification.fromJson(
+      notificationJson(type: 'MAINTENANCE_OVERDUE', ticketId: null, assetId: 9),
+    );
+    expect(notificationTarget(item, UserRole.admin), '/assets/9');
   });
 
   test('T03 bağlantısı olmayan bildirim hiçbir yere gitmez (FR-45)', () {

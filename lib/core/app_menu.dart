@@ -66,6 +66,7 @@ const sectionsWithList = {
   AppSection.assets,
   AppSection.tickets,
   AppSection.assignments,
+  AppSection.maintenance,
 };
 
 /// Adresin ait olduğu bölüm; alt adresler de dahildir (`/maintenance/5` → bakım).

@@ -208,14 +208,15 @@ void main() {
       '/assets',
       '/tickets',
       '/assignments',
+      '/maintenance',
     ]);
     final links = find.text('Tümünü gör ›');
-    // Bakım listesi henüz yok.
-    expect(links, findsNWidgets(3));
+    expect(links, findsNWidgets(4));
     for (final (index, section) in [
       'Cihazlar',
       'Zimmetler',
       'Talepler',
+      'Bakımlar',
     ].indexed) {
       expect(
         tester
@@ -225,10 +226,10 @@ void main() {
       );
       await tap(tester, links.at(index));
       expect(title(section), findsOneWidget);
-      // Zimmet alt menüde değildir, ana sayfanın üstünde açılır.
+      // Zimmet ve bakım alt menüde değildir, ana sayfanın üstünde açılır.
       await tap(
         tester,
-        section == 'Zimmetler'
+        const {'Zimmetler', 'Bakımlar'}.contains(section)
             ? find.byTooltip('Geri')
             : find.descendant(
                 of: find.byType(NavigationBar),

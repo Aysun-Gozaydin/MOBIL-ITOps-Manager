@@ -14,6 +14,7 @@ import 'fake_settings_storage.dart';
 import 'in_memory_token_storage.dart';
 import 'sample_assets.dart';
 import 'sample_assignments.dart';
+import 'sample_maintenance.dart';
 import 'sample_notifications.dart';
 import 'sample_summaries.dart';
 import 'sample_tickets.dart';
@@ -64,6 +65,9 @@ class AppHarness {
         jsonResponse(pageJson([assignmentJson()]), 200),
     '/v1/assignments/my': () async => jsonResponse([assignmentJson()], 200),
     '/v1/assignments/7': () async => jsonResponse(assignmentJson(), 200),
+    '/v1/maintenance': () async =>
+        jsonResponse(pageJson([maintenanceJson()]), 200),
+    '/v1/maintenance/5': () async => jsonResponse(maintenanceDetailJson(), 200),
     '/v1/assets/1/assignments': () async =>
         jsonResponse([assignmentJson()], 200),
     '/v1/employees': () async => jsonResponse([employeeJson()], 200),

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../models/assignment.dart';
 import '../models/enums.dart';
+import '../models/maintenance_filters.dart';
 import '../providers/auth_provider.dart';
 import '../providers/settings_provider.dart';
 import '../screens/about/about_screen.dart';
@@ -20,6 +21,8 @@ import '../screens/coming_soon_screen.dart';
 import '../screens/help/help_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/intro/intro_screen.dart';
+import '../screens/maintenance/maintenance_detail_screen.dart';
+import '../screens/maintenance/maintenance_list_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/notifications/notification_list_screen.dart';
 import '../screens/profile/profile_screen.dart';
@@ -29,6 +32,7 @@ import '../screens/tickets/ticket_detail_screen.dart';
 import '../screens/tickets/ticket_form_screen.dart';
 import '../screens/tickets/ticket_list_screen.dart';
 import '../widgets/app_scaffold.dart';
+import '../widgets/status_chip.dart';
 import 'app_menu.dart';
 import 'permissions.dart';
 
@@ -58,6 +62,12 @@ abstract final class AppRoutes {
   static String assignment(int id) => '/assignments/$id';
   static String assignmentReturn(int id) => '/assignments/$id/return';
   static String assignmentTransfer(int id) => '/assignments/$id/transfer';
+
+  /// Bakım listesi, istenen süzgeçle (`MaintenanceFilters.initial`).
+  static const maintenanceOverdue = '/maintenance?filter=overdue';
+  static const maintenanceUpcoming = '/maintenance?filter=upcoming';
+  static const maintenanceAll = '/maintenance?filter=all';
+  static String maintenance(int id) => '/maintenance/$id';
 
   /// Yeni talep, [assetId] cihazı seçili.
   static String ticketNewFor(int assetId) => '$ticketNew?assetId=$assetId';
@@ -168,6 +178,10 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
         AppSection.assignments => AssignmentListScreen(
           initialFilter: state.uri.queryParameters['filter'],
         ),
+        AppSection.maintenance => MaintenanceListScreen(
+          initialFilter: state.uri.queryParameters['filter'],
+          assetId: int.tryParse(state.uri.queryParameters['assetId'] ?? ''),
+        ),
         AppSection.notifications => const NotificationListScreen(),
         AppSection.more => const MoreScreen(),
         AppSection.profile => const ProfileScreen(),
@@ -255,8 +269,29 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
             ),
           ),
         ],
+        if (section == AppSection.maintenance)
+          GoRoute(
+            path: r':id(\d+)',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => MaintenanceDetailScreen(
+              maintenanceId: _id(state),
+              icon: _maintenanceIcon(state.extra),
+            ),
+          ),
       ],
     );
+
+/// Listenin gönderdiği durum adının ikonu; adresle veya bildirimden gelindiyse null.
+IconData? _maintenanceIcon(Object? extra) {
+  if (extra == MaintenanceStatusFilter.overdue.name) {
+    return StatusChip.maintenanceIconOf(
+      MaintenanceStatus.planned,
+      isOverdue: true,
+    );
+  }
+  final status = MaintenanceStatus.values.asNameMap()[extra];
+  return status == null ? null : StatusChip.maintenanceIconOf(status);
+}
 
 /// Adresteki kayıt numarası; rota yalnızca rakam kabul eder.
 int _id(GoRouterState state) => int.parse(state.pathParameters['id']!);

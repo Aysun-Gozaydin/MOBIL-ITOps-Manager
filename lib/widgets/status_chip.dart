@@ -30,6 +30,15 @@ class StatusChip extends StatelessWidget {
       tone = assignmentToneOf(state),
       icon = assignmentIconOf(state);
 
+  /// Geciken plan kendi etiketini alır; gecikme cevaptaki `overdue` alanından gelir.
+  StatusChip.maintenance(
+    MaintenanceStatus status, {
+    super.key,
+    bool isOverdue = false,
+  }) : label = isOverdue ? 'Gecikti' : status.label,
+       tone = maintenanceToneOf(status, isOverdue: isOverdue),
+       icon = maintenanceIconOf(status, isOverdue: isOverdue);
+
   final String label;
   final StatusTone tone;
 
@@ -75,6 +84,31 @@ class StatusChip extends StatelessWidget {
     AssignmentState.received => AppIcons.checkCircle,
     AssignmentState.returned => AppIcons.assignmentReturn,
     AssignmentState.transferred => AppIcons.swapHoriz,
+  };
+
+  /// Bakım durumunun tonu; durum geçmişi de bunu kullanır (docs/modules/maintenance.md).
+  static StatusTone maintenanceToneOf(
+    MaintenanceStatus status, {
+    bool isOverdue = false,
+  }) => switch (status) {
+    _ when isOverdue => StatusTone.danger,
+    MaintenanceStatus.planned ||
+    MaintenanceStatus.inProgress => StatusTone.active,
+    MaintenanceStatus.waiting => StatusTone.warning,
+    MaintenanceStatus.completed => StatusTone.positive,
+    MaintenanceStatus.cancelled => StatusTone.neutral,
+  };
+
+  static IconData maintenanceIconOf(
+    MaintenanceStatus status, {
+    bool isOverdue = false,
+  }) => switch (status) {
+    _ when isOverdue => AppIcons.eventBusy,
+    MaintenanceStatus.planned => AppIcons.event,
+    MaintenanceStatus.inProgress => AppIcons.autorenew,
+    MaintenanceStatus.waiting => AppIcons.hourglassTop,
+    MaintenanceStatus.completed => AppIcons.checkCircle,
+    MaintenanceStatus.cancelled => AppIcons.doNotDisturbOn,
   };
 
   /// Renkleri ayırt edemeyen kullanıcı için her tonun ikonu farklıdır (NFR-10).

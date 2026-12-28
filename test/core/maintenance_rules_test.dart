@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:itops_mobile/core/permissions.dart';
+import 'package:itops_mobile/core/maintenance_rules.dart';
 import 'package:itops_mobile/models/enums.dart';
 
 const _staff = [UserRole.admin, UserRole.itStaff];

@@ -20,6 +20,7 @@ import '../../providers/notification_badge_provider.dart';
 import '../../providers/ticket_list_request.dart';
 import '../../repositories/asset_repository.dart';
 import '../../repositories/assignment_repository.dart';
+import '../../repositories/maintenance_repository.dart';
 import '../../repositories/report_repository.dart';
 import '../../repositories/ticket_repository.dart';
 import '../../widgets/app_card.dart';
@@ -51,6 +52,7 @@ class HomeScreen extends StatelessWidget {
           context.read<AssetRepository>().changes,
           context.read<TicketRepository>().changes,
           context.read<AssignmentRepository>().changes,
+          context.read<MaintenanceRepository>().changes,
         ]),
       )..load(),
       child: _HomeView(user: user),
@@ -230,14 +232,16 @@ class _OrgSummaryCards extends StatelessWidget {
       context.read<AssetListRequest>().open(status);
       context.go(AppSection.assets.route);
     };
+    VoidCallback push(String location) =>
+        () => context.push(location);
     VoidCallback? seeAll(AppSection section) => switch (section) {
       _ when !sectionsWithList.contains(section) => null,
       AppSection.assets => openAssets(null),
       AppSection.tickets => _openTickets(context, const TicketFilters()),
-      AppSection.assignments => () => context.push(AppRoutes.assignmentsAll),
+      AppSection.assignments => push(AppRoutes.assignmentsAll),
+      AppSection.maintenance => push(AppRoutes.maintenanceAll),
       _ => _opener(context, section),
     };
-    final openMaintenance = _opener(context, AppSection.maintenance);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -316,7 +320,7 @@ class _OrgSummaryCards extends StatelessWidget {
                 if (summary.pendingAcknowledgements > 0)
                   '${summary.pendingAcknowledgements} teslim onayı bekliyor',
               ].join('\n'),
-              onTap: () => context.push(AppRoutes.assignmentsActive),
+              onTap: push(AppRoutes.assignmentsActive),
             ),
           ],
         ),
@@ -378,7 +382,7 @@ class _OrgSummaryCards extends StatelessWidget {
               openLabel: 'Geciken bakımların listesini aç',
               note: 'Planlanan tarihi geçmiş',
               isAlert: true,
-              onTap: openMaintenance,
+              onTap: push(AppRoutes.maintenanceOverdue),
             ),
             StatCard(
               module: AppModule.maintenance,
@@ -387,7 +391,7 @@ class _OrgSummaryCards extends StatelessWidget {
               title: 'Yaklaşan bakım',
               openLabel: 'Yaklaşan bakımların listesini aç',
               note: '30 gün içinde',
-              onTap: openMaintenance,
+              onTap: push(AppRoutes.maintenanceUpcoming),
             ),
           ],
         ),

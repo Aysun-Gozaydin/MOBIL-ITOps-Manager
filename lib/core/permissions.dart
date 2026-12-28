@@ -138,6 +138,13 @@ AppAction? actionForPath(String location) {
   if (RegExp(r'^/assignments/\d+$').hasMatch(location)) {
     return AppAction.assignmentView;
   }
+  if (location == '/maintenance/new') return AppAction.maintenanceCreate;
+  if (RegExp(r'^/maintenance/\d+/edit$').hasMatch(location)) {
+    return AppAction.maintenanceUpdate;
+  }
+  if (RegExp(r'^/maintenance/\d+$').hasMatch(location)) {
+    return AppAction.maintenanceView;
+  }
   if (location == '/tickets/new') return AppAction.ticketCreate;
   if (RegExp(r'^/tickets/\d+$').hasMatch(location)) return AppAction.ticketView;
   return null;
@@ -222,45 +229,6 @@ List<TicketStatus> nextTicketStatuses(UserRole role, TicketStatus current) {
 
 /// Talep yalnızca BT personeline atanır; ADMIN atar ama kendisi üstlenemez (iş kuralı 4 ve 6).
 bool canBeAssignedTickets(UserRole role) => role == UserRole.itStaff;
-
-/// Bakımın geçebileceği durumlar (FR-39); ilki birincil işlemdir. Kuralı veritabanı uygular
-/// (`fn_maintenance_guard`): başlatılmayan bakım tamamlanamaz, kapanan kayıt hiç değişmez.
-List<MaintenanceStatus> nextMaintenanceStatuses(
-  UserRole role,
-  MaintenanceStatus current,
-) {
-  if (!can(role, AppAction.maintenanceChangeStatus)) return const [];
-  return switch (current) {
-    MaintenanceStatus.planned => const [
-      MaintenanceStatus.inProgress,
-      MaintenanceStatus.cancelled,
-    ],
-    MaintenanceStatus.inProgress => const [
-      MaintenanceStatus.completed,
-      MaintenanceStatus.waiting,
-      MaintenanceStatus.cancelled,
-    ],
-    MaintenanceStatus.waiting => const [
-      MaintenanceStatus.inProgress,
-      MaintenanceStatus.completed,
-      MaintenanceStatus.cancelled,
-    ],
-    MaintenanceStatus.completed || MaintenanceStatus.cancelled => const [],
-  };
-}
-
-/// Tamamlanan veya iptal edilen bakımın maliyeti ve açıklaması da değişmez (FR-40).
-bool canUpdateMaintenance(UserRole role, MaintenanceStatus current) =>
-    can(role, AppAction.maintenanceUpdate) &&
-    current != MaintenanceStatus.completed &&
-    current != MaintenanceStatus.cancelled;
-
-/// Emekli cihaza bakım planlanmaz; backend bunu ancak başlatırken reddeder (karar 2026-12-28).
-bool canPlanMaintenance(UserRole role, AssetStatus status) =>
-    can(role, AppAction.maintenanceCreate) && status != AssetStatus.retired;
-
-/// Bakım yalnızca BT personeline atanır; ADMIN atar ama kendisi üstlenemez (iş kuralı 9).
-bool canBeAssignedMaintenance(UserRole role) => role == UserRole.itStaff;
 
 /// Yorumu yazan veya ADMIN siler; kapalı talepte kimse silemez (FR-33).
 bool canDeleteComment(User user, TicketComment comment, TicketStatus status) =>

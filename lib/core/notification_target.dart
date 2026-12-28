@@ -5,14 +5,17 @@ import 'permissions.dart';
 
 /// Bildirime dokununca açılacak adres (FR-45). Bağlantı yoksa veya rol o ekranı açamıyorsa null.
 ///
-/// Bakım bildirimleri cihazı da taşır ve Adım 12'ye kadar cihaz detayını açar; bakım detayı
-/// yapılınca yalnızca burası değişir.
+/// Bakım bildirimi cihazı da taşır; bakım numarası yoksa veya rol bakımı göremiyorsa cihaz açılır.
 String? notificationTarget(AppNotification notification, UserRole role) {
   final ticketId = notification.ticketId;
   if (ticketId != null) {
     return can(role, AppAction.ticketView)
         ? '${AppSection.tickets.route}/$ticketId'
         : null;
+  }
+  final maintenanceId = notification.maintenanceId;
+  if (maintenanceId != null && can(role, AppAction.maintenanceView)) {
+    return '${AppSection.maintenance.route}/$maintenanceId';
   }
   final assetId = notification.assetId;
   if (assetId != null) {
