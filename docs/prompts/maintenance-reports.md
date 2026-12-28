@@ -189,7 +189,7 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 
 ## 10. Sonuç ve sapmalar
 
-_Parça 1-3 yazıldı; kalanı iş bitince doldurulur._
+_Parça 1-5 yazıldı; kalanı emülatör denemesinden sonra doldurulur._
 
 **Parça 1-3 sapmaları (2026-12-28)**
 
@@ -203,5 +203,15 @@ _Parça 1-3 yazıldı; kalanı iş bitince doldurulur._
 | Emülatör | E0 - E9 | Henüz denenmedi | DUR 2'den sonra |
 | Talepte "Bakım planla" | Yeri yazmıyordu | "İşlemler" panelinde değil, "Bilgiler"in altında ayrı "Bakım" bölümünde | Panelin testi (Adım 9) değişmeden geçmeliydi |
 | Son satır ve yüzen düğme | Belirtilmedi | `PagedListView` payı gezinme çubuğu boşluğuna eklendi; `list_fab_clearance_test` (dört liste) ve 2 golden | DUR 1'de bulundu: zimmet ve bakımda son satır düğmenin altında kalıyordu |
+
+**Parça 4-5 sapmaları (2026-12-28)**
+
+| Konu | Prompt'ta | Yapılan | Neden |
+|---|---|---|---|
+| Ç4'te dokunma | Sütunun üstünde kutu | Değer grafiğin altında normal yazıyla çıkar; dokunma alanı ayın bütün sütunu | `fl_chart` kutusu yazı boyutuyla büyümez, ekran okuyucu okuyamaz |
+| Yatay çubuklar | Tek grafik, satır yüksekliği tek değişkenden | Her satır kendi `BarChart`'ını taşır, üst sınır ortaktır | İki satıra inen adlarda çubuk kaymaz |
+| Büyük yazı | Belirtilmedi | Yazı %115'ten büyükse çubuk adın altına iner | %130'da ad sütunu kelimeyi bölüyordu |
+| Golden G15, G16 | 6 görüntü | 10 görüntü: Bakım sekmesi ve Maliyet'in telefonu eklendi | DUR 2'de dört sekme gösterilecek |
+| Yardım | 5 soru | 5 soru; `help_screen_test` listesine eklendi | Bölüm 7'deki "yeni sorular eklenir" |
 
 Yeni bölüm ve hızlı işlem yüzünden ana sayfa, cihaz ve talep detayının golden görüntüleri yenilendi. Beklentisi değişen testler: bakım bildiriminin hedefi (`notification_text_test`), "Tümünü gör" ve hızlı işlem listesi (`home_premium_test`).

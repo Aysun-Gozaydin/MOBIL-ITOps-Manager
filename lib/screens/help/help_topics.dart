@@ -108,6 +108,42 @@ const helpTopics = [
     roles: _staff,
   ),
   HelpTopic(
+    question: 'Bakımı neden tamamlayamıyorum?',
+    answer:
+        'Planlanmış bakım doğrudan tamamlanamaz, önce başlatın. Tamamlanan '
+        'veya iptal edilen bakım ise bir daha değişmez.',
+    roles: _staff,
+  ),
+  HelpTopic(
+    question: 'Tamamlanan bakımın maliyetini nasıl düzeltirim?',
+    answer:
+        'Tamamlanan veya iptal edilen bakım değiştirilemez. Maliyeti ve diğer '
+        'bilgileri tamamlamadan önce girin.',
+    roles: _staff,
+  ),
+  HelpTopic(
+    question: 'Bakımı iptal edince cihaz neden Müsait oldu?',
+    answer:
+        'Süren bakım iptal edilince cihaz bakımdan çıkar: zimmetliyse '
+        '"Zimmetli", değilse "Müsait" olur. Cihaz hâlâ bozuksa durumunu '
+        '"Arızalı" yapın.',
+    roles: _staff,
+  ),
+  HelpTopic(
+    question: 'Geciken bakım ile süresi geçen bakım neden farklı?',
+    answer:
+        '"Geciken", planlanmış ama tarihi geçmiş bakımdır. "Süresi geçti", '
+        'kategorisinin bakım aralığı dolmuş cihazdır; henüz planı olmayabilir.',
+    roles: _staff,
+  ),
+  HelpTopic(
+    question: 'Maliyet raporuna hangi tutarlar girer?',
+    answer:
+        'Tamamlanmış ve garanti kapsamında olmayan bakımlar ile ücretli servis '
+        'kayıtları. Emekli cihazlar da sayılır.',
+    roles: {UserRole.admin},
+  ),
+  HelpTopic(
     question: 'Talebimin durumunu nereden izlerim?',
     answer:
         'Talepler sekmesinde talebe dokunun. Durum geçmişi, yorumlar ve çözüm '

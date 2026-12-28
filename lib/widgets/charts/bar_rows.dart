@@ -17,6 +17,7 @@ class BarRow {
     required this.parts,
     required this.semanticLabel,
     this.detail,
+    this.onTap,
   });
 
   final String label;
@@ -30,6 +31,9 @@ class BarRow {
 
   /// Ekran okuyucunun okuduğu cümle: "Dizüstü Bilgisayar, 55 cihaz".
   final String semanticLabel;
+
+  /// Verilirse satır düğmedir.
+  final VoidCallback? onTap;
 
   num get total => parts.fold(0, (sum, part) => sum + part.value);
 }
@@ -66,10 +70,21 @@ class BarRows extends StatelessWidget {
         for (final row in rows)
           Semantics(
             label: row.semanticLabel,
+            button: row.onTap != null,
+            onTap: row.onTap,
             excludeSemantics: true,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSizes.xs),
-              child: _row(context, row, max, valueWidth, isLarge),
+            child: InkWell(
+              onTap: row.onTap,
+              borderRadius: BorderRadius.circular(AppSizes.sm),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: row.onTap == null ? 0 : AppSizes.minTouchTarget,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSizes.xs),
+                  child: _row(context, row, max, valueWidth, isLarge),
+                ),
+              ),
             ),
           ),
       ],

@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen, sürüyor veya mobilde henüz denenmedi · ✅ tamam ve denendi (doküman isterlerinde: yazıldı ve onaylandı)
 
-**Son güncelleme:** 2026-12-28 · **Sıradaki adım:** Adım 12 (bakım ve grafikli raporlar); Parça 1-3 (bakım) yazıldı, DUR 1 onayı bekleniyor · **Teslim:** 2027-01-01
+**Son güncelleme:** 2026-12-28 · **Sıradaki adım:** Adım 12 (bakım ve grafikli raporlar); Parça 1-5 (bakım ve raporlar) yazıldı, DUR 2 onayı bekleniyor · **Teslim:** 2027-01-01
 
 ## 1. İsterler
 

@@ -68,9 +68,9 @@ satırların toplamıdır, ek istek yoktur.
 
 - **Yatay çubuk:** solda ad, sağda değer, ortada çubuk. Ad ve değer normal yazıdır, her zaman görünür ve telefonun yazı boyutuyla büyür; `fl_chart` yalnızca çubukları
   çizer. Uzun adlar iki satıra iner. Çubuklar 0'dan başlar; değeri 0 olan satır da yazılır.
-- **Ç4:** sütuna dokununca "Aralık 2026: 21 açılan, 9 çözülen" kutusu çıkar. "Tablo olarak göster" aynı on iki sayıyı tabloyla verir. Süren ay "Ara (sürüyor)" yazar.
+- **Ç4:** aya dokununca (bütün sütun dokunma alanıdır) grafiğin altında "Aralık 2026: 21 açılan, 9 çözülen" yazar. "Tablo olarak göster" aynı on iki sayıyı tabloyla verir. Süren ay "Ara (sürüyor)" yazar.
 - **İki serili grafiklerde** renk kutulu açıklama her zaman vardır; çubukların arasında 2 dp boşluk bulunur. Yığılmış çubuğun satırında iki sayı da yazılıdır:
-  "14 ortak · 1 kişisel".
+  "1 kişisel · 14 ortak" (satırın altında; sağda toplam). Yazı %115'ten büyükse ad ile değer üstte, çubuk altta durur.
 - **Renk tek başına bilgi taşımaz:** her değerin adı ve sayısı yazar.
 - **Ekran okuyucu:** `fl_chart` erişilebilirlik bilgisi vermez; çizimi gizlenir, her satır "Dizüstü Bilgisayar, 55 cihaz" diye okunur.
 - Telefonda animasyonlar kapalıysa grafik animasyonsuz çizilir.
@@ -172,8 +172,8 @@ Giriş alanı yoktur. 401'de giriş ekranı açılır. 403, ağ hatası ve 5xx s
 | T18 | Ekran | Dokuz grafiğin adları ve değerleri, açıklamalar, ekran okuyucu metni, Ç4'te dokunma ve tablo, Ç9'dan cihaz detayı | K13, K15 |
 | T19 | Birim | Grafik renklerinin gerçek kart yüzeyine kontrastı en az 3:1, iki temada | K16 |
 | T20 | Ekran | 360, 640 × 360, 800 dp, %130 yazı, animasyon kapalı | K18 |
-| G15 | Golden | Raporlar: Cihazlar ve Talepler; telefon, açık ve koyu (4 görüntü) | K15, K16 |
-| G16 | Golden | Raporlar: Maliyet; tablet, açık ve koyu (2 görüntü) | K16, K18 |
+| G15 | Golden | Raporlar: Cihazlar, Talepler ve Bakım; telefon, açık ve koyu (6 görüntü) | K15, K16 |
+| G16 | Golden | Raporlar: Maliyet; telefon ve tablet, açık ve koyu (4 görüntü) | K16, K18 |
 
 **Emülatörde** (E0 - E5, E8, E9 `maintenance.md`'de)
 

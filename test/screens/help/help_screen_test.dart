@@ -22,6 +22,12 @@ const _assigning = [
   'Bir cihazı neden zimmetleyemiyorum?',
   'Bakımdaki cihazı neden devredemiyorum?',
 ];
+const _maintenance = [
+  'Bakımı neden tamamlayamıyorum?',
+  'Tamamlanan bakımın maliyetini nasıl düzeltirim?',
+  'Bakımı iptal edince cihaz neden Müsait oldu?',
+  'Geciken bakım ile süresi geçen bakım neden farklı?',
+];
 const _tickets = [
   'Talebimin durumunu nereden izlerim?',
   'Çözülen veya kapatılan talep yeniden açılır mı?',
@@ -37,6 +43,8 @@ const _expected = {
     ..._staff,
     _delivery,
     ..._assigning,
+    ..._maintenance,
+    'Maliyet raporuna hangi tutarlar girer?',
     ..._tickets,
     _reminder,
     'Talebi neden kendime atayamıyorum?',
@@ -46,6 +54,7 @@ const _expected = {
     ..._staff,
     _delivery,
     ..._assigning,
+    ..._maintenance,
     ..._tickets,
     _reminder,
   ],

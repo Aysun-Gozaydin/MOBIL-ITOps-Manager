@@ -284,6 +284,90 @@ void main() {
     });
   });
 
+  group('T17 rol (FR-47, K14)', () {
+    testWidgets('IT_STAFF: "Maliyet" yok ve isteği hiç gitmez', (tester) async {
+      final app = await _open(tester);
+      for (final name in ['Talepler', 'Bakım', 'Cihazlar']) {
+        await _tab(tester, name);
+      }
+      expect(find.byType(Tab), findsNWidgets(3));
+      expect(find.text('Maliyet'), findsNothing);
+      expect(app.requestCount('/v1/reports/costs'), 0);
+    });
+
+    testWidgets('ADMIN: "Maliyet" var, isteği sekme açılınca gider', (
+      tester,
+    ) async {
+      final app = await _open(tester, role: 'ADMIN');
+      expect(find.byType(Tab), findsNWidgets(4));
+      expect(app.requestCount('/v1/reports/costs'), 0);
+      await _tab(tester, 'Maliyet');
+      expect(app.requestCount('/v1/reports/costs'), 1);
+    });
+  });
+
+  group('T18 bakım ve maliyet (FR-46, FR-47, K13, K15)', () {
+    testWidgets('Ç6, Ç7: sayılar ve kapsam notları', (tester) async {
+      setScreen(tester, const Size(360, 2400));
+      final semantics = tester.ensureSemantics();
+      await _open(tester);
+      await _tab(tester, 'Bakım');
+      expect(find.text('26 açık bakım · 9 geciken'), findsOneWidget);
+      for (final label in [
+        'Geciken, 9 bakım',
+        'Planlandı, 10 bakım',
+        'Devam ediyor, 4 bakım',
+        'Beklemede, 3 bakım',
+        'Süresi geçti, planı yok, 37 cihaz',
+        'Süresi geçti, planlı, 18 cihaz',
+        'Süresi gelmedi, 52 cihaz',
+      ]) {
+        expect(_spoken(label), findsOneWidget, reason: label);
+      }
+      expect(find.textContaining('En eski 100'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('Ç6: 100 satır gelirse sınır yazar', (tester) async {
+      await _open(
+        tester,
+        responses: {
+          '/v1/reports/maintenance': () async => jsonResponse(
+            maintenanceReportJson(overdue: 50, planned: 43),
+            200,
+          ),
+        },
+      );
+      await _tab(tester, 'Bakım');
+      expect(find.text('En eski 100 açık bakıma göre.'), findsOneWidget);
+    });
+
+    testWidgets('Ç8, Ç9: tutarlar; satır cihaz detayını açar', (tester) async {
+      setScreen(tester, const Size(360, 2400));
+      final semantics = tester.ensureSemantics();
+      await _open(tester, role: 'ADMIN');
+      await _tab(tester, 'Maliyet');
+      expect(
+        find.text(
+          'Bakım maliyeti 41.000,50 ₺ · Satın alma değeri 2.768.500,00 ₺',
+        ),
+        findsOneWidget,
+      );
+      for (final label in [
+        'Yazıcı, 28.700,00 ₺',
+        'Dizüstü Bilgisayar, 12.300,50 ₺',
+        'Aksesuar, 0,00 ₺',
+        'YZ-0018, HP LaserJet M404, 20.450,00 ₺',
+        'PC-0007, Dell Latitude 5440, 4.100,25 ₺',
+      ]) {
+        expect(_spoken(label), findsOneWidget, reason: label);
+      }
+      semantics.dispose();
+      await tapAndSettle(tester, find.text('YZ-0018'));
+      expect(pageTitle('A-0001'), findsOneWidget);
+    });
+  });
+
   group('T20 yerleşim (NFR-05, NFR-10, K18)', () {
     for (final size in checkedSizes) {
       for (final scale in [1.0, 1.3]) {

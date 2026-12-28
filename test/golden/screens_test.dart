@@ -321,4 +321,23 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
+  goldenApp(
+    'rapor-bakim',
+    harness: _staff,
+    devices: const {'telefon'},
+    open: (tester) async {
+      await _go('/reports')(tester);
+      await tester.tap(find.widgetWithText(Tab, 'Bakım'));
+      await tester.pumpAndSettle();
+    },
+  );
+  goldenApp(
+    'rapor-maliyet',
+    harness: _admin,
+    open: (tester) async {
+      await _go('/reports')(tester);
+      await tester.tap(find.widgetWithText(Tab, 'Maliyet'));
+      await tester.pumpAndSettle();
+    },
+  );
 }
