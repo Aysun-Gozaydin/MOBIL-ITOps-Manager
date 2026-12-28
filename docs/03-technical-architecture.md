@@ -362,8 +362,9 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 - **Hazır action'lar commit kimliğiyle sabitlenir**, yanında sürümü yazar. Etiket sonradan başka koda taşınabilir, commit taşınamaz.
 - Aynı dala yeni push gelince eski çalışma iptal edilir.
 - **Render:** Render yalnızca `backend/` klasörü değişince deploy eder (servisin Root Directory ayarı `backend`); "After CI Checks Pass"
-  ayarı açık, doğrulaması backend'e dokunulan ilk commit'te (Adım 13, yetki testi) yapılacak. Ayarın adımları `README.md`
-  "Bulut kurulumu"ndadır. Testler push'tan önce yerelde de çalıştırılır.
+  ayarı açıktır. `3baca88` ile doğrulandı (2026-12-28): CI sürerken ve backend işi bittiğinde (13.42.16) deploy yoktu; mobil iş 13.44.32'de bitti,
+  Render "Deploy started" için 13.44, "Deploy live" için 13.46 gösterdi. Render saniyeyi göstermediği için sıra dakika hassasiyetiyle bilinir.
+  Sonra `GET /api/health` 200 döndü. CI kırmızıyken deploy'un durduğu denenmedi. Ayarın adımları `README.md` "Bulut kurulumu"ndadır. Testler push'tan önce yerelde de çalıştırılır.
 - **Paket deposu sınırı:** Maven Central, GitHub makinelerinin ortak adresini bazen geçici olarak engeller (HTTP 429). Bu durumda
   testler hiç başlamaz; kalan iş yeniden çalıştırılır (`gh run rerun <no> --failed`). Paketler önbelleğe alındığı için seyrektir.
 
