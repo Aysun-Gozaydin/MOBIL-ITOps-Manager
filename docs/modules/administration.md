@@ -89,6 +89,8 @@ Düzenlemede altta "Durum" bölümü (FR-59):
 | Çalışan sayısı alınamadı | Düğme açık; son kararı backend verir |
 | Pasif | "Yeniden aç", onay istemez |
 
+İşlemden sonra sayfa kapanmaz, yeni durum aynı bölümde görünür. "Kaydet" ise listeye döner.
+
 Ekranda "Departman değişiklikleri denetim kaydına yazılmaz." notu vardır.
 
 ### 27. Denetim kaydı (`/audit-logs`)
@@ -101,7 +103,7 @@ Ekranda "Departman değişiklikleri denetim kaydına yazılmaz." notu vardır.
 | Üst yazı | "{n} kayıt" ve bilgi satırı: "Departman, çalışan ve parola değişiklikleri burada görünmez." |
 | Ekleme, silme | Yoktur |
 
-**Satır:** işlemin ikonu; "Rol değiştirildi · Kullanıcı #110"; altında "Ahmet Yılmaz · 14.32".
+**Satır:** işlemin ikonu; "Rol değiştirildi · Kullanıcı #110"; altında "Ahmet Yılmaz · 14:32".
 
 | `action` | Metin | | `action` | Metin |
 |---|---|---|---|---|
@@ -249,6 +251,8 @@ Kategori ve departman **okuma** uçları üç role açıktır, çünkü seçim l
 | E5 | `IT_STAFF`: "MOB-TEST Kategori" eklenir (tür Yok, aralık boş), aralığı 365 yapılır; aynı adı küçük harfle ekleme reddedilir; "Yazıcı" kategorisinin türü kilitli görünür (kaydedilmez) | K7, K8 |
 | E6 | `ADMIN`: "MOB-TEST Departman" eklenir, açıklaması değişir, pasife alınır; "Muhasebe"de düğme kapalı ve nedeni yazılıdır | K9, K10 |
 | E7 | `ADMIN`: Fatma'nın rol değişikliği ve kategori kaydı ayrıntısıyla görünür; işlem ve tarih süzgecinin toplamı API ile aynı; `IT_STAFF` token'ı 403 alır (API) | K11, K12 |
+
+**Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/administration-and-search.md` bölüm 10'da. Benzer ad denemesinde kayıt düğmesine internet kapalıyken basıldı.
 
 **Gerçek ortamda denenemeyecekler** (yalnızca testli): eş zamanlı 409'lar, bilinmeyen işlem veya kayıt türü, "Sistem" satırı (bulutta zamanlanmış üretim kaydı yok).
 

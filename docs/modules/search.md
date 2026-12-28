@@ -54,6 +54,11 @@ Ana sayfadaki çubuktan açılır, kutu odaklıdır. Çubuğun yazısı `ADMIN` 
 
 Telefonda tek sütun, 800 dp ve yatayda gruplar iki sütun.
 
+- Kartlarda durum etiketi yazının altındadır; yanda kalınca telefonda kişi adı kesiliyordu. Listelerde yeri değişmez.
+- Sonuçtan açılan kayıt değişirse sonuçlar kendiliğinden yenilenir (ayrı testi yok).
+- Detaya geçişte ikon uçma animasyonu yoktur: aynı kayıt alttaki listede de bulunabilir.
+- Yatayda çentik payı kutuya ve sonuçlara birlikte verilir.
+
 ## İş kuralları
 
 1. En az 2 karakterde, yazma durduktan 400 ms sonra aranır (cihaz listesiyle aynı süre).
@@ -118,7 +123,9 @@ koruması `actionForPath`'e eklenen satırla çalışır ve bölümü olmayan ad
 `/search` rotasının üç rolle denemesi T04'te, ekran boyutları T19'dadır (`user-role-management.md`).
 
 **Emülatörde E8** (`IT_STAFF`): "MOB-TEST-002" aranır; dört grubun toplamı API ile karşılaştırılır; zimmet detayı açılıp dönülür; sonucu 5'ten çok olan "monitör" ile "Tümünü gör";
-sonuçsuz metin.
+sonuçsuz metin. Deneme aracı "ö" yazamadığı için aynı 11 talebi bulan "monit" yazıldı.
+
+**Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/administration-and-search.md` bölüm 10'da.
 
 ## Kodlama standartları ve mimari kurallar
 

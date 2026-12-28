@@ -94,7 +94,9 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım 12 (bakım ve raporlar) tamam: 1024 test (76 golden), 24 ekran, emülatörde bulutla üç rolle denendi (E0-E9, 2026-12-28). Bulutta bakım #200
   (Tamamlandı) ve #201 (İptal edildi) kalıcıdır; `MOB-TEST-002` "Müsait" ve "İyi". Grafikler `lib/widgets/charts/` ile çizilir, `fl_chart` yalnızca orada.
 - Emülatörde klavye açıkken kaydırma harf yazar: betik önce klavyeyi kapatır, göndermeden önce metni ekrandan doğrular.
-- Adım 13'ün kodu bitti (kullanıcı ve rol yönetimi, kategori, departman, denetim kaydı, genel arama, Yardım): 1227 test (106 golden), CI yeşil, ekranlar ve
-  sapmalar onaylı (DUR 3, 2026-12-28). **Emülatörde ve bulutta henüz denenmedi.**
-- Sıradaki iş: Adım 13 emülatör denemesi (E0-E9, 2026-12-29; `docs/prompts/administration-and-search.md` bölüm 5), kapanış ve Kayıt 17 önerisi; ardından
-  Adım 14. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 13 (kullanıcı ve rol yönetimi, kategori, departman, denetim kaydı, genel arama) tamam: 1229 test (106 golden), 32 ekran, emülatörde bulutla üç rolle
+  denendi (E0-E9, 2026-12-28). Bulutta kategori #21 "MOB-TEST Kategori" ve pasif departman #26 "MOB-TEST Departman" kalıcıdır; Fatma Şahin (#110) aktif Çalışan,
+  Burak Arslan (#9) "Onay bekliyor" (dokunulmaz).
+- Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
+- Sıradaki iş: Kayıt 17'nin onayı, ardından Adım 14a (çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik, son cila turu 1). Ayrıntı her zaman
+  `docs/07-requirements-checklist.md`'de.

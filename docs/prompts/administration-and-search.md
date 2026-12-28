@@ -202,12 +202,78 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 
 ## 10. Sonuç ve sapmalar
 
-_İş bitince doldurulur._
+- **Tarih ve commit'ler:** 2026-12-28. `1b4860e` (dokümanlar), `3baca88` (backend yetki testi), `fb19ce6` (Render doğrulaması), `dd2b5b8` (kullanıcılar),
+  `6b25196` (kategori, departman), `5113ea4` (denetim kaydı), `49a9145` (genel arama, Yardım), `a8beae5` (çubuğun yazısı) ve kapanış commit'leri.
+- **Test sonucu:** 1229 mobil test geçti (106 golden), analiz 0 sorun. Backend 241 test (yerelde 2026-12-28; sonra backend değişmedi). `a8beae5` CI'da iki işte de yeşildi.
 
-- **Tarih ve commit'ler:**
-- **Test sonucu:**
-- **Sapmalar (ne değişti, neden):**
-- **Bulunan ve düzeltilen hatalar:**
+**Emülatör sonuçları** (Pixel_8, API 36, profile sürümü, bulut, üç rol ve Fatma; 2026-12-28)
+
+| No | Sonuç |
+|---|---|
+| E0 | 60 kullanıcı (1 yönetici, 5 BT, 47 aktif çalışan, 5 kapalı, 2 bekleyen), 7 kategori, 10 departman, 186 denetim satırı |
+| E1 | Geçti; BT personelinde 60 kullanıcı ve detay salt okunur, hiçbir işlem düğmesi yok; menüde Kategoriler var, Departmanlar ve Denetim kaydı yok |
+| E2 | Geçti; "2 onay bekliyor" onaydan sonra 1 oldu, Fatma giriş yaptı (AC-02'nin ikinci yarısı) |
+| E3 | Geçti; Çalışan → BT Personeli → Çalışan. BT rolünden çıkarmada açık iş uyarısı göründü; API'de sonuç `EMPLOYEE` |
+| E4 | Geçti; hesap kapanınca Fatma'nın açık token'ı 200'den 401'e döndü, girişi reddedildi (tek deneme), hesap yeniden açıldı. Yöneticinin kendi hesabında ve pasif çalışanda düğme yok, nedeni yazıyor |
+| E5 | Geçti; kategori #21 eklendi, aralığı 365 oldu; benzer ad reddedildi; "Yazıcı"nın türü kilitli ("12 cihaz olduğu için değiştirilemez"), kaydedilmeden çıkıldı |
+| E6 | Geçti; departman #26 eklendi, açıklaması değişti, pasife alındı, yeniden açılıp yine pasife alındı; "Muhasebe"de düğme kapalı ("7 aktif çalışanı var") |
+| E7 | Geçti; rol süzgeci 2, bugünün tarihi 88, kategori türü 2: üçü de API ile aynı. Ayrıntıda "BT Personeli → Çalışan" ve "Boş → 365". `IT_STAFF` token'ı iki denetim ucunda da 403 aldı |
+| E8 | Geçti; "MOB-TEST-002" 1, 1, 3, 2 ve "monit" 11 talep: API ile aynı. "Tümünü gör" listeyi aynı metin ve 11 taleple açtı; zimmet #394 açılıp dönüldü; sonuçsuz metnin mesajı göründü |
+| E9 | Geçti; çalışanda yönetim bölümü ve genel arama yok; internetsiz listede hata ve "Tekrar dene"; koyu tema, 800 dp, yatay. **Bir görünüm hatası bulundu** (aşağıda). Bitiş kontrolü temiz |
+
+**Bitiş kontrolü (API):** diğer 59 hesabın rolü ve durumu E0 ile aynı; Burak Arslan "Onay bekliyor". Yeni kayıt yalnızca kategori #21 ve departman #26 (pasif).
+Fatma'nın 5, kategorinin 2 denetim satırı var; kalan yeni satırlar giriş kayıtlarıdır. Cihaz 151, talep 159, zimmet 204, bakım 103 değişmedi; `MOB-TEST-002` Müsait ve İyi.
+
+**Bulunan ve düzeltilen hata (E9)**
+
+| Hata | Neden | Düzeltme |
+|---|---|---|
+| Yatayda arama kutusu, süzgeçler ve toplam, satırlara göre sola kayık duruyordu (bütün sayfalı listeler ve genel arama) | Kamera çentiğinin payı yalnızca satırlara veriliyordu | Pay üst kısma da verildi (`PagedListView`, `SearchScreen`). Önce iki kırmızı test yazıldı; düzeltme emülatörde görüldü |
+
+**Kod sapmaları** (DUR 2 ve DUR 3'te onaylandı)
+
+| Konu | Prompt'ta veya dokümanda | Yapılan | Neden |
+|---|---|---|---|
+| Detayın istekleri | İkisi birlikte | Art arda | Çalışan numarası ilk cevapta geliyor |
+| Pasif çalışanın aktif hesabı | Çubuk yok | Rol ve kapatma düğmeleri kaldı | Hesap kapatılabilsin; normalde bu durum oluşmaz |
+| Ortak parçalar | Belirtilmedi | Çalışan seçme paneli ve parola alanı `lib/widgets/`'a taşındı; `RecordLoader` ve `UnsavedChangesScope` eklendi | Birden fazla ekran kullanıyor |
+| Arama kartında durum | Liste satırıyla aynı | Etiket yazının altında | Telefonda kişi adı kesiliyordu |
+| Arama sonuçları | Belirtilmedi | Kayıt değişince yenilenir | Eski satır kalmasın; ayrı testi yok |
+| Aramadan detaya geçiş | Belirtilmedi | İkon uçma animasyonu kapalı | Aynı kayıt alttaki listede de olabilir |
+| Departman durumu | Belirtilmedi | İşlemden sonra sayfa açık kalır | Yeni durum hemen görünür |
+| Çubuğun yazısı | "Cihaz, talep veya etiket ara…" (ilk onay) | "Cihaz, talep, etiket ara…" | 360 dp'de kesiliyordu |
+| `role == ...` yasağı | Ekranda yazılmaz | `user_action_bar.dart` hedef kullanıcının rolünü uyarı metni için karşılaştırır | Yetki kararı değildir; yetki `can()` ve `user_rules.dart`'ta |
+
+Beklentisi değişen testler: "Diğer" menüsü, yetki tablosu, ana sayfa çubuğu ve Yardım soruları (bölüm 4'te sayılanlar). Kategori okumanın testi `asset_repository_test`'ten
+`catalog_repositories_test`'e taşındı.
+
+**Emülatör sapmaları**
+
+| Konu | Prompt'ta | Yapılan | Neden |
+|---|---|---|---|
+| Benzer ad (E5) | Küçük harfle aynı ad | Klavye "MOB-TEST kategori" yaptı; düğmeye internet kapalıyken basıldı | Kontrol başarısız olsaydı silinemeyen ikinci kategori kalırdı |
+| Arama metni (E8) | "monitör" | "monit" | Deneme aracı Türkçe harf yazamıyor; ikisi de 11 talep |
+| Departman (E6) | Pasife alma | Ayrıca yeniden açıldı ve yine pasife alındı | K10'un "açılır" kısmı da görülsün; yeni kayıt oluşturmaz |
+| Kapalı hesapla giriş (E4) | Bir deneme | Betik boşalan parola alanıyla düğmeye ikinci kez bastı | Telefon isteği göndermedi; denetimde tek `LOGIN_FAILED` var |
+
 - **Öz denetim cevapları:**
-- **Denenmeyenler:**
-- **Güncellenen dokümanlar:**
+  - Bölüm 7'deki her satırın testi var mı? Evet, geçiyor (B01, T01 - T19, G17 - G19).
+  - Alanlar, mesajlar ve geçişler backend ile karşılaştırıldı mı? Evet; E2 - E7'de canlıda da görüldü.
+  - `backend/` altında yalnızca yetki testi mi değişti? Evet (`git diff --stat 90b1c72`). `database/` değişmedi, paket ve ikon eklenmedi.
+  - Yetki testi 59 satır mı? Evet, üç rolle geçiyor.
+  - Render CI'dan sonra mı başladı? CI'ın son işi 13.44.32'de bitti, deploy 13.44'te başladı; Render saniye göstermediği için sıra dakika hassasiyetiyle bilinir.
+  - Kendi hesabında düğme var mı? Hayır (`user_detail_screen_test` T06, `user_rules_test`; E4).
+  - `IT_STAFF` işlem düğmesi görüyor mu? Hayır (T06; E1).
+  - `EMPLOYEE` beş adresten yönleniyor mu? Testlerde evet (T04); emülatörde menü gizlediği için adrese elle gidilemedi.
+  - Kategori `PUT`'u üç alanı gönderiyor mu? Evet (`catalog_repositories_test`, T11); E5'te ad ve tür korundu.
+  - Bilinmeyen denetim alanı gizleniyor mu? Hayır (`audit_text_test`, T14). Ekran yazılmayan işlemleri söylüyor mu? Evet (E7).
+  - Geçici parola kalıyor mu? Hayır; başarılı kayıtta alan temizlenir, `lib/` içinde günlük yazan satır yok.
+  - `ComingSoonScreen` kaldı mı? Hayır, silindi.
+  - Beklentisi değişen başka test var mı? Yukarıda yazılanlar dışında hayır.
+  - Diğer 59 hesap aynı mı, Fatma `EMPLOYEE` ve `ACTIVE` mi? Evet.
+  - Parola doğrulanmadan gönderildi mi? Hayır.
+  - Modül dokümanları ile kod aynı mı? Farklar dokümanlara işlendi ve yukarıda.
+- **Denenmeyenler** (yalnızca testli): reddetme, hesap açmanın gönderimi (aday çalışan yok; form ve boş panel emülatörde görüldü), son yönetici ve eş zamanlı 409'lar,
+  "Sistem" satırı, bilinmeyen işlem veya tür, %130 yazı, denetim kaydının ikinci sayfası. Hiç denenmeyenler: gece 00.00 - 03.00 arasındaki kaydın tarih süzgeci, gerçek telefon, ekran okuyucu.
+- **Kalıcı kayıtlar:** kategori #21, departman #26 (pasif), Fatma Şahin'in onayı (aktif, Çalışan), denetim satırları.
+- **Güncellenen dokümanlar:** `07`, `modules/user-role-management.md`, `administration.md`, `search.md`, `auth.md`, `design-system.md`, `PROMPT_LOG.md`, `CLAUDE.md`.

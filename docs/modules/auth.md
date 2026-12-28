@@ -238,7 +238,7 @@ atılır, parolaya dokunulmaz.
 **Bu adımda gerçek ortamda denenemeyebilecekler**
 
 - **Token süresinin dolması (AC-04):** 8 saat beklemek gerekir; otomatik testle (T07) denenir.
-- **Onaydan sonra giriş (AC-02'nin ikinci yarısı):** Adım 13'te denenecek (`user-role-management.md`, E2).
+- **Onaydan sonra giriş (AC-02'nin ikinci yarısı):** Adım 13'te emülatörde bulutla denendi (2026-12-28, `user-role-management.md`, E2).
 - **Zorunlu parola değişimi:** geçici parolalı hesap gerekir; hesap yoksa yalnızca otomatik testle denenir.
 
 E3 bulut veritabanında kalıcı bir `PENDING` hesap açar; hesaplar silinemez. Örnek veride hesabı olmayan tek çalışan

@@ -95,8 +95,8 @@ adın yanında "(siz)".
 
 ### 19. Kullanıcı detayı (`/users/:id`)
 
-`GradientHeader` (ad, unvan, durum etiketi) ve bölümler. `GET /users/{id}` ile `GET /employees/{employeeId}` birlikte istenir; ikincisi gelmezse birim "Alınamadı" yazar,
-sayfa açılır.
+`GradientHeader` (ad, unvan, durum etiketi) ve bölümler. Önce `GET /users/{id}`, sonra `GET /employees/{employeeId}` istenir (çalışan numarası ilk
+cevaptadır). İkincisi gelmezse birim "Alınamadı" yazar, sayfa açılır.
 
 | Bölüm | İçerik |
 |---|---|
@@ -111,7 +111,8 @@ sayfa açılır.
 | Aktif | Rolü değiştir | Hesabı kapat |
 | Kapalı, Reddedildi | Hesabı aç | yok |
 | Kendi hesabı | Çubuk yok | "Kendi rolünüzü ve hesabınızı değiştiremezsiniz" yazar |
-| Çalışan kaydı pasif | Çubuk yok | "Çalışan kaydı pasif olduğu için hesap açılamaz" yazar |
+| Çalışan kaydı pasif, hesap kapalı | Çubuk yok | "Çalışan kaydı pasif olduğu için hesap açılamaz" yazar |
+| Çalışan kaydı pasif, hesap aktif | Rolü değiştir | Hesabı kapat (veritabanı hesabı kendisi kapattığı için normalde oluşmaz) |
 
 **Onaylar** (`showConfirmDialog`)
 
@@ -297,12 +298,14 @@ Numaralar üç dokümanda ortaktır: K1 - K6 burada, K7 - K12 `administration.md
 | Kayıt | Son durum | Denetim satırı |
 |---|---|---|
 | Fatma Şahin (#110) | **Aktif, Çalışan.** Onay geri alınamaz | 5 (onay, iki rol, kapatma, açma) |
-| 1 kategori, "MOB-TEST Kategori" | Kalıcı. Pasife alma da yoktur | 2 (ekleme, güncelleme) |
-| 1 departman, "MOB-TEST Departman" | Pasif; seçim listelerinde çıkmaz | 0 (backend yazmaz) |
+| 1 kategori (#21), "MOB-TEST Kategori" | Kalıcı. Pasife alma da yoktur | 2 (ekleme, güncelleme) |
+| 1 departman (#26), "MOB-TEST Departman" | Pasif; seçim listelerinde çıkmaz | 0 (backend yazmaz) |
 
 - Girişler de denetim kaydına satır ekler (başarılı ve reddedilen).
 - **Başka kullanıcıya dokunulmaz.** Diğer 59 hesabın rolü ve durumu E0 ile birebir aynı kalır. Burak Arslan (#9) "Onay bekliyor" kalır. Demo hesaplarının rolü değiştirilmez.
 - İkinci bir kategori veya departman ya da başka hesapta değişiklik görülürse deneme durur ve sorulur.
+
+**Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/administration-and-search.md` bölüm 10'da.
 
 **Gerçek ortamda denenemeyecekler** (yalnızca testli): reddetme (denemeye açık tek başvuru onaylanacak), hesap açma (hesabı olmayan aktif çalışan yok), son yönetici hatası,
 gerçek telefon.
