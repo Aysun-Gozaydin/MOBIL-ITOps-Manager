@@ -37,6 +37,14 @@ const _staff = [
   'Cihazın durumunu neden değiştiremiyorum?',
   'Cihazın konumunu kim değiştirir?',
 ];
+// Adım 13: user-role-management.md ve administration.md "Yardım".
+const _accounts = [
+  'Başvuruyu yanlışlıkla reddettim, ne yapmalıyım?',
+  'Kapalı hesabı neden açamıyorum?',
+  'Kendi rolümü neden değiştiremiyorum?',
+  'Parolasını unutan birine nasıl yardım ederim?',
+];
+const _categoryType = 'Kategorinin türünü neden değiştiremiyorum?';
 const _expected = {
   'ADMIN': [
     ..._common,
@@ -48,6 +56,10 @@ const _expected = {
     ..._tickets,
     _reminder,
     'Talebi neden kendime atayamıyorum?',
+    ..._accounts,
+    _categoryType,
+    'Departmanı neden pasife alamıyorum?',
+    'Denetim kaydında hangi işlemler görünmez?',
   ],
   'IT_STAFF': [
     ..._common,
@@ -57,6 +69,7 @@ const _expected = {
     ..._maintenance,
     ..._tickets,
     _reminder,
+    _categoryType,
   ],
   'EMPLOYEE': [
     ..._common,

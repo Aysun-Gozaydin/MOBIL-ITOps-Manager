@@ -36,14 +36,19 @@ class MaintenanceFilters {
 
   /// Adresteki `?filter=` ve `?assetId=` değerleri. Cihazın kayıtlarında ve `all` değerinde
   /// durum süzülmez; verilmezse veya tanınmazsa "Açık" (docs "14. Bakımlar").
-  factory MaintenanceFilters.initial({String? name, int? assetId}) =>
-      MaintenanceFilters(
-        assetId: assetId,
-        status: name == 'all' || (name == null && assetId != null)
-            ? null
-            : MaintenanceStatusFilter.values.asNameMap()[name] ??
-                  MaintenanceStatusFilter.open,
-      );
+  /// [query] genel aramadan gelen metindir.
+  factory MaintenanceFilters.initial({
+    String? name,
+    int? assetId,
+    String query = '',
+  }) => MaintenanceFilters(
+    query: query.trim(),
+    assetId: assetId,
+    status: name == 'all' || (name == null && assetId != null)
+        ? null
+        : MaintenanceStatusFilter.values.asNameMap()[name] ??
+              MaintenanceStatusFilter.open,
+  );
 
   /// Ana sayfadaki "Yaklaşan bakım (30 gün)" sayısının aralığı.
   static const upcomingDays = 30;

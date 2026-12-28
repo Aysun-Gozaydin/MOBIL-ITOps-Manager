@@ -127,8 +127,10 @@ bool can(UserRole role, AppAction action) =>
     allowedRoles(action).contains(role);
 
 /// Bölümün alt adresinin gerektirdiği işlem (docs/03 "Tek merkezi yetki dosyası").
+/// Genel arama gibi menüde bölümü olmayan adres de buradadır.
 /// Null: ayrı bir yetki gerekmez, bölümün kendi yetkisi yeterlidir.
 AppAction? actionForPath(String location) {
+  if (location == '/search') return AppAction.assetListAll;
   if (location == '/assets/new') return AppAction.assetCreate;
   if (location == '/assets/scan') return AppAction.assetView;
   if (RegExp(r'^/assets/\d+/edit$').hasMatch(location)) {

@@ -19,12 +19,11 @@ import '../../repositories/maintenance_repository.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/app_list_row.dart';
 import '../../widgets/form_widgets.dart';
-import '../../widgets/module_badge.dart';
 import '../../widgets/module_fab.dart';
 import '../../widgets/paged_list_view.dart';
-import '../../widgets/status_chip.dart';
 import 'widgets/asset_filter_bar.dart';
 import 'widgets/asset_status_flow.dart';
+import 'widgets/asset_tile.dart';
 
 /// Ekran 5: Cihaz listesi. Yönetici ve BT bütün cihazları, çalışan kendi cihazlarını görür
 /// (FR-13, FR-14, FR-15).
@@ -37,17 +36,21 @@ class AssetListScreen extends StatelessWidget {
     // Çıkış anında, giriş ekranı açılmadan önceki kısa an.
     if (role == null) return const Scaffold();
     return ChangeNotifierProvider(
-      create: (context) => AssetListProvider(
-        repository: context.read<AssetRepository>(),
-        categoryRepo: context.read<CategoryRepository>(),
-        role: role,
-        relatedChanges: Listenable.merge([
-          context.read<AssignmentRepository>().changes,
-          context.read<MaintenanceRepository>().changes,
-        ]),
-        // Ana sayfa kartıyla açıldıysa istenen filtre (FR-12).
-        status: context.read<AssetListRequest>().take(),
-      )..load(),
+      create: (context) {
+        // Ana sayfa kartının veya genel aramanın istediği süzgeç (FR-12, FR-71).
+        final asked = context.read<AssetListRequest>().take();
+        return AssetListProvider(
+          repository: context.read<AssetRepository>(),
+          categoryRepo: context.read<CategoryRepository>(),
+          role: role,
+          relatedChanges: Listenable.merge([
+            context.read<AssignmentRepository>().changes,
+            context.read<MaintenanceRepository>().changes,
+          ]),
+          status: asked.status,
+          query: asked.query,
+        )..load();
+      },
       child: _AssetListView(role: role),
     );
   }
@@ -67,7 +70,6 @@ class _AssetListView extends StatefulWidget {
 
 class _AssetListViewState extends State<_AssetListView> {
   final _search = TextEditingController();
-  final _searchFocus = FocusNode();
   final _scroll = ScrollController();
   late final AssetListRequest _request;
 
@@ -75,32 +77,26 @@ class _AssetListViewState extends State<_AssetListView> {
   void initState() {
     super.initState();
     _request = context.read<AssetListRequest>()..addListener(_applyRequest);
-    _focusSearchIfAsked();
-  }
-
-  /// Ana sayfadaki arama çubuğundan gelindiyse yazmaya hazır açılır (FR-72).
-  void _focusSearchIfAsked() {
-    if (!_request.takeSearchFocus()) return;
-    // Kutu bu karede kurulur; sekme görünür olunca odaklanır.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _searchFocus.requestFocus();
-    });
+    _search.text = context.read<AssetListProvider>().query;
   }
 
   /// Sekme açık kaldığı için ekran yeniden kurulmaz; yeni kart isteği burada uygulanır.
   void _applyRequest() {
-    _search.clear();
+    final (:status, :query) = _request.take();
+    _search.text = query;
     // Önceki liste kaydırılmış olabilir; etkin filtre görünsün diye başa dönülür.
     if (_scroll.hasClients) _scroll.jumpTo(0);
-    context.read<AssetListProvider>().showOnly(_request.take());
-    _focusSearchIfAsked();
+    context.read<AssetListProvider>().applyFilters((
+      query: query,
+      status: status,
+      category: null,
+    ));
   }
 
   @override
   void dispose() {
     _request.removeListener(_applyRequest);
     _search.dispose();
-    _searchFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -127,6 +123,30 @@ class _AssetListViewState extends State<_AssetListView> {
       },
     );
   }
+
+  void _changeStatus(AssetListItem asset) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final list = context.read<AssetListProvider>();
+    changeAssetStatus(
+      context,
+      role: widget.role,
+      assetTag: asset.assetTag,
+      current: asset.status,
+      change: (status) => list.changeStatus(asset.id, status),
+      reload: list.refresh,
+    );
+  }
+
+  /// Kilitli cihazda ve yetkisiz rolde seçilebilecek durum yoktur, satır kaymaz (K19).
+  RowSwipeAction? _swipeAction(AssetListItem asset) =>
+      selectableStatuses(widget.role, asset.status).isEmpty
+      ? null
+      : RowSwipeAction(
+          icon: AppIcons.swapHoriz,
+          label: 'Durumu değiştir',
+          module: AppModule.assets,
+          onTriggered: () => _changeStatus(asset),
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -156,10 +176,7 @@ class _AssetListViewState extends State<_AssetListView> {
         scrollController: _scroll,
         hasFab: widget.canCreate,
         filterBar: list.showsAll
-            ? AssetFilterBar(
-                searchController: _search,
-                searchFocus: _searchFocus,
-              )
+            ? AssetFilterBar(searchController: _search)
             : null,
         // Ana sayfadaki "Toplam cihaz" emeklileri saymaz; fark burada açıklanır.
         totalText: !list.showsAll
@@ -168,10 +185,10 @@ class _AssetListViewState extends State<_AssetListView> {
             ? '${list.total} cihaz (emekliler dahil)'
             : '${list.total} cihaz',
         empty: _emptyInfo(list),
-        itemBuilder: (asset) => _AssetTile(
+        itemBuilder: (asset) => AssetTile(
           key: ValueKey(asset.id),
           asset: asset,
-          role: widget.role,
+          swipeAction: _swipeAction(asset),
         ),
       ),
     );
@@ -201,63 +218,6 @@ class _AssetListViewState extends State<_AssetListView> {
         onPressed: _clearFilters,
         child: const Text('Filtreleri temizle'),
       ),
-    );
-  }
-}
-
-class _AssetTile extends StatelessWidget {
-  const _AssetTile({super.key, required this.asset, required this.role});
-
-  final AssetListItem asset;
-  final UserRole role;
-
-  void _open(BuildContext context) {
-    // Odak aramada kalırsa detaydan dönünce klavye yeniden açılır.
-    FocusManager.instance.primaryFocus?.unfocus();
-    context.push(
-      '${AppSection.assets.route}/${asset.id}',
-      extra: asset.specType.name,
-    );
-  }
-
-  void _changeStatus(BuildContext context) {
-    FocusManager.instance.primaryFocus?.unfocus();
-    final list = context.read<AssetListProvider>();
-    changeAssetStatus(
-      context,
-      role: role,
-      assetTag: asset.assetTag,
-      current: asset.status,
-      change: (status) => list.changeStatus(asset.id, status),
-      reload: list.refresh,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final user = asset.holderName ?? asset.departmentName;
-    return AppListRow(
-      key: ValueKey(asset.id),
-      leading: IconBox(
-        icon: asset.specType.icon,
-        colors: asset.specType.colors(Theme.of(context).brightness),
-        heroTag: assetHeroTag(asset.id),
-      ),
-      title: asset.title,
-      details:
-          '${asset.assetTag} · ${asset.categoryName}'
-          '${user == null ? '' : '\n$user'}',
-      trailing: StatusChip.asset(asset.status),
-      // Kilitli cihazda ve yetkisiz rolde seçilebilecek durum yoktur, satır kaymaz (K19).
-      swipeAction: selectableStatuses(role, asset.status).isEmpty
-          ? null
-          : RowSwipeAction(
-              icon: AppIcons.swapHoriz,
-              label: 'Durumu değiştir',
-              module: AppModule.assets,
-              onTriggered: () => _changeStatus(context),
-            ),
-      onTap: () => _open(context),
     );
   }
 }

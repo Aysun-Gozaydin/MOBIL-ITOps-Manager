@@ -12,12 +12,14 @@ class AssignmentListProvider extends PagedListProvider<Assignment> {
     required AssignmentRepository repository,
     required User user,
     String? initialFilter,
+    String initialQuery = '',
   }) : this._(
          repository,
          user,
          AssignmentFilters.initial(
            showsAll: can(user.role, AppAction.assignmentListAll),
            name: initialFilter,
+           query: initialQuery,
          ),
        );
 
@@ -25,7 +27,7 @@ class AssignmentListProvider extends PagedListProvider<Assignment> {
     : showsAll = can(_user.role, AppAction.assignmentListAll),
       _state = filters.state,
       _mine = filters.mine,
-      super(changes: _repo.changes);
+      super(changes: _repo.changes, query: filters.query);
 
   final AssignmentRepository _repo;
   final User _user;

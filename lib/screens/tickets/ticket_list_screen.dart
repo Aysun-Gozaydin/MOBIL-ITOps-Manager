@@ -6,24 +6,19 @@ import '../../core/app_colors.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_router.dart';
-import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../models/enums.dart';
-import '../../models/ticket.dart';
 import '../../models/ticket_filters.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/ticket_list_provider.dart';
 import '../../providers/ticket_list_request.dart';
 import '../../repositories/ticket_repository.dart';
 import '../../widgets/app_illustration.dart';
-import '../../widgets/app_list_row.dart';
 import '../../widgets/form_widgets.dart';
-import '../../widgets/module_badge.dart';
 import '../../widgets/module_fab.dart';
 import '../../widgets/paged_list_view.dart';
-import '../../widgets/priority_chip.dart';
-import '../../widgets/status_chip.dart';
 import 'widgets/ticket_filter_bar.dart';
+import 'widgets/ticket_tile.dart';
 
 /// Ekran 11: Talep listesi. Yönetici ve BT bütün talepleri, çalışan kendi taleplerini görür
 /// (FR-28, FR-29).
@@ -66,6 +61,7 @@ class _TicketListViewState extends State<_TicketListView> {
   void initState() {
     super.initState();
     _request = context.read<TicketListRequest>()..addListener(_applyRequest);
+    _search.text = context.read<TicketListProvider>().filters.query;
   }
 
   /// Sekme açık kaldığı için ekran yeniden kurulmaz; yeni kart isteği burada uygulanır.
@@ -130,7 +126,7 @@ class _TicketListViewState extends State<_TicketListView> {
         ),
         totalText: '${list.total} talep',
         empty: _emptyInfo(list),
-        itemBuilder: (ticket) => _TicketTile(
+        itemBuilder: (ticket) => TicketTile(
           key: ValueKey(ticket.id),
           ticket: ticket,
           showsRequester: _seesAll,
@@ -158,52 +154,6 @@ class _TicketListViewState extends State<_TicketListView> {
       hint: _seesAll
           ? 'Çalışanların açtığı talepler burada görünür.'
           : 'Bir sorun yaşarsanız buradan bildirin.',
-    );
-  }
-}
-
-class _TicketTile extends StatelessWidget {
-  const _TicketTile({
-    super.key,
-    required this.ticket,
-    required this.showsRequester,
-  });
-
-  final TicketItem ticket;
-
-  /// Kendi taleplerini gören çalışana açan değil, ilgilenen kişi yazılır.
-  final bool showsRequester;
-
-  @override
-  Widget build(BuildContext context) {
-    final person = showsRequester
-        ? ticket.requesterName
-        : ticket.assigneeName ?? 'Atanmadı';
-    return AppListRow(
-      leading: ModuleBadge(
-        module: AppModule.tickets,
-        icon: ticket.category.icon,
-        heroId: ticket.id,
-      ),
-      title: ticket.title,
-      details: '#${ticket.id} · $person\n${ticket.ageText}',
-      trailing: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        spacing: AppSizes.xs,
-        children: [
-          StatusChip.ticket(ticket.status),
-          // Hepsinde yazsa acil olan seçilemezdi.
-          if (ticket.priority.isUrgent) PriorityChip(ticket.priority),
-        ],
-      ),
-      onTap: () {
-        // Odak aramada kalırsa detaydan dönünce klavye yeniden açılır.
-        FocusManager.instance.primaryFocus?.unfocus();
-        context.push(
-          '${AppSection.tickets.route}/${ticket.id}',
-          extra: ticket.category.name,
-        );
-      },
     );
   }
 }

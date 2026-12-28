@@ -183,6 +183,56 @@ const helpTopics = [
         'önceliğini ve durumunu değiştirir.',
     roles: {UserRole.admin},
   ),
+  HelpTopic(
+    question: 'Başvuruyu yanlışlıkla reddettim, ne yapmalıyım?',
+    answer:
+        'Kullanıcılar listesinde "Reddedildi" durumundaki hesabı bulun ve '
+        '"Hesabı aç" düğmesine dokunun. Kişi yeniden başvurmadan giriş '
+        'yapabilir.',
+    roles: {UserRole.admin},
+  ),
+  HelpTopic(
+    question: 'Kapalı hesabı neden açamıyorum?',
+    answer:
+        'Çalışan kaydı pasif olan kişinin hesabı açılamaz. Hesabın detayında '
+        'nedeni yazar.',
+    roles: {UserRole.admin},
+  ),
+  HelpTopic(
+    question: 'Kendi rolümü neden değiştiremiyorum?',
+    answer:
+        'Kendi rolünüzü değiştiremez ve kendi hesabınızı kapatamazsınız. Bunu '
+        'başka bir yönetici yapabilir.',
+    roles: {UserRole.admin},
+  ),
+  HelpTopic(
+    question: 'Parolasını unutan birine nasıl yardım ederim?',
+    answer:
+        'Uygulamada parola sıfırlama yoktur. Kişi parolasını hatırlıyor ama '
+        'hesabı kilitlendiyse 15 dakika sonra yeniden deneyebilir.',
+    roles: {UserRole.admin},
+  ),
+  HelpTopic(
+    question: 'Kategorinin türünü neden değiştiremiyorum?',
+    answer:
+        'Cihazı olan kategorinin teknik özellik türü değişmez; emekli '
+        'cihazlar da sayılır. Farklı bir tür için yeni kategori ekleyin.',
+    roles: _staff,
+  ),
+  HelpTopic(
+    question: 'Departmanı neden pasife alamıyorum?',
+    answer:
+        'Aktif çalışanı olan departman pasife alınamaz. Kaç çalışanı olduğu '
+        'departmanın sayfasında yazar.',
+    roles: {UserRole.admin},
+  ),
+  HelpTopic(
+    question: 'Denetim kaydında hangi işlemler görünmez?',
+    answer:
+        'Departman, çalışan ve parola değişiklikleri ile kayıt başvuruları '
+        'denetim kaydına yazılmaz.',
+    roles: {UserRole.admin},
+  ),
 ];
 
 /// Rolün sorularından aranan metni içerenler.

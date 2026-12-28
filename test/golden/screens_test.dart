@@ -14,6 +14,7 @@ import '../fakes/sample_maintenance.dart';
 import '../fakes/sample_notifications.dart';
 import '../fakes/sample_tickets.dart';
 import '../fakes/sample_user.dart';
+import '../screens/search/search_test_helpers.dart';
 import 'golden_support.dart';
 
 /// Her cihaz türünden ve durumdan birer satır.
@@ -363,6 +364,16 @@ void main() {
     open: (tester) async {
       await _go('/audit-logs')(tester);
       await tester.tap(find.textContaining('Kategori #5'));
+      await tester.pumpAndSettle();
+    },
+  );
+  goldenApp(
+    'arama-sonuclari',
+    harness: () => _admin()..responses.addAll(searchResponses()),
+    open: (tester) async {
+      await _go('/search')(tester);
+      await search(tester, 'monitör');
+      FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
     },
   );

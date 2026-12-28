@@ -6,31 +6,34 @@ import '../../core/app_colors.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_router.dart';
-import '../../core/formatters.dart';
 import '../../core/permissions.dart';
-import '../../models/assignment.dart';
 import '../../models/assignment_filters.dart';
 import '../../models/user.dart';
 import '../../providers/assignment_list_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/assignment_repository.dart';
 import '../../widgets/app_illustration.dart';
-import '../../widgets/app_list_row.dart';
 import '../../widgets/form_widgets.dart';
-import '../../widgets/module_badge.dart';
 import '../../widgets/module_fab.dart';
 import '../../widgets/paged_list_view.dart';
-import '../../widgets/status_chip.dart';
 import 'widgets/assignment_filter_bar.dart';
+import 'widgets/assignment_tile.dart';
 
 /// Ekran 8: Zimmet listesi. Yönetici ve BT bütün zimmetleri, çalışan kendi zimmetlerini görür
 /// (FR-22, FR-23).
 class AssignmentListScreen extends StatelessWidget {
-  const AssignmentListScreen({super.key, this.initialFilter});
+  const AssignmentListScreen({
+    super.key,
+    this.initialFilter,
+    this.initialQuery = '',
+  });
 
   /// Ana sayfa kartının istediği filtre (FR-12). Liste her seferinde yeniden açıldığı için
   /// adresle taşınabilir; sekmedeki listelerde olduğu gibi ayrı bir istek nesnesi gerekmez.
   final String? initialFilter;
+
+  /// Genel aramadan gelen metin (FR-71).
+  final String initialQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +45,7 @@ class AssignmentListScreen extends StatelessWidget {
         repository: context.read<AssignmentRepository>(),
         user: user,
         initialFilter: initialFilter,
+        initialQuery: initialQuery,
       )..load(),
       child: _AssignmentListView(user: user),
     );
@@ -60,6 +64,12 @@ class _AssignmentListView extends StatefulWidget {
 class _AssignmentListViewState extends State<_AssignmentListView> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _search.text = context.read<AssignmentListProvider>().filters.query;
+  }
 
   @override
   void dispose() {
@@ -117,7 +127,7 @@ class _AssignmentListViewState extends State<_AssignmentListView> {
         filterBar: AssignmentFilterBar(searchController: _search),
         totalText: '${list.total} zimmet',
         empty: _emptyInfo(list),
-        itemBuilder: (assignment) => _AssignmentTile(
+        itemBuilder: (assignment) => AssignmentTile(
           key: ValueKey(assignment.id),
           assignment: assignment,
           showsEmployee: list.showsAll,
@@ -157,50 +167,6 @@ class _AssignmentListViewState extends State<_AssignmentListView> {
               child: const Text('Zimmetle'),
             )
           : null,
-    );
-  }
-}
-
-class _AssignmentTile extends StatelessWidget {
-  const _AssignmentTile({
-    super.key,
-    required this.assignment,
-    required this.showsEmployee,
-  });
-
-  final Assignment assignment;
-
-  /// Kendi zimmetlerini gören çalışana kendi adı yazılmaz.
-  final bool showsEmployee;
-
-  @override
-  Widget build(BuildContext context) {
-    final a = assignment;
-    final given = formatDate(a.assignedAt.toLocal());
-    final returnedAt = a.returnedAt;
-    final dates = returnedAt == null
-        ? '$given tarihinde verildi'
-        : '$given - ${formatDate(returnedAt.toLocal())}';
-    return AppListRow(
-      leading: ModuleBadge(
-        module: AppModule.assignments,
-        icon: StatusChip.assignmentIconOf(a.state),
-        heroId: a.id,
-      ),
-      title: a.assetName,
-      details:
-          '${[a.assetTag, if (showsEmployee) a.employeeName].join(' · ')}'
-          '\n$dates',
-      trailing: StatusChip.assignment(a.state),
-      trailingBelowOnPhone: true,
-      onTap: () {
-        // Odak aramada kalırsa detaydan dönünce klavye yeniden açılır.
-        FocusManager.instance.primaryFocus?.unfocus();
-        context.push(
-          '${AppSection.assignments.route}/${a.id}',
-          extra: a.state.name,
-        );
-      },
     );
   }
 }

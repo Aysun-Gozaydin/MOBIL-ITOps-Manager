@@ -30,29 +30,7 @@ void main() {
       .hasFocus;
 
   group('T25 FR-72 arama çubuğu (K23, AC-29)', () {
-    for (final role in ['ADMIN', 'IT_STAFF']) {
-      testWidgets('$role: cihaz listesi, arama kutusu odaklı', (tester) async {
-        final app = await openAt(tester, role, '/home');
-        // İki kez: ilkinde liste kurulur, ikincisinde sekme zaten açıktır.
-        for (var i = 0; i < 2; i++) {
-          await tap(tester, find.text('Cihaz veya etiket ara…'));
-          expect(title('Cihazlar'), findsOneWidget);
-          expect(isFocused(tester, find.byType(TextField)), isTrue);
-          await tester.enterText(find.byType(TextField), 'dell');
-          await tester.pump(const Duration(milliseconds: 400));
-          await tester.pumpAndSettle();
-          expect(app.lastTo('/v1/assets').queryParameters['q'], 'dell');
-          await tap(
-            tester,
-            find.descendant(
-              of: find.byType(NavigationBar),
-              matching: find.text('Ana sayfa'),
-            ),
-          );
-        }
-      });
-    }
-
+    // ADMIN ve IT_STAFF: genel arama, search_screen_test.dart T18.
     testWidgets('kartla açılan liste odaklanmaz', (tester) async {
       await openAt(tester, 'ADMIN', '/home');
       await tap(tester, find.widgetWithText(StatCard, 'Müsait'));

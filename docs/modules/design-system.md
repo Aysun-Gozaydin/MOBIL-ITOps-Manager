@@ -152,6 +152,10 @@ ait soruları görür. Sonuç yoksa: "Bu konuda bir soru yok" ve "Aramayı temiz
 **Adım 11'de eklenenler:** Koyu temayı nasıl açarım? (hepsi) · Adım, unvanım veya birimim yanlış, nasıl düzeltilir? (hepsi) · Bildirimdeki cihaz
 neden açılmıyor? (Ç) · Sildiğim hatırlatma neden yeniden geldi? (A, B).
 
+**Adım 13'te eklenenler:** Başvuruyu yanlışlıkla reddettim, ne yapmalıyım? · Kapalı hesabı neden açamıyorum? · Kendi rolümü neden
+değiştiremiyorum? · Parolasını unutan birine nasıl yardım ederim? · Departmanı neden pasife alamıyorum? · Denetim kaydında hangi işlemler görünmez?
+(A) · Kategorinin türünü neden değiştiremiyorum? (A, B).
+
 Sonraki her modül kendi sorularını, özelliği çalışır hale geldiğinde ekler (en az iki soru). Yapılmamış özellik için soru yazılmaz.
 
 ### 33. Hakkında (`/about`)

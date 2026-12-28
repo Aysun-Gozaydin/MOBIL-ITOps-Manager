@@ -27,6 +27,18 @@ class RowSwipeAction {
   final bool removesRow;
 }
 
+/// Kart içindeki satırlar listedekinden dardır: altındaki [AppListRow]'ların etiketi alta iner,
+/// yazılar kesilmez (genel arama).
+class NarrowRows extends InheritedWidget {
+  const NarrowRows({super.key, required super.child});
+
+  static bool _isIn(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NarrowRows>() != null;
+
+  @override
+  bool updateShouldNotify(NarrowRows oldWidget) => false;
+}
+
 /// Zengin liste satırı: ikon kutusu, başlık, gri ayrıntı, durum etiketi.
 class AppListRow extends StatelessWidget {
   const AppListRow({
@@ -36,6 +48,7 @@ class AppListRow extends StatelessWidget {
     required this.onTap,
     this.details,
     this.trailing,
+    this.secondTrailing,
     this.trailingBelowOnPhone = false,
     this.swipeAction,
     this.note,
@@ -47,6 +60,9 @@ class AppListRow extends StatelessWidget {
   final String title;
   final String? details;
   final Widget? trailing;
+
+  /// İkinci etiket: yandayken birincinin altında, alta inince yanında durur.
+  final Widget? secondTrailing;
 
   /// Etiketi uzun olan listede telefonda etiket alta iner; yanda kalsa başlığı ve ayrıntıyı keser.
   final bool trailingBelowOnPhone;
@@ -86,6 +102,7 @@ class AppListRow extends StatelessWidget {
     final theme = Theme.of(context);
     // Yazı büyütülünce etiket başlığa yer bırakmaz; alta geçer.
     final stacked =
+        NarrowRows._isIn(context) ||
         MediaQuery.textScalerOf(context).scale(1) > AppSizes.largeTextScale ||
         (trailingBelowOnPhone &&
             MediaQuery.sizeOf(context).width < AppSizes.tabletBreakpoint);
@@ -136,12 +153,21 @@ class AppListRow extends StatelessWidget {
                     if (stacked && trailing != null)
                       Padding(
                         padding: const EdgeInsets.only(top: AppSizes.xs),
-                        child: trailing,
+                        child: Wrap(
+                          spacing: AppSizes.xs,
+                          runSpacing: AppSizes.xs,
+                          children: [trailing!, ?secondTrailing],
+                        ),
                       ),
                   ],
                 ),
               ),
-              if (!stacked) ?trailing,
+              if (!stacked && trailing != null)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: AppSizes.xs,
+                  children: [trailing!, ?secondTrailing],
+                ),
             ],
           ),
         ),

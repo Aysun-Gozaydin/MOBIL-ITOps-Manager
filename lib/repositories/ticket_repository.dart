@@ -23,6 +23,7 @@ class TicketRepository {
   /// [open]: çözülmemişler (açık, işlemde, beklemede).
   Future<PageResult<TicketItem>> fetchTickets({
     int page = 0,
+    int size = pageSize,
     String query = '',
     bool open = false,
     TicketStatus? status,
@@ -35,7 +36,7 @@ class TicketRepository {
       '/v1/tickets',
       query: {
         'page': page,
-        'size': pageSize,
+        'size': size,
         if (q.isNotEmpty) 'q': q,
         if (open) 'open': true,
         'status': ?status?.apiValue,

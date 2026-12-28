@@ -23,6 +23,7 @@ class AssignmentRepository {
   /// [active]: true aktif, false geçmiş, null hepsi.
   Future<PageResult<Assignment>> fetchAssignments({
     int page = 0,
+    int size = pageSize,
     String query = '',
     bool? active,
     int? employeeId,
@@ -32,7 +33,7 @@ class AssignmentRepository {
       '/v1/assignments',
       query: {
         'page': page,
-        'size': pageSize,
+        'size': size,
         if (q.isNotEmpty) 'q': q,
         'active': ?active,
         'employeeId': ?employeeId,

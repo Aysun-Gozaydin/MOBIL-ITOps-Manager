@@ -6,30 +6,34 @@ import '../../core/app_colors.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_router.dart';
-import '../../core/formatters.dart';
 import '../../core/permissions.dart';
 import '../../models/enums.dart';
-import '../../models/maintenance.dart';
 import '../../models/maintenance_filters.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/maintenance_list_provider.dart';
 import '../../repositories/maintenance_repository.dart';
 import '../../widgets/app_illustration.dart';
-import '../../widgets/app_list_row.dart';
 import '../../widgets/form_widgets.dart';
-import '../../widgets/module_badge.dart';
 import '../../widgets/module_fab.dart';
 import '../../widgets/paged_list_view.dart';
-import '../../widgets/status_chip.dart';
 import '../home/home_content.dart';
 import 'widgets/maintenance_filter_bar.dart';
+import 'widgets/maintenance_tile.dart';
 
 /// Ekran 14: Bakım listesi (FR-37). Yalnızca yönetici ve BT.
 class MaintenanceListScreen extends StatelessWidget {
-  const MaintenanceListScreen({super.key, this.initialFilter, this.assetId});
+  const MaintenanceListScreen({
+    super.key,
+    this.initialFilter,
+    this.initialQuery = '',
+    this.assetId,
+  });
 
   /// Ana sayfa kartının istediği süzgeç (FR-12).
   final String? initialFilter;
+
+  /// Genel aramadan gelen metin (FR-71).
+  final String initialQuery;
 
   /// Cihaz detayından gelindiyse yalnızca o cihazın bakımları.
   final int? assetId;
@@ -45,6 +49,7 @@ class MaintenanceListScreen extends StatelessWidget {
         now: context.read<Clock>(),
         filters: MaintenanceFilters.initial(
           name: initialFilter,
+          query: initialQuery,
           assetId: assetId,
         ),
       )..load(),
@@ -65,6 +70,12 @@ class _MaintenanceListView extends StatefulWidget {
 class _MaintenanceListViewState extends State<_MaintenanceListView> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _search.text = context.read<MaintenanceListProvider>().filters.query;
+  }
 
   @override
   void dispose() {
@@ -130,7 +141,7 @@ class _MaintenanceListViewState extends State<_MaintenanceListView> {
         totalText: '${list.total} bakım',
         empty: _emptyInfo(list),
         itemBuilder: (item) =>
-            _MaintenanceTile(key: ValueKey(item.id), item: item),
+            MaintenanceTile(key: ValueKey(item.id), item: item),
       ),
     );
   }
@@ -174,39 +185,4 @@ class _MaintenanceListViewState extends State<_MaintenanceListView> {
       ),
     };
   }
-}
-
-class _MaintenanceTile extends StatelessWidget {
-  const _MaintenanceTile({super.key, required this.item});
-
-  final MaintenanceItem item;
-
-  @override
-  Widget build(BuildContext context) => AppListRow(
-    leading: ModuleBadge(
-      module: AppModule.maintenance,
-      icon: StatusChip.maintenanceIconOf(
-        item.status,
-        isOverdue: item.isOverdue,
-      ),
-      heroId: item.id,
-    ),
-    title: item.assetModel,
-    details: '${item.assetTag} · ${item.type.label}',
-    note:
-        'Planlanan: ${formatDate(item.scheduledDate)} · '
-        '${item.assigneeName ?? 'Atanmamış'}',
-    trailing: StatusChip.maintenance(item.status, isOverdue: item.isOverdue),
-    trailingBelowOnPhone: true,
-    onTap: () {
-      // Odak aramada kalırsa detaydan dönünce klavye yeniden açılır.
-      FocusManager.instance.primaryFocus?.unfocus();
-      context.push(
-        AppRoutes.maintenance(item.id),
-        extra: item.isOverdue
-            ? MaintenanceStatusFilter.overdue.name
-            : item.status.name,
-      );
-    },
-  );
 }

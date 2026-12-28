@@ -25,6 +25,7 @@ class AssetListProvider extends PagedListProvider<AssetListItem> {
     required this._categoryRepo,
     required UserRole role,
     AssetStatus? status,
+    super.query,
     Listenable? relatedChanges,
   }) : _repo = repository,
        _statusFilter = status,

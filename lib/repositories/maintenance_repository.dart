@@ -25,12 +25,13 @@ class MaintenanceRepository {
   /// [now] gün süzgeçleri içindir; testte sabitlenir.
   Future<PageResult<MaintenanceItem>> fetchPage({
     int page = 0,
+    int size = pageSize,
     required MaintenanceFilters filters,
     required DateTime now,
   }) async => parseObject(
     await _api.get(
       '/v1/maintenance',
-      query: {'page': page, 'size': pageSize, ...filters.toQuery(now)},
+      query: {'page': page, 'size': size, ...filters.toQuery(now)},
     ),
     (json) => PageResult.fromJson(json, MaintenanceItem.fromJson),
   );

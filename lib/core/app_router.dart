@@ -32,6 +32,7 @@ import '../screens/more/more_screen.dart';
 import '../screens/notifications/notification_list_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/reports/reports_screen.dart';
+import '../screens/search/search_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/startup/startup_screen.dart';
 import '../screens/tickets/ticket_detail_screen.dart';
@@ -57,6 +58,7 @@ abstract final class AppRoutes {
 
   /// Okutma ekranı, elle yazma alanı odaklı.
   static const assetTypeCode = '$assetScan?type=1';
+  static const search = '/search';
   static const ticketNew = '/tickets/new';
   static const assignmentNew = '/assignments/new';
 
@@ -64,6 +66,10 @@ abstract final class AppRoutes {
   static const assignmentsPending = '/assignments?filter=pending';
   static const assignmentsActive = '/assignments?filter=active';
   static const assignmentsAll = '/assignments?filter=all';
+
+  /// Bütün zimmetler, genel aramanın metniyle.
+  static String assignmentsSearch(String query) =>
+      '$assignmentsAll&q=${Uri.encodeQueryComponent(query)}';
 
   /// Yeni zimmet, [assetId] cihazı seçili.
   static String assignmentNewFor(int assetId) =>
@@ -76,6 +82,8 @@ abstract final class AppRoutes {
   static const maintenanceOverdue = '/maintenance?filter=overdue';
   static const maintenanceUpcoming = '/maintenance?filter=upcoming';
   static const maintenanceAll = '/maintenance?filter=all';
+  static String maintenanceSearch(String query) =>
+      '$maintenanceAll&q=${Uri.encodeQueryComponent(query)}';
   static String maintenanceOf(int assetId) => '/maintenance?assetId=$assetId';
   static String maintenance(int id) => '/maintenance/$id';
   static String maintenanceEdit(int id) => '/maintenance/$id/edit';
@@ -128,10 +136,11 @@ String? redirectFor({
       };
       if (beforeSignIn.contains(location)) return AppSection.home.route;
       final section = sectionOf(location);
-      if (section == null) return null;
       final action = actionForPath(location);
+      // Menüde olmayan ve yetki istemeyen adres.
+      if (section == null && action == null) return null;
       return role != null &&
-              canOpen(role, section) &&
+              (section == null || canOpen(role, section)) &&
               (action == null || can(role, action))
           ? null
           : AppSection.home.route;
@@ -189,6 +198,10 @@ GoRouter createRouter(AuthProvider auth, SettingsProvider settings) {
       ),
       // "Diğer" sayfasındaki bölümler menünün üstünde tam ekran açılır.
       for (final section in moreSections) _sectionRoute(section, rootKey),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => const SearchScreen(),
+      ),
     ],
   );
 }
@@ -202,9 +215,11 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
         AppSection.tickets => const TicketListScreen(),
         AppSection.assignments => AssignmentListScreen(
           initialFilter: state.uri.queryParameters['filter'],
+          initialQuery: state.uri.queryParameters['q'] ?? '',
         ),
         AppSection.maintenance => MaintenanceListScreen(
           initialFilter: state.uri.queryParameters['filter'],
+          initialQuery: state.uri.queryParameters['q'] ?? '',
           assetId: int.tryParse(state.uri.queryParameters['assetId'] ?? ''),
         ),
         AppSection.reports => const ReportsScreen(),

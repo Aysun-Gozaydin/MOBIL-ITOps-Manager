@@ -24,11 +24,18 @@ class AssignmentFilters {
 
   /// Listenin ilk hali. [name] adresteki `?filter=` değeridir: `pending`, `active`, `past` veya
   /// `all`. Verilmezse bütün zimmetleri gören rolde "Aktif", kendi zimmetlerini görende hepsi.
-  factory AssignmentFilters.initial({required bool showsAll, String? name}) {
-    if (name == 'all') return const AssignmentFilters();
+  /// [query] genel aramadan gelen metindir; yalnızca arama kutusu olan listede geçerlidir.
+  factory AssignmentFilters.initial({
+    required bool showsAll,
+    String? name,
+    String query = '',
+  }) {
+    final text = showsAll ? query.trim() : '';
+    if (name == 'all') return AssignmentFilters(query: text);
     final asked = AssignmentStateFilter.values.asNameMap()[name];
     final isUsable = asked != null && optionsFor(showsAll).contains(asked);
     return AssignmentFilters(
+      query: text,
       state: isUsable
           ? asked
           : showsAll

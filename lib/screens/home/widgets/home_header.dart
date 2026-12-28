@@ -4,13 +4,11 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_colors.dart';
 import '../../../core/app_icons.dart';
-import '../../../core/app_menu.dart';
 import '../../../core/app_router.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/permissions.dart';
 import '../../../core/view_status.dart';
 import '../../../models/user.dart';
-import '../../../providers/asset_list_request.dart';
 import '../../../providers/dashboard_provider.dart';
 import '../../../widgets/app_search_bar.dart';
 import '../../../widgets/gradient_header.dart';
@@ -47,16 +45,12 @@ class HomeHeader extends StatelessWidget {
           right: AppSizes.lg,
           bottom: 0,
           child: AppSearchBar.link(
-            // Talepler genel aramayla (FR-71) gelene kadar yazıda geçmez.
-            hint: searchesAll ? 'Cihaz veya etiket ara…' : 'Cihaz etiketi ara…',
-            onTap: () {
-              if (searchesAll) {
-                context.read<AssetListRequest>().openSearch();
-                context.go(AppSection.assets.route);
-              } else {
-                context.push(AppRoutes.assetTypeCode);
-              }
-            },
+            hint: searchesAll
+                ? 'Cihaz, talep veya etiket ara…'
+                : 'Cihaz etiketi ara…',
+            onTap: () => context.push(
+              searchesAll ? AppRoutes.search : AppRoutes.assetTypeCode,
+            ),
             trailing: IconButton(
               tooltip: 'QR / barkod okut',
               color: Theme.of(context).colorScheme.primary,
