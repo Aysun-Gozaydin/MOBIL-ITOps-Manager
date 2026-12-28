@@ -50,6 +50,7 @@ class PermissionMatrixIntegrationTest extends IntegrationTestBase {
             PATCH  | /api/v1/assets/{x}/status            | Y | Y | N | FR-19
             POST   | /api/v1/assets/{x}/locations         | Y | N | N | FR-20
             GET    | /api/v1/assets/{x}/timeline          | Y | Y | N | FR-21
+            GET    | /api/v1/assets/{x}/assignments       | Y | Y | N | FR-23
             # Zimmet
             GET    | /api/v1/assignments                  | Y | Y | N | FR-22
             GET    | /api/v1/assignments/my               | Y | Y | Y | FR-23
@@ -94,6 +95,19 @@ class PermissionMatrixIntegrationTest extends IntegrationTestBase {
             PATCH  | /api/v1/users/{x}/role               | Y | N | N | FR-50
             GET    | /api/v1/auth/me                      | Y | Y | Y | FR-53
             PUT    | /api/v1/auth/me                      | Y | Y | Y | FR-53
+            GET    | /api/v1/employees                    | Y | Y | N | FR-24
+            GET    | /api/v1/employees/{x}                | Y | Y | K | FR-53
+            # Kategori, departman ve denetim kaydı
+            GET    | /api/v1/asset-categories             | Y | Y | Y | FR-55
+            POST   | /api/v1/asset-categories             | Y | Y | N | FR-56
+            PUT    | /api/v1/asset-categories/{x}         | Y | Y | N | FR-56
+            GET    | /api/v1/departments                  | Y | Y | Y | FR-57
+            GET    | /api/v1/departments/{x}              | Y | Y | Y | FR-57
+            POST   | /api/v1/departments                  | Y | N | N | FR-58
+            PUT    | /api/v1/departments/{x}              | Y | N | N | FR-58
+            PATCH  | /api/v1/departments/{x}/status       | Y | N | N | FR-59
+            GET    | /api/v1/audit-logs                   | Y | N | N | FR-60
+            GET    | /api/v1/audit-logs/entity-types      | Y | N | N | FR-60
             """)
     void roleLayerMatchesPermissionTable(String method, String pathTemplate,
                                          String adminAllowed, String itAllowed, String employeeAllowed,
