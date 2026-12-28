@@ -63,13 +63,15 @@ void goldenScene(String name, Widget Function() build, {double? phoneHeight}) {
 }
 
 /// Uygulamanın gerçek ekranını sahte sunucuyla açıp dört görüntüyle karşılaştırır.
-/// [open], ekranı istenen sayfaya getirir. Animasyonlar kapalı, saat sabittir ([AppHarness.now]).
+/// [open], ekranı istenen sayfaya getirir; [devices] verilirse yalnızca o boyutlar çizilir. Animasyonlar kapalı, saat sabittir ([AppHarness.now]).
 void goldenApp(
   String name, {
   required AppHarness Function() harness,
   Future<void> Function(WidgetTester tester)? open,
+  Set<String> devices = const {'telefon', 'tablet'},
 }) {
-  for (final MapEntry(key: device, value: size) in goldenSizes.entries) {
+  for (final device in devices) {
+    final size = goldenSizes[device]!;
     for (final brightness in Brightness.values) {
       final mode = brightness == Brightness.light ? 'acik' : 'koyu';
       testWidgets('$name $device $mode', (tester) async {

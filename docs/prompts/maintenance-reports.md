@@ -202,5 +202,6 @@ _Parça 1-3 yazıldı; kalanı iş bitince doldurulur._
 | Form dosyası | En fazla 300 satır | `maintenance_form.dart` 314 satır, üç yardımcı dosyaya bölündükten sonra | Kalan kısım tek formun durumu; daha fazla bölmek okumayı zorlaştırıyordu |
 | Emülatör | E0 - E9 | Henüz denenmedi | DUR 2'den sonra |
 | Talepte "Bakım planla" | Yeri yazmıyordu | "İşlemler" panelinde değil, "Bilgiler"in altında ayrı "Bakım" bölümünde | Panelin testi (Adım 9) değişmeden geçmeliydi |
+| Son satır ve yüzen düğme | Belirtilmedi | `PagedListView` payı gezinme çubuğu boşluğuna eklendi; `list_fab_clearance_test` (dört liste) ve 2 golden | DUR 1'de bulundu: zimmet ve bakımda son satır düğmenin altında kalıyordu |
 
 Yeni bölüm ve hızlı işlem yüzünden ana sayfa, cihaz ve talep detayının golden görüntüleri yenilendi. Beklentisi değişen testler: bakım bildiriminin hedefi (`notification_text_test`), "Tümünü gör" ve hızlı işlem listesi (`home_premium_test`).

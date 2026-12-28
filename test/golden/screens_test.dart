@@ -282,6 +282,23 @@ void main() {
     harness: _maintenance,
     open: _go('/maintenance?filter=all'),
   );
+  goldenApp(
+    'bakim-listesi-sonu',
+    harness: _maintenance,
+    devices: const {'telefon'},
+    open: (tester) async {
+      // Üç düğmeli gezinme çubuğu: 48 dp.
+      const navigationBar = FakeViewPadding(bottom: 96);
+      tester.view.padding = navigationBar;
+      tester.view.viewPadding = navigationBar;
+      await _go('/maintenance?filter=all')(tester);
+      await tester.drag(
+        find.byType(CustomScrollView).last,
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+    },
+  );
   goldenApp('bakim-detayi', harness: _maintenance, open: _go('/maintenance/5'));
   goldenApp(
     'bakim-formu',

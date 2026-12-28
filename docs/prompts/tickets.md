@@ -224,5 +224,6 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
   okuyucu.
 - **Kalıcı kayıtlar:** #309 ve #310 Kapalı; `MOB-TEST-002` "Müsait".
 - **Bilinen küçük işler (Adım 14b):** mesaj şeridi "Talep aç" düğmesini kısa süre örtüyor; yatayda liste içeriği başlığa göre içeride
-  duruyor.
+  duruyor. Şerit ölçüldü (2026-12-28): yalnızca alt menülü sekmelerde (cihaz, talep) olur; mesajı dıştaki `Scaffold` gösterir, içerideki
+  düğmeyi bilmez. Son satırın örtülmesinden ayrı bir nedendir.
 - **Güncellenen dokümanlar:** `05`, `07`, `modules/tickets.md`, `modules/design-system.md`, `PROMPT_LOG.md`, `CLAUDE.md`.

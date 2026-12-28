@@ -68,6 +68,7 @@ Yok. Bu modül hiçbir tabloyu okumaz ve hiçbir tabloya yazmaz.
 | `StatusMessage` | mevcut, genişler | İkon yerine `AppIllustration`, altında başlık, **ne yapılacağını söyleyen** açıklama ve varsa düğme |
 | `AnimatedCount` | `widgets/animated_count.dart` | 0'dan hedefe sayar; rakamlar sabit genişlikli (`tnum`), kart titremez. Yenilemede eski sayıdan yenisine gider. Ekran okuyucuya yalnızca son değer okunur |
 | `ModuleFab` | `widgets/module_fab.dart` | Modül renginde FAB. `heroTag` modül adından gelir (gerekçe: iş kuralı 6) |
+| `PagedListView` | `widgets/paged_list_view.dart` | Dört sayfalı listenin ortak gövdesi. Ekranda `ModuleFab` varsa (`hasFab`) listenin sonuna düğme yüksekliği + boşluk (`AppSizes.fabClearance`, 88 dp) eklenir. Pay telefonun gezinme çubuğu boşluğunun **üstüne** eklenir, yerine geçmez; sona kaydırınca son satır düğmenin üstünde kalır (2026-12-28, `list_fab_clearance_test`) |
 | `showAppSheet` | `widgets/app_sheet.dart` | Alttan açılan panel: tutamaç, başlık, kaydırılabilir içerik. Tablette en fazla 560 dp. Filtre ve işlem seçiminde kullanılır |
 | `showUndoMessage` | `widgets/form_widgets.dart` | "Geri al" düğmeli snackbar (iş kuralı 4) |
 | `AppHaptics` | `core/app_haptics.dart` | Seçim, başarı ve uyarı için üç ayrı titreşim; başka yerde `HapticFeedback` çağrılmaz |

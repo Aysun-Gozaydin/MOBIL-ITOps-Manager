@@ -332,7 +332,7 @@ Dört işlem `permissions.dart`'ta hazırdır; `actionForPath`'e `/maintenance/n
 | T11 | Ekran | Düzenleme: bütün alanlar dolu gelir ve geri gider; virgüllü maliyet; boşaltılan alan `null` | K7 |
 | T12 | Ekran | `changes` sonrası liste, ana sayfa ve cihaz detayı yeniden ister; cihaz detayındaki "Bakım" bölümü | K6, K12 |
 | T13 | Ekran | 360, 640 × 360, 800 dp, %130 yazı: üç ekran | K11 |
-| G14 | Golden | Bakım listesi, detayı ve formu; telefon ve tablet, açık ve koyu (12 görüntü) | K1, K11 |
+| G14 | Golden | Bakım listesi, detayı ve formu; telefon ve tablet, açık ve koyu (14 görüntü) | K1, K11 |
 
 **Emülatörde, bulut backend'iyle.** Numaralar `reporting.md` ile ortaktır; E6 ve E7 oradadır.
 

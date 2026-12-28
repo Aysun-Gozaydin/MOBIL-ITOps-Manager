@@ -149,19 +149,22 @@ class PagedListView<T> extends StatelessWidget {
       ),
     SliverSafeArea(
       top: false,
-      minimum: EdgeInsets.only(bottom: hasFab ? AppSizes.fabClearance : 0),
-      sliver: SliverList.builder(
-        itemCount: list.items.length + (list.hasMore ? 1 : 0),
-        itemBuilder: (context, index) => CenteredContent(
-          child: index < list.items.length
-              ? _row(index)
-              : _NextPage(
-                  // Her sayfadan ve yenilemeden sonra yeni bir satırdır, böylece sonraki sayfayı
-                  // yeniden ister. Uzunluk yetmez: yenilenen liste aynı uzunlukta olabilir.
-                  key: ObjectKey(list.items),
-                  error: list.loadMoreError,
-                  load: list.loadMore,
-                ),
+      // Düğme telefonun gezinme çubuğunun üstüne çıkar: pay o boşluğa eklenir, yerine geçmez.
+      sliver: SliverPadding(
+        padding: EdgeInsets.only(bottom: hasFab ? AppSizes.fabClearance : 0),
+        sliver: SliverList.builder(
+          itemCount: list.items.length + (list.hasMore ? 1 : 0),
+          itemBuilder: (context, index) => CenteredContent(
+            child: index < list.items.length
+                ? _row(index)
+                : _NextPage(
+                    // Her sayfadan ve yenilemeden sonra yeni bir satırdır, böylece sonraki sayfayı
+                    // yeniden ister. Uzunluk yetmez: yenilenen liste aynı uzunlukta olabilir.
+                    key: ObjectKey(list.items),
+                    error: list.loadMoreError,
+                    load: list.loadMore,
+                  ),
+          ),
         ),
       ),
     ),

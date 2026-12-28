@@ -70,8 +70,8 @@ abstract final class AppSizes {
   /// En küçük dokunma alanı (48 × 48 dp).
   static const double minTouchTarget = 48;
 
-  /// Listenin altında, yüzen düğme için bırakılan boşluk.
-  static const double fabClearance = 88;
+  /// Listenin altında, yüzen düğme için bırakılan boşluk: düğme (56), altındaki pay ve satırla arası.
+  static const double fabClearance = 56 + 2 * lg;
 
   /// Bu genişlik ve üstü tablet sayılır (alt menü yerine yan ray).
   static const double tabletBreakpoint = 600;
