@@ -98,5 +98,5 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   denendi (E0-E9, 2026-12-28). Bulutta kategori #21 "MOB-TEST Kategori" ve pasif departman #26 "MOB-TEST Departman" kalıcıdır; Fatma Şahin (#110) aktif Çalışan,
   Burak Arslan (#9) "Onay bekliyor" (dokunulmaz).
 - Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
-- Sıradaki iş: Kayıt 17'nin onayı, ardından Adım 14a (çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik, son cila turu 1). Ayrıntı her zaman
+- Sıradaki iş: Adım 14a (çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik, son cila turu 1). Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

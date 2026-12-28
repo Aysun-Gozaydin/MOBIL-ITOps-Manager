@@ -440,3 +440,31 @@ demekti.
 - Planlanandan fazla kayıt oluştu mu? Hayır, tam iki kayıt (#200, #201).
 - Rapor değerleri API ile aynı mı? Evet.
 - Her şey denendi mi? Hayır; internetsiz durum değiştirme ve talebe bağlı bakım yalnızca testli, gerçek telefon denenmedi.
+
+---
+
+## Kayıt 17: Yönetim ekranları ve genel arama (Adım 13)
+
+**Tarih:** 2026-12-28
+
+**Projenin durumu:** 24 ekran ve 1024 test vardı. Kullanıcılar "sonraki adımda eklenecek" sayfasıydı; kategori, departman, denetim kaydı ve genel arama yoktu.
+
+**Neden verildi:** Başvurular ve roller telefondan yönetilemiyor, kimin neyi değiştirdiği görülemiyordu.
+
+**Prompt (düzenlenmiş):**
+
+> Kuralları backend kodundan doğrula, uyumsuzlukları listele ve sor. Önce backend yetki testini tek başına gönder, Render'ın CI'ı beklediğini birlikte doğrulayalım. Ekranları parça parça yaz, DUR noktalarında görüntüleri göster. Emülatörde yalnızca Fatma'nın hesabını değiştir ve sonunda aktif Çalışan bırak; bir kategori ve bir departmandan fazlası oluşursa dur.
+
+**Sonuç:**
+
+- 8 yeni ekran (toplam 32) ve 1229 test; yetki testi 46 satırdan 59'a çıktı.
+- Backend'de yalnızca test dosyası değişti. Render, deploy'a CI'ın son işiyle aynı dakikada başladı.
+- Emülatörde yatay hizalama hatası bulundu ve düzeltildi.
+- Ders: 106 golden görüntü bu hatayı yakalamadı, çünkü hiçbirinde kamera çentiği yoktu.
+- Ders: Silinemeyen kayıt riski olan ret denemesi internet kapalıyken yapıldı; kontrol çalışmasaydı bile kayıt oluşmazdı.
+
+**Öz denetim:**
+
+- Planlanandan fazla kayıt oluştu mu? Hayır.
+- Başka hesap değişti mi? Hayır, 59 hesap başlangıçla aynı.
+- Her şey denendi mi? Hayır; reddetme ve hesap açmanın gönderimi yalnızca testli, gerçek telefon denenmedi.
