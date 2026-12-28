@@ -78,8 +78,7 @@ class PagedListView<T> extends StatelessWidget {
       controller: scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
-        if (filterBar != null)
-          SliverToBoxAdapter(child: CenteredContent(child: filterBar!)),
+        if (filterBar != null) _header(CenteredContent(child: filterBar!)),
         if (list.status == ViewStatus.data)
           ..._rows(context)
         else
@@ -99,6 +98,13 @@ class PagedListView<T> extends StatelessWidget {
           ),
       ],
     ),
+  );
+
+  /// Yatayda kamera çentiğinin payı satırlarla aynı verilir; yoksa süzgeç satırlardan kayık durur.
+  Widget _header(Widget child) => SliverSafeArea(
+    top: false,
+    bottom: false,
+    sliver: SliverToBoxAdapter(child: child),
   );
 
   Widget _row(int index) {
@@ -130,8 +136,8 @@ class PagedListView<T> extends StatelessWidget {
 
   List<Widget> _rows(BuildContext context) => [
     if (totalText != null)
-      SliverToBoxAdapter(
-        child: CenteredContent(
+      _header(
+        CenteredContent(
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSizes.screenPadding,

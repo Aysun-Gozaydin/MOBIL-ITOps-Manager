@@ -89,21 +89,26 @@ class _SearchViewState extends State<_SearchView> {
       enabled: false,
       child: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(
-            child: CenteredContent(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSizes.screenPadding,
-                  AppSizes.sm,
-                  AppSizes.screenPadding,
-                  AppSizes.lg,
-                ),
-                child: AppSearchBar.field(
-                  controller: _controller,
-                  focusNode: _focus,
-                  onChanged: context.read<SearchProvider>().setQuery,
-                  hint: 'Cihaz, talep, etiket ara…',
-                  helper: 'Etiket, model, talep başlığı veya kişi',
+          // Çentik payı sonuçlarla aynı verilir; yoksa kutu sonuçlardan kayık durur.
+          SliverSafeArea(
+            top: false,
+            bottom: false,
+            sliver: SliverToBoxAdapter(
+              child: CenteredContent(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.screenPadding,
+                    AppSizes.sm,
+                    AppSizes.screenPadding,
+                    AppSizes.lg,
+                  ),
+                  child: AppSearchBar.field(
+                    controller: _controller,
+                    focusNode: _focus,
+                    onChanged: context.read<SearchProvider>().setQuery,
+                    hint: 'Cihaz, talep, etiket ara…',
+                    helper: 'Etiket, model, talep başlığı veya kişi',
+                  ),
                 ),
               ),
             ),

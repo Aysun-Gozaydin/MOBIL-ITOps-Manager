@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/widgets/app_search_bar.dart';
 import 'package:itops_mobile/widgets/app_list_row.dart';
 import 'package:itops_mobile/widgets/priority_chip.dart';
 import 'package:itops_mobile/widgets/section_card.dart';
@@ -357,6 +358,24 @@ void main() {
       expect(find.text('lenovo'), findsNothing);
       expect(find.widgetWithText(TextField, 'dell'), findsOneWidget);
     });
+  });
+
+  testWidgets('yatayda çentik payı kutuyu ve sonuçları birlikte kaydırır '
+      '(NFR-05)', (tester) async {
+    tester.view.padding = const FakeViewPadding(left: 60);
+    addTearDown(tester.view.resetPadding);
+    await open(tester, size: const Size(1000, 1500));
+    await search(tester, 'monitör');
+    final cards = [
+      for (final card in find.byType(SectionCard).evaluate())
+        tester.getRect(find.byWidget(card.widget)),
+    ];
+    final left = cards.map((r) => r.left).reduce((a, b) => a < b ? a : b);
+    final right = cards.map((r) => r.right).reduce((a, b) => a > b ? a : b);
+    expect(
+      tester.getCenter(find.byType(AppSearchBar)).dx,
+      closeTo((left + right) / 2, 0.5),
+    );
   });
 
   for (final size in checkedSizes) {

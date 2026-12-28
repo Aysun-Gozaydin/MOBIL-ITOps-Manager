@@ -99,4 +99,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Satır 4'), findsOneWidget);
   });
+
+  testWidgets('yatayda çentik payı süzgeci, toplamı ve satırları birlikte '
+      'kaydırır (NFR-05)', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(1000, 450)
+      ..padding = const FakeViewPadding(left: 60);
+    addTearDown(tester.view.reset);
+    final numbers = _Numbers();
+    addTearDown(numbers.dispose);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    unawaited(numbers.load());
+    numbers.calls.single.$2.complete((items: [1], total: 1, next: null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: ListenableBuilder(
+            listenable: numbers,
+            builder: (context, _) => PagedListView<int>(
+              list: numbers,
+              module: AppModule.general,
+              scrollController: scroll,
+              empty: const EmptyListInfo(
+                icon: AppIcons.info,
+                message: 'Boş',
+                hint: '',
+              ),
+              filterBar: const SizedBox(
+                key: Key('süzgeç'),
+                width: double.infinity,
+                height: 40,
+              ),
+              totalText: '1 kayıt',
+              itemBuilder: (item) => SizedBox(
+                key: Key('satır $item'),
+                width: double.infinity,
+                height: 40,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Çentik payı yalnızca satırlara verilirse süzgeç sola kayık durur.
+    final row = tester.getRect(find.byKey(const Key('satır 1')));
+    final filter = tester.getRect(find.byKey(const Key('süzgeç')));
+    expect(filter.left, row.left);
+    expect(filter.right, row.right);
+    expect(
+      tester.getTopLeft(find.text('1 kayıt')).dx,
+      row.left + AppSizes.screenPadding,
+    );
+  });
 }
