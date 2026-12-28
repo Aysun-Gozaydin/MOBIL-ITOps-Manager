@@ -201,6 +201,7 @@ class StaffWorkload {
     required this.name,
     required this.activeTickets,
     required this.urgentTickets,
+    required this.openMaintenance,
   });
 
   factory StaffWorkload.fromJson(Map<String, dynamic> json) => StaffWorkload(
@@ -208,6 +209,7 @@ class StaffWorkload {
     name: json['staffName'] as String,
     activeTickets: _int(json['activeTickets']),
     urgentTickets: _int(json['highPriorityTickets']),
+    openMaintenance: _int(json['openMaintenance']),
   );
 
   final int employeeId;
@@ -216,6 +218,9 @@ class StaffWorkload {
   /// Yalnızca işlemde ve beklemede olanlar; atanmış ama başlanmamış talep sayılmaz.
   final int activeTickets;
   final int urgentTickets;
+
+  /// Kapanmamış bakımlar.
+  final int openMaintenance;
 }
 
 /// Yeni talep formunun gönderdiği alanlar (FR-30).

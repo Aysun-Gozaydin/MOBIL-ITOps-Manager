@@ -140,6 +140,13 @@ class HomeQuickActions extends StatelessWidget {
           module: AppModule.assignments,
           onTap: () => context.push(AppRoutes.assignmentNew),
         ),
+      if (can(user.role, AppAction.maintenanceCreate))
+        QuickAction(
+          icon: AppIcons.build,
+          label: 'Bakım planla',
+          module: AppModule.maintenance,
+          onTap: () => context.push(AppRoutes.maintenanceNew),
+        ),
     ];
     if (actions.length < 2) return const SizedBox.shrink();
     return Padding(

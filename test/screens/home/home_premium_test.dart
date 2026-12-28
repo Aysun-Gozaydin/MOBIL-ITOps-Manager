@@ -176,8 +176,11 @@ void main() {
         final strip = tester.widget<QuickActions>(find.byType(QuickActions));
         expect(
           [for (final a in strip.actions) a.label],
-          ['QR okut', 'Cihaz ekle', 'Talep aç', 'Zimmetle'],
+          ['QR okut', 'Cihaz ekle', 'Talep aç', 'Zimmetle', 'Bakım planla'],
         );
+        await tap(tester, find.text('Bakım planla'));
+        expect(title('Bakım planla'), findsOneWidget);
+        await tap(tester, find.byTooltip('Geri'));
         await tap(tester, find.text('Zimmetle'));
         expect(title('Yeni zimmet'), findsOneWidget);
         await tap(tester, find.byTooltip('Geri'));

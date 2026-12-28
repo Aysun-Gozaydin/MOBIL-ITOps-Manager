@@ -18,6 +18,7 @@ import '../../widgets/app_illustration.dart';
 import '../../widgets/app_list_row.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/module_badge.dart';
+import '../../widgets/module_fab.dart';
 import '../../widgets/paged_list_view.dart';
 import '../../widgets/status_chip.dart';
 import '../home/home_content.dart';
@@ -91,15 +92,37 @@ class _MaintenanceListViewState extends State<_MaintenanceListView> {
     );
   }
 
+  void _openForm() {
+    // Odak aramada kalırsa dönünce klavye yeniden açılır.
+    FocusManager.instance.primaryFocus?.unfocus();
+    // Tek cihazın listesinden açılan form o cihazla gelir.
+    final assetId = context.read<MaintenanceListProvider>().filters.assetId;
+    context.push(
+      assetId == null
+          ? AppRoutes.maintenanceNew
+          : AppRoutes.maintenanceNewFor(assetId),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final canCreate = can(widget.role, AppAction.maintenanceCreate);
     final list = context.watch<MaintenanceListProvider>();
     return Scaffold(
+      floatingActionButton: canCreate
+          ? ModuleFab(
+              module: AppModule.maintenance,
+              icon: AppIcons.add,
+              label: 'Bakım planla',
+              onPressed: _openForm,
+            )
+          : null,
       appBar: AppBar(title: Text(AppSection.maintenance.label(widget.role))),
       body: PagedListView(
         list: list,
         module: AppModule.maintenance,
         scrollController: _scroll,
+        hasFab: canCreate,
         filterBar: MaintenanceFilterBar(
           searchController: _search,
           role: widget.role,
@@ -114,10 +137,16 @@ class _MaintenanceListViewState extends State<_MaintenanceListView> {
 
   EmptyListInfo _emptyInfo(MaintenanceListProvider list) {
     if (!list.isFiltered) {
-      return const EmptyListInfo(
+      return EmptyListInfo(
         icon: AppIcons.build,
         message: 'Henüz bakım yok',
         hint: 'Planlanan bakımlar burada görünür.',
+        action: can(widget.role, AppAction.maintenanceCreate)
+            ? FilledButton.tonal(
+                onPressed: _openForm,
+                child: const Text('Bakım planla'),
+              )
+            : null,
       );
     }
     final filters = list.filters;

@@ -20,9 +20,10 @@ import '../../widgets/gradient_header.dart';
 import '../../widgets/module_badge.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/status_chip.dart';
+import 'widgets/maintenance_action_bar.dart';
 import 'widgets/maintenance_sections.dart';
 
-/// Ekran 15: Bakım detayı ve durum geçmişi (FR-37, FR-39).
+/// Ekran 15: Bakım detayı, işlemleri ve durum geçmişi (FR-37, FR-39, FR-40).
 class MaintenanceDetailScreen extends StatelessWidget {
   const MaintenanceDetailScreen({
     super.key,
@@ -45,14 +46,15 @@ class MaintenanceDetailScreen extends StatelessWidget {
         repository: context.read<MaintenanceRepository>(),
         maintenanceId: maintenanceId,
       )..load(),
-      child: _MaintenanceDetailView(icon: icon),
+      child: _MaintenanceDetailView(role: role, icon: icon),
     );
   }
 }
 
 class _MaintenanceDetailView extends StatelessWidget {
-  const _MaintenanceDetailView({required this.icon});
+  const _MaintenanceDetailView({required this.role, required this.icon});
 
+  final UserRole role;
   final IconData? icon;
 
   Future<void> _refresh(BuildContext context) async {
@@ -81,6 +83,10 @@ class _MaintenanceDetailView extends StatelessWidget {
         error?.type == AppErrorType.forbidden;
     return Scaffold(
       appBar: AppBar(title: Text('Bakım #${provider.maintenanceId}')),
+      bottomNavigationBar:
+          detail != null && can(role, AppAction.maintenanceChangeStatus)
+          ? MaintenanceActionBar(item: detail.item, role: role)
+          : null,
       body: isUnreachable
           ? StatusMessage(
               icon: AppIcons.searchOff,

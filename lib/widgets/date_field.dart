@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_icons.dart';
 import '../core/formatters.dart';
 
-/// Takvimden seçilen, temizlenebilen tarih alanı.
+/// Takvimden seçilen tarih alanı; zorunlu değilse temizlenebilir.
 class DateField extends FormField<DateTime> {
   DateField({
     super.key,
@@ -11,6 +11,9 @@ class DateField extends FormField<DateTime> {
     required ValueChanged<DateTime?> onChanged,
     super.initialValue,
     super.validator,
+    bool isRequired = false,
+    DateTime? firstDate,
+    String? serverError,
   }) : super(
          builder: (field) {
            final value = field.value;
@@ -22,8 +25,9 @@ class DateField extends FormField<DateTime> {
            Future<void> pick() async {
              final picked = await showDatePicker(
                context: field.context,
-               initialDate: value ?? DateTime.now(),
-               firstDate: DateTime(1990),
+               // Sınır varsa takvim o günden açılır.
+               initialDate: value ?? firstDate ?? DateTime.now(),
+               firstDate: firstDate ?? DateTime(1990),
                lastDate: DateTime(2100),
              );
              if (picked != null) change(picked);
@@ -36,10 +40,10 @@ class DateField extends FormField<DateTime> {
                child: InputDecorator(
                  isEmpty: value == null,
                  decoration: InputDecoration(
-                   labelText: label,
-                   errorText: field.errorText,
+                   labelText: isRequired ? '$label *' : label,
+                   errorText: field.errorText ?? serverError,
                    errorMaxLines: 4,
-                   suffixIcon: value == null
+                   suffixIcon: value == null || isRequired
                        ? const Icon(AppIcons.calendarToday)
                        : IconButton(
                            tooltip: '$label tarihini temizle',

@@ -10,9 +10,9 @@ class AssetTimelineProvider extends ChangeNotifier {
   AssetTimelineProvider({
     required AssetRepository repository,
     required this.assetId,
-    required Listenable assignmentChanges,
+    required Listenable relatedChanges,
   }) : _repo = repository,
-       _changes = Listenable.merge([repository.changes, assignmentChanges]) {
+       _changes = Listenable.merge([repository.changes, relatedChanges]) {
     // Konum veya zimmet değişikliği geçmişe yeni olay ekler.
     _changes.addListener(refresh);
   }

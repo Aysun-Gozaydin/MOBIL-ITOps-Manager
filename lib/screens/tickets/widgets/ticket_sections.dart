@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/app_colors.dart';
 import '../../../core/app_icons.dart';
 import '../../../core/app_menu.dart';
+import '../../../core/app_router.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
 import '../../../core/permissions.dart';
@@ -11,6 +12,7 @@ import '../../../models/enums.dart';
 import '../../../models/ticket.dart';
 import '../../../models/user.dart';
 import '../../../widgets/app_timeline.dart';
+import '../../../widgets/card_action.dart';
 import '../../../widgets/info_row.dart';
 import '../../../widgets/section_card.dart';
 import '../../../widgets/status_chip.dart';
@@ -45,6 +47,7 @@ class TicketSections extends StatelessWidget {
           ]);
     final comments = TicketComments(detail: detail, user: user);
     final info = _info(context);
+    final maintenance = _maintenance(context);
     final history = _section('Durum geçmişi', AppIcons.history, [
       AppTimeline(
         entries: [
@@ -62,15 +65,49 @@ class TicketSections extends StatelessWidget {
     ], spacing: AppSizes.lg);
 
     if (MediaQuery.sizeOf(context).width < AppSizes.tabletBreakpoint) {
-      return _column([description, ?resolution, info, comments, history]);
+      return _column([
+        description,
+        ?resolution,
+        info,
+        ?maintenance,
+        comments,
+        history,
+      ]);
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSizes.lg,
       children: [
         Expanded(flex: 3, child: _column([description, ?resolution, comments])),
-        Expanded(flex: 2, child: _column([info, history])),
+        Expanded(flex: 2, child: _column([info, ?maintenance, history])),
       ],
+    );
+  }
+
+  /// Talebin cihazına bakım planlama (FR-38). Cihazsız talepte ve iş bittikten sonra yoktur.
+  Widget? _maintenance(BuildContext context) {
+    final ticket = detail.ticket;
+    final assetId = ticket.assetId;
+    final isFinished =
+        ticket.status == TicketStatus.resolved ||
+        ticket.status == TicketStatus.closed;
+    if (assetId == null ||
+        isFinished ||
+        !can(user.role, AppAction.maintenanceCreate)) {
+      return null;
+    }
+    return SectionCard(
+      title: 'Bakım',
+      icon: AppIcons.build,
+      module: AppModule.tickets,
+      footer: CardAction(
+        label: 'Bakım planla',
+        icon: AppIcons.chevronRight,
+        onPressed: () => context.push(
+          AppRoutes.maintenanceNewFor(assetId, ticketId: ticket.id),
+        ),
+      ),
+      children: const [],
     );
   }
 

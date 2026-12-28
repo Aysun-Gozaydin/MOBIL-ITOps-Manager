@@ -6,6 +6,7 @@ import '../../../core/app_icons.dart';
 import '../../../core/app_router.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
+import '../../../core/maintenance_rules.dart';
 import '../../../core/permissions.dart';
 import '../../../models/asset.dart';
 import '../../../models/asset_specs.dart';
@@ -99,11 +100,35 @@ class AssetDetailSections extends StatelessWidget {
 
     final showCosts = canSeeAssetCosts(role);
     final showTimeline = can(role, AppAction.assetTimeline);
+    final showMaintenance = can(role, AppAction.maintenanceView);
+    final maintenance = SectionCard(
+      title: 'Bakım',
+      icon: AppIcons.build,
+      module: AppModule.assets,
+      footer: Column(
+        children: [
+          CardAction(
+            label: 'Bakım kayıtları',
+            icon: AppIcons.chevronRight,
+            onPressed: () => context.push(AppRoutes.maintenanceOf(asset.id)),
+          ),
+          if (canPlanMaintenance(role, asset.status))
+            CardAction(
+              label: 'Bakım planla',
+              icon: AppIcons.chevronRight,
+              onPressed: () =>
+                  context.push(AppRoutes.maintenanceNewFor(asset.id)),
+            ),
+        ],
+      ),
+      children: const [],
+    );
     if (MediaQuery.sizeOf(context).width < AppSizes.tabletBreakpoint) {
       return _column([
         general,
         specs,
         assignment,
+        if (showMaintenance) maintenance,
         place,
         warranty,
         if (showCosts) purchase,
@@ -120,6 +145,7 @@ class AssetDetailSections extends StatelessWidget {
         Expanded(
           child: _column([
             assignment,
+            if (showMaintenance) maintenance,
             place,
             if (showTimeline) const AssetTimelineSection(),
           ]),

@@ -189,4 +189,18 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 
 ## 10. Sonuç ve sapmalar
 
-_İş bitince doldurulur._
+_Parça 1-3 yazıldı; kalanı iş bitince doldurulur._
+
+**Parça 1-3 sapmaları (2026-12-28)**
+
+| Konu | Prompt'ta | Yapılan | Neden |
+|---|---|---|---|
+| Golden G14 | Liste ve detay, telefon, 4 görüntü | Liste, detay ve form; telefon ve tablet, 12 görüntü | Ortak golden aracı tableti de çizer; form DUR 1'de gösterilecekti |
+| Ortak alanlar | Hazır bileşen kullanılır | `PickerField` ve `ConditionField` zimmet klasöründen `lib/widgets/`'a taşındı, ikincisi `ChoiceField` oldu | Bakım formu da aynı alanları kullanıyor |
+| İş yükü modeli | Belirtilmedi | `StaffWorkload.openMaintenance` eklendi (backend zaten gönderiyor) | Sorumlu seçerken açık bakım sayısı görünür |
+| Tamamlama onayı | İki düğme | Üçüncü düğme "Vazgeç" | Diğer onaylarla aynı çıkış yolu |
+| Form dosyası | En fazla 300 satır | `maintenance_form.dart` 314 satır, üç yardımcı dosyaya bölündükten sonra | Kalan kısım tek formun durumu; daha fazla bölmek okumayı zorlaştırıyordu |
+| Emülatör | E0 - E9 | Henüz denenmedi | DUR 2'den sonra |
+| Talepte "Bakım planla" | Yeri yazmıyordu | "İşlemler" panelinde değil, "Bilgiler"in altında ayrı "Bakım" bölümünde | Panelin testi (Adım 9) değişmeden geçmeliydi |
+
+Yeni bölüm ve hızlı işlem yüzünden ana sayfa, cihaz ve talep detayının golden görüntüleri yenilendi. Beklentisi değişen testler: bakım bildiriminin hedefi (`notification_text_test`), "Tümünü gör" ve hızlı işlem listesi (`home_premium_test`).

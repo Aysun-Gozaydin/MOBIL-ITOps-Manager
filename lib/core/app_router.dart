@@ -22,6 +22,7 @@ import '../screens/help/help_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/intro/intro_screen.dart';
 import '../screens/maintenance/maintenance_detail_screen.dart';
+import '../screens/maintenance/maintenance_form_screen.dart';
 import '../screens/maintenance/maintenance_list_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/notifications/notification_list_screen.dart';
@@ -67,7 +68,15 @@ abstract final class AppRoutes {
   static const maintenanceOverdue = '/maintenance?filter=overdue';
   static const maintenanceUpcoming = '/maintenance?filter=upcoming';
   static const maintenanceAll = '/maintenance?filter=all';
+  static String maintenanceOf(int assetId) => '/maintenance?assetId=$assetId';
   static String maintenance(int id) => '/maintenance/$id';
+  static String maintenanceEdit(int id) => '/maintenance/$id/edit';
+  static const maintenanceNew = '/maintenance/new';
+
+  /// Yeni bakım, [assetId] cihazı seçili; [ticketId] verilirse talebe bağlı.
+  static String maintenanceNewFor(int assetId, {int? ticketId}) =>
+      '$maintenanceNew?assetId=$assetId'
+      '${ticketId == null ? '' : '&ticketId=$ticketId'}';
 
   /// Yeni talep, [assetId] cihazı seçili.
   static String ticketNewFor(int assetId) => '$ticketNew?assetId=$assetId';
@@ -269,7 +278,23 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
             ),
           ),
         ],
-        if (section == AppSection.maintenance)
+        if (section == AppSection.maintenance) ...[
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => MaintenanceFormScreen.plan(
+              assetId: int.tryParse(state.uri.queryParameters['assetId'] ?? ''),
+              ticketId: int.tryParse(
+                state.uri.queryParameters['ticketId'] ?? '',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: r':id(\d+)/edit',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) =>
+                MaintenanceFormScreen.edit(maintenanceId: _id(state)),
+          ),
           GoRoute(
             path: r':id(\d+)',
             parentNavigatorKey: rootKey,
@@ -278,6 +303,7 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
               icon: _maintenanceIcon(state.extra),
             ),
           ),
+        ],
       ],
     );
 

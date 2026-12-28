@@ -15,6 +15,7 @@ import '../../providers/asset_timeline_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/asset_repository.dart';
 import '../../repositories/assignment_repository.dart';
+import '../../repositories/maintenance_repository.dart';
 import '../../widgets/action_bar.dart';
 import '../../widgets/app_refresh.dart';
 import '../../widgets/async_view.dart';
@@ -47,7 +48,10 @@ class AssetDetailScreen extends StatelessWidget {
           create: (context) => AssetDetailProvider(
             repository: context.read<AssetRepository>(),
             assetId: assetId,
-            assignmentChanges: context.read<AssignmentRepository>().changes,
+            relatedChanges: Listenable.merge([
+              context.read<AssignmentRepository>().changes,
+              context.read<MaintenanceRepository>().changes,
+            ]),
           )..load(),
         ),
         // Yalnızca bölümü gösterilen rolde oluşur; EMPLOYEE'de istek hiç gitmez.
@@ -55,7 +59,10 @@ class AssetDetailScreen extends StatelessWidget {
           create: (context) => AssetTimelineProvider(
             repository: context.read<AssetRepository>(),
             assetId: assetId,
-            assignmentChanges: context.read<AssignmentRepository>().changes,
+            relatedChanges: Listenable.merge([
+              context.read<AssignmentRepository>().changes,
+              context.read<MaintenanceRepository>().changes,
+            ]),
           )..load(),
         ),
       ],

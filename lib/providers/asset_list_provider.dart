@@ -23,13 +23,13 @@ class AssetListProvider extends PagedListProvider<AssetListItem> {
     required AssetRepository repository,
     required UserRole role,
     AssetStatus? status,
-    Listenable? assignmentChanges,
+    Listenable? relatedChanges,
   }) : _repo = repository,
        _statusFilter = status,
        showsAll = can(role, AppAction.assetListAll),
        super(
-         // Zimmet ve iade cihazın durumunu değiştirir.
-         changes: Listenable.merge([repository.changes, assignmentChanges]),
+         // Zimmet, iade ve bakım cihazın durumunu değiştirir.
+         changes: Listenable.merge([repository.changes, relatedChanges]),
        );
 
   final AssetRepository _repo;

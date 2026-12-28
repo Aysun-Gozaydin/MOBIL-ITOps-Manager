@@ -9,6 +9,7 @@ import '../fakes/fake_http_adapter.dart';
 import '../fakes/pump_app.dart';
 import '../fakes/sample_assets.dart';
 import '../fakes/sample_assignments.dart';
+import '../fakes/sample_maintenance.dart';
 import '../fakes/sample_notifications.dart';
 import '../fakes/sample_tickets.dart';
 import '../fakes/sample_user.dart';
@@ -151,12 +152,104 @@ AppHarness _notifications() {
   return app;
 }
 
+/// Geciken plan ve dört durum; detayda maliyeti girilmiş, süren bakım.
+AppHarness _maintenance() {
+  final app = AppHarness(token: 't');
+  app.repo.onFetchMe = () async => sampleUser(role: 'IT_STAFF');
+  final rows = [
+    for (final (id, model, tag, type, status, date, person) in const [
+      (
+        4,
+        'Dell U2723QE',
+        'MN-0009',
+        'PREVENTIVE',
+        'PLANNED',
+        '2026-12-13',
+        null,
+      ),
+      (
+        5,
+        'HP LaserJet M404',
+        'PR-0003',
+        'CORRECTIVE',
+        'IN_PROGRESS',
+        '2026-12-22',
+        'Deniz Kurt',
+      ),
+      (
+        6,
+        'Cisco Catalyst 9200',
+        'NW-0002',
+        'CORRECTIVE',
+        'WAITING',
+        '2026-12-24',
+        'Emre Aksoy',
+      ),
+      (
+        7,
+        'Lenovo ThinkPad T14 Gen 5',
+        'PC-0053',
+        'PREVENTIVE',
+        'PLANNED',
+        '2027-01-09',
+        'Deniz Kurt',
+      ),
+      (
+        8,
+        'Logitech MeetUp',
+        'AK-0011',
+        'PREVENTIVE',
+        'COMPLETED',
+        '2026-12-08',
+        'Emre Aksoy',
+      ),
+    ])
+      {
+        ...maintenanceJson(
+          id: id,
+          assetTag: tag,
+          type: type,
+          status: status,
+          scheduledDate: date,
+          assigneeName: person,
+          overdue: id == 4,
+        ),
+        'assetModel': model,
+      },
+  ];
+  app.responses['/v1/maintenance'] = () async =>
+      jsonResponse(pageJson(rows, total: 5), 200);
+  app.responses['/v1/maintenance/5'] = () async => jsonResponse(
+    maintenanceDetailJson(
+      {
+        ...rows[1],
+        'startedDate': '2026-12-23',
+        'description': 'Kâğıt besleme silindiri aşınmış.',
+        'partsReplaced': 'Besleme silindiri',
+        'cost': 1850.5,
+        'ticketId': 18,
+      },
+      [
+        maintenanceEventJson('PLANNED', changedAt: '2026-12-20T08:00:00Z'),
+        maintenanceEventJson(
+          'IN_PROGRESS',
+          id: 2,
+          oldStatus: 'PLANNED',
+          changedAt: '2026-12-23T06:30:00Z',
+        ),
+      ],
+    ),
+    200,
+  );
+  return app;
+}
+
 Future<void> Function(WidgetTester) _go(String location) => (tester) async {
   GoRouter.of(tester.element(find.byType(Scaffold).last)).go(location);
   await tester.pumpAndSettle();
 };
 
-/// G2 - G13 (docs/modules/design-system.md "Golden testleri").
+/// G2 - G14 (docs/modules/design-system.md "Golden testleri").
 void main() {
   setUpAll(loadAppFonts);
 
@@ -183,5 +276,16 @@ void main() {
     'bildirim-listesi',
     harness: _notifications,
     open: _go('/notifications'),
+  );
+  goldenApp(
+    'bakim-listesi',
+    harness: _maintenance,
+    open: _go('/maintenance?filter=all'),
+  );
+  goldenApp('bakim-detayi', harness: _maintenance, open: _go('/maintenance/5'));
+  goldenApp(
+    'bakim-formu',
+    harness: _maintenance,
+    open: _go('/maintenance/5/edit'),
   );
 }

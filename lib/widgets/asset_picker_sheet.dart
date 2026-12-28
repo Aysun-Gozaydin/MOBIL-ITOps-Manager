@@ -11,12 +11,14 @@ import 'search_picker.dart';
 
 const _searchHint = 'Cihaz ara…';
 
-/// Talebe bağlanacak cihazı seçtirir (FR-30). [inAllAssets] false ise yalnızca kullanıcının
-/// kendi cihazları listelenir; çalışanda bütün cihazların ucu hiç çağrılmaz.
+/// Talebe veya bakıma bağlanacak cihazı seçtirir (FR-30, FR-38). [inAllAssets] false ise yalnızca kullanıcının
+/// kendi cihazları listelenir; çalışanda bütün cihazların ucu hiç çağrılmaz. [disabledReasonOf]
+/// metin dönerse cihaz pasif görünür ve nedeni yazar.
 Future<AssetListItem?> showAssetPicker(
   BuildContext context, {
   required AssetRepository repository,
   required bool inAllAssets,
+  String? Function(AssetListItem asset)? disabledReasonOf,
 }) => showAppSheet<AssetListItem>(
   context: context,
   title: 'Cihaz seç',
@@ -29,7 +31,8 @@ Future<AssetListItem?> showAssetPicker(
     emptyText: (_) => inAllAssets
         ? 'Aramanızla eşleşen cihaz yok'
         : 'Üzerinize zimmetli cihaz yok',
-    rowOf: (asset) => _AssetRow(asset: asset),
+    rowOf: (asset) =>
+        _AssetRow(asset: asset, disabledReason: disabledReasonOf?.call(asset)),
   ),
 );
 

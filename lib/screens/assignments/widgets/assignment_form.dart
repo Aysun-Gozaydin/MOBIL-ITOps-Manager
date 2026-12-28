@@ -18,6 +18,7 @@ import '../../../repositories/employee_repository.dart';
 import '../../../widgets/asset_picker_sheet.dart';
 import '../../../widgets/confirm_dialog.dart';
 import '../../../widgets/form_widgets.dart';
+import '../../../widgets/picker_field.dart';
 import '../../../widgets/section_card.dart';
 import 'assignment_errors.dart';
 import 'assignment_condition_fields.dart';

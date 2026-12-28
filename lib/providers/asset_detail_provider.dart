@@ -11,14 +11,14 @@ class AssetDetailProvider extends ChangeNotifier {
   AssetDetailProvider({
     required AssetRepository repository,
     required this.assetId,
-    required this._assignmentChanges,
+    required this._relatedChanges,
   }) : _repo = repository {
-    // Zimmet, iade ve devir cihazın durumunu ve sahibini değiştirir.
-    _assignmentChanges.addListener(refresh);
+    // Zimmet cihazın durumunu ve sahibini, bakım durumunu değiştirir.
+    _relatedChanges.addListener(refresh);
   }
 
   final AssetRepository _repo;
-  final Listenable _assignmentChanges;
+  final Listenable _relatedChanges;
   final int assetId;
   bool _disposed = false;
 
@@ -89,7 +89,7 @@ class AssetDetailProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _assignmentChanges.removeListener(refresh);
+    _relatedChanges.removeListener(refresh);
     super.dispose();
   }
 }

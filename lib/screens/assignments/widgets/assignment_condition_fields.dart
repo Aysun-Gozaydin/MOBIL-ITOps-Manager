@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/validators.dart';
 import '../../../models/enums.dart';
+import '../../../widgets/choice_field.dart';
 import 'assignment_errors.dart';
-import 'assignment_form_fields.dart';
 import 'assignment_form_mode.dart';
 
 /// Formun "Fiziksel durum" alanları: durum, zimmetlemede not, "Hasarlı"da açıklama, iadede "Arızalı yap".
@@ -44,12 +44,13 @@ class AssignmentConditionFields extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: AppSizes.lg,
     children: [
-      ConditionField(
+      ChoiceField<PhysicalCondition>(
         label: switch (mode) {
           AssignmentFormMode.assign => 'Teslim durumu',
           AssignmentFormMode.giveBack => 'İade durumu',
           AssignmentFormMode.transfer => 'Devir durumu',
         },
+        options: PhysicalCondition.values,
         value: condition,
         emptyError: mode == AssignmentFormMode.giveBack
             ? 'İade fiziksel durumu zorunludur'

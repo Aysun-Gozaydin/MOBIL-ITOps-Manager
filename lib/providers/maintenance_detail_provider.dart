@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import '../core/app_exception.dart';
 import '../core/view_status.dart';
+import '../models/enums.dart';
 import '../models/maintenance.dart';
 import '../repositories/maintenance_repository.dart';
 
-/// Bakım detayının durumu (FR-37). Ekranda her zaman sunucunun döndürdüğü kayıt gösterilir.
+/// Bakım detayının durumu (FR-37) ve durum değişikliği (FR-39). Ekranda her zaman sunucunun
+/// döndürdüğü kayıt gösterilir.
 class MaintenanceDetailProvider extends ChangeNotifier {
   MaintenanceDetailProvider({
     required MaintenanceRepository repository,
@@ -21,10 +23,14 @@ class MaintenanceDetailProvider extends ChangeNotifier {
   ViewStatus _status = ViewStatus.loading;
   AppException? _error;
   MaintenanceDetail? _detail;
+  bool _isChanging = false;
 
   ViewStatus get status => _status;
   AppException? get error => _error;
   MaintenanceDetail? get detail => _detail;
+
+  /// Durum isteği sürüyor: düğmeler kilitlidir, ikinci istek gitmez.
+  bool get isChanging => _isChanging;
 
   Future<void> load() async {
     _status = ViewStatus.loading;
@@ -51,8 +57,26 @@ class MaintenanceDetailProvider extends ChangeNotifier {
     }
   }
 
-  /// Kayıt düzenleme formunda veya başka ekranda değişti.
-  void _onChanged() => refresh();
+  /// Başarılıysa null, değilse hata döner.
+  Future<AppException?> changeStatus(MaintenanceStatus status) async {
+    if (_isChanging) return null;
+    _isChanging = true;
+    _notify();
+    try {
+      _detail = await _repo.changeStatus(maintenanceId, status);
+      return null;
+    } on AppException catch (e) {
+      return e;
+    } finally {
+      _isChanging = false;
+      _notify();
+    }
+  }
+
+  /// Kayıt düzenleme formunda değişti. Bu ekranın kendi işleminde güncel kayıt zaten cevapta gelir.
+  void _onChanged() {
+    if (!_isChanging) refresh();
+  }
 
   void _notify() {
     if (!_disposed) notifyListeners();
