@@ -102,7 +102,7 @@ class _SearchViewState extends State<_SearchView> {
                   controller: _controller,
                   focusNode: _focus,
                   onChanged: context.read<SearchProvider>().setQuery,
-                  hint: 'Cihaz, talep veya etiket ara…',
+                  hint: 'Cihaz, talep, etiket ara…',
                   helper: 'Etiket, model, talep başlığı veya kişi',
                 ),
               ),

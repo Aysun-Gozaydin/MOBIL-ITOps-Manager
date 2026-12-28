@@ -20,7 +20,7 @@ import '../../fakes/screen_helpers.dart';
 import '../assets/asset_test_helpers.dart';
 import 'search_test_helpers.dart';
 
-const _home = 'Cihaz, talep veya etiket ara…';
+const _home = 'Cihaz, talep, etiket ara…';
 const _noResult = 'Aramanızla eşleşen kayıt yok';
 
 void main() {

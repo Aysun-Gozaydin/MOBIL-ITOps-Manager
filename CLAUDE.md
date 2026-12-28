@@ -94,4 +94,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım 12 (bakım ve raporlar) tamam: 1024 test (76 golden), 24 ekran, emülatörde bulutla üç rolle denendi (E0-E9, 2026-12-28). Bulutta bakım #200
   (Tamamlandı) ve #201 (İptal edildi) kalıcıdır; `MOB-TEST-002` "Müsait" ve "İyi". Grafikler `lib/widgets/charts/` ile çizilir, `fl_chart` yalnızca orada.
 - Emülatörde klavye açıkken kaydırma harf yazar: betik önce klavyeyi kapatır, göndermeden önce metni ekrandan doğrular.
-- Sıradaki iş: Adım 13 (kullanıcı ve rol yönetimi, genel arama, kategori, departman, denetim kaydı). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 13'ün kodu bitti (kullanıcı ve rol yönetimi, kategori, departman, denetim kaydı, genel arama, Yardım): 1227 test (106 golden), CI yeşil, ekranlar ve
+  sapmalar onaylı (DUR 3, 2026-12-28). **Emülatörde ve bulutta henüz denenmedi.**
+- Sıradaki iş: Adım 13 emülatör denemesi (E0-E9, 2026-12-29; `docs/prompts/administration-and-search.md` bölüm 5), kapanış ve Kayıt 17 önerisi; ardından
+  Adım 14. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

@@ -46,7 +46,7 @@ class HomeHeader extends StatelessWidget {
           bottom: 0,
           child: AppSearchBar.link(
             hint: searchesAll
-                ? 'Cihaz, talep veya etiket ara…'
+                ? 'Cihaz, talep, etiket ara…'
                 : 'Cihaz etiketi ara…',
             onTap: () => context.push(
               searchesAll ? AppRoutes.search : AppRoutes.assetTypeCode,

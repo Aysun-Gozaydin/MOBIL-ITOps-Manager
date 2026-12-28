@@ -32,7 +32,7 @@ Yalnızca okuma: `assets`, `support_tickets`, `assignments`, `maintenance_record
 
 ### 34. Genel arama (`/search`)
 
-Ana sayfadaki çubuktan açılır, kutu odaklıdır. Çubuğun yazısı `ADMIN` ve `IT_STAFF` için "Cihaz, talep veya etiket ara…" olur; QR simgesi ve `EMPLOYEE`'nin
+Ana sayfadaki çubuktan açılır, kutu odaklıdır. Çubuğun yazısı `ADMIN` ve `IT_STAFF` için "Cihaz, talep, etiket ara…" olur; QR simgesi ve `EMPLOYEE`'nin
 "Cihaz etiketi ara…" çubuğu değişmez. Kutunun altında: "Etiket, model, talep başlığı veya kişi".
 
 | Grup | Uç | `q` nerede arar? | Dokununca | "Tümünü gör" |

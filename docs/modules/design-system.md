@@ -237,7 +237,7 @@ gerekince liste genişletilip betik çalıştırılır. Apache 2.0 değiştirmey
 | Rol ve zaman | Yazı | Dokununca |
 |---|---|---|
 | `ADMIN`, `IT_STAFF`, Adım 13'e kadar | "Cihaz veya etiket ara…" | Cihaz listesi, arama kutusu odaklı |
-| `ADMIN`, `IT_STAFF`, Adım 13'ten sonra | "Cihaz, talep veya etiket ara…" | Genel arama (FR-71) |
+| `ADMIN`, `IT_STAFF`, Adım 13'ten sonra | "Cihaz, talep, etiket ara…" | Genel arama (FR-71) |
 | `EMPLOYEE` | "Cihaz etiketi ara…" | Okutma ekranındaki elle yazma alanı; kamera kapalıdır, "Kamerayla okut" ile açılır |
 
 - Adım 13'e kadar yazıda "talep" geçmez, çünkü o arama talepleri bulmaz.
