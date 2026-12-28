@@ -14,6 +14,7 @@ import 'fake_settings_storage.dart';
 import 'in_memory_token_storage.dart';
 import 'sample_assets.dart';
 import 'sample_assignments.dart';
+import 'sample_audit.dart';
 import 'sample_catalog.dart';
 import 'sample_maintenance.dart';
 import 'sample_notifications.dart';
@@ -82,6 +83,10 @@ class AppHarness {
     '/v1/employees': () async => jsonResponse([employeeJson()], 200),
     '/v1/employees/34': () async => jsonResponse(employeeJson(), 200),
     '/v1/users': () async => jsonResponse(accountsJson(), 200),
+    '/v1/audit-logs': () async =>
+        jsonResponse(pageJson(auditJson(), total: 4), 200),
+    '/v1/audit-logs/entity-types': () async =>
+        jsonResponse(['asset_categories', 'assets', 'users'], 200),
     '/v1/departments': () async => jsonResponse([
       {'departmentId': 2, 'name': 'Muhasebe', 'active': true},
     ], 200),

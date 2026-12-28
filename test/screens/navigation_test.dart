@@ -58,6 +58,7 @@ void main() {
         'Kullanıcılar',
         'Kategoriler',
         'Departmanlar',
+        'Denetim kaydı',
         'Profil',
         'Ayarlar',
         'Yardım',

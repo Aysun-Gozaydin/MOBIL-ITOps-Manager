@@ -355,6 +355,17 @@ void main() {
       open: _go(route),
     );
   }
+  goldenApp('denetim-listesi', harness: _admin, open: _go('/audit-logs'));
+  goldenApp(
+    'denetim-ayrintisi',
+    harness: _admin,
+    devices: const {'telefon'},
+    open: (tester) async {
+      await _go('/audit-logs')(tester);
+      await tester.tap(find.textContaining('Kategori #5'));
+      await tester.pumpAndSettle();
+    },
+  );
   goldenApp(
     'rapor-cihazlar',
     harness: _staff,

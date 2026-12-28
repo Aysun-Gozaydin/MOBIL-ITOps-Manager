@@ -25,6 +25,10 @@ String formatShortMonth(DateTime month) =>
 String formatDateTime(DateTime time) =>
     DateFormat('dd.MM.yyyy HH:mm', 'tr').format(time.toLocal());
 
+/// 14:30
+String formatTime(DateTime time) =>
+    DateFormat('HH:mm', 'tr').format(time.toLocal());
+
 /// Göreli zamanın değişebildiği en kısa süre; açık ekran bu aralıkla yeniden yazar.
 const relativeTimeStep = Duration(minutes: 1);
 
@@ -35,7 +39,7 @@ String formatRelativeTime(DateTime time, DateTime now) {
   // Telefonun saati geriyse zaman gelecekte görünebilir.
   if (passed.inMinutes < 1) return 'Az önce';
   if (passed.inHours < 1) return '${passed.inMinutes} dakika önce';
-  final clock = DateFormat('HH:mm', 'tr').format(time.toLocal());
+  final clock = formatTime(time);
   return switch (DateGroup.of(time, now)) {
     DateGroup.today => '${passed.inHours} saat önce',
     DateGroup.yesterday => 'Dün $clock',

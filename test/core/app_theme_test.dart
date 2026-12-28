@@ -174,6 +174,7 @@ void main() {
         AppSection.users: AppModule.management,
         AppSection.categories: AppModule.management,
         AppSection.departments: AppModule.management,
+        AppSection.audit: AppModule.management,
         AppSection.profile: AppModule.general,
         AppSection.settings: AppModule.general,
         AppSection.help: AppModule.general,

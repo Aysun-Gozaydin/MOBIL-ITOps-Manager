@@ -67,6 +67,7 @@ enum AppAction {
   // Yönetim ekranları. Okuma uçları seçim listesi olarak herkese açıktır; ekran yazma yetkisi ister.
   categoryManage, // GET, POST /asset-categories, PUT /{id} (FR-55, FR-56)
   departmentManage, // GET, POST /departments, PUT /{id}, PATCH /{id}/status (FR-57 - FR-59)
+  auditView, // GET /audit-logs, /entity-types (FR-60, FR-61)
 }
 
 const _everyone = {UserRole.admin, UserRole.itStaff, UserRole.employee};
@@ -118,6 +119,7 @@ Set<UserRole> allowedRoles(AppAction action) => switch (action) {
   AppAction.profileUpdate => _everyone,
   AppAction.categoryManage => _staff,
   AppAction.departmentManage => _adminOnly,
+  AppAction.auditView => _adminOnly,
 };
 
 /// Rol bu işlemi yapabilir mi? Ekranlarda `role == ...` yazılmaz, bu fonksiyon kullanılır.
@@ -278,6 +280,7 @@ enum AppSection {
   users,
   categories,
   departments,
+  audit,
   profile,
   settings,
   help,
@@ -297,6 +300,7 @@ AppAction? requiredAction(AppSection section) => switch (section) {
   AppSection.users => AppAction.userView,
   AppSection.categories => AppAction.categoryManage,
   AppSection.departments => AppAction.departmentManage,
+  AppSection.audit => AppAction.auditView,
   AppSection.profile => AppAction.profileView,
   AppSection.settings => null,
   AppSection.help => null,
@@ -326,6 +330,7 @@ const moreSections = [
   AppSection.users,
   AppSection.categories,
   AppSection.departments,
+  AppSection.audit,
   AppSection.profile,
   AppSection.settings,
   AppSection.help,

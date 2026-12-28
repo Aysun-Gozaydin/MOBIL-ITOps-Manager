@@ -23,7 +23,8 @@ enum AppModule {
     AppSection.reports => reports,
     AppSection.users ||
     AppSection.categories ||
-    AppSection.departments => management,
+    AppSection.departments ||
+    AppSection.audit => management,
     AppSection.home ||
     AppSection.notifications ||
     AppSection.more ||

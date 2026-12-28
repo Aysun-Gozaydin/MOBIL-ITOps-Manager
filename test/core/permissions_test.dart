@@ -58,6 +58,7 @@ const _table = <(AppAction, bool, bool, bool)>[
   // Yönetim ekranları
   (AppAction.categoryManage, true, true, false),
   (AppAction.departmentManage, true, false, false),
+  (AppAction.auditView, true, false, false),
 ];
 
 void main() {

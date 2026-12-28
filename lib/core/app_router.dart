@@ -14,6 +14,7 @@ import '../screens/assets/asset_scan_screen.dart';
 import '../screens/assignments/assignment_detail_screen.dart';
 import '../screens/assignments/assignment_form_screen.dart';
 import '../screens/assignments/assignment_list_screen.dart';
+import '../screens/audit/audit_list_screen.dart';
 import '../screens/auth/change_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
@@ -209,6 +210,7 @@ GoRoute _sectionRoute(AppSection section, GlobalKey<NavigatorState> rootKey) =>
         AppSection.reports => const ReportsScreen(),
         AppSection.categories => const CategoryListScreen(),
         AppSection.departments => const DepartmentListScreen(),
+        AppSection.audit => const AuditListScreen(),
         AppSection.notifications => const NotificationListScreen(),
         AppSection.more => const MoreScreen(),
         AppSection.profile => const ProfileScreen(),
