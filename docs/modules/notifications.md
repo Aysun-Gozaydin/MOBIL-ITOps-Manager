@@ -58,7 +58,7 @@ Zorunlu alan eksikse hata olur, varsayılan uydurulmaz. (`?` = boş olabilir)
 | Bağlantı | `assetId`?, `ticketId`?, `maintenanceId`? |
 | Okunma | `read` |
 
-Cevaptaki `assetTag` ve `readAt` ekranda kullanılmadığı için modele alınmaz.
+Cevaptaki `assetTag` ve `readAt` ekranda kullanılmadığı için modele alınmaz (2026-12-27; ilk tasarımda modeldeydiler, kod yazılırken çıkarıldı).
 
 **`NotificationType`** (`enums.dart`, yeni). Bilinmeyen değer listeyi bozmaz, `GENERAL` gibi gösterilir: bildirim yardımcı bilgidir ve türe göre
 işlem yapılmaz. Bu, diğer enum'lardan bilinçli bir farktır.
@@ -72,7 +72,7 @@ işlem yapılmaz. Bu, diğer enum'lardan bilinçli bir farktır.
 | Tablo | Kullanımı |
 |---|---|
 | `notifications` | Okuma, okundu yapma, **satırı gerçekten silme** |
-| `assets` | Listede cihaz etiketi (`assetTag`) |
+| `assets` | Backend sorgusu cihaz etiketini buradan ekler; ekranda kullanılmaz (etiket zaten başlıkta yazar) |
 | `support_tickets`, `assignments`, `maintenance_records` | Bildirimi üreten kayıtlar; bu modül okumaz |
 
 ## Ekranlar ve davranışları
@@ -338,6 +338,9 @@ Giriş alanı yoktur; doğrulama gerekmez.
 **Canlı veri kuralı.** Yalnızca üç demo hesabının **kendi** bildirimleri değişir. Kalıcı olarak **bir** bildirim silinir: demo `EMPLOYEE`'nin, test talebi
 #309'dan doğmuş bir durum bildirimi. Okundu yapılanlar geri alınamaz, bu kabul edilir. Yeni bildirim üretmek için talep, zimmet veya bakım
 oluşturulmaz; `POST /notifications/generate` **çağrılmaz**, çünkü demo dışındaki bütün `ADMIN` ve `IT_STAFF` hesaplarına bildirim yazar.
+
+**Deneme sonucu (2026-12-28):** E0 - E5 geçti; kalıcı silinen tek bildirim 1651 (#309, "İşlemde → Beklemede"). K18 emülatörde yalnızca internet
+kapalıyken görüldü: uygulama arka plana geçince istek 6 saniye beklenmeden denendi. İnternet açıkken yalnızca testli (T23). Ayrıntı: prompt bölüm 10.
 
 **Gerçek ortamda denenemeyecekler:** hiç bildirimi olmayan kullanıcı, `GENERAL` türü, hatırlatmanın yeniden oluşması, gerçek telefon.
 

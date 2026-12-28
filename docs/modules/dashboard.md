@@ -152,7 +152,7 @@ Yenilenirken iskelet gösterilmez, eski sayılar yerinde durur ve yenisine sayar
 
 1. Bilgi kartı: ad, e-posta, rol (geçici ana sayfadan taşınır).
 2. Role göre satırlar (`05`): Zimmetler (`EMPLOYEE`'de "Zimmetlerim"), Bakımlar, Raporlar, Kullanıcılar, Profil, Ayarlar.
-3. "Parolamı değiştir" ve "Çıkış yap". Adım 11'de taşınır: parola Profil'e, çıkış Ayarlar'a; bilgi kartı Profil'i açar (`profile-settings.md`).
+3. "Parolamı değiştir" ve "Çıkış yap" Adım 11'de taşındı: parola Profil'de, çıkış Ayarlar'da; bilgi kartı Profil'i açar (`profile-settings.md`).
 
 Satırlar sayfayı menünün üstüne tam ekran açar; geri oku ve Android geri tuşu gelinen sayfaya döner.
 

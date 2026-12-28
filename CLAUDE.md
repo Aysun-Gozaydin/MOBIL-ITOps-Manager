@@ -44,7 +44,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Görünüm (Adım 3, 2026-12-26'da genişledi): Material 3, indigo (`#283593`), modül başına vurgu rengi, gömülü Inter, 8 pt ızgara;
   telefonda alt menü, tablette yan ray. Değerler: `docs/05`; bileşenler: `docs/modules/design-system.md`.
 
-## Mevcut durum (2026-12-27)
+## Mevcut durum (2026-12-28)
 - Flutter 3.47.5, Dart 3.13.4. Adım 5 (Flutter temeli) tamam: tema, API istemcisi, token deposu, ortak widget'lar,
   geçici açılış ekranı; 85 test. Emülatörde (Pixel_8, API 36) buluta bağlandığı görüldü (2026-12-22).
 - İlk Gradle derlemesi ~6 GB indirdi (NDK vb.); disk dar, derleme öncesi boş alan kontrol edilir.
@@ -86,9 +86,9 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Emülatör `-gpu host -dns-server 8.8.8.8` ile açılır; yoksa bellek azken yavaşlar, yazılan metin bozulur. Derlemeden kalan Gradle süreci
   denemeden önce kapatılır.
 - Android geri tuşu sekmeden Ana sayfaya döner, Ana sayfada çıkar (2026-12-27; 741 test, emülatörde denendi).
-- Adım 11 (bildirimler, profil, ayarlar) kodu tamam: Parça 1-5 ve bildirim listesi rötuşları, 846 test (52 golden), 21 ekran; DUR 1 ve DUR 2
-  görüntüleri onaylandı (2026-12-27). **Emülatörde henüz denenmedi**, adım kapanmadı.
+- Adım 11 (bildirimler, profil, ayarlar) tamam: 846 test (52 golden), 21 ekran, emülatörde bulutla üç rolle denendi (E0-E9, 2026-12-28).
+  Bulutta 1651 numaralı bildirim kalıcı silindi. İnternet açıkken arka planda silme yalnızca testli.
+- Emülatörde "Geri al" gibi süreli mesajlar `uiautomator` ile yakalanamıyor (okuma 5 sn'yi aşıyor); koordinatla dokunulur, önce internetsiz prova edilir.
 - Emülatör, kullanıcı Docker (Jenkins) ve diğer Claude oturumu için "kapattım" demeden açılmaz; o süreçlere dokunulmaz.
 - Bulutta bakım ve garanti hatırlatmaları üretilmiyor: bilinen kısıt, karar Adım 14b'de. `POST /notifications/generate` çağrılmaz.
-- Sıradaki iş: Adım 11 emülatör denemesi (E0-E9), sonra kapanış (prompt bölüm 8 ve 10, `docs/07`, `PROMPT_LOG.md`) ve günlük Kayıt 15 (kullanıcı
-  onayıyla), ardından Adım 12 (bakım). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Sıradaki iş: günlük Kayıt 15 (kullanıcı onayıyla), ardından Adım 12 (bakım ve raporlar), modül dokümanıyla başlar. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

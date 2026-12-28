@@ -160,25 +160,25 @@ parola değişimi yalnızca otomatik testle (T20) doğrulanır.
 
 Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazılır.
 
-- [ ] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
-- [ ] Alan adları, metin biçimleri ve kurallar backend dosyalarıyla karşılaştırıldı mı?
-- [ ] "OPEN", "IN_PROGRESS" gibi ham ad, ISO tarih veya "gün kaldı" herhangi bir satırda görünüyor mu? (Beklenen: hayır)
-- [ ] Talep başlığı metin düzenlemesinden etkileniyor mu? (Beklenen: hayır)
-- [ ] "Geri al"dan sonra silme isteği gidiyor mu? (Beklenen: hayır)
-- [ ] 6 saniye dolmadan uygulama kapatılınca silme isteği hemen ve bir kez gidiyor mu?
-- [ ] Silme başarısız olunca kullanıcı bunu görüyor mu?
-- [ ] Silmeden sonra kaydırınca atlanan bildirim var mı? (Beklenen: hayır)
-- [ ] Rozet sayısı listedeki okunmamış sayısıyla aynı mı? Emülatördeki sayılar kaç?
-- [ ] `PUT /auth/me` isteğinde `phone` her zaman var mı?
-- [ ] Telefon kaydedilince panel kapalı ve Profil açık kalıyor mu?
-- [ ] Koyu tema, uygulama kapatılıp açılınca ilk kareden itibaren sürüyor mu?
-- [ ] Cihaz, talep ve zimmet listelerinin testleri beklentisi değişmeden geçti mi?
-- [ ] `git diff --stat` içinde `backend/` veya `database/` var mı? (Beklenen: hayır)
-- [ ] İki modül dokümanı ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
-- [ ] Demo `EMPLOYEE`'nin telefonu eski değerinde mi, demo parolası geçerli mi, silinen bildirim bir mi? (Beklenen: evet; evet; evet)
-- [ ] Parola, giriş ekranı ve odak doğrulanmadan gönderildi mi? (Beklenen: hayır)
-- [ ] Gizli bilgi, gerçek telefon veya sahte veri `lib/`, `test/` ve dokümanlara girdi mi? (Beklenen: hayır)
-- [ ] Denenmeyenler ayrı listelendi mi?
+- [x] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
+- [x] Alan adları, metin biçimleri ve kurallar backend dosyalarıyla karşılaştırıldı mı?
+- [x] "OPEN", "IN_PROGRESS" gibi ham ad, ISO tarih veya "gün kaldı" herhangi bir satırda görünüyor mu? (Beklenen: hayır)
+- [x] Talep başlığı metin düzenlemesinden etkileniyor mu? (Beklenen: hayır)
+- [x] "Geri al"dan sonra silme isteği gidiyor mu? (Beklenen: hayır)
+- [x] 6 saniye dolmadan uygulama kapatılınca silme isteği hemen ve bir kez gidiyor mu?
+- [x] Silme başarısız olunca kullanıcı bunu görüyor mu?
+- [x] Silmeden sonra kaydırınca atlanan bildirim var mı? (Beklenen: hayır)
+- [x] Rozet sayısı listedeki okunmamış sayısıyla aynı mı? Emülatördeki sayılar kaç?
+- [x] `PUT /auth/me` isteğinde `phone` her zaman var mı?
+- [x] Telefon kaydedilince panel kapalı ve Profil açık kalıyor mu?
+- [x] Koyu tema, uygulama kapatılıp açılınca ilk kareden itibaren sürüyor mu?
+- [x] Cihaz, talep ve zimmet listelerinin testleri beklentisi değişmeden geçti mi?
+- [x] `git diff --stat` içinde `backend/` veya `database/` var mı? (Beklenen: hayır)
+- [x] İki modül dokümanı ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
+- [x] Demo `EMPLOYEE`'nin telefonu eski değerinde mi, demo parolası geçerli mi, silinen bildirim bir mi? (Beklenen: evet; evet; evet)
+- [x] Parola, giriş ekranı ve odak doğrulanmadan gönderildi mi? (Beklenen: hayır)
+- [x] Gizli bilgi, gerçek telefon veya sahte veri `lib/`, `test/` ve dokümanlara girdi mi? (Beklenen: hayır)
+- [x] Denenmeyenler ayrı listelendi mi?
 
 ## 9. Bilinen riskler
 
@@ -206,12 +206,51 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 
 ## 10. Sonuç ve sapmalar
 
-_İş bitince doldurulur._
+- **Tarih ve commit'ler:** 2026-12-27 ve 28. `3bc28da` (dokümanlar), `46c0c49` (model, metin, uçlar), `86d77a3` (liste, okundu, rozet), `469c612`
+  (silme, "Geri al"), `54acbe8` (DUR 1 rötuşları), `e1d68ac` (Ayarlar, tema), `2d7dc26` (Profil, Yardım) ve kapanış commit'i.
+- **Test sonucu:** 846 test geçti (52 golden), analiz 0 sorun, CI yeşil (mobil 794, backend 228). Emülatör denemesinden sonra kod değişmedi.
 
-- **Tarih ve commit'ler:**
-- **Test sonucu:**
+**Emülatör sonuçları** (Pixel_8, API 36, profile sürümü, bulut, üç rol; 2026-12-28)
+
+| No | Sonuç |
+|---|---|
+| E0 | Toplam / okunmamış: çalışan 12 / 6, BT 25 / 4, yönetici 6 / 6. Telefon yalnızca bellekte tutuldu |
+| E1 | Geçti; rozet 6, liste Türkçe; #309 bildirimi talebi açtı, dönünce rozet 5, sunucuda da 5 |
+| E2 | Geçti; "Bu cihaz şu anda size zimmetli değil." ve "Geri dön" |
+| E3 | Geçti, sırası değişti (aşağıda). Süre dolunca 1651 sunucudan silindi; "Geri al"dan 8,5 sn sonra kayıt sunucuda ve satır aynı yerde; "Vazgeç" sayıyı değiştirmedi, onaydan sonra 0 |
+| E4 | Geçti; BT'nin 25 bildirimi iki sayfada, sunucuyla aynı sırada; "Önemli" ve "Acil" etiketleri; yöneticinin tarihleri Türkçe, gün sayısı yok; bakım bildirimi cihazı açtı |
+| E5 | Geçti; internetsiz silmede satır döndü ve nedeni yazdı; liste hatası "Tekrar dene" ile düzeldi |
+| E6 | Geçti; geçersiz değer gönderilmedi, yeni telefon kaydedildi ve dönünce göründü, eski değer uygulamadan geri yazıldı |
+| E7 | Geçti; uydurma değerlerle "Mevcut parola hatalı" |
+| E8 | Geçti; koyu tema yeniden açılışta sürdü (video kareleriyle bakıldı, beyaz parlama yok), telefon koyuyken "Açık", "Sistem", çıkıştan sonra aynı tema; 800 dp, yatay, animasyonsuz (koyu temada) |
+| E9 | Geçti; telefon birebir aynı, parola geçerli, silinen bildirim bir (1651), yeni bildirim yok |
+
 - **Sapmalar (ne değişti, neden):**
-- **Bulunan ve düzeltilen hatalar:**
+  - `assetTag` ve `readAt` modele alınmadı: ekranda kullanılmıyorlar. `notifications.md` güncellendi.
+  - Yardım testinde yalnızca parola cevabı değil, **beklenen soru listesi de** değişti: dört yeni soru eklendi. Bölüm 4 bunu saymamıştı.
+  - DUR 1'den sonra kullanıcının isteğiyle tarih bölümleri, göreli zaman ve satır ayracı eklendi (K19, T24).
+  - `ProfileProvider` yazıldı (birim ve yenileme); dosya listesinde yoktu.
+  - Bölüm 4'te sayılan diğer beklentiler planlandığı gibi değişti: "Diğer"deki iki düğme, `ComingSoonScreen`, cihaz detayının 403 görünümü.
+  - **E3'ün sırası:** ekran okuma aracı "Geri al" görünürken 5 saniyeden uzun sürdü, betik düğmeye yetişemedi ve planlanan tek silme, denemenin
+    başında süre dolarak gerçekleşti. İkinci bir kalıcı silme yapılmadı: "Geri al" önce internetsiz prova edildi, sonra internetle başka bir #309
+    bildiriminde denendi; arka plana geçme yalnızca internetsiz denendi.
+- **Bulunan ve düzeltilen hatalar:** emülatörde düzeltme gerektiren hata çıkmadı. Görüntü incelemesinde (DUR 1) filtre düğmeleri sola alındı.
 - **Öz denetim cevapları:**
-- **Denenmeyenler:**
-- **Güncellenen dokümanlar:**
+  - Bölüm 7'deki her satırın testi var mı? Evet, geçiyor (T01 - T24, G11 - G13).
+  - Alanlar ve metin biçimleri backend ile karşılaştırıldı mı? Evet; bulutta üç rolle de görüldü.
+  - Ham ad, ISO tarih veya "gün kaldı" görünüyor mu? Hayır (T02, E1, E4). Talep başlığı etkileniyor mu? Hayır (T02, E4).
+  - "Geri al"dan sonra istek gidiyor mu? Hayır (T05, E3).
+  - 6 saniye dolmadan uygulama kapanınca istek hemen ve bir kez gidiyor mu? Testte evet (T23). Emülatörde hemen denendiği yalnızca internetsiz görüldü.
+  - Silme başarısız olunca kullanıcı görüyor mu? Evet (T05, E5). Kaydırınca atlanan var mı? Hayır (T06); E4'te silme olmadan 25'in 25'i görüldü.
+  - Rozet listeyle aynı mı? Evet: çalışan 6 → 5 → 4 → 3 → 2 → 0, BT 4 → 3, yönetici 6 → 5; sunucu sayılarıyla aynı.
+  - `PUT /auth/me`'de `phone` her zaman var mı? Evet (T14). Kaydedince panel kapalı, Profil açık mı? Evet (T18, E6).
+  - Koyu tema ilk kareden sürüyor mu? Evet (T19, E8).
+  - Cihaz, talep ve zimmet listelerinin testleri değişmeden geçti mi? Evet. `backend/` veya `database/` değişti mi? Hayır.
+  - Modül dokümanları ile kod aynı mı? Evet, farklar yukarıda.
+  - Telefon eski değerinde, parola geçerli, silinen bildirim bir mi? Evet (E9). Parola doğrulanmadan gönderildi mi? Hayır.
+  - Gizli bilgi, gerçek telefon veya sahte veri girdi mi? Hayır; eski telefonun göründüğü görüntü repoya konmadı.
+- **Denenmeyenler:** internet açıkken arka plana geçince silmenin sunucuya ulaşması (yalnızca T23), başarılı parola değişimi (yalnızca T20),
+  telefonu silme, telefonsuz kullanıcı ve yazılamayan tema (testli), Ayarlar'ın internetsiz açılması (T21), %130 yazı (testli), açık temada tablet ve
+  yatay (golden'da tablet var), hatırlatmanın yeniden oluşması, gerçek telefon, ekran okuyucu.
+- **Kalıcı değişiklik:** 1651 silindi; çalışanın bütün, BT'nin ve yöneticinin birer bildirimi okundu oldu.
+- **Güncellenen dokümanlar:** `07`, `modules/notifications.md`, `profile-settings.md`, `dashboard.md`, `design-system.md`, `03`, `PROMPT_LOG.md`, `CLAUDE.md`.

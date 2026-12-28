@@ -168,7 +168,8 @@ kaydını okur, başkasınınkinde 403 alır. Üç demo hesabı canlıda kendi k
 - **Ana sayfa ve "Diğer" (Adım 7):** iki `ComingSoonScreen` kalkar, iki düğme taşınır.
 - **Tasarım sistemi (Adım 8.5):** iki tema hazırdı; bu adım yalnızca seçimi ekler. Seçim, tanıtım bilgisiyle aynı `SettingsStorage`'dadır.
 - **Yardım (FR-69):** "Parolamı nasıl değiştiririm?" cevabı "Diğer → Profil → Parolamı değiştir" olur. Yeni sorular: "Koyu temayı nasıl açarım?",
-  "Adım, unvanım veya birimim yanlış, nasıl düzeltilir?" (hepsi).
+  "Adım, unvanım veya birimim yanlış, nasıl düzeltilir?" (hepsi). Bildirimlerin iki sorusuyla birlikte dört yeni soru, Yardım testindeki
+  beklenen soru listesini de değiştirdi; prompt yalnızca parola cevabını saymıştı (sapma, prompt bölüm 10).
 - **Kullanıcılar (Adım 13):** diğer bilgileri `ADMIN` oradan düzenler.
 
 ## Test senaryoları
@@ -212,6 +213,8 @@ kaydını okur, başkasınınkinde 403 alır. Üç demo hesabı canlıda kendi k
 **Canlı veri kuralı.** Yalnızca demo `EMPLOYEE`'nin telefonu değişir ve sonunda eski değeri geri yazılır; deneme yarıda kesilirse ilk iş budur. Eski
 değer yalnızca bellekte tutulur, çıktıya ve dokümana yazılmaz. **Demo parolası bu adımda değiştirilmez** (Adım 14b'de değişecek): canlıda yalnızca
 hatalı mevcut parola denenir, başarılı değişim otomatik testle doğrulanır. Hatalı deneme için parola alanına gerçek parola yazılmaz.
+
+**Deneme sonucu (2026-12-28):** E6 - E9 geçti; telefon eski değeriyle birebir aynı, demo parolası geçerli. Ayrıntı: prompt bölüm 10.
 
 **Gerçek ortamda denenemeyecekler:** canlıda başarılı parola değişimi, telefonsuz kullanıcı, telefona yazılamayan seçim, gerçek telefon.
 
