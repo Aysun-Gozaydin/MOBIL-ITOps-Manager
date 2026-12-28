@@ -351,13 +351,15 @@ Dört işlem `permissions.dart`'ta hazırdır; `actionForPath`'e `/maintenance/n
 
 | Kayıt | Son durum | Durum geçmişi | Denetim kaydı |
 |---|---|---|---|
-| B1, "MOB-TEST Bakım 1" | Tamamlandı | 5 satır | 6 (oluşturma, güncelleme, 4 durum) |
-| B2, "MOB-TEST Bakım 2" | İptal edildi | 2 satır | 2 |
+| B1 (#200), "MOB-TEST Bakim 1" | Tamamlandı | 5 satır | 6 (oluşturma, güncelleme, 4 durum) |
+| B2 (#201), "MOB-TEST Bakim 2" | İptal edildi | 2 satır | 2 |
 
 - Toplam 7 geçmiş ve 8 denetim satırı; cihazın yaşam döngüsünde de görünürler. Bakım işlemleri bildirim üretmez.
 - **Raporlar bozulmaz:** B1 garanti kapsamında olduğu için maliyet toplamına girmez; düzeltici olduğu için cihazın periyodik bakım tarihini değiştirmez.
 - Reddedilen başlatma kayıt bırakmaz. Üçüncü kayıt görülürse deneme durur ve kullanıcıya sorulur.
 - **Cihaz sonunda "Müsait" ve "İyi" kalır**, emekliye ayrılmaz. Deneme yarıda kesilirse önce açık bakım kapatılır.
+
+**Sonuç (2026-12-28):** denendi, ayrıntı `prompts/maintenance-reports.md` bölüm 10'da. İnternetsiz durum değiştirme denenmedi, yalnızca testli.
 
 **Gerçek ortamda denenemeyecekler** (yalnızca testli): zimmetli cihazın bakımdan "Zimmetli"ye dönmesi, arızalı cihazın "Müsait" olması, talebe bağlı bakım,
 hiç bakım olmaması, gerçek telefon.

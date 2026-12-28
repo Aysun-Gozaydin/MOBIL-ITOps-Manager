@@ -153,23 +153,23 @@ Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştiriler
 
 Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazılır.
 
-- [ ] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
-- [ ] Alan adları, mesajlar ve geçişler backend dosyalarıyla karşılaştırıldı mı?
-- [ ] `PUT` isteği yedi alanın hepsini gönderiyor mu? Hangi test bunu deniyor?
-- [ ] Kartların sayısı açılan listelerin toplamıyla aynı mı? Emülatördeki sayılar kaç?
-- [ ] Gün sınırı telefonun gününe göre mi hesaplanıyor? (Beklenen: hayır, UTC)
-- [ ] Kapanan kayıtta herhangi bir işlem düğmesi var mı? (Beklenen: hayır)
-- [ ] `lib/` altında elle yazılmış grafik verisi var mı? (Beklenen: hayır)
-- [ ] Emülatörde okunan grafik değerleri API cevabıyla aynı mı?
-- [ ] `IT_STAFF` oturumunda `/reports/costs` isteği gidiyor mu? (Beklenen: hayır)
-- [ ] Her grafiğin değeri renk ve dokunma olmadan okunabiliyor mu?
-- [ ] Grafik renkleri iki temanın gerçek yüzeyinde ölçüldü mü?
-- [ ] Cihaz, talep, zimmet ve bildirim testleri bölüm 4'te sayılanlar dışında değişmeden geçti mi?
-- [ ] `git diff --stat` içinde `backend/` veya `database/` var mı? (Beklenen: hayır)
-- [ ] `MOB-TEST-002` Müsait ve İyi mi, bakım sayısı tam 2 mi, maliyet toplamı değişmedi mi?
-- [ ] Parola, giriş ekranı ve odak doğrulanmadan gönderildi mi? (Beklenen: hayır)
-- [ ] İki modül dokümanı ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
-- [ ] Denenmeyenler ayrı listelendi mi?
+- [x] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
+- [x] Alan adları, mesajlar ve geçişler backend dosyalarıyla karşılaştırıldı mı?
+- [x] `PUT` isteği yedi alanın hepsini gönderiyor mu? Hangi test bunu deniyor?
+- [x] Kartların sayısı açılan listelerin toplamıyla aynı mı? Emülatördeki sayılar kaç?
+- [x] Gün sınırı telefonun gününe göre mi hesaplanıyor? (Beklenen: hayır, UTC)
+- [x] Kapanan kayıtta herhangi bir işlem düğmesi var mı? (Beklenen: hayır)
+- [x] `lib/` altında elle yazılmış grafik verisi var mı? (Beklenen: hayır)
+- [x] Emülatörde okunan grafik değerleri API cevabıyla aynı mı?
+- [x] `IT_STAFF` oturumunda `/reports/costs` isteği gidiyor mu? (Beklenen: hayır)
+- [x] Her grafiğin değeri renk ve dokunma olmadan okunabiliyor mu?
+- [x] Grafik renkleri iki temanın gerçek yüzeyinde ölçüldü mü?
+- [x] Cihaz, talep, zimmet ve bildirim testleri bölüm 4'te sayılanlar dışında değişmeden geçti mi?
+- [x] `git diff --stat` içinde `backend/` veya `database/` var mı? (Beklenen: hayır)
+- [x] `MOB-TEST-002` Müsait ve İyi mi, bakım sayısı tam 2 mi, maliyet toplamı değişmedi mi?
+- [x] Parola, giriş ekranı ve odak doğrulanmadan gönderildi mi? (Beklenen: hayır)
+- [x] İki modül dokümanı ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
+- [x] Denenmeyenler ayrı listelendi mi?
 
 ## 9. Bilinen riskler
 
@@ -189,7 +189,31 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 
 ## 10. Sonuç ve sapmalar
 
-_Parça 1-5 yazıldı; kalanı emülatör denemesinden sonra doldurulur._
+- **Tarih ve commit'ler:** 2026-12-28. `b4987df` (dokümanlar), `e1c2f34` (model, kurallar, uçlar), `a70998c` (liste, detay), `8e15d1f` (durum akışı,
+  form), `8a73a60` (son satır payı), `36ccc85` (rapor altyapısı, iki sekme), `d2bb99c` (Bakım ve Maliyet, Yardım), `8cc16e9` (özet kutuları) ve kapanış commit'i.
+- **Test sonucu:** 1024 test geçti (76 golden), analiz 0 sorun. `8cc16e9` CI'da yeşildi (mobil 947, backend 228).
+
+**Emülatör sonuçları** (Pixel_8, API 36, profile sürümü, bulut, üç rol; 2026-12-28)
+
+| No | Sonuç |
+|---|---|
+| E0 | `MOB-TEST-002` Müsait ve İyi, bakımı yok; bakım 101, bakım maliyeti 106.050 ₺, talep 159, zimmet 204, cihaz 151 |
+| E1 | Geçti; geciken 9 ve yaklaşan 8, kart ile liste aynı; sekiz durum süzgecinin toplamı API ile aynı (26, 9, 8, 19, 4, 3, 74, 1); "Bana atanan" 5; sonraki sayfalar geldi; son satır düğmenin altında kalmadı |
+| E2 | Geçti; boş formda kayıt oluşmadı. **İki hata bulundu** (aşağıda), düzeltilip baştan denendi. B1 = #200 |
+| E3 | Geçti; cihaz "Bakımda" oldu, cihaz ekranı ve ana sayfa (7 → 8) kendiliğinden yenilendi |
+| E4 | Geçti; B2 = #201, "Başlat" reddedildi ("Bu cihazda zaten açık ... bir bakım var"), iptalden sonra cihaz "Bakımda" kaldı |
+| E5 | Geçti; maliyetsiz tamamlama uyarısı göründü; 100 ₺, garanti ve parça kaydedildi; tamamlanınca cihaz "Müsait", kayıtta işlem düğmesi yok |
+| E6 | Geçti; üç sekmenin değerleri API ile aynı, "Maliyet" yok; Ç4'te Ekim'e dokununca "19 açılan, 16 çözülen", tablo görünümü aynı değerlerle |
+| E7 | Geçti; 106.050 ₺ ve 4.398.400,50 ₺ E0 ile aynı, yani B1 rapora girmedi; Ç9 satırı PC-0050 detayını açtı |
+| E8 | Geçti; "Bakım gecikti: A-0009" bildirimi bakım #6'yı açtı, geri dönüldü; çalışanda bakım ve rapor yok |
+| E9 | Kısmen: internetsiz liste ve form gönderimi, koyu tema, 800 dp ve yatay görüldü. **İnternetsiz durum değiştirme denenmedi** (aşağıda). Bitiş: cihaz Müsait ve İyi, bakım 103, diğer toplamlar E0 ile aynı; geçmiş B1'de 5, B2'de 2 satır |
+
+**Bulunan ve düzeltilen hatalar (E2)**
+
+| Hata | Neden | Düzeltme |
+|---|---|---|
+| Tarih seçilince "Planlanan tarih zorunludur" yazısı kalıyordu | `DateField` seçimden sonra yeniden denetlenmiyordu | `autovalidateMode: onUserInteraction`; önce kırmızı test yazıldı. Cihaz formundaki tarihler de aynı bileşeni kullanır |
+| Sorumlu satırında "2 açık bakım" yazıyordu, oysa kişinin 5 açık bakımı vardı | Backend yalnızca devam eden ve bekleyenleri sayıyor, planlananları saymıyor | Metin "süren bakım" oldu; testin beklentisi bilerek değişti (yanlış olan metindi) |
 
 **Parça 1-3 sapmaları (2026-12-28)**
 
@@ -197,10 +221,9 @@ _Parça 1-5 yazıldı; kalanı emülatör denemesinden sonra doldurulur._
 |---|---|---|---|
 | Golden G14 | Liste ve detay, telefon, 4 görüntü | Liste, detay ve form; telefon ve tablet, 12 görüntü | Ortak golden aracı tableti de çizer; form DUR 1'de gösterilecekti |
 | Ortak alanlar | Hazır bileşen kullanılır | `PickerField` ve `ConditionField` zimmet klasöründen `lib/widgets/`'a taşındı, ikincisi `ChoiceField` oldu | Bakım formu da aynı alanları kullanıyor |
-| İş yükü modeli | Belirtilmedi | `StaffWorkload.openMaintenance` eklendi (backend zaten gönderiyor) | Sorumlu seçerken açık bakım sayısı görünür |
+| İş yükü modeli | Belirtilmedi | `StaffWorkload.openMaintenance` eklendi (backend zaten gönderiyor) | Sorumlu seçerken süren (devam eden ve bekleyen) bakım sayısı görünür |
 | Tamamlama onayı | İki düğme | Üçüncü düğme "Vazgeç" | Diğer onaylarla aynı çıkış yolu |
 | Form dosyası | En fazla 300 satır | `maintenance_form.dart` 314 satır, üç yardımcı dosyaya bölündükten sonra | Kalan kısım tek formun durumu; daha fazla bölmek okumayı zorlaştırıyordu |
-| Emülatör | E0 - E9 | Henüz denenmedi | DUR 2'den sonra |
 | Talepte "Bakım planla" | Yeri yazmıyordu | "İşlemler" panelinde değil, "Bilgiler"in altında ayrı "Bakım" bölümünde | Panelin testi (Adım 9) değişmeden geçmeliydi |
 | Son satır ve yüzen düğme | Belirtilmedi | `PagedListView` payı gezinme çubuğu boşluğuna eklendi; `list_fab_clearance_test` (dört liste) ve 2 golden | DUR 1'de bulundu: zimmet ve bakımda son satır düğmenin altında kalıyordu |
 
@@ -216,3 +239,28 @@ _Parça 1-5 yazıldı; kalanı emülatör denemesinden sonra doldurulur._
 | Yardım | 5 soru | 5 soru; `help_screen_test` listesine eklendi | Bölüm 7'deki "yeni sorular eklenir" |
 
 Yeni bölüm ve hızlı işlem yüzünden ana sayfa, cihaz ve talep detayının golden görüntüleri yenilendi. Beklentisi değişen testler: bakım bildiriminin hedefi (`notification_text_test`), "Tümünü gör" ve hızlı işlem listesi (`home_premium_test`).
+
+**Emülatör sapmaları**
+
+| Konu | Prompt'ta | Yapılan | Neden |
+|---|---|---|---|
+| E9, internetsiz yazma | Durum değiştirme | Planlama formunun gönderimi; kayıt oluşmadı, girilen bilgiler korundu | Açık test bakımı kalmamıştı; başka cihazın kaydına dokunulmadı. Durum değiştirmenin hatası yalnızca testli |
+| Kayıt adları | "MOB-TEST Bakım 1" | "MOB-TEST Bakim 1" | Deneme aracı Türkçe harf yazamıyor |
+
+- **Öz denetim cevapları:**
+  - Bölüm 7'deki her satırın testi var mı? Evet, geçiyor (T01 - T20, G14 - G16).
+  - Alanlar, mesajlar ve geçişler backend ile karşılaştırıldı mı? Evet; iş yükü sayısının anlamı ancak emülatörde fark edildi.
+  - `PUT` yedi alanı gönderiyor mu? Evet (T02, T11); E5'te açıklama ve sorumlu korundu.
+  - Kart sayıları listelerle aynı mı? Evet, 9 ve 8 (E1). Gün sınırı telefonun günü mü? Hayır, UTC (T03).
+  - Kapanan kayıtta işlem var mı? Hayır (E4, E5).
+  - Elle yazılmış grafik verisi var mı? Hayır; `lib/screens/reports` ve `lib/widgets/charts` tarandı. Değerler API ile aynı mı? Evet (E6, E7).
+  - `IT_STAFF` oturumunda `/reports/costs` isteği gidiyor mu? Hayır (T16, T17); emülatörde sekme yok, ağ trafiği ayrıca izlenmedi.
+  - Değerler renk ve dokunma olmadan okunuyor mu? Evet; Ç4'te tablo görünümüyle (T18, E6). Renkler iki temada ölçüldü mü? Evet (T19).
+  - Önceki modüllerin testleri değişmeden geçti mi? Yalnızca yukarıda sayılan beklentiler değişti.
+  - `backend/` veya `database/` değişti mi? Hayır.
+  - Cihaz, kayıt sayısı ve maliyet toplamı beklenen gibi mi? Evet (E9). Parola doğrulanmadan gönderildi mi? Hayır.
+  - Modül dokümanları ile kod aynı mı? Evet, farklar yukarıda.
+- **Denenmeyenler:** internetsiz durum değiştirme, talebe bağlı bakım, zimmetli cihazın bakımdan "Zimmetli"ye dönmesi, arızalı cihazın "Müsait" olması,
+  %130 yazı (hepsi testli); gerçek telefon, ekran okuyucu.
+- **Kalıcı kayıtlar:** bakım #200 (Tamamlandı) ve #201 (İptal edildi).
+- **Güncellenen dokümanlar:** `07`, `modules/maintenance.md`, `PROMPT_LOG.md`, `CLAUDE.md`.

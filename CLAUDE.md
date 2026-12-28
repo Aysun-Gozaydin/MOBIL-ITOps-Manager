@@ -91,4 +91,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Emülatörde "Geri al" gibi süreli mesajlar `uiautomator` ile yakalanamıyor (okuma 5 sn'yi aşıyor); koordinatla dokunulur, önce internetsiz prova edilir.
 - Emülatör, kullanıcı Docker (Jenkins) ve diğer Claude oturumu için "kapattım" demeden açılmaz; o süreçlere dokunulmaz.
 - Bulutta bakım ve garanti hatırlatmaları üretilmiyor: bilinen kısıt, karar Adım 14b'de. `POST /notifications/generate` çağrılmaz.
-- Sıradaki iş: Adım 12 (bakım ve raporlar); dokümanlar ve `docs/prompts/maintenance-reports.md` onaylı (2026-12-28), Parça 1-5 (bakım ve raporlar) yazıldı, DUR 2 onaylandı, emülatör denemesi sürüyor (E0-E9). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Adım 12 (bakım ve raporlar) tamam: 1024 test (76 golden), 24 ekran, emülatörde bulutla üç rolle denendi (E0-E9, 2026-12-28). Bulutta bakım #200
+  (Tamamlandı) ve #201 (İptal edildi) kalıcıdır; `MOB-TEST-002` "Müsait" ve "İyi". Grafikler `lib/widgets/charts/` ile çizilir, `fl_chart` yalnızca orada.
+- Emülatörde klavye açıkken kaydırma harf yazar: betik önce klavyeyi kapatır, göndermeden önce metni ekrandan doğrular.
+- Sıradaki iş: Adım 13 (kullanıcı ve rol yönetimi, genel arama, kategori, departman, denetim kaydı). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
