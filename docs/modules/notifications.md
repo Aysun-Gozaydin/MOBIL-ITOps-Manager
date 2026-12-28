@@ -24,7 +24,7 @@ görür, ilgili kayda gider, işi biten bildirimi okundu yapar veya siler. Üç 
 | FR-42 | Rozetin okundu yapma ve silmeden sonra güncellenmesi (rozet Adım 7'de yapıldı) | Z |
 | FR-43 | Tek bildirimi ve hepsini okundu yapma | Z |
 | FR-44 | Bildirimi silme: kaydırarak veya satır menüsünden, "Geri al" ile | Z |
-| FR-45 | Bildirime dokununca ilgili talep veya cihaz; bakım Adım 12'de | Z |
+| FR-45 | Bildirime dokununca ilgili talep veya cihaz; bakım detayı Adım 12'de eklendi | Z |
 
 **İlerleyen isterler** (adımın tamamı, `profile-settings.md` dahil)
 
@@ -88,7 +88,7 @@ Sekmenin kök sayfasıdır. Bildirimin ayrı bir detay ekranı yoktur: metnin ta
 | `TICKET_ASSIGNED` | Talepler | `confirmation_number` | Talebin atandığı kişi | Talep detayı |
 | `TICKET_STATUS_CHANGED` | Talepler | `autorenew` | Talebi açan (durumu kendisi değiştirmediyse) | Talep detayı |
 | `ASSET_ASSIGNED` | Zimmet | `assignment_ind` | Cihazı alan | Cihaz detayı; oradan "Zimmet detayını aç" |
-| `MAINTENANCE_UPCOMING` | Bakım | `event` | Bütün aktif `ADMIN` ve `IT_STAFF` | Cihaz detayı; Adım 12'den sonra bakım detayı |
+| `MAINTENANCE_UPCOMING` | Bakım | `event` | Bütün aktif `ADMIN` ve `IT_STAFF` | Bakım detayı (Adım 12; önce cihaz detayıydı) |
 | `MAINTENANCE_OVERDUE` | Bakım | `event_busy` | Aynı | Aynı |
 | `WARRANTY_EXPIRING` | Cihazlar | `verified_user` | Aynı | Cihaz detayı |
 | `GENERAL`, bilinmeyen | Genel | `notifications` | Bugün üreten yok | Bağlantısı varsa o kayıt, yoksa yalnızca okundu olur |

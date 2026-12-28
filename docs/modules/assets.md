@@ -41,7 +41,7 @@ onay istenir (NFR-08). Duyurudaki gerçek silme isteri (R03) yorum ve bildirim s
 **Bu adımda yapılmayacaklar**
 
 - Zimmet verme, iade, devir ve teslim onayı (Adım 10). Detayda cihazın sahibi yalnızca okunur.
-- Bakım ve arıza işlemleri (Adım 12). Yalnızca yaşam döngüsünde görünürler.
+- Bakım ve arıza işlemleri. Burada yalnızca yaşam döngüsünde görünürler; Adım 12'de detaya "Bakım" bölümü eklenir (`maintenance.md`).
 - Satın alma kaydı seçme. Var olan bağ gösterilir ve düzenlemede korunur (iş kuralı 6).
 - Kategori ve departman yönetimi (Adım 13), son görülen listenin çevrimdışı okunması ve form taslağı (Adım 14a).
 - Tedarikçi yönetimi; departmana veya kişiye göre filtre; sıralama seçimi. Gereksinimlerde yok.
@@ -379,7 +379,7 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 - **Zimmet (Adım 10):** detaya "Zimmetle", "İade al" ve zimmet detayına geçiş eklenir. Zimmet cihazın durumunu değiştirdiği için cihaz listesi,
   detayı ve yaşam döngüsü zimmet değişikliğini de dinler.
 - **Bildirimler (Adım 11):** bildirimden `/assets/:id` açılır.
-- **Bakım (Adım 12):** bakım başlayınca ve bitince durum değişir.
+- **Bakım (Adım 12):** bakım başlayınca ve bitince durum değişir. Detayın "Bakım" bölümü cihazın bakım kayıtlarını ve bakım planlama formunu açar.
 - Bu adımda yazılan `PageResult`, `StatusChip`, onay diyaloğu ve `formatters.dart` sonraki modüllerde de kullanılır.
 
 ## Test senaryoları

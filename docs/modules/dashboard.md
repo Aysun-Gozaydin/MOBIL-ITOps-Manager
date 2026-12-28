@@ -33,7 +33,7 @@ Kullanıcı giriş yapınca rolüne uygun menüyü ve kendisini ilgilendiren say
   yerleri açılır ama "Bu bölüm sonraki adımda eklenecek" yazan boş bir sayfaya gider. Bu sayfalar 21 ekrandan **sayılmaz**.
 - Karttan filtreli listeye gitme (örnek: "Arızalı" → yalnızca arızalı cihazlar). Listeler yazılınca ilgili modülde eklenir.
 - "Kullanıcılar" satırındaki onay bekleyen sayısı (`05`): Adım 13.
-- Grafikler ve listeler: Adım 12.
+- Grafikler ve listeler: Raporlar ekranı (`reporting.md`).
 
 ## Veri modelleri
 
@@ -116,7 +116,7 @@ Kurum özeti `v_open_tickets` ve `v_maintenance_schedule` view'larını da kulla
 | Cihazlar | Toplam cihaz · Müsait · Zimmetli · Bakımda · Arızalı | `/assets` |
 | Zimmet (Adım 10) | Aktif zimmet | `/assignments`, aktif filtresiyle |
 | Talepler | Açık talep · Acil talep · Atanmamış talep | `/tickets` |
-| Bakım | Geciken bakım · Yaklaşan bakım (30 gün) | `/maintenance` |
+| Bakım | Geciken bakım · Yaklaşan bakım (30 gün) | `/maintenance`, aynı adlı süzgeçle (Adım 12) |
 
 Arızalı, acil ve geciken sayıları 0'dan büyükse kart hata rengiyle vurgulanır; başlık her zaman yazılı olduğundan anlam
 yalnızca renge bağlı değildir. "Toplam cihaz" kartında "Emekli hariç" notu bulunur; yoksa diğer kartlarla karşılaştıran yanılır.
@@ -238,7 +238,7 @@ Eksik alan 0 sayılmaz, hata sayılır; yoksa kullanıcı yanlış bir "0" gör�
 - **Auth (Adım 6):** rol ve ad `AuthProvider.user`'dan gelir; parola ekranı ve çıkış "Diğer" sayfasından açılır.
 - **Adım 8-13:** her modül kendi boş bölüm sayfasını gerçek ekranıyla değiştirir; menü tanımı değişmez.
 - **Bildirimler (Adım 11):** okundu yapınca rozete cevaptaki sayı yazılır, silme isteği bittikten sonra sayı yeniden alınır (`notifications.md` iş kuralı 6).
-- **Raporlar (Adım 12):** `/overview` cevabındaki listeleri kullanabilir.
+- **Raporlar (Adım 12):** kendi uçlarını kullanır (`reporting.md`); ana sayfanın isteği değişmez.
 
 ## Test senaryoları
 

@@ -39,7 +39,7 @@ onay ister (NFR-08). Duyurudaki gerçek silme isteri (R03) bu modülde **yorum s
 
 - Bildirimler ekranı (Adım 11). Bu adımdaki işlemler bildirim üretir ama yalnızca menüdeki sayı görünür.
 - Form taslağı ve çevrimdışı liste (FR-63, FR-64: Adım 14a), genel arama (FR-71: Adım 13).
-- Taleple ilişkili arıza ve bakım kaydı açma (Adım 12).
+- Taleple ilişkili arıza kaydı açma. Bakım planlama bağlantısı Adım 12'de eklenir (`maintenance.md`).
 - Dosya eki, yorum düzenleme, sıralama seçimi, belirli bir personele göre filtre. İlk ikisi backend'de yoktur; diğerleri gereksinimlerde yok.
 - Listede kaydırma işlemi: durum değiştirmenin çoğu açıklama ister, tek hareketle yapılmaz.
 

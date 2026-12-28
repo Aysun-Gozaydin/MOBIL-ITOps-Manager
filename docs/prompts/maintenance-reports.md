@@ -1,0 +1,192 @@
+# Prompt: Bakım ve Raporlar
+
+> Bu prompt PROMPT_STANDARD.md'ye uyar. Dayandığı modül dokümanları: `docs/modules/maintenance.md`, `docs/modules/reporting.md`
+
+**Durum:** Onaylandı · **Tarih:** 2026-12-28 · **Adım:** 12
+
+## 1. Rol ve bağlam
+
+Kıdemli bir Flutter geliştiricisi olarak çalışıyorsun. Kullanıcı öğrenci; kodu hocaya anlatacak, bu yüzden sade ve açıklanabilir kod yaz.
+
+- **Biten:** Adım 0-11. 21 ekran, 846 mobil test, 228 backend testi, CI yeşil.
+- **Hazır parçalar:** `PagedListProvider`, `PagedListView`, `AppListRow`, `ModuleBadge`, `StatusChip`, `FilterMenu`, `AppSearchBar`, `ModuleFab`, `GradientHeader`,
+  `SectionCard`, `CardAction`, `ActionBar`, `showAppSheet`, `showConfirmDialog`, `SearchPicker`, `showAssetPicker`, `DateField`, `FormCard`, `SubmitButton`,
+  `FormSubmitProvider`, `AppTimeline`, `AsyncView`, `SkeletonList`, `TicketRepository.fetchWorkload`, `ReportRepository`, bakım ve rapor `AppAction`'ları,
+  `MaintenanceType`, `MaintenanceStatus`. Yenisi yazılmaz, bunlar kullanılır.
+- **Henüz yok:** `/maintenance` ve `/reports` `ComingSoonScreen` gösteriyor. Ana sayfadaki iki bakım kartı bu sayfayı açıyor, "Tümünü gör" yok. Bakım bildirimi
+  cihaz detayını açıyor.
+- **Backend:** Render'da canlı; gereken uçların hepsi hazır ve testli. Bulutta bakım hatırlatmaları üretilmiyor (bilinen kısıt, karar Adım 14b'de).
+
+## 2. Amaç
+
+BT ekibi geciken ve yaklaşan bakımı görsün, bakımı planlayıp bitirsin, maliyetini yazsın; yönetici ve BT personeli kurumun durumunu gerçek verili grafiklerden izlesin.
+
+- **FR:** FR-37 - FR-40, FR-45 (bakım kısmı), FR-46, FR-47, FR-12 (zorunlu); FR-69, FR-74. Ortak: NFR-01 - NFR-05, NFR-09 - NFR-13
+- **AC:** AC-12. Modülün kendi kriterleri: K1 - K12 (`maintenance.md`), K13 - K18 (`reporting.md`)
+- **R:** R03, R05, R06, R07, R08, R09, R13, R14, R17, R27, R28
+
+## 3. Girdiler
+
+**Dokümanlar**
+
+| Kaynak | Kullanılacak kısım |
+|---|---|
+| `CLAUDE.md` | Çalışma kuralları |
+| `docs/modules/maintenance.md`, `docs/modules/reporting.md` | Tamamı. Alanlar, metinler, iş kuralları ve mesajlar buradan alınır |
+| `docs/modules/design-system.md` | Bileşenler, hızlı işlemler (FR-74), golden kuralları |
+| `docs/modules/dashboard.md`, `assets.md`, `tickets.md`, `notifications.md` | Bakıma ve rapora giden bağlantılar |
+| `docs/02-functional-requirements.md` | FR-37 - FR-40, FR-46, FR-47, NFR'ler, AC-12 |
+| `docs/03-technical-architecture.md` | Katmanlar, durum yönetimi, paket listesi |
+| `docs/05-ui-ux-guidelines.md` | Renk tabloları, durum renkleri, responsive kurallar |
+| `docs/06-authentication-authorization.md` | "Bakım" ve "Raporlar" yetki tabloları |
+
+**Backend** (`backend/src/main/java/com/itops/manager/` altında; yalnızca okunur)
+
+| Dosya | Doğrulanacak bilgi |
+|---|---|
+| `controller/MaintenanceController.java`, `dto/MaintenanceDtos.java` | Yollar, alan adları, doğrulama mesajları |
+| `service/MaintenanceService.java`, `repository/query/MaintenanceQueryRepository.java`, `repository/query/SqlPaging.java` | `PUT` davranışı, süzgeçler, sıra |
+| `controller/ReportController.java`, `repository/query/ReportQueryRepository.java` | Rapor uçları, sütun adları |
+| `exception/DatabaseErrorMapper.java` | 400 ve 409 mesajları |
+| `database/03_views.sql`, `04_functions.sql`, `05_triggers.sql` (repo kökünde) | Gecikme tanımı, maliyet hesabı, durum geçişleri, cihaz durumu |
+
+Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
+
+## 4. Kısıtlar
+
+- Yalnızca Adım 12. Arıza ve garanti servisi ekranlarına, form taslağına, genel aramaya, kullanıcı ekranlarına geçilmez.
+- `backend/`, `database/` ve `docs/00-hoca-duyurusu.md` değişmez. Backend'de eksik bulunursa **DUR** ve sor.
+- Eklenen tek paket `fl_chart` 1.3.2'dir (yanında `equatable` gelir). Yeni ikon eklenmez. `fl_chart` yalnızca `lib/widgets/charts/` içinde kullanılır.
+- Backend cevabında olmayan sayı çizilmez; örnek veri `lib/` altına girmez. Sahte sınıflar yalnızca `test/` altındadır, testler gerçek sunucuya istek atmaz.
+- `POST /notifications/generate` ne koddan ne betikten çağrılır.
+- `IT_STAFF` oturumunda `/reports/costs` çağrılmaz.
+- Beklentisi değişebilecek testler yalnızca şunlardır: `/maintenance` ve `/reports` için `ComingSoonScreen` bekleyenler, ana sayfanın bakım kartları ve hızlı işlemleri,
+  bakım bildiriminin hedefi. Her biri bölüm 10'a yazılır. `DateField` ve `showAssetPicker` genişlerken diğer formların testleri değişmeden geçer.
+- Ekranda `role == ...`, renk kodu, sabit `fontSize` ve değişken dışı ölçü yazılmaz.
+- Kod İngilizce, yorum ve ekran metni Türkçe. Token ve parola koda, çıktıya, teste veya dokümana girmez.
+- **Bulutta yalnızca `MOB-TEST-002` için bakım açılır, tam 2 kayıt.** Demo parolası değiştirilmez.
+
+## 5. Adımlar ve onay noktaları
+
+Her parça kendi testleriyle biter. `dart format`, `flutter analyze` ve `flutter test` geçince commit'lenip push edilir (mesajda FR numarası) ve CI'ın yeşil olduğu görülür.
+
+1. **Parça 1: Bakım modeli ve kuralları (FR-37 - FR-40)**
+   1. Bölüm 3'teki backend dosyalarını iki modül dokümanıyla karşılaştır.
+   2. Model, süzgeç, durum kuralları, repository.
+   3. Test: T01, T02, T03, T04.
+2. **Parça 2: Bakım listesi ve bağlantıları (FR-37, FR-12, FR-45)**
+   1. Liste provider'ı ve ekranı, `StatusChip.maintenance`, rotalar, ana sayfa kartları ve "Tümünü gör", bildirimin hedefi.
+   2. Detay rotası bu parçada salt okunur detayla açılır (T08'in bölümler kısmı); bildirim ve satır boş sayfaya gitmez.
+   3. Test: T05, T06, T07 (hızlı işlem hariç), T08'in bölümler kısmı.
+3. **Parça 3: Durum akışı ve form (FR-38, FR-39, FR-40, FR-74)**
+   1. İşlem çubuğu, onaylar, form (yeni ve düzenle), cihaz ve talep detayındaki bağlantılar, hızlı işlem, `changes`.
+   2. Golden G14; dört görüntünün her birine bak.
+   3. Test: T08 - T13, T07'nin kalanı.
+4. **DUR 1:** Bakım listesinin, detayının ve formunun açık ve koyu telefon görüntüsünü, test sayısını ve sapmaları göster. Onaysız Parça 4'e geçme.
+5. **Parça 4: Rapor altyapısı, Cihazlar ve Talepler sekmeleri (FR-46)**
+   1. `flutter pub add fl_chart:1.3.2`; `pubspec.lock` farkında yalnızca `fl_chart` ve `equatable` olduğunu gör.
+   2. Modeller, repository, provider, grafik bileşenleri, grafik renkleri, Ç1 - Ç5.
+   3. Test: T14, T15, T16, T19; T17, T18 ve T20'nin bu iki sekmeyle ilgili kısmı. Golden G15.
+6. **Parça 5: Bakım ve Maliyet sekmeleri, Yardım (FR-46, FR-47, FR-69)**
+   1. Ç6 - Ç9, role göre sekme, Yardım soruları.
+   2. Test: T17, T18, T20'nin kalanı. Golden G16.
+7. **DUR 2:** Dört sekmenin açık ve koyu görüntüsünü göster. Onaysız emülatöre geçme; canlı veri bundan sonra değişir.
+8. **Emülatör denemesi:** E0 - E9, profile sürümü (`flutter build apk --profile`, bulut ayarıyla). Derlemeden önce boş disk alanına bak; 3 GB'ın altındaysa **DUR** ve sor.
+   Emülatör, kullanıcı Docker ve diğer Claude oturumu için "kapattım" dedikten sonra `-gpu host -dns-server 8.8.8.8` ile açılır.
+   - **Girişleri sen yap.** Hesaplar: `kerem.erdogan@demo.itops.local` (`EMPLOYEE`), `deniz.kurt@demo.itops.local` (`IT_STAFF`), `ahmet.yilmaz@itops.local` (`ADMIN`).
+   - **Giriş ekranını doğrulamadan parola yazma.** Sıra: `uiautomator dump` → "Giriş yap" düğmesi ve parola alanı var mı bak → parola alanına dokun → listeyi yeniden al, odağın
+     **parola alanında** olduğunu gör → ancak o zaman `source ~/.itops-env` ile `adb shell input text "$DEMO_PASSWORD"`. Koşullardan biri sağlanmazsa betik parola göndermeden durur.
+   - Parola ekrana, çıktıya, dosyaya veya komut metnine açık yazılmaz. Parola alanı doluyken görüntü alınmaz. Aynı hesapta iki giriş başarısız olursa **DUR** ve sor.
+   - **"Bakım planla" ve "Kaydet"ten önce** seçili cihazın `MOB-TEST-002` olduğu ekrandan okunarak doğrulanır. Değilse betik durur.
+   - **E5'te** "Tamamla"dan önce kaydın maliyetinin 100 ve "Garanti kapsamında"nın açık olduğu API'den okunur; değilse tamamlanmaz.
+   - `MOB-TEST-002`'de ikiden fazla bakım görülürse veya başka cihazın kaydı değişirse **DUR** ve sor.
+   - Bulunan her hata için önce testi yaz, sonra düzelt.
+9. **Bitiş kontrolü (E9):** cihaz Müsait ve İyi, açık bakımı ve zimmeti yok; bakım toplamı E0'dakinden tam 2 fazla; maliyet toplamı aynı. Değilse önce bu düzeltilir.
+10. **Kapanış:** bölüm 8 cevaplanır, bölüm 10 doldurulur; `docs/07`, `PROMPT_LOG.md`, `CLAUDE.md` güncellenir.
+11. **DUR 3:** Emülatör sonuçlarını, hocanın sorabileceği üç soruyu cevaplarıyla ve günlük kaydı önerisini göster. Adım 13'e geçme.
+
+Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştirilerek geçirilmez (bölüm 4'te sayılanlar dışında).
+
+## 6. Beklenen çıktı biçimi
+
+| Parça | Dosyalar |
+|---|---|
+| 1 | `lib/models/maintenance.dart`, `maintenance_filters.dart`; `lib/core/maintenance_rules.dart`; `lib/repositories/maintenance_repository.dart` |
+| 2 | `lib/providers/maintenance_list_provider.dart`, `maintenance_detail_provider.dart`; `lib/screens/maintenance/`; `lib/widgets/status_chip.dart`; `lib/core/app_router.dart`, `app_menu.dart`, `permissions.dart`, `notification_target.dart`; `lib/screens/home/home_screen.dart`; `lib/main.dart` |
+| 3 | `lib/screens/maintenance/`; `lib/widgets/date_field.dart`, `asset_picker_sheet.dart`; `lib/screens/assets/`, `lib/screens/tickets/`; `lib/screens/home/widgets/home_header.dart` |
+| 4 | `pubspec.yaml`, `pubspec.lock`; `lib/models/reports.dart`; `lib/repositories/report_repository.dart`; `lib/providers/report_provider.dart`; `lib/widgets/charts/`; `lib/screens/reports/`; `lib/core/app_colors.dart` |
+| 5 | `lib/screens/reports/`; `lib/screens/help/help_topics.dart` |
+| Test | `test/` altında aynı yapıda karşılıkları; `test/golden/` |
+| Görüntü | `docs/screenshots/adim12-*.png` |
+
+300 satırı geçen ekran `widgets/` altında bölünür.
+
+**Sohbette gösterilecekler:** her parçada commit numarası, test sayısı, CI sonucu ve sapmalar; DUR 1 ve DUR 2'de görüntüler; emülatörde senaryo başına sonuç; en sonda
+öz denetim cevapları ve denenmeyenler.
+
+## 7. Kabul kriterleri ve test planı
+
+- **Kabul kriterleri:** K1 - K18; AC-12
+- **Otomatik testler:** T01 - T20, G14 - G16. Test adında FR numarası geçer.
+- **Emülatör:** E0 - E9, bulut backend'iyle, üç rolle.
+- **Komutlar:** `flutter analyze` 0 sorun; `flutter test -j 6` tamamı geçer (golden dahil, bu Mac'te, tek süreçte); CI iki işte de yeşil.
+
+| Gereksinim | Kriter | Otomatik test | Emülatör |
+|---|---|---|---|
+| FR-37 | K1, K2, K3 | T01, T03, T06 | E1 |
+| FR-38 | K4 | T02, T10 | E2, E4 |
+| FR-39, AC-12, R27 | K5, K6, K8 | T04, T08, T09, T12 | E3, E4, E5 |
+| FR-40 | K5, K7 | T02, T09, T11 | E5 |
+| FR-45 | K9 | T05 | E8 |
+| FR-46 | K13, K15 | T14, T15, T18 | E6 |
+| FR-47 | K13, K14 | T14, T16, T17, T18 | E6, E7 |
+| FR-12, FR-74 | K2 | T07 | E1 |
+| FR-69 | K10 | Yardım'ın hazır rol testi; yeni sorular eklenir | E8 |
+| R13, R14, R17 | K10, K14 | T05, T07, T16, T17 | E6, E8 |
+| NFR-01, NFR-02, NFR-05, NFR-09 | K1, K11, K12, K17, K18 | T06, T12, T13, T17, T20 | E1, E9 |
+| NFR-03, NFR-04 | K4 | T10, T11 | E2 |
+| NFR-10 - NFR-13 | K1, K15, K16 | T06, T18, T19, G14 - G16 | E6, E9 |
+
+**Emülatörde kalıcı değişiklik:** 2 bakım kaydı (1 tamamlandı, 1 iptal), 7 durum geçmişi satırı, 8 denetim satırı. Cihaz sonunda Müsait ve İyi.
+
+## 8. Öz denetim listesi
+
+Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazılır.
+
+- [ ] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
+- [ ] Alan adları, mesajlar ve geçişler backend dosyalarıyla karşılaştırıldı mı?
+- [ ] `PUT` isteği yedi alanın hepsini gönderiyor mu? Hangi test bunu deniyor?
+- [ ] Kartların sayısı açılan listelerin toplamıyla aynı mı? Emülatördeki sayılar kaç?
+- [ ] Gün sınırı telefonun gününe göre mi hesaplanıyor? (Beklenen: hayır, UTC)
+- [ ] Kapanan kayıtta herhangi bir işlem düğmesi var mı? (Beklenen: hayır)
+- [ ] `lib/` altında elle yazılmış grafik verisi var mı? (Beklenen: hayır)
+- [ ] Emülatörde okunan grafik değerleri API cevabıyla aynı mı?
+- [ ] `IT_STAFF` oturumunda `/reports/costs` isteği gidiyor mu? (Beklenen: hayır)
+- [ ] Her grafiğin değeri renk ve dokunma olmadan okunabiliyor mu?
+- [ ] Grafik renkleri iki temanın gerçek yüzeyinde ölçüldü mü?
+- [ ] Cihaz, talep, zimmet ve bildirim testleri bölüm 4'te sayılanlar dışında değişmeden geçti mi?
+- [ ] `git diff --stat` içinde `backend/` veya `database/` var mı? (Beklenen: hayır)
+- [ ] `MOB-TEST-002` Müsait ve İyi mi, bakım sayısı tam 2 mi, maliyet toplamı değişmedi mi?
+- [ ] Parola, giriş ekranı ve odak doğrulanmadan gönderildi mi? (Beklenen: hayır)
+- [ ] İki modül dokümanı ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
+- [ ] Denenmeyenler ayrı listelendi mi?
+
+## 9. Bilinen riskler
+
+| Risk | Etkisi | Önlemi |
+|---|---|---|
+| `PUT` gönderilmeyen alanı siler | Maliyet veya açıklama kaybolur | Form kaydı yeniden okur, bütün alanlar gider; T02, T11 |
+| Telefon ile sunucunun günü farklı | Kart 9, liste 10 gösterir | UTC gün; T03 |
+| Maliyet girilmeden tamamlanır | Sonradan eklenemez | Onayda uyarı ve "Önce bilgileri gir"; T09 |
+| Arızalı cihaz iptalden sonra "Müsait" görünür | Bozuk cihaz zimmetlenebilir | İptal onayında uyarı; T09 |
+| Emülatörde yanlış cihaza bakım açılır | Gerçek demo kaydı değişir, silinemez | Kayıttan önce etiket doğrulanır (bölüm 5, madde 8) |
+| B1 maliyet raporunu değiştirir | Demo rakamları bozulur | Garanti kapsamında kaydedilir; E7'de toplam karşılaştırılır |
+| `fl_chart` yazıları %130'da taşar | Etiket kesilir | Ad ve değer Flutter yazısıdır, paket yalnızca çubuk çizer; T20 |
+| `fl_chart` ekran okuyucuya bilgi vermez | Grafik okunmaz | Çizim gizlenir, satırlar etiketlenir; T18 |
+| Yatay çubuk (`rotationQuarterTurns`) satırlarla hizalanmaz | Çubuk yanlış adın yanında görünür | Satır yüksekliği tek değişkenden gelir; G15'e bakılır |
+| Golden yalnızca bu Mac'te aynı çıkar | CI kırmızı olur | Golden testleri CI'da çalışmaz (mevcut düzen) |
+| Takvim: Adım 12'nin günü 28 Aralık | Adım 13 kayar | Kayarsa docs/07'deki risk kuralı uygulanır; A katmanı ertelenmez |
+
+## 10. Sonuç ve sapmalar
+
+_İş bitince doldurulur._

@@ -28,10 +28,10 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 11 | Talep listesi | `/tickets` | Arama; durum filtresi (hepsi), öncelik ve "atanmamış" (A, B), "bana atanan" (B) | Hepsi (Ç: kendi) | FR-28, FR-29, FR-63 |
 | 12 | Talep detayı ve yorumlar | `/tickets/:id` | Açıklama, yorumlar, durum geçmişi; yorum yazma/silme; öncelik, atama, durum | Hepsi (işlemler role göre) | FR-31-FR-36 |
 | 13 | Yeni talep | `/tickets/new` | Talep formu; Ç öncelik seçemez, yalnızca kendi cihazını seçer | Hepsi | FR-30, FR-64 |
-| 14 | Bakım listesi | `/maintenance` | Bakımlar; gecikenler kırmızı etiketle ayrılır | A, B | FR-37 |
-| 15 | Bakım detayı / formu | `/maintenance/new`, `/maintenance/:id` | Bakım planlama, durum değiştirme, maliyet ve parça girişi | A, B | FR-38, FR-39, FR-40, FR-64 |
-| 16 | Bildirimler | `/notifications` | Kendi bildirimleri; okundu yapma, silme ("Geri al" ile), ilgili kayda gitme (bakım bildirimi Adım 12'ye kadar cihaz detayını açar) | Hepsi | FR-41, FR-43, FR-44, FR-45, FR-63 |
-| 17 | Raporlar | `/reports` | Cihaz, talep, bakım grafikleri; maliyet bölümü | A, B (maliyet yalnızca A) | FR-46, FR-47 |
+| 14 | Bakım listesi | `/maintenance` | Bakımlar; geciken, yaklaşan ve durum süzgeçleri; gecikenler kırmızı "Gecikti" etiketiyle ayrılır | A, B | FR-37 |
+| 15 | Bakım detayı / formu | `/maintenance/new`, `/maintenance/:id`, `/maintenance/:id/edit` | Bakım planlama, durum değiştirme, maliyet ve parça girişi | A, B | FR-38, FR-39, FR-40, FR-64 |
+| 16 | Bildirimler | `/notifications` | Kendi bildirimleri; okundu yapma, silme ("Geri al" ile), ilgili kayda gitme (talep, cihaz veya bakım) | Hepsi | FR-41, FR-43, FR-44, FR-45, FR-63 |
+| 17 | Raporlar | `/reports` | Cihazlar, Talepler, Bakım ve Maliyet sekmeleri; dokuz grafik | A, B (maliyet yalnızca A) | FR-46, FR-47 |
 | 18 | Kullanıcı listesi | `/users` | Kullanıcılar; "onay bekleyenler" filtresi | A, B (B salt okunur) | FR-48 |
 | 19 | Kullanıcı detayı ve rol | `/users/:id`, `/users/new` | Onay/ret, rol değiştirme, pasifleştirme; çalışana hesap açma | A (B salt okunur) | FR-49-FR-52 |
 | 20 | Profil | `/profile` | Kendi bilgileri ve birimi; telefon güncelleme; parola değiştirmeye geçiş | Hepsi | FR-53, FR-05 |
@@ -236,6 +236,16 @@ Kontrastlar WCAG 2 formülüyle, Flutter'ın gerçek tema renkleri üzerinden he
 - **Hesabın değiştirdiği renk:** cihazlar için ilk seçilen `#1565C0`, koyu yüzeyde 4,44'te kaldı; `#0F56A8` yapıldı.
 - Modül rengi yer gösterir, durum rengi olayı anlatır; ikisi birbirinin yerine kullanılmaz. Bakım kahvesi ile "dikkat" turuncusu
   yakındır, bu yüzden durum her zaman ikon ve yazıyla gelir.
+
+**Grafik renkleri** (Adım 12, `modules/reporting.md`)
+
+| Kullanım | Açık | Koyu |
+|---|---|---|
+| Tek seri, birinci seri | `#AD1457` | `#E0628F` |
+| İkinci seri | `#0F56A8` | `#3D8BD9` |
+
+Renk körlüğünde ayrım (ΔE) açıkta 13,9, koyuda 11,3; kart yüzeyine kontrast en az 3:1. Durum sayan grafikler durum etiketlerinin tonlarını kullanır.
+Her değer yazıyla da görünür, renk tek başına bilgi taşımaz.
 
 ### Tipografi
 

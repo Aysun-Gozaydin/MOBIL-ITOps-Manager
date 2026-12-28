@@ -139,6 +139,9 @@ işleme almadan önce birini ataması gerekir ve "bana atanan" filtresi onda gö
 | U: Durum değiştir | `PATCH /api/v1/maintenance/{id}/status` | ✔ | ✔ | ✖ | FR-39 |
 | U: Ayrıntı gir | `PUT /api/v1/maintenance/{id}` | ✔ | ✔ | ✖ | FR-40 |
 
+Bakım da yalnızca `IT_STAFF` rolündeki aktif birine atanabilir; `ADMIN` atar ama kendisine atanamaz, bu yüzden "Bana atanan" süzgeci onda gösterilmez.
+Bakım kaydındaki maliyeti iki rol de görür ve girer; kurumun maliyet raporu yalnızca `ADMIN`'dedir (FR-47).
+
 ### Bildirimler
 
 | İşlem | API | `ADMIN` | `IT_STAFF` | `EMPLOYEE` | Gereksinim |

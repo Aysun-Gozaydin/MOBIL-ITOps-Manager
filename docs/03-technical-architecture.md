@@ -98,7 +98,7 @@ Adımlar kısaca:
 | Tür | Ömrü | Nerede oluşturulur? | Örnekler |
 |---|---|---|---|
 | Genel | Uygulama açık kaldıkça | `main.dart`, `MultiProvider` | `AuthProvider` (oturumdaki kullanıcı, rol), `SettingsProvider` (tema), `NotificationBadgeProvider` (okunmamış sayısı, FR-42) |
-| Ekran | Ekran açık kaldıkça | Ekranın kendisinde `ChangeNotifierProvider` | `AssetListProvider`, `TicketDetailProvider`, `MaintenanceFormProvider` |
+| Ekran | Ekran açık kaldıkça | Ekranın kendisinde `ChangeNotifierProvider` | `AssetListProvider`, `TicketDetailProvider`, `FormSubmitProvider` (bütün formlar) |
 
 **Her veri çeken provider'ın ortak alanları:**
 
@@ -117,11 +117,11 @@ Ekran bu alanları ortak `AsyncView` widget'ına verir; Loading/Error/Empty gös
 - Ekranda `setState` yalnızca o ekrana özel küçük görsel durumlar için kullanılır (örnek: parola gizle/göster).
   Backend'den gelen veri her zaman provider'da tutulur.
 - Bir işlem başka bir ekranın verisini değiştiriyorsa (örnek: talep çözüldü), geri dönülen liste `refresh()` edilir. Repository'ler
-  değişikliği `changes` ile haber verir. Başka modülün verisini de değiştiren işlemde (zimmet cihazın durumunu değiştirir) ilgili ekranlar iki
+  değişikliği `changes` ile haber verir. Başka modülün verisini de değiştiren işlemde (zimmet ve bakım cihazın durumunu değiştirir) ilgili ekranlar iki
   bildirimi `Listenable.merge` ile birlikte dinler.
 - **Sayfalı listeler** `PagedListProvider`'dan türer (Adım 9): ilk sayfa, sonraki sayfa, yenileme, tekrar eden kayıt ve geç gelen eski
-  cevabın atılması tek yerdedir. Alt sınıf yalnızca isteği ve filtrelerini tanımlar. Cihaz, talep ve zimmet listeleri kullanır; bakım,
-  bildirim ve denetim kaydı da kullanacak. Satırı listeden silinen ekranda (bildirim, Adım 11) sonraki sayfanın numarası, sunucuda hâlâ listede
+  cevabın atılması tek yerdedir. Alt sınıf yalnızca isteği ve filtrelerini tanımlar. Cihaz, talep, zimmet ve bildirim listeleri kullanır; bakım
+  (Adım 12) ve denetim kaydı (Adım 13) da kullanacak. Satırı listeden silinen ekranda (bildirim, Adım 11) sonraki sayfanın numarası, sunucuda hâlâ listede
   olan yüklenmiş kayıt sayısından bulunur; yoksa sıra kayar ve bir kayıt atlanır.
 - `context.watch` yalnızca `build` içinde, `context.read` yalnızca olaylarda (`onPressed`) kullanılır.
 
@@ -381,7 +381,7 @@ Sürümler Adım 5'te `flutter pub add` ile o günkü kararlı sürüm alınarak
 | `mobile_scanner` | Kamerayla QR ve barkod okuma. 7.5.1 incelendi (2026-12-25): Android 6.0 (API 23) ve üstü ister, bizim sınırımız API 24; kamera iznini kendi bildirir. Okuyucu uygulamanın içinde gelir, uygulamayı 3-10 MB büyütür | FR-62 |
 | `flutter_localizations` (Flutter SDK) | Hazır widget metinlerinin Türkçesi ("Back" yerine "Geri") | NFR-04 |
 | `intl` | Türkçe tarih ve para biçimi | NFR-04 |
-| `fl_chart` | Raporlardaki grafikler | FR-46 |
+| `fl_chart` | Raporlardaki grafikler. 1.3.2 incelendi (2026-12-28): MIT lisanslı, Flutter 3.27.4 ve üstünü ister, yanında `equatable` gelir. Ekran okuyucuya bilgi vermez; ad ve değerler bu yüzden normal yazıyla yazılır (`modules/reporting.md`) | FR-46, FR-47 |
 | `flutter_lints` (geliştirme, mevcut) | Kod standartlarının otomatik kontrolü | R23 |
 | `flutter_test` (geliştirme, mevcut) | Birim ve widget testleri | R23 |
 | `integration_test` (geliştirme, Flutter SDK) | Emülatörde üç rolün uçtan uca senaryosu | R18, R23 |

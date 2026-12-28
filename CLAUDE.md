@@ -91,4 +91,4 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Emülatörde "Geri al" gibi süreli mesajlar `uiautomator` ile yakalanamıyor (okuma 5 sn'yi aşıyor); koordinatla dokunulur, önce internetsiz prova edilir.
 - Emülatör, kullanıcı Docker (Jenkins) ve diğer Claude oturumu için "kapattım" demeden açılmaz; o süreçlere dokunulmaz.
 - Bulutta bakım ve garanti hatırlatmaları üretilmiyor: bilinen kısıt, karar Adım 14b'de. `POST /notifications/generate` çağrılmaz.
-- Sıradaki iş: Adım 12 (bakım ve raporlar), modül dokümanıyla başlar. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Sıradaki iş: Adım 12 (bakım ve raporlar); dokümanlar ve `docs/prompts/maintenance-reports.md` onaylı (2026-12-28), kod Parça 1'den başlar. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
