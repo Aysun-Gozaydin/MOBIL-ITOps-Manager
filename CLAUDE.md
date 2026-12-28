@@ -99,6 +99,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   Burak Arslan (#9) "Onay bekliyor" (dokunulmaz).
 - Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
 - Adım 14, Parça 1 (zorunlu kapanış) yapıldı (2026-12-28): doküman ile kod karşılaştırıldı, farklar düzeltildi, `docs/prompts/testing.md` dolduruldu. Test türleri,
-  sayıları ve AC tablosu oradadır; test sayısı değişince orası da güncellenir. DUR 1 onayı bekleniyor.
+  sayıları ve AC tablosu oradadır; test sayısı değişince orası da güncellenir. Onaylandı.
 - Sıradaki iş: Adım 14a, Parça 2: hatırlatmalar (`docs/prompts/final-release.md`; plan ve S1 - S6 kararları onaylandı). Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

@@ -50,7 +50,7 @@ Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
 - `backend/` yalnızca Parça 2'de ve yalnızca bölüm 6'daki dosyalarda değişir.
 - Eklenen tek paket `integration_test`'tir (Flutter SDK, geliştirme bağımlılığı). İkon üreten paket eklenmez.
 - `POST /notifications/generate` çağrılmaz.
-- **Bulutta izin verilen yazmalar:** Parça 2'nin hatırlatmaları (S1), Parça 3'te `MOB-TEST-002`'nin durumunun değişip geri dönmesi (S5), Parça 10'da parola özetleri. Giriş kayıtları
+- **Bulutta izin verilen yazmalar:** Parça 2'nin hatırlatmaları (S1), Parça 3'te `MOB-TEST-002`'nin durumunun değişip geri dönmesi ve AC-15 için en fazla 2 kalıcı kayıt (S5), Parça 10'da parola özetleri. Giriş kayıtları
   oluşur. Bunların dışında kalıcı kayıt görülürse **DUR**.
 - Kullanıcı rolleri değişmez; Burak Arslan'a dokunulmaz. `MOB-TEST-002` sonunda "Müsait" ve "İyi" kalır.
 - Parola, token, imza anahtarı ve özet; koda, komut metnine, çıktıya, dokümana, ekran görüntüsüne veya APK'ya girmez.
@@ -81,6 +81,8 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
    2. Parola derlemeye verilmez (`--dart-define` APK'nın içinde kalır). `tool/integration_test.sh` parolayı `~/.itops-env`'den okur, yalnızca `127.0.0.1`'de çalışan geçici
       bir uçtan `adb reverse` ile teste iletir ve sonunda kapatır.
    3. Test yarıda kalırsa betik `MOB-TEST-002`'nin durumunu API'den okur; "Müsait" değilse düzeltir ve bildirir.
+   4. **AC-15, örnek senaryo:** baştan sona tek akış, bulutta, **bir kez** ve `integration_test`'ten ayrı (E7). En fazla 1 talep ve 1 bakım oluşur, ikisinin başlığı da
+      `MOB-TEST` ile başlar; sonunda talep kapalı, bakım tamamlanmış veya iptaldir. Önce ve sonra sayılar API'den okunur; fazlası oluşursa **DUR**.
 5. **Parça 4: Erişilebilirlik (NFR-10, NFR-11)** · 29 Aralık
    1. Bütün ekranlarda otomatik denetim: etiketli düğme, 48 dp dokunma alanı, yazı kontrastı, %130 yazı. Test: T01, T02.
    2. Emülatörde TalkBack turu (E1). TalkBack bu emülatörde yoksa veya konuşma metni okunamıyorsa **denenmedi** yazılır.
@@ -198,6 +200,7 @@ Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştiriler
 | E4 | Yeni talebi yarıda bırak → uygulamayı kapat → aç → taslak gelir → sil. Gönderilmez |
 | E5 | Release APK: kurulum, üç rolle giriş, cihaz, talep, rapor, kamera izni |
 | E6 | Release'ten indirilen APK ve yeni parolayla son deneme |
+| E7 | AC-15 (Parça 3): `docs/01`'deki altı adım, üç rolle tek akış |
 
 **Komutlar:** `flutter analyze` 0 sorun; `flutter test -j 6` tamamı geçer (golden dahil, bu Mac'te, tek süreçte); `mvn test` tamamı geçer (Parça 2); CI iki işte de yeşil.
 
@@ -279,5 +282,5 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 | S2 | Arıza kaydı (FR-65, FR-66) | Kapsam dışı; gerekçesi `docs/01` ve `docs/02`'de |
 | S3 | APK imzası | Kendi anahtarımızla; anahtar repo dışında, parolasını kullanıcı girer |
 | S4 | Form taslağı | Yalnızca yeni kayıt formlarında: eski taslak, bu sırada başkasının yaptığı değişikliği ezebilir |
-| S5 | `integration_test`'in buluta yazması | Yalnızca `MOB-TEST-002`: "Arızalı" → "Müsait"; her çalıştırma kalıcı denetim satırları bırakır |
+| S5 | `integration_test`'in buluta yazması | Yalnızca `MOB-TEST-002`: "Arızalı" → "Müsait"; her çalıştırma kalıcı denetim satırları bırakır. **Ek (2026-12-28):** AC-15 bulutta denenir; en fazla 2 kalıcı kayıt (1 talep, 1 bakım), başlıkları `MOB-TEST` ile başlar, talep kapalı, bakım tamamlanmış veya iptal bırakılır; fazlası oluşursa durulur |
 | S6 | Demo parolaları | Ortak parolalı bütün hesaplar (Burak Arslan hariç) tek işlemle; yeni parolayı yalnızca kullanıcı `read -s` ile girer |

@@ -3,7 +3,7 @@
 > Bu prompt PROMPT_STANDARD.md'ye uyar. Dayandığı dokümanlar: `docs/02-functional-requirements.md` (AC-01 - AC-31), `docs/03-technical-architecture.md`
 > ("Sürekli entegrasyon") ve modül dokümanlarının "Test senaryoları" bölümleri. Test ayrı bir modül olmadığı için ayrı modül dokümanı yoktur.
 
-**Durum:** Onay bekliyor · **Tarih:** 2026-12-28 · **Adım:** 14 (Parça 1)
+**Durum:** Onaylandı · **Tarih:** 2026-12-28 · **Adım:** 14 (Parça 1)
 
 Testler her modülle birlikte yazıldı. Bu dosya, modül prompt'larına dağılmış test yaklaşımını toplar; yeni bir özellik eklenirken de bu kurallar geçerlidir.
 
@@ -156,7 +156,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-12 | Bulut | `maintenance-reports.md` E3, E5 |
 | AC-13 | Test | `UserServiceTest`, `AuthIntegrationTest`, `user_detail_screen_test.dart` |
 | AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma gelince Parça 7'de yeniden denenir |
-| AC-15 | **Eksik** | Adımların her biri ayrı ayrı denendi (`tickets.md` E1, E2, E4; `maintenance-reports.md` E3, E5); baştan sona tek akış olarak denenmedi |
+| AC-15 | **Eksik** | Adımların her biri ayrı ayrı denendi (`tickets.md` E1, E2, E4; `maintenance-reports.md` E3, E5); baştan sona tek akış olarak denenmedi. Parça 3, E7: bulutta, en fazla 2 kalıcı kayıtla |
 | AC-16 | Bulut | `assets.md` E9 (sanal kamera) |
 | AC-17 | Bulut | `administration-and-search.md` E5 |
 | AC-18 | Bulut | `administration-and-search.md` E6 |
