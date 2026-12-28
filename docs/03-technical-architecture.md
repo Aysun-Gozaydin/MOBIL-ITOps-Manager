@@ -268,7 +268,7 @@ provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
 
 | Konu | Son görülen listeler (FR-63) | Form taslağı (FR-64) |
 |---|---|---|
-| Ne saklanır? | Cihaz, zimmet, talep ve bildirim listesinin filtresiz ilk sayfası ve alındığı zaman | Cihaz, talep ve bakım formunda yazılanlar |
+| Ne saklanır? | Cihaz, zimmet, talep ve bildirim listesinin filtresiz ilk sayfası ve alındığı zaman | Yeni cihaz, yeni talep ve yeni bakım formunda yazılanlar |
 | Ne saklanmaz? | Kullanıcı listesi, denetim kaydı, raporlar, cihaz fiyatı | Parola formları |
 | Ne zaman yazılır? | Liste başarıyla geldiğinde | Uygulama arka plana geçtiğinde |
 | Ne zaman kullanılır? | Yalnızca `network` hatasında. 401 veya 403'te kullanılmaz | Aynı form yeniden açıldığında |
@@ -276,6 +276,16 @@ provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
 
 - Anahtar kullanıcı numarasını içerir; başka kullanıcının kopyası gösterilmez.
 - Yazma işlemleri sıraya alınmaz: internet yoksa düğme kapalıdır.
+
+**Davranış ayrıntıları (onaylandı, 2026-12-28)**
+
+- "Filtresiz" liste, ekranın ilk açılıştaki halidir. Filtre veya arama varken kopya kullanılmaz, bugünkü hata ekranı çıkar.
+- Kopya gösterilirken satırlar açılabilir; detay saklanmadığı için orada bugünkü hata ekranı görünür. Satır kaydırma işlemleri ve ekleme düğmesi kapalıdır.
+- Aşağı çekince veya "Tekrar dene" ile liste sunucudan yeniden istenir; gelince şerit kalkar.
+- Okunamayan veya eski sürümden kalan kopya silinir ve yok sayılır; uygulama bu yüzden hata vermez.
+- Taslak **yalnızca yeni kayıt formlarında** tutulur. Düzenlemede tutulmaz: güncelleme bütün alanların yerine geçer, eski taslak başkasının bu sırada yaptığı değişikliği ezebilir.
+- Taslak varsa form dolu açılır, üstünde "Taslak geri yüklendi" ve "Taslağı sil" yazar.
+
 - **Bilinen sınır:** Uygulama internetsiz **sıfırdan** açılırsa oturum doğrulanamaz ve bugünkü gibi hata ekranı çıkar. Liste,
   uygulama açıkken internet kesilirse okunur. Bu bilinçli bir karardır (FR-63): doğrulanmamış oturumda saklı veri gösterilirse,
   oturumu kapanmış ya da rolü değişmiş bir kullanıcı eski ve yetkisiz veriyi görebilir.

@@ -1,0 +1,264 @@
+# Prompt: Final ve Teslim
+
+> Bu prompt PROMPT_STANDARD.md'ye uyar. Yeni modül olmadığı için ayrı modül dokümanı yoktur; dayandığı dokümanlar bölüm 3'tedir. Kural 3 (tek adım): Adım 14a ve 14b
+> tek teslim işidir, bu yüzden tek dosyadadır.
+
+**Durum:** Onaylandı · **Tarih:** 2026-12-28 · **Adım:** 14 (14a: Parça 1-7, 14b: Parça 8-11)
+
+## 1. Rol ve bağlam
+
+Kıdemli bir Flutter geliştiricisi ve teslimden sorumlu proje lideri olarak çalışıyorsun. Kullanıcı öğrenci; kodu hocaya anlatacak, bu yüzden sade ve açıklanabilir kod yaz.
+
+- **Biten:** Adım 0-13. 32 ekran, 1229 mobil test (106 golden), 241 backend testi, CI. Render yalnızca CI yeşilse ve `backend/` değişmişse deploy eder.
+- **Hazır parçalar:** `PagedListProvider`, `PagedListView`, `SettingsStorage` (`shared_preferences`), `UnsavedChangesScope`, `FormSubmitProvider`, `AppMark`, golden aracı.
+- **Henüz yok:** `integration_test/`, uygulama ikonu (Flutter logosu duruyor, uygulamanın adı `itops_mobile`), release imzası, GitHub Release, FR-63, FR-64, FR-65, FR-66.
+  `docs/prompts/testing.md` boş şablondur.
+- **Bulut:** bakım ve garanti hatırlatmaları üretilmiyor (`docs/modules/notifications.md`, bilinen kısıt 1). Bütün demo hesapları aynı parolayı kullanıyor.
+
+## 2. Amaç
+
+Duyurudaki her isterin kanıtıyla kapanması ve hocanın README'den başlayıp APK'yı kurarak projeyi deneyebilmesi.
+
+- **FR:** FR-63, FR-64; FR-41 ve FR-45 (hatırlatmalar). FR-65 ve FR-66 kapsam dışıdır (S2). NFR-01, NFR-05 - NFR-07, NFR-10 - NFR-12
+- **AC:** AC-01 - AC-31'in son kontrolü (`docs/02`: "Adım 14'teki son testte hepsi gerçek backend ile denenir"); yeni olanlar AC-20, AC-21. AC-23 kapsam dışıdır
+- **R:** R01, R02, R08, R09, R10, R12, R13, R15, R18, R19, R21 - R24, R27, R29 - R33
+
+## 3. Girdiler
+
+| Kaynak | Kullanılacak kısım |
+|---|---|
+| `CLAUDE.md` | Çalışma kuralları, emülatör ve bulut kuralları |
+| `docs/00-hoca-duyurusu.md` | Tamamı; son kontrolün ölçütü |
+| `docs/07-requirements-checklist.md` | İster tablosu, takvim, risk kuralı |
+| `docs/02-functional-requirements.md` | Yukarıdaki FR ve NFR'ler, AC-01 - AC-31 |
+| `docs/03-technical-architecture.md` | "Telefonda saklanan veriler (FR-63, FR-64)", "Sürekli entegrasyon", "Kodlama standartları" |
+| `docs/05-ui-ux-guidelines.md` | Çevrimdışı şeridi, responsive kurallar, ekran listesi |
+| `docs/06-authentication-authorization.md` | Yetki tabloları (R13, R15 denemesi) |
+| `docs/modules/design-system.md` | K1 - K34, golden kuralları |
+| `docs/modules/notifications.md`, `docs/modules/assets.md`, `docs/modules/tickets.md`, `docs/modules/maintenance.md` | Hatırlatma kısıtı, FR-63 ve FR-64'ün geçtiği ekranlar |
+| `docs/prompts/*.md` bölüm 10 | "Denenmeyenler" ve "Bilinen küçük işler" |
+| `docs/prompts/independent-review.md` | Bağımsız denetim (Parça 6) |
+| `backend/src/main/java/com/itops/manager/service/NotificationService.java`, `database/04_functions.sql` | Hatırlatma üretimi, alıcılar, tekrar kuralı (`dedup_key`) |
+| `backend/src/main/java/com/itops/manager/tools/PasswordHashTool.java` | Yeni parolanın özeti (Parça 10) |
+| `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/` | İmza, ad, ikon, açılış |
+
+Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
+
+## 4. Kısıtlar
+
+- Yeni modül, ekran ve yetki eklenmez. `docs/00-hoca-duyurusu.md` ve `database/` değişmez.
+- `backend/` yalnızca Parça 2'de ve yalnızca bölüm 6'daki dosyalarda değişir.
+- Eklenen tek paket `integration_test`'tir (Flutter SDK, geliştirme bağımlılığı). İkon üreten paket eklenmez.
+- `POST /notifications/generate` çağrılmaz.
+- **Bulutta izin verilen yazmalar:** Parça 2'nin hatırlatmaları (S1), Parça 3'te `MOB-TEST-002`'nin durumunun değişip geri dönmesi (S5), Parça 10'da parola özetleri. Giriş kayıtları
+  oluşur. Bunların dışında kalıcı kayıt görülürse **DUR**.
+- Kullanıcı rolleri değişmez; Burak Arslan'a dokunulmaz. `MOB-TEST-002` sonunda "Müsait" ve "İyi" kalır.
+- Parola, token, imza anahtarı ve özet; koda, komut metnine, çıktıya, dokümana, ekran görüntüsüne veya APK'ya girmez.
+- Testler gerçek sunucuya istek atmaz; tek istisna, elle başlatılan `integration_test`'tir. CI'a eklenmez.
+- Kod dondurma: **31 Aralık 14.00.** Sonrasında yalnızca teslimi engelleyen hata düzeltilir; düzeltilirse APK yeniden üretilir.
+- Kod İngilizce, yorum ve ekran metni Türkçe. Denenmeyen şey "çalışıyor" diye yazılmaz.
+
+## 5. Adımlar ve onay noktaları
+
+Her kod parçası kendi testleriyle biter. `dart format`, `flutter analyze` ve `flutter test -j 6` geçince commit'lenir ve push edilir. Süren CI bitmeden yeni push yapılmaz, çünkü
+eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için "kapattım" dedikten sonra açılır.
+
+1. **Parça 1: Zorunlu kapanış (R02, R09, R19, R22, R24, R27, R29 - R33)** · 29 Aralık
+   1. `docs/00` baştan okunur; bölüm 7'deki "Açık isterler" tablosu satır satır denetlenir.
+   2. Doküman ile kod karşılaştırılır: ekran listesi ve rotalar, yetki tablosu ve `permissions.dart`, tablo listesi ve `database/01_schema.sql`, paket listesi ve `pubspec.yaml`,
+      dosya yolları, sayılar. Bilinen örnekler: `docs/03`'te CI test sayıları (474, 228) ve `design-system.md` K14'te golden sayısı (32) eskidir.
+   3. `docs/prompts/testing.md` standarda göre doldurulur: test türleri (birim, ekran, golden, backend, `integration_test`, emülatör), her birinin sayısı ve ne zaman çalıştığı, "yalnızca
+      testle doğrulananlar ve nedeni" tablosu. Sayılar komut çıktısından alınır.
+   4. AC-01 - AC-31 tablosu çıkarılır: nerede, ne zaman denendi; denenmeyen hangi parçada denenecek.
+2. **DUR 1:** Bulunan farkları, `testing.md`'yi ve AC tablosunu göster.
+3. **Parça 2: Hatırlatmalar (FR-41, FR-45; karar S1)** · 29 Aralık
+   1. Oluşacak bildirim sayısı önce yalnızca okuyarak hesaplanır (bakım ve garanti kayıtları × aktif `ADMIN` ve `IT_STAFF`).
+   2. Sunucu açılınca, o gün sistem üretimi yapılmamışsa bir kez üretir. Günlük kural korunur: silinen hatırlatma en erken ertesi gün döner. Test ortamında kapalıdır. Test: B01.
+   3. **DUR 2:** Sayıyı ve farkı göster. Onaydan sonra tek başına push edilir; CI, deploy ve `GET /api/health` izlenir.
+   4. Beklenen sayı ile oluşan sayı karşılaştırılır; `notifications.md` kısıt 1 güncellenir.
+4. **Parça 3: `integration_test` (R13, R15, R18, R23)** · 29 Aralık
+   1. Üç rolün senaryosu: I1 - I5. Profile sürümüyle `flutter drive` ile çalışır, çünkü debug sürümü bu Mac'te emülatörü takıyor.
+   2. Parola derlemeye verilmez (`--dart-define` APK'nın içinde kalır). `tool/integration_test.sh` parolayı `~/.itops-env`'den okur, yalnızca `127.0.0.1`'de çalışan geçici
+      bir uçtan `adb reverse` ile teste iletir ve sonunda kapatır.
+   3. Test yarıda kalırsa betik `MOB-TEST-002`'nin durumunu API'den okur; "Müsait" değilse düzeltir ve bildirir.
+5. **Parça 4: Erişilebilirlik (NFR-10, NFR-11)** · 29 Aralık
+   1. Bütün ekranlarda otomatik denetim: etiketli düğme, 48 dp dokunma alanı, yazı kontrastı, %130 yazı. Test: T01, T02.
+   2. Emülatörde TalkBack turu (E1). TalkBack bu emülatörde yoksa veya konuşma metni okunamıyorsa **denenmedi** yazılır.
+6. **Parça 5: Son cila (R08, NFR-05, NFR-11)** · 29 Aralık; bitmezse kalanı 31 Aralık sabahı
+
+   | No | İş | Kaynak | Test |
+   |---|---|---|---|
+   | C1 | Uygulama ikonu (`AppMark` çiziminden, uyarlanabilir ve eski sürüm için PNG), açılış ekranındaki Flutter logosu, uygulama adı "ITOps Mobile" | `prompts/design-system.md` | E2 |
+   | C2 | Kullanıcı listesinde avatar rengi role göre; rol yazısı kalır | `docs/07`, 14b | T03, golden |
+   | C3 | Mesaj şeridi cihaz ve talep sekmesinde yüzen düğmeyi örtmesin | `prompts/tickets.md` | T04 |
+   | C4 | Seçilemeyen ortak cihazın ikonu soluk görünsün | `docs/07`, 14b | T05 |
+   | C5 | 300 satırı aşan ekran ve bileşenler bölünür: `home_screen.dart` (401), `ticket_form_screen.dart` (342), `app_illustration.dart` (316), `maintenance_form.dart` (314), `assignment_form.dart` (309). Kuralın dışındaki `app_router.dart`, `permissions.dart`, `asset.dart`, `enums.dart`, `app_colors.dart` tablo ve modeldir, bölünmez | `docs/03` | Var olan testler değişmeden geçer |
+   | C6 | Yatayda çentik payı: `PagedListView` ve arama dışındaki ekranlar da denetlenir | Adım 13, E9 | T06 |
+   | C7 | Durum değişince cihaz detayının en alta kayması (bir kez görüldü): yeniden denenir, tekrarlanmazsa yazılır | `prompts/assets.md` | E2 |
+   | C8 | 32 ekran K1 - K34 ile tek tek gözden geçirilir; bulunanlar listelenir | `docs/07`, takvim | Golden |
+
+7. **DUR 3:** İkonun, avatarların ve C8 listesinin görüntülerini, TalkBack ve `integration_test` sonuçlarını göster.
+8. **Parça 6: Bağımsız denetim** · 30 Aralık
+   1. **Kullanıcı** yeni bir Claude oturumu açar ve `independent-review.md` sonundaki metni yapıştırır. Bu sırada bu oturumda test ve derleme çalıştırılmaz.
+   2. Kullanıcı sonucu bu oturuma yapıştırır. Her bulgu kaynağından doğrulanır: **düzelt**, **belgele** veya **geçersiz (kanıtıyla)**.
+   3. **DUR 4:** Sınıflandırılmış listeyi göster. Düzeltmeler 31 Aralık sabahı yapılır; önce "kritik" olanlar.
+9. **Parça 7: Çevrimdışı okuma (FR-63)** · 30 Aralık, yalnızca kod ve otomatik test; emülatör denemesi 31 Aralık. Kurallar `docs/03`'te. Test: T07 - T10; E3.
+10. **Parça 8: Form taslağı (FR-64)** · 31 Aralık sabahı. Kurallar `docs/03`'te. Test: T11 - T13; E4. 12.00'ye kadar bitmezse kod geri alınır, FR-64 kapsam dışı yazılır.
+11. **DUR 5 (kod dondurma):** Test sayısı, CI, denetim düzeltmeleri, E3 ve E4 sonuçları. Onaydan sonra Parça 9 başlar.
+12. **Parça 9: Teslim paketi (R01, R10, R18)** · 31 Aralık öğleden sonra
+    1. **APK:** S3 kararındaki imzayla `flutter clean` sonrası `flutter build apk --release --split-per-abi` ve bulut ayarı. Anahtar deposu repo dışındadır; parolasını kullanıcı girer.
+       APK'nın içinde parola aranır (sonuç 0 olmalı). Emülatöre kurulup üç rolle açılır (E5).
+    2. **README:** proje özeti, CI rozeti, mimari şeması (Mermaid), ekran ve tablo sayısı, APK kurulumu, geliştirici kurulumu, rol başına ekran görüntüleri, demo hesapları (**parolasız**;
+       "parola teslimle birlikte ayrıca iletilir"), PDD akışı ve bir özelliğin izi (FR → doküman → prompt → commit → test), bilinen sınırlar (sunucunun uyanması, iOS).
+    3. **Video senaryosu** `docs/demo-video.md`: 3-4 dakika; sahne, süre, hesap, ekranda yapılacak, söylenecek cümle. Videoyu kullanıcı çeker. Çekimden önce sunucu uyandırılır.
+    4. **DUR 6:** README'yi, APK boyutunu ve SHA-256 değerini, Release metnini göster. Onaydan sonra `v1.0.0` etiketi ve GitHub Release yayımlanır; indirilen dosyanın SHA-256'sı karşılaştırılır.
+13. **Parça 10: Demo parolaları (R10, R12; karar S6)** · 31 Aralık, APK denemesinden sonra, videodan önce
+    1. Kullanıcı kendi terminalinde yeni parolayı `read -s` ile `~/.itops-env`'e yazar, özeti `PasswordHashTool` ile üretir. Sen parolayı ve özeti görmezsin.
+    2. **DUR 7:** Çalışacak SQL'i (özet yerine değişken adıyla) ve etkilenecek hesap sayısını göster; onaydan sonra tek işlem (`BEGIN` / `COMMIT`) olarak çalışır, sayı farklıysa `ROLLBACK`.
+    3. Üç rolde yeni parola 200, eski parola 401 döner; eski parola hesap başına bir kez denenir (kilitlenmeyi önler). Eski token'lar en çok 8 saat daha geçerlidir.
+14. **Parça 11: Kapanış** · 31 Aralık akşamı ve 1 Ocak sabahı
+    1. `PROMPT_JOURNAL.md`'ye projenin genel özeti önerilir (DUR 8), onaylanırsa eklenir. `PROMPT_LOG.md`, `docs/07`, `CLAUDE.md` ve bölüm 10 güncellenir.
+    2. 1 Ocak sabahı temiz bir klasöre `git clone` → README adımları → APK'yı Release'ten indirip kurma → üç rolle giriş (E6). README'deki her bağlantı açılır.
+    3. **DUR 9:** Son `docs/07` tablosunu ve denenmeyenleri göster. Teslimi kullanıcı yapar.
+
+Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştirilerek geçirilmez; C2 ve FR-63'ün bilerek değiştirdiği beklentiler bölüm 10'a yazılır.
+
+## 6. Beklenen çıktı biçimi
+
+| Parça | Dosyalar |
+|---|---|
+| 1 | `docs/prompts/testing.md`; `docs/` altındaki düzeltmeler |
+| 2 | `NotificationService.java`, `NotificationQueryRepository.java`, `application.properties`, `application-test.properties`, `NotificationAuditIntegrationTest.java`; `docs/modules/notifications.md` |
+| 3 | `integration_test/roles_test.dart`, `test_driver/integration_test.dart`, `tool/integration_test.sh`; `pubspec.yaml`, `pubspec.lock` |
+| 4 | `test/accessibility/`; denetimin gösterdiği ekranlar |
+| 5 | `android/app/src/main/res/`, `AndroidManifest.xml`; C2 - C6'nın ekran ve bileşenleri; `test/golden/images/` |
+| 6 | Bulgu tablosu bölüm 10'a |
+| 7 | `lib/services/list_cache.dart`, `lib/providers/paged_list_provider.dart`, `lib/widgets/paged_list_view.dart`, dört liste ekranı |
+| 8 | `lib/services/draft_storage.dart`; cihaz, talep ve bakım formu |
+| 9 | `README.md`, `docs/demo-video.md`, `android/app/build.gradle.kts`; GitHub Release (repo dışı) |
+| 10 | Repoda dosya değişmez |
+| 11 | `docs/prompts/PROMPT_JOURNAL.md`, `PROMPT_LOG.md`, `docs/07-requirements-checklist.md`, `CLAUDE.md` |
+| Görüntü | `docs/screenshots/final-*.png` |
+
+**Sohbette gösterilecekler:** her parçada commit numarası, test sayısı, CI sonucu ve sapmalar; DUR noktalarında orada yazılanlar; en sonda öz denetim cevapları ve denenmeyenler.
+
+## 7. Kabul kriterleri ve test planı
+
+**Açık isterler: ne zaman ✅ olur?**
+
+| İster | Kapanma koşulu | Parça |
+|---|---|---|
+| R01, R18 | Release APK emülatörde üç rolle açılır (E5) ve Release'ten indirilip kurulur (E6) | 9, 11 |
+| R02, R27 | 22 tablonun her birinin hangi ekranda veya kuralda kullanıldığı yazılı; kullanılmayan varsa açıkça belirtilir. AC-08, AC-17, AC-18 kanıtlı | 1 |
+| R08 | T01, T02, T06 geçer; C8 tamam | 4, 5 |
+| R09 | `lib/` içinde sabit veri taraması 0; I1 - I3 buluttan geçer | 1, 3 |
+| R10 | Release sürümü `http://` adresini reddeder, APK'da parola yok, parolalar değişti | 9, 10 |
+| R12 | Oturum: yeniden açılışta sürer, çıkışta silinir, süre dolunca mesaj (`docs/07`'deki kanıtlar) ve yeni parolayla giriş | 10 |
+| R13, R15 | I4 ve I5: yetkisiz adres yönlenir, yetkisiz istek telefondan 403 alır | 3 |
+| R19, R24, R30, R31, R33 | Parça 1'in fark listesi kapandı; `testing.md` dolu | 1 |
+| R21, R22, R29, R32 | Her FR için doküman, prompt, commit ve test bulunur; bulunamayan listelenir | 1 |
+| R23 | Son testler, `integration_test` ve AC tablosu tamam | 1, 3, 11 |
+
+**Otomatik testler**
+
+| No | Tür | Senaryo | Karşılığı |
+|---|---|---|---|
+| B01 | Backend | Açılışta üretim: o gün üretilmediyse bir kez, üretildiyse yok; ikinci çalışmada çift bildirim yok; test ortamında kapalı | FR-41, FR-45 |
+| T01 | Ekran | Veri yüklenmiş bütün ekranlar, açık ve koyu: `labeledTapTargetGuideline`, `androidTapTargetGuideline`, `textContrastGuideline` | NFR-10, NFR-11 |
+| T02 | Ekran | %130 yazı, 360 dp ve yatay: 32 ekranın her birinin testi var mı; eksikler eklenir | NFR-05, NFR-10 |
+| T03 | Birim | Üç rolün avatar rengi, iki temada en az 4,5:1 | NFR-11 |
+| T04 | Ekran | Mesaj görünürken yüzen düğmenin alanı ile şerit kesişmez | R08 |
+| T05 | Ekran | Seçilemeyen satırın ikonu, yazısıyla aynı soluklukta | R08 |
+| T06 | Ekran | Çentik payıyla yatayda başlık ve içerik aynı hizada | NFR-05 |
+| T07 | Birim | Saklama: yalnızca filtresiz ilk sayfa; anahtarda kullanıcı numarası; bozuk kopya yok sayılır; fiyat yazılmaz | FR-63 |
+| T08 | Birim | Kopya yalnızca ağ hatasında kullanılır; 401, 403 ve 5xx'te kullanılmaz | FR-63 |
+| T09 | Ekran | Dört listede şerit ve zaman, kapalı ekleme düğmesi; kopya yoksa eski hata ekranı | AC-20, AC-14 |
+| T10 | Birim | Çıkışta ve oturum bitince kopyalar ve taslaklar silinir; başka kullanıcı görmez | FR-63, FR-64 |
+| T11 | Ekran | Üç formda taslak: arka plana geçince yazılır, yeniden açınca gelir | AC-21 |
+| T12 | Ekran | Kaydedince ve "Değişiklikler kaybolacak" onayında silinir; "Taslağı sil" formu boşaltır | FR-64 |
+| T13 | Birim | Parola alanı olan formda taslak yoktur | FR-64, NFR-06 |
+
+**`integration_test`** (emülatör, bulut, profile sürümü)
+
+| No | Rol | Senaryo | Kalıcı iz |
+|---|---|---|---|
+| I1 | `EMPLOYEE` | Giriş → menüde yönetim yok → kendi cihazı → talep formunda boş gönderim hatası → çıkış | Giriş kaydı |
+| I2 | `IT_STAFF` | Giriş → genel arama "MOB-TEST-002" → cihaz detayı → "Arızalı" → "Müsait" → çıkış | Giriş kaydı, 2 durum değişikliği (S5) |
+| I3 | `ADMIN` | Giriş → kullanıcı listesi → denetim kaydında I2'nin iki satırı → raporlar, Maliyet sekmesi → çıkış | Giriş kaydı |
+| I4 | `EMPLOYEE`, `IT_STAFF` | Yetkisiz adreslere (`/users`, `/audit-logs`, `/search` ...) gidince ana sayfa açılır | Yok |
+| I5 | `EMPLOYEE`, `IT_STAFF` | Uygulamanın API istemcisiyle yetkisiz okuma ve **boş gövdeli** yazma 403 alır; yetki çalışmasaydı boş gövde 400 alırdı, kayıt oluşmazdı | Yok |
+
+**Emülatör**
+
+| No | Senaryo |
+|---|---|
+| E1 | TalkBack: giriş, ana sayfa, cihaz listesi ve detayı, bir form; her düğmenin adı ve sırası |
+| E2 | İkon, açılış ve uygulama adı; C3, C4, C7; açık ve koyu |
+| E3 | Dört listeyi aç → interneti kes → listeyi yeniden aç → şerit ve kapalı düğme → interneti aç → şerit kalkar |
+| E4 | Yeni talebi yarıda bırak → uygulamayı kapat → aç → taslak gelir → sil. Gönderilmez |
+| E5 | Release APK: kurulum, üç rolle giriş, cihaz, talep, rapor, kamera izni |
+| E6 | Release'ten indirilen APK ve yeni parolayla son deneme |
+
+**Komutlar:** `flutter analyze` 0 sorun; `flutter test -j 6` tamamı geçer (golden dahil, bu Mac'te, tek süreçte); `mvn test` tamamı geçer (Parça 2); CI iki işte de yeşil.
+
+## 8. Öz denetim listesi
+
+Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazılır.
+
+- [ ] Bölüm 7'deki açık isterlerin hepsi kapandı mı? Kapanmayanın nedeni yazılı mı?
+- [ ] AC-01 - AC-31'in her biri için nerede ve ne zaman denendiği yazılı mı?
+- [ ] `testing.md`'deki sayılar komut çıktısıyla aynı mı?
+- [ ] `git diff --stat` içinde `backend/` altından yalnızca Parça 2'nin dosyaları mı var? `database/` var mı? (Beklenen: hayır)
+- [ ] Hatırlatmalarda beklenen sayı ile oluşan sayı aynı mı? İkisi kaç?
+- [ ] `integration_test` arka arkaya iki kez geçti mi? `MOB-TEST-002` "Müsait" ve "İyi" mi?
+- [ ] Parola; repo geçmişinde, APK'da, derleme günlüğünde veya ekran görüntüsünde geçiyor mu? (Beklenen: hayır)
+- [ ] 401 veya 403 alan kullanıcıya saklı veri gösteriliyor mu? (Beklenen: hayır) Hangi test bunu deniyor?
+- [ ] Çıkıştan sonra telefonda kopya veya taslak kalıyor mu? (Beklenen: hayır)
+- [ ] TalkBack turu yapıldı mı, yoksa "denenmedi" mi yazıldı?
+- [ ] Bağımsız denetimin her bulgusunun sonucu yazılı mı?
+- [ ] Release APK, son commit'ten mi üretildi? Etiketin commit'i ile aynı mı?
+- [ ] Eski parola üç rolde de reddediliyor mu?
+- [ ] README adımları temiz klasörde denendi mi?
+- [ ] Beklentisi değişen testler bölüm 10'da mı?
+- [ ] Denenmeyenler ayrı listelendi mi?
+
+## 9. Bilinen riskler
+
+| Risk | Etkisi | Önlemi |
+|---|---|---|
+| 29 Aralık'a çok iş sığmaz | Cila 31 Aralık'a taşar | Sıra önceliğe göredir; C1 ve C3 önce, C5 en son. Kalan 31 Aralık sabahına geçer |
+| Gün kayar | Teslim paketi sıkışır | Önce form taslağı, sonra çevrimdışı okuma ertelenir; teslim paketi ertelenmez |
+| Geç değişiklik çalışan ekranı bozar | Teslimde hata | 31 Aralık 14.00'te kod dondurma; C5'te davranış testleri değişmez |
+| Açılışta üretim, sunucu her uyandığında çalışır | Silinen hatırlatma aynı gün döner, denetim kaydı şişer | Günde bir kez kuralı; B01 |
+| `integration_test` yarıda kalır | Test cihazı "Arızalı" kalır | Betik durumu okur ve düzeltir (Parça 3) |
+| Emülatörde bellek azalır | Ekran yavaşlar, yazılan metin bozulur | `-gpu host`, Gradle süreci önceden kapatılır, profile sürümü |
+| İmza anahtarı kaybolur | Aynı imzayla güncelleme yapılamaz | Repo dışında durur; kullanıcı yedek alır |
+| Release sürümü profile'dan farklı davranır | Kamera veya giriş çalışmaz | E5, Release yayımlanmadan yapılır |
+| Parola değişimi yarıda kalır | Hesaplara girilemez | Tek işlem; hata olursa `ROLLBACK`; eski özetler yedeklenmez, araçla yeniden üretilir |
+| Video çekilirken sunucu uyur | 75 saniyeye varan bekleme | Çekimden önce uyandırılır; senaryonun ilk satırıdır |
+| Bağımsız denetim büyük bir eksik bulur | Kapsam değişir | 30 Aralık'ta yapılır; düzeltme için 31 Aralık sabahı ayrılmıştır |
+| Render veya Neon teslim günü kapalı olur | Uygulama açılmaz | Video ve ekran görüntüleri kanıt olarak repoda ve Release'te bağlantılıdır |
+
+## 10. Sonuç ve sapmalar
+
+_İş bitince doldurulur._
+
+- **Tarih ve commit'ler:**
+- **Test sonucu:**
+- **Sapmalar (ne değişti, neden):**
+- **Bağımsız denetimin bulguları ve sonuçları:**
+- **Bulunan ve düzeltilen hatalar:**
+- **Öz denetim cevapları:**
+- **Denenmeyenler:**
+- **Güncellenen dokümanlar:**
+
+## Ek: Kararlar (kullanıcı, 2026-12-28)
+
+| No | Konu | Karar |
+|---|---|---|
+| S1 | Buluttaki hatırlatmalar | Sunucu açılınca günde bir kez üretilir; testleri yazılır, CI ve Render kapısından geçer |
+| S2 | Arıza kaydı (FR-65, FR-66) | Kapsam dışı; gerekçesi `docs/01` ve `docs/02`'de |
+| S3 | APK imzası | Kendi anahtarımızla; anahtar repo dışında, parolasını kullanıcı girer |
+| S4 | Form taslağı | Yalnızca yeni kayıt formlarında: eski taslak, bu sırada başkasının yaptığı değişikliği ezebilir |
+| S5 | `integration_test`'in buluta yazması | Yalnızca `MOB-TEST-002`: "Arızalı" → "Müsait"; her çalıştırma kalıcı denetim satırları bırakır |
+| S6 | Demo parolaları | Ortak parolalı bütün hesaplar (Burak Arslan hariç) tek işlemle; yeni parolayı yalnızca kullanıcı `read -s` ile girer |

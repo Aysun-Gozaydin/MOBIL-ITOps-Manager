@@ -10,7 +10,7 @@ açık / koyu / sistem teması (FR-54).
 
 ## Ekran listesi
 
-Hoca en az 15 ekran istiyor; plan **32 + 2** ekran: 1-27 ve 30-34 kesin, 28 ve 29 zaman kalırsa. Numaralar `07-requirements-checklist.md` bölüm 3 ve `02` ile aynıdır.
+Hoca en az 15 ekran istiyor; uygulamada **32** ekran var: 1-27 ve 30-34. 28 ve 29 (arıza kaydı) kapsam dışıdır (karar 2026-12-28). Numaralar `07-requirements-checklist.md` bölüm 3 ve `02` ile aynıdır.
 Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 
 | # | Ekran | Rota | Amaç | Roller | Gereksinimler |
@@ -42,8 +42,8 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 25 | Departman listesi | `/departments` | Aktif ve pasif departmanlar | A | FR-57 |
 | 26 | Departman ekle / düzenle | `/departments/new`, `/departments/:id/edit` | Ad, açıklama; pasife alma ve yeniden açma | A | FR-58, FR-59 |
 | 27 | Denetim kaydı | `/audit-logs` | Filtreli liste; satıra dokununca eski ve yeni değerler alttan açılır | A | FR-60, FR-61 |
-| 28 | Arıza listesi *(zaman kalırsa)* | `/faults` | Arama, durum ve önem filtresi | A, B | FR-65 |
-| 29 | Arıza ekle / düzenle *(zaman kalırsa)* | `/faults/new`, `/faults/:id` | Arıza açma; neden, yapılan işlem, sonuç | A, B | FR-66 |
+| 28 | Arıza listesi *(kapsam dışı)* | `/faults` | Arama, durum ve önem filtresi | A, B | FR-65 |
+| 29 | Arıza ekle / düzenle *(kapsam dışı)* | `/faults/new`, `/faults/:id` | Arıza açma; neden, yapılan işlem, sonuç | A, B | FR-66 |
 | 30 | Açılış | `/` | Uygulama kimliği; sunucu ve oturum kontrolünün durumu | Girişsiz | FR-06, FR-67 |
 | 31 | Tanıtım | `/intro` | İlk açılışta bir kez gösterilen üç sayfa | Girişsiz; Yardım'dan hepsi | FR-68 |
 | 32 | Yardım | `/help` | Role göre sık sorulan sorular | Hepsi (içerik role göre) | FR-69 |

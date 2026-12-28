@@ -8,7 +8,7 @@
 
 - **Roller:** A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`
 - **Öncelik:** **Z** = zorunlu (A katmanı), ertelenmez · **F** = fark yaratan (B katmanı); ertelenme sırası `07` bölüm 4'te ·
-  **İ** = zaman kalırsa; yapılmazsa kapsam dışıdır.
+  **K** = kapsam dışı; numarası korunur.
   FR-12, FR-20, FR-21, FR-27, FR-40, FR-45, FR-47 ve FR-52 önceden "zaman kalırsa" idi; 2026-12-25'te zorunlu oldu
 - **Backend:** ✔ = API ucu kodda var (FR-06, FR-33, FR-44 Adım 4a'da eklendi) · — = yalnızca mobil iş
 - **Ekran:** `07-requirements-checklist.md` bölüm 3'teki ekran numarası
@@ -138,7 +138,7 @@
 |---|---|---|---|---|---|
 | FR-62 | Cihazın etiketindeki QR kod veya barkod kamerayla okutulur ve cihazın detayı açılır. Çalışan yalnızca kendi cihazını bulur. | Hepsi | 22 | F | ✔ |
 | FR-63 | İnternet yokken son görülen cihaz, zimmet, talep ve bildirim listesi "son güncelleme" zamanıyla okunur. Ekleme ve değiştirme yalnızca çevrimiçi yapılır. **Oturum doğrulanmadan saklı veri gösterilmez**, çünkü oturumu kapanmış ya da rolü değişmiş bir kullanıcıya eski ve yetkisiz veri gösterilebilir. | Hepsi | 5, 8, 11, 16 | F | — |
-| FR-64 | Cihaz, talep ve bakım formunda girilenler, uygulama arka plana geçip kapatılsa da taslak olarak kalır. | Hepsi | 7, 13, 15 | F | — |
+| FR-64 | Yeni cihaz, yeni talep ve yeni bakım formunda girilenler, uygulama arka plana geçip kapatılsa da taslak olarak kalır. | Hepsi | 7, 13, 15 | F | — |
 
 ### Tanıtım, yardım ve genel arama
 
@@ -155,14 +155,15 @@
 | FR-75 | Cihaz satırı türünün ikon ve rengiyle görünür; yetkili kullanıcı satırı kaydırarak durum değiştirmeyi açar. | Hepsi (kaydırma A, B) | 5 | F | ✔ |
 | FR-76 | Açık talep kartında son 6 ayda açılan taleplerin mini grafiği görünür. | A, B | 4 | F | ✔ |
 
-### Arıza kaydı (zaman kalırsa)
+### Arıza kaydı (kapsam dışı)
 
-31 Aralık'ta, yalnızca diğer işler bittiyse yapılır. Yapılamazsa kapsam dışıdır ve teslimde böyle belirtilir.
+**Karar (2026-12-28): yapılmadı.** En düşük öncelikli işti; kalan süre test, erişilebilirlik ve teslim paketine ayrıldı. Kullanıcı arızayı destek talebiyle bildirir
+(FR-30), onarım bakım kaydıyla izlenir (FR-38 - FR-40), arıza olayları cihazın yaşam döngüsünde okunur (FR-21). Uçlar backend'de vardır ve testlidir.
 
 | No | Gereksinim | Roller | Ekran | Öncelik | Backend |
 |---|---|---|---|---|---|
-| FR-65 | Arıza kayıtları sayfa sayfa listelenir; metinle aranır, durum ve önem derecesine göre filtrelenir. | A, B | 28 | İ | ✔ |
-| FR-66 | Bir cihaz için arıza kaydı açılır ve güncellenir. Kapatırken sonuç açıklaması zorunludur; kapatılmış kayıt değiştirilemez. Kayıt, cihazın durumunu kendiliğinden değiştirmez. | A, B | 29 | İ | ✔ |
+| FR-65 | Arıza kayıtları sayfa sayfa listelenir; metinle aranır, durum ve önem derecesine göre filtrelenir. | A, B | 28 | K | ✔ |
+| FR-66 | Bir cihaz için arıza kaydı açılır ve güncellenir. Kapatırken sonuç açıklaması zorunludur; kapatılmış kayıt değiştirilemez. Kayıt, cihazın durumunu kendiliğinden değiştirmez. | A, B | 29 | K | ✔ |
 
 ## Tüm ekranlar için ortak gereksinimler
 
@@ -199,7 +200,7 @@ C = oluştur, R = oku, U = güncelle, D = sil, — = erişim yok. Ayrıntılı y
 | Kategoriler | C R U | C R U | — |
 | Departmanlar | C R U (pasife alma dahil) | — | — |
 | Denetim kaydı | R | — | — |
-| Arıza kaydı (zaman kalırsa) | C R U | C R U | — |
+| Arıza kaydı (yalnızca backend, ekranı yok) | C R U | C R U | — |
 | Genel arama | R | R | — |
 | Profil | R U (kendi) | R U (kendi) | R U (kendi) |
 
@@ -234,7 +235,7 @@ Adım 14'teki son testte hepsi gerçek backend ile denenir.
 | AC-20 | Cihaz listesini aç, interneti kapat, listeyi yeniden aç | Son liste ve "son güncelleme" zamanı görünür; ekleme düğmesi kapalıdır | FR-63 |
 | AC-21 | Yeni talep formunu yarıda bırak, uygulamayı kapat, formu yeniden aç | Girilenler geri gelir; gönderince taslak silinir | FR-64 |
 | AC-22 | Koyu temayı seç, uygulamayı kapatıp aç | Koyu tema sürer | FR-54 |
-| AC-23 | (Zaman kalırsa) Arızayı sonuç yazmadan kapat; kapatılmış arızayı değiştir | İkisi de reddedilir | FR-66 |
+| AC-23 | (Kapsam dışı) Arızayı sonuç yazmadan kapat; kapatılmış arızayı değiştir | İkisi de reddedilir | FR-66 |
 | AC-24 | Uygulamayı ilk kez aç, tanıtımı bitir veya atla; kapatıp yeniden aç | Tanıtım ilkinde görünür, ikincisinde görünmez | FR-67, FR-68 |
 | AC-25 | Üç rolle Yardım'ı aç | Her rol yalnızca kendi sorularını görür | FR-69 |
 | AC-26 | Hakkında'yı ve lisansları aç | Sürüm `pubspec.yaml` ile aynıdır, Inter'in OFL metni listededir | FR-70 |

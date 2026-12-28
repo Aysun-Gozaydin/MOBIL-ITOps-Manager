@@ -61,8 +61,8 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - **Teslim 2027-01-01.** Kapsam üç katman: **A** zorunlu (bütün modüller, kategori / departman yönetimi, denetim kaydı),
   **B** fark yaratan (QR, yenileme ve sonsuz kaydırma, kalıcı tema, form taslağı, çevrimdışı okuma), **C** kalite (CI,
   `integration_test`, erişilebilirlik, APK, video, README, bağımsız denetim). Günlük takvim: `docs/07` bölüm 4.
-- **Risk kuralı:** gün kayarsa ilk ertelenen iş arıza kaydıdır (FR-65, FR-66; yapılamazsa kapsam dışı), sonra çevrimdışı okuma ve
-  form taslağı; A katmanı ve teslim paketi ertelenmez.
+- **Risk kuralı:** arıza kaydı (FR-65, FR-66) kapsam dışıdır (karar 2026-12-28). Gün kayarsa önce form taslağı, sonra
+  çevrimdışı okuma ertelenir; A katmanı ve teslim paketi ertelenmez.
 - Her modül `docs/07`'deki "Modül bitiş kontrolü" tamamlanmadan bitmiş sayılmaz.
 - Adım 8 (cihazlar, QR) tamam: 341 test, emülatörde bulutla üç rolle denendi. Bulutta `MOB-TEST-001` test cihazı "Emekli"
   olarak kalıcıdır.
@@ -98,5 +98,5 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   denendi (E0-E9, 2026-12-28). Bulutta kategori #21 "MOB-TEST Kategori" ve pasif departman #26 "MOB-TEST Departman" kalıcıdır; Fatma Şahin (#110) aktif Çalışan,
   Burak Arslan (#9) "Onay bekliyor" (dokunulmaz).
 - Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
-- Sıradaki iş: Adım 14a (çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik, son cila turu 1). Ayrıntı her zaman
+- Sıradaki iş: Adım 14a, Parça 1 (`docs/prompts/final-release.md`; plan ve S1 - S6 kararları onaylandı). Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

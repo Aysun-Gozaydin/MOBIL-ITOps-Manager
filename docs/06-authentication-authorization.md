@@ -170,7 +170,7 @@ Son sütun, kuralı deneyen diğer backend testlerini gösterir. Mobildeki karş
 | C / U: Departman ekle, güncelle | `POST /api/v1/departments`, `PUT /{id}` | ✔ | ✖ | ✖ | FR-58 | `EmployeeDepartmentWebMvcTest` |
 | U: Departmanı pasife al, aç | `PATCH /api/v1/departments/{id}/status` | ✔ | ✖ | ✖ | FR-59 | `EmployeeDepartmentWebMvcTest` |
 | R: Denetim kaydı | `GET /api/v1/audit-logs`, `/entity-types` | ✔ | ✖ | ✖ | FR-60, FR-61 | `NotificationAuditIntegrationTest` (`/entity-types` hariç) |
-| C / R / U: Arıza kaydı (zaman kalırsa) | `GET`, `POST /api/v1/faults`, `GET`, `PUT /{id}` | ✔ | ✔ | ✖ | FR-65, FR-66 | `MaintenanceIntegrationTest` (`EMPLOYEE` için yalnızca liste) |
+| C / R / U: Arıza kaydı (yalnızca backend, mobil ekranı kapsam dışı) | `GET`, `POST /api/v1/faults`, `GET`, `PUT /{id}` | ✔ | ✔ | ✖ | FR-65, FR-66 | `MaintenanceIntegrationTest` (`EMPLOYEE` için yalnızca liste) |
 
 Okuma uçları (`GET /asset-categories`, `GET /departments`) üç role de açıktır, çünkü seçim listesi olarak kullanılır. Yönetim
 ekranlarını görme yetkisi ise yazma yetkisiyle aynıdır. Bu tablolarda silme ucu yoktur.

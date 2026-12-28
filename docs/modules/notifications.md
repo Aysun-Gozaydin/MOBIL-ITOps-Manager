@@ -43,7 +43,7 @@ R02, R09, R20 - R24 ve R29 - R33 her modülde olduğu gibi ilerler.
 - Telefonun bildirim çubuğuna düşen bildirim (push) ve sürekli sorgulama: backend yalnızca uygulama içi bildirim üretir.
 - "Okunmadı yap", toplu silme, tür ve önem filtresi. İlk ikisinin backend'de ucu yoktur.
 - Elle bildirim üretme (`POST /notifications/generate`, yalnızca `ADMIN`): bir FR'si yoktur ("Bilinen kısıtlar" 1).
-- Çevrimdışı liste (FR-63, Adım 14a).
+- Çevrimdışı liste (FR-63): Adım 14, Parça 7'de eklenecek (`03`).
 
 ## Veri modelleri
 
@@ -217,7 +217,7 @@ Backend'de bulunan uyumsuzluklar (backend değiştirilmedi):
 
 | No | Uyumsuzluk | Mobildeki karşılığı |
 |---|---|---|
-| 1 | Hatırlatmalar bulutta üretilmiyor: günlük iş 07.00'ye kurulu. Canlıda tarihi geçmiş 9 planlı bakım var, demo `IT_STAFF` hesabında hiç bakım veya garanti bildirimi yok; `ADMIN`'dekiler 18 Aralık'tan. Olası neden, ücretsiz sunucunun o saatte uyuması (kayıtlardan doğrulanmadı) | Yok; ekran geleni gösterir. Ne yapılacağına Adım 14b'de karar verilir (2026-12-27) |
+| 1 | Hatırlatmalar bulutta üretilmiyor: günlük iş 07.00'ye kurulu. Canlıda tarihi geçmiş 9 planlı bakım var, demo `IT_STAFF` hesabında hiç bakım veya garanti bildirimi yok; `ADMIN`'dekiler 18 Aralık'tan. Olası neden, ücretsiz sunucunun o saatte uyuması (kayıtlardan doğrulanmadı) | Yok; ekran geleni gösterir. Karar (2026-12-28): sunucu açılınca günde bir kez üretecek; Adım 14, Parça 2'de yapılacak |
 | 2 | Durum bildiriminde ham durum adı | Türkçeleştirilir |
 | 3 | Bakım ve garanti metninde ISO tarih ve eskiyen gün sayısı | Tarih çevrilir, gün sayısı atılır |
 | 4 | Zimmet bildirimi zimmet numarası taşımaz | Cihaz detayı açılır, oradan zimmete geçilir |

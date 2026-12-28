@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen, sürüyor veya mobilde henüz denenmedi · ✅ tamam ve denendi (doküman isterlerinde: yazıldı ve onaylandı)
 
-**Son güncelleme:** 2026-12-28 · **Sıradaki adım:** Adım 14a (çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik, son cila turu 1) · **Teslim:** 2027-01-01
+**Son güncelleme:** 2026-12-28 · **Sıradaki adım:** Adım 14a, Parça 1 (`prompts/final-release.md`) · **Teslim:** 2027-01-01
 
 ## 1. İsterler
 
@@ -15,7 +15,7 @@
 | R02 | En az 15 anlamlı, ilişkili tablo | 2.1, 4, 5 | "En az 15 tablo veya koleksiyon tasarlanması"<br>"Tablolar veya koleksiyonlar arasındaki ilişkilerin belirlenmesi" | 🔶 | `docs/04-database-design.md` (ER şeması), `database/01_schema.sql` | 22 tablo tasarlandı, bulutta kurulu. Tabloları kullanan modül ekranları tamam (2026-12-28): son olarak `users`, `asset_categories`, `departments`, `audit_logs`. Son kontrol Adım 14'te |
 | R03 | CRUD işlemleri (silme dahil) online | 2.1, 2.3 | "Veri oluşturma, okuma, güncelleme ve silme işlemleri online olarak gerçekleştirilmelidir." | ✅ | Backend: `backend/src/test/java/com/itops/manager/integration/TicketIntegrationTest.java`, `backend/src/test/java/com/itops/manager/integration/NotificationAuditIntegrationTest.java`. Mobil: `lib/repositories/asset_repository.dart`, `docs/screenshots/adim8-cihaz-eklendi.png`, `docs/screenshots/adim8-fatura-korundu.png`, `lib/repositories/ticket_repository.dart`, `test/screens/tickets/`, `docs/screenshots/adim9-*.png` | Backend'de yorum ve bildirim silme var, testli (E1). Mobilden cihaz ekleme, okuma ve güncelleme bulutla denendi (2026-12-26); talepte ekleme, okuma, güncelleme ve yorum silme de denendi (Adım 9). Zimmetleme, iade, devir ve onay da denendi (2026-12-27). Bildirim silme ve telefon güncelleme bulutta denendi (2026-12-28, `lib/repositories/notification_repository.dart`, `docs/screenshots/adim11-geri-al.png`). Bakım planlama, güncelleme ve durum akışı bulutta denendi (2026-12-28, `lib/repositories/maintenance_repository.dart`). Kategori ve departman ekleme ve güncelleme, kullanıcı onayı, rol ve hesap durumu da denendi (2026-12-28, `docs/prompts/administration-and-search.md` bölüm 10) |
 | R04 | Veri modelinin PDD dokümanında tanımı | 2.1 | "Veri modellerinin ve alanlarının tanımlanması"<br>"Veri modelinin PDD dokümanlarında tanımlanması" | ✅ | `docs/04-database-design.md` ("Tabloların alanları") | Onaylı (2026-12-16) |
-| R05 | En az 15 farklı ekran | 2.2, 4, 5 | "En az 15 farklı ekran geliştirilmesi" | ✅ | `docs/05-ui-ux-guidelines.md`, `lib/screens/auth/`, `lib/screens/home/home_screen.dart`, `lib/screens/assets/`, `lib/screens/startup/`, `lib/screens/intro/`, `lib/screens/help/`, `lib/screens/about/`, `lib/screens/tickets/`, `lib/screens/assignments/`, `lib/screens/notifications/`, `lib/screens/profile/`, `lib/screens/settings/`, `lib/screens/maintenance/`, `lib/screens/reports/`, `lib/screens/users/`, `lib/screens/categories/`, `lib/screens/departments/`, `lib/screens/audit/`, `lib/screens/search/` | Planlanan 32 ekranın hepsi yazıldı ve emülatörde açıldı (2026-12-28; +2 zaman kalırsa): (giriş, kayıt, parola, ana sayfa, cihaz listesi, cihaz detayı, cihaz formu, QR okutma, açılış, tanıtım, yardım, hakkında, talep listesi, talep detayı, yeni talep, zimmet listesi, zimmet detayı, zimmet formu, bildirimler, profil, ayarlar, bakım listesi, bakım detayı / formu, raporlar, kullanıcı listesi, kullanıcı detayı / hesap açma, kategori listesi ve formu, departman listesi ve formu, denetim kaydı, genel arama). "Diğer" ve boş bölüm sayfaları sayılmaz |
+| R05 | En az 15 farklı ekran | 2.2, 4, 5 | "En az 15 farklı ekran geliştirilmesi" | ✅ | `docs/05-ui-ux-guidelines.md`, `lib/screens/auth/`, `lib/screens/home/home_screen.dart`, `lib/screens/assets/`, `lib/screens/startup/`, `lib/screens/intro/`, `lib/screens/help/`, `lib/screens/about/`, `lib/screens/tickets/`, `lib/screens/assignments/`, `lib/screens/notifications/`, `lib/screens/profile/`, `lib/screens/settings/`, `lib/screens/maintenance/`, `lib/screens/reports/`, `lib/screens/users/`, `lib/screens/categories/`, `lib/screens/departments/`, `lib/screens/audit/`, `lib/screens/search/` | Planlanan 32 ekranın hepsi yazıldı ve emülatörde açıldı (2026-12-28; arıza ekranları kapsam dışı): (giriş, kayıt, parola, ana sayfa, cihaz listesi, cihaz detayı, cihaz formu, QR okutma, açılış, tanıtım, yardım, hakkında, talep listesi, talep detayı, yeni talep, zimmet listesi, zimmet detayı, zimmet formu, bildirimler, profil, ayarlar, bakım listesi, bakım detayı / formu, raporlar, kullanıcı listesi, kullanıcı detayı / hesap açma, kategori listesi ve formu, departman listesi ve formu, denetim kaydı, genel arama). "Diğer" ve boş bölüm sayfaları sayılmaz |
 | R06 | Anlamlı navigasyon akışı | 2.2, 4 | "Ekranlar arasında anlamlı navigasyon akışının oluşturulması" | ✅ | `docs/05-ui-ux-guidelines.md` (akış şeması), `lib/core/app_router.dart`, `lib/widgets/app_scaffold.dart`, `test/core/app_router_test.dart`, `test/screens/navigation_test.dart`, `docs/screenshots/adim7-admin-diger.png` | Oturum akışı, alt menü, yan ray ve "Diğer" emülatörde denendi. Cihazlarda liste → detay → form akışı ve taleplerde ana sayfa kartı → liste → detay → cihaz akışı da denendi (2026-12-26). Bütün modüller menüden, ana sayfadan ve genel aramadan açılıyor; boş bölüm sayfası kalmadı (2026-12-28, `docs/screenshots/adim13-tumunu-gor.png`) |
 | R07 | Loading / Error / Empty durumları | 2.2 | "Loading, Error ve Empty State durumlarının ele alınması" | ✅ | `lib/widgets/async_view.dart`, `test/widgets/async_view_test.dart`, `test/screens/home/home_screen_test.dart`, `test/screens/assets/asset_list_screen_test.dart`, `docs/screenshots/adim5-sunucu-uyaniyor.png`, `docs/screenshots/adim7-internetsiz-yenileme.png`, `docs/screenshots/adim8-internetsiz-liste.png`, `docs/screenshots/adim8-arama-bos.png` | Emülatörde açılışın bekleme ve hata durumları, cihaz listesinin hata ve boş arama durumları görüldü. Ana sayfanın dört durumu testli. İskelet yükleme ve çizimli boş/hata durumları Adım 8.5'te yazıldı ve testli (`test/widgets/design_components_test.dart`). Talep listesinin hata ve boş durumları emülatörde görüldü (`docs/screenshots/adim9-baglanti-yok.png`). Kalan modüllerin dört durumu testli; internetsiz kullanıcı listesi ve sonuçsuz arama emülatörde görüldü (2026-12-28, `docs/screenshots/adim13-baglanti-yok.png`) |
 | R08 | Responsive tasarım, UX ve görsel kalite | 2.2, 2.6 | "Farklı ekran boyutlarına uygun responsive tasarım yaklaşımının benimsenmesi"<br>"Kullanıcı deneyimine (UX) ve görsel tasarıma önem verilmesi"<br>"Mobil cihazların ekran boyutları ve kullanım alışkanlıkları dikkate alınmalıdır." | 🔶 | `docs/05-ui-ux-guidelines.md`, `lib/core/app_theme.dart`, `test/screens/auth/auth_screens_test.dart`, `test/screens/navigation_test.dart`, `test/screens/home/home_screen_test.dart`, `docs/screenshots/adim7-tablet-800dp.png`, `docs/screenshots/adim7-yatay.png`, `docs/screenshots/adim8-tablet-800dp-detay.png`, `docs/screenshots/adim8-yatay-liste.png` | Auth ekranları, menü ve ana sayfa 360 - 1000 dp, cihaz ekranları 360 - 800 dp arasında testli. Menü, ana sayfa, cihaz listesi ve detayı emülatörde 800 dp ve yatayda denendi; gerçek tablet denenmedi, son kontrol Adım 14'te. Tasarım sistemi (`docs/modules/design-system.md`) uygulandı: 32 golden görüntü, en düşük yazı kontrastı 5,12, koyu tema, 800 dp ve yatay emülatörde görüldü (`docs/screenshots/adim85-*.png`). Talep ekranları da 800 dp ve yatayda görüldü (`docs/screenshots/adim9-*.png`). Yönetim ve arama ekranları koyu temada, 800 dp ve yatayda görüldü; yatayda listelerin üst kısmındaki kayma düzeltildi (2026-12-28, `docs/screenshots/adim13-*.png`) |
@@ -82,7 +82,7 @@ kendi commit'iyle gönderilir; tarih değiştirilmez.
 - ✅ **E3 Oturum** (düzeltildi: 8 saat): Token 30 dakika geçerli, yenileme (refresh token) yok. Mobil için kısa.
 - ✅ **E4 Dağıtım** (düzeltildi: `backend/Dockerfile`, Render + Neon; kurulum README'de): Dockerfile ve bulut ayarı yoktu.
 
-## 3. Planlanan ekranlar (32 + 2)
+## 3. Ekranlar (32)
 
 1 Giriş · 2 Kayıt · 3 Parola değiştirme · 4 Dashboard (role göre) · 5 Cihaz listesi (arama/filtre) · 6 Cihaz detayı ·
 7 Cihaz ekle/düzenle · 8 Zimmet listesi · 9 Zimmet detayı ve teslim onayı · 10 Zimmet ver/iade/devir · 11 Talep listesi ·
@@ -90,9 +90,9 @@ kendi commit'iyle gönderilir; tarih değiştirilmez.
 18 Kullanıcı listesi · 19 Kullanıcı detayı ve rol değiştirme · 20 Profil · 21 Ayarlar · 22 QR / barkod okutma · 23 Kategori listesi ·
 24 Kategori ekle/düzenle · 25 Departman listesi · 26 Departman ekle/düzenle · 27 Denetim kaydı · 30 Açılış · 31 Tanıtım · 32 Yardım · 33 Hakkında · 34 Genel arama
 
-**Zaman kalırsa (+2):** 28 Arıza listesi · 29 Arıza ekle/düzenle
+**Kapsam dışı (karar 2026-12-28):** 28 Arıza listesi · 29 Arıza ekle/düzenle. Gerekçe: `02`.
 
-Hedef yaklaşık 35'ti; kesin sayı 32, arıza ekranları yapılırsa 34 olur. Sayıyı artırmak için içeriksiz ekran eklenmez.
+Hedef yaklaşık 35'ti; kesin sayı 32. Sayıyı artırmak için içeriksiz ekran eklenmez.
 
 | Adım | Ekranlar | Toplam |
 |---|---|---|
@@ -104,11 +104,11 @@ Hedef yaklaşık 35'ti; kesin sayı 32, arıza ekranları yapılırsa 34 olur. S
 | 11 | 16, 20, 21 | 21 |
 | 12 | 14, 15, 17 | 24 |
 | 13 | 18, 19, 23, 24, 25, 26, 27, 34 | 32 |
-| 14b, zaman kalırsa | 28, 29 | 32 + 2 |
 
 ## 4. Yol haritası
 
-**Teslim: 2027-01-01.** Takvim 2026-12-25'te yeniden yapıldı ve onaylandı.
+**Teslim: 2027-01-01.** Takvim 2026-12-25'te yeniden yapıldı ve onaylandı. 29 Aralık - 1 Ocak satırları 2026-12-28'de yeniden bölündü (onaylandı);
+parça numaraları `prompts/final-release.md`'dedir.
 
 **Kapsam katmanları**
 
@@ -117,10 +117,9 @@ Hedef yaklaşık 35'ti; kesin sayı 32, arıza ekranları yapılırsa 34 olur. S
 | **A, zorunlu** | Cihazlar · talepler ve yorumlar · zimmet ve teslim onayı · bildirimler · profil ve parola · bakım · grafikli raporlar · kullanıcı onaylama ve rol atama · kategori ve departman yönetimi · denetim kaydı |
 | **B, fark yaratan** | QR / barkod (FR-62) · aşağı çekip yenileme ve sonsuz kaydırma (NFR-02, NFR-09) · kalıcı koyu tema (FR-54) · form taslağı (FR-64) · son görülen listelerin çevrimdışı okunması (FR-63) · tasarım sistemi (NFR-11 - NFR-13) · açılış, tanıtım, yardım, hakkında (FR-67 - FR-70) · genel arama (FR-71) |
 | **C, kalite** | GitHub Actions ve rozet · üç rolün `integration_test` senaryosu · erişilebilirlik (NFR-10) · GitHub Release'te APK · rol başına ekran görüntüleri · demo videosu · README · bağımsız denetim |
-| **Zaman kalırsa** | Arıza kaydı listesi ve formu (FR-65, FR-66) |
+| **Kapsam dışı** | Arıza kaydı listesi ve formu (FR-65, FR-66; karar 2026-12-28) |
 
-**Risk kuralı:** Gün kayarsa ilk ertelenen iş arıza kaydıdır (FR-65, FR-66); yapılamazsa **kapsam dışıdır** ve teslimde böyle yazılır.
-Sonra çevrimdışı okuma (FR-63), form taslağı (FR-64) ve genel arama (FR-71) ertelenir. Son cila turu, arıza kaydından önce gelir. Adım 8.5 günü aşarsa
+**Risk kuralı:** Arıza kaydı kapsam dışı bırakıldı (2026-12-28). Gün kayarsa önce form taslağı (FR-64), sonra çevrimdışı okuma (FR-63) ertelenir. Adım 8.5 günü aşarsa
 `modules/design-system.md` "Gün aşılırsa" sırası uygulanır: kaydırma işlemi, çizilen onay işareti, mini grafik. A katmanı ve teslim paketi (APK, video,
 README, bağımsız denetim) ertelenmez.
 
@@ -132,10 +131,13 @@ README, bağımsız denetim) ertelenmez.
 | 26 Aralık | Adım 8.5 (tasarım sistemi, dört ek ekran), sonra GitHub Actions ve Adım 9 |
 | 27 Aralık | Ana sayfa sayılarının kendiliğinden yenilenmesi, sonra Adım 10 |
 | 28 Aralık | Adım 11 (tema dahil), Adım 12 |
-| 29 Aralık | Adım 13 (kategori, departman, denetim kaydı, genel arama dahil). Bu üçünün uçları `PermissionMatrixIntegrationTest`'e eklenir; backend'de yalnızca test dosyası değişir. Bu, `backend/`'e dokunan ilk commit olur: Render'ın CI'ı beklediği burada doğrulanır (CI bitişi ile Events'teki "Deploy started" karşılaştırılır) |
-| 30 Aralık | Adım 14a: çevrimdışı okuma, form taslağı, `integration_test`, erişilebilirlik. **Son cila turu, 1. bölüm:** her ekran K1-K34 ile tek tek gözden geçirilir |
-| 31 Aralık | Adım 14b: **son cila turu, 2. bölüm** (animasyon ve boşluk incelikleri, uygulama ikonu, en iyi ekran görüntüleri, demo videosu), bağımsız denetim, APK, README. **Zaman kalırsa:** arıza kaydı (FR-65, FR-66) |
-| 1 Ocak | Teslim |
+| 28 Aralık (devam) | Adım 13 (29 Aralık'ın işi, bir gün önce bitti); Adım 14'ün planı |
+| 29 Aralık | **Adım 14a, yoğun gün.** Zorunlu kapanış ve `testing.md` (Parça 1) · bulut hatırlatmaları (2) · `integration_test` (3) · erişilebilirlik (4) · son cila (5) |
+| 30 Aralık | **Hafif gün** (kullanıcının başka dersinin demosu var). Kullanıcı yeni oturumda bağımsız denetimi başlatır (6); çevrimdışı okumanın kodu ve otomatik testleri (7), emülatör yok |
+| 31 Aralık, 12.00'ye kadar | **Adım 14b.** Denetim düzeltmeleri · çevrimdışı okumanın emülatör denemesi · form taslağı (8) · 29'undan kalan cila |
+| 31 Aralık, 14.00 | **Kod dondurma** |
+| 31 Aralık, öğleden sonra | Release APK, README, GitHub Release (9) · demo parolaları (10) · kullanıcı videoyu çeker |
+| 1 Ocak sabahı | Temiz klasörden son deneme, son `docs/07` kontrolü, teslim (11). Yeni iş yapılmaz |
 
 | Adım | İş | İlgili isterler | Durum |
 |---|---|---|---|
@@ -155,8 +157,8 @@ README, bağımsız denetim) ertelenmez.
 | 11 | Bildirim, profil, ayarlar | R03, R05 | ✅ Bildirim listesi (okundu, silme ve "Geri al"), profil ve telefon, kalıcı tema, çıkışın Ayarlar'a taşınması. 846 test; emülatörde bulutla üç rolle denendi (E0 - E9, 2026-12-28). Denenmeyenler: `prompts/notifications-profile-settings.md` |
 | 12 | Bakım ve grafikli raporlar | R03, R05 - R09, R13, R14, R17, R27, R28 | ✅ Bakım listesi, detayı, formu ve durum akışı; dokuz grafikli dört rapor sekmesi. 1024 test; emülatörde bulutla üç rolle denendi (E0 - E9, 2026-12-28), bulunan iki hata düzeltildi. Denenmeyenler: `prompts/maintenance-reports.md` |
 | 13 | Kullanıcı ve rol yönetimi; genel arama; kategori, departman, denetim kaydı ve bunların yetki testi; Render'ın CI'ı beklediğinin doğrulanması | R02, R03, R05 - R09, R13 - R17, R20, R27, R28 | ✅ Kullanıcı listesi, detayı, onay, rol ve hesap durumu, hesap açma; kategori, departman, denetim kaydı, genel arama. Yetki testi 59 satır, 241 backend testi; Render'ın CI'ı beklediği doğrulandı (`03`). 1229 test; emülatörde bulutla üç rolle denendi (E0 - E9, 2026-12-28), bulunan bir görünüm hatası düzeltildi. Denenmeyenler: `prompts/administration-and-search.md` |
-| 14a | Çevrimdışı okuma, form taslağı, üç rolün `integration_test` senaryosu, erişilebilirlik; son cila turu 1 | R08, R12, R15, R18, R23 | ⬜ |
-| 14b | **Bütün demo hesaplarının parolasının teslimden önce değiştirilmesi** (karar 2026-12-26); son cila turu 2 (ek notlar, 2026-12-27: seçilemeyen ortak cihazın satırında ikon da soluk görünsün; `assignment_form.dart` 300 satırın altına insin; 2026-12-28: kullanıcı listesinde avatar rengi role göre değişsin, kontrast testle denetlensin); **bulutta üretilmeyen bakım ve garanti hatırlatmaları için karar** (videodan önce; `modules/notifications.md` bilinen kısıt 1); bağımsız denetim, release APK, video, README, son doküman kontrolü, teslim | R01, R02, R09, R10, R13, R18-R24, R30-R33 | ⬜ |
+| 14a | Zorunlu kapanış ve `testing.md`; **bulutta üretilmeyen bakım ve garanti hatırlatmaları için karar** (`modules/notifications.md` bilinen kısıt 1); üç rolün `integration_test` senaryosu; erişilebilirlik; son cila (C1 - C8: ikon ve açılış logosu, role göre avatar rengi, düğmeyi örten mesaj şeridi, soluk ikon, 300 satırı aşan dosyalar, yatay hizalar, K1 - K34 turu); bağımsız denetim; çevrimdışı okuma. Prompt: `prompts/final-release.md` Parça 1-7 | R02, R08, R09, R13, R15, R18, R19, R21-R24, R27, R29-R33 | 🔶 Plan onaylandı (2026-12-28) |
+| 14b | Denetim düzeltmeleri; form taslağı; imzalı release APK ve GitHub Release; README; video senaryosu (videoyu kullanıcı çeker); **bütün demo hesaplarının parolasının teslimden önce değiştirilmesi** (karar 2026-12-26); projenin genel özeti; son kontrol ve teslim. Prompt: `prompts/final-release.md` Parça 8-11 | R01, R10, R12, R18, R21, R23, R24 | ⬜ |
 
 R19-R24 ve R29-R33 (doküman, prompt, iz, kod standardı) her modülün döngüsünde uygulanır, 14b'de son kez kontrol edilir. Dokümanlarda
 geçen "Adım 14", 14a ve 14b'nin ikisidir. R03 - R07, R11, R14, R16, R17, R20, R25, R26 ve R28 tamamlandı; R34 kapsam dışıdır.

@@ -4,7 +4,7 @@
 
 **Durum:** Onaylandı · **Tarih:** 2026-12-28 · **Adım:** 12 · **Gereksinimler:** FR-37 - FR-40, FR-45 (bakım kısmı), FR-12, FR-69, FR-74 · **İsterler:** R03, R05, R06, R07, R08, R09, R13, R14, R17, R27, R28
 
-Aynı adımın raporlar kısmı: `reporting.md`. Arıza kaydı (FR-65, FR-66) bu adımda yoktur; zaman kalırsa Adım 14b'de bu dosyaya eklenir.
+Aynı adımın raporlar kısmı: `reporting.md`. Arıza kaydı (FR-65, FR-66) kapsam dışıdır (karar 2026-12-28, gerekçe `02`).
 
 API alanları ve kurallar `backend/` kaynak kodundan okundu (`MaintenanceController`, `MaintenanceDtos`, `MaintenanceService`, `MaintenanceQueryRepository`,
 `SqlPaging`, `DatabaseErrorMapper`, `database/01_schema.sql`, `02_indexes.sql`, `03_views.sql`, `05_triggers.sql`), `PermissionMatrixIntegrationTest` ve

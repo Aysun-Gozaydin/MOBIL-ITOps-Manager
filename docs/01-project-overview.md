@@ -56,12 +56,10 @@ Profil ve ayarlar · Genel arama · Tanıtım, yardım ve hakkında
 | Parolamı unuttum | E-posta gönderimi gerektirir |
 | Satın alma ve tedarikçi ekranları | Fatura başında, masaüstünde yapılan işler. Cihaz detayı fatura ve tedarikçiyi yine gösterir |
 | Garanti servisi ekranı | Seyrek kullanılır; garantiye gönderme ve dönüş, cihazın yaşam döngüsünde görünür |
+| Arıza kaydı listesi ve formu (FR-65, FR-66) | En düşük öncelikli işti ("zaman kalırsa"). Son günler test, erişilebilirlik ve teslim paketine ayrıldı. Arıza bildirimi destek talebiyle, onarım bakım kaydıyla yapılır; arıza kayıtları cihazın yaşam döngüsünde okunur (karar: 2026-12-28) |
 | Çalışan ekleme ve düzenleme | İnsan kaynakları işi; mobil, kayıtlı çalışana hesap açar (FR-52) |
 
-Bu üç satırın uçları backend'de vardır; mobil ekranları süre kısıtlı olduğu için yapılmaz (karar: 2026-12-25).
-
-**Zaman kalırsa:** Arıza kaydı listesi ve formu (FR-65, FR-66), 31 Aralık'ta. İlk ertelenecek iş budur; yapılamazsa **kapsam dışıdır**
-ve bu satır "Yok" tablosuna taşınır. Arızalar o durumda da cihazın yaşam döngüsünde okunur.
+Son dört satırın uçları backend'de vardır; mobil ekranları süre kısıtlı olduğu için yapılmaz (karar: 2026-12-25, arıza kaydı 2026-12-28).
 
 ## Backend ilişkisi (ITOps Manager REST API)
 
