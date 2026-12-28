@@ -13,6 +13,7 @@ import '../../../widgets/async_view.dart';
 import '../../../widgets/form_widgets.dart';
 import '../../../widgets/section_card.dart';
 import '../../../widgets/skeleton.dart';
+import 'report_kpis.dart';
 
 /// Raporlar ekranının bir sekmesi: verisini kendisi yükler ve yeniler. Sekme değişince durumu
 /// korunur, yeniden istek atılmaz (K17).
@@ -21,15 +22,15 @@ class ReportTab<T> extends StatefulWidget {
     super.key,
     required this.fetch,
     required this.isEmpty,
-    required this.summary,
+    required this.kpis,
     required this.cards,
   });
 
   final Future<T> Function(ReportRepository repository) fetch;
   final bool Function(T report) isEmpty;
 
-  /// Grafiklerin üstündeki özet satırı.
-  final String Function(T report) summary;
+  /// Grafiklerin üstündeki özet kutuları; değerleri aynı cevaptan gelir.
+  final List<ReportKpi> Function(T report) kpis;
   final List<Widget> Function(BuildContext context, T report) cards;
 
   @override
@@ -102,10 +103,7 @@ class _ReportTabState<T> extends State<ReportTab<T>>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSizes.lg,
           children: [
-            Text(
-              widget.summary(report),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+            ReportKpiRow(children: widget.kpis(report)),
             _Columns(cards: widget.cards(context, report)),
           ],
         ),
@@ -186,7 +184,7 @@ class ChartCard extends StatelessWidget {
   }
 }
 
-/// İki grafik kartının yeri.
+/// Özet kutularının ve iki grafik kartının yeri.
 class _ReportSkeleton extends StatelessWidget {
   const _ReportSkeleton();
 
@@ -199,7 +197,9 @@ class _ReportSkeleton extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSizes.lg,
         children: [
-          SkeletonBox(widthFactor: 0.5),
+          ReportKpiRow(
+            children: [_KpiSkeleton(), _KpiSkeleton(), _KpiSkeleton()],
+          ),
           _CardSkeleton(),
           _CardSkeleton(),
         ],
@@ -224,6 +224,26 @@ class _CardSkeleton extends StatelessWidget {
           SkeletonBox(widthFactor: 0.8),
           SkeletonBox(widthFactor: 0.6),
           SkeletonBox(widthFactor: 0.3),
+        ],
+      ),
+    ),
+  );
+}
+
+class _KpiSkeleton extends StatelessWidget {
+  const _KpiSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const AppCard(
+    child: Padding(
+      padding: EdgeInsets.all(AppSizes.sm + AppSizes.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSizes.sm,
+        children: [
+          SkeletonBox.badge(),
+          SkeletonBox(widthFactor: 0.6),
+          SkeletonBox(widthFactor: 0.8),
         ],
       ),
     ),

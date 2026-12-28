@@ -95,10 +95,9 @@ class InventoryReport {
 
   int get total => _sum(statuses, (s) => s.count);
 
-  int get retired => _sum(
-    statuses.where((s) => s.status == AssetStatus.retired),
-    (s) => s.count,
-  );
+  /// Cevap yalnızca cihazı olan durumları içerir; olmayan durum gerçekten 0'dır.
+  int countOf(AssetStatus status) =>
+      _sum(statuses.where((s) => s.status == status), (s) => s.count);
 }
 
 /// Bir ayda açılan ve çözülen talepler. [month] ayın ilk günüdür.
@@ -154,6 +153,7 @@ class MaintenanceReport {
   const MaintenanceReport({
     required this.openCount,
     required this.overdue,
+    required this.upcoming,
     required this.planned,
     required this.inProgress,
     required this.waiting,
@@ -169,6 +169,7 @@ class MaintenanceReport {
       (row) => (
         status: enumFromApi(MaintenanceStatus.values, row['status']),
         isOverdue: row['overdue'] as bool,
+        daysUntil: _count(row, 'daysUntil'),
       ),
     );
     final due = _rows(
@@ -185,6 +186,15 @@ class MaintenanceReport {
     return MaintenanceReport(
       openCount: schedule.length,
       overdue: schedule.where((m) => m.isOverdue).length,
+      // Ana sayfadaki "Yaklaşan" kartıyla aynı tanım (`ReportQueryRepository.summary`).
+      upcoming: schedule
+          .where(
+            (m) =>
+                m.status == MaintenanceStatus.planned &&
+                m.daysUntil >= 0 &&
+                m.daysUntil <= 30,
+          )
+          .length,
       planned: count(MaintenanceStatus.planned),
       inProgress: count(MaintenanceStatus.inProgress),
       waiting: count(MaintenanceStatus.waiting),
@@ -201,6 +211,9 @@ class MaintenanceReport {
 
   /// Tarihi geçmiş planlar; [planned] bunları saymaz.
   final int overdue;
+
+  /// Önümüzdeki 30 günün planları; [planned] bunları da sayar.
+  final int upcoming;
   final int planned;
   final int inProgress;
   final int waiting;

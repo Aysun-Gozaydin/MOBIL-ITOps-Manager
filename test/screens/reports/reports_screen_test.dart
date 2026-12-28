@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:itops_mobile/screens/reports/widgets/report_kpis.dart';
 import 'package:itops_mobile/widgets/skeleton.dart';
 
 import '../../fakes/fake_http_adapter.dart';
@@ -51,6 +52,15 @@ Future<void> _pull(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Özet kutusu: başlığı ve değeri aynı kutuda.
+Finder _kpi(String title, String value) => find.ancestor(
+  of: find.text(value),
+  matching: find.ancestor(
+    of: find.text(title),
+    matching: find.byType(ReportKpi),
+  ),
+);
+
 /// Ekran okuyucunun okuduğu satır; aynı adda birden çok satır olmaz.
 Finder _spoken(String label) => find.bySemanticsLabel(label);
 
@@ -83,12 +93,12 @@ void main() {
       );
       expect(find.text('Tekrar dene'), findsOneWidget);
       await _tab(tester, 'Talepler');
-      expect(find.text('Toplam 140 talep · 26 açık'), findsOneWidget);
+      expect(_kpi('Toplam talep', '140'), findsOneWidget);
 
       isDown = false;
       await _tab(tester, 'Cihazlar');
       await tapAndSettle(tester, find.text('Tekrar dene'));
-      expect(find.text('Toplam 151 cihaz (13 emekli dahil)'), findsOneWidget);
+      expect(_kpi('Toplam', '151'), findsOneWidget);
       expect(app.requestCount(_tickets), 1);
     });
 
@@ -141,13 +151,31 @@ void main() {
         },
       );
       await _pull(tester);
-      expect(find.text('Toplam 152 cihaz (13 emekli dahil)'), findsOneWidget);
+      expect(_kpi('Toplam', '152'), findsOneWidget);
       await _pull(tester);
       expect(requests, 3);
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('Toplam 152 cihaz (13 emekli dahil)'), findsOneWidget);
+      expect(_kpi('Toplam', '152'), findsOneWidget);
       expect(app.requestCount(_tickets), 0);
     });
+  });
+
+  testWidgets('T18 özet kutuları: Cihazlar ve Talepler; değerler sekmenin tek '
+      'isteğinden gelir (FR-46, K13)', (tester) async {
+    final app = await _open(tester);
+    expect(_kpi('Toplam', '151'), findsOneWidget);
+    expect(_kpi('Müsait', '60'), findsOneWidget);
+    expect(_kpi('Arızalı', '9'), findsOneWidget);
+    await _tab(tester, 'Talepler');
+    expect(_kpi('Toplam talep', '140'), findsOneWidget);
+    expect(_kpi('Açık talep', '26'), findsOneWidget);
+    expect(
+      app.requests.where(
+        (path) =>
+            path.startsWith('/v1/reports/') && path != '/v1/reports/overview',
+      ),
+      [_inventory, _tickets],
+    );
   });
 
   group('T18 grafikler (FR-46, K13, K15)', () {
@@ -312,7 +340,8 @@ void main() {
       final semantics = tester.ensureSemantics();
       await _open(tester);
       await _tab(tester, 'Bakım');
-      expect(find.text('26 açık bakım · 9 geciken'), findsOneWidget);
+      expect(_kpi('Geciken', '9'), findsOneWidget);
+      expect(_kpi('Yaklaşan', '8'), findsOneWidget);
       for (final label in [
         'Geciken, 9 bakım',
         'Planlandı, 10 bakım',
@@ -347,12 +376,8 @@ void main() {
       final semantics = tester.ensureSemantics();
       await _open(tester, role: 'ADMIN');
       await _tab(tester, 'Maliyet');
-      expect(
-        find.text(
-          'Bakım maliyeti 41.000,50 ₺ · Satın alma değeri 2.768.500,00 ₺',
-        ),
-        findsOneWidget,
-      );
+      expect(_kpi('Bakım maliyeti', '41.000,50 ₺'), findsOneWidget);
+      expect(_kpi('Satın alma değeri', '2.768.500,00 ₺'), findsOneWidget);
       for (final label in [
         'Yazıcı, 28.700,00 ₺',
         'Dizüstü Bilgisayar, 12.300,50 ₺',

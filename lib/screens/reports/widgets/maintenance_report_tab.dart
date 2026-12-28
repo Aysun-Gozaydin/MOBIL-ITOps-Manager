@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/app_icons.dart';
 import '../../../models/enums.dart';
 import '../../../models/reports.dart';
 import '../../../widgets/charts/bar_rows.dart';
 import '../../../widgets/status_chip.dart';
+import 'report_kpis.dart';
 import 'report_tab.dart';
 
 /// "Bakım" sekmesi: açık bakımlar ve periyodik bakım ihtiyacı (Ç6, Ç7, FR-46).
@@ -15,8 +17,26 @@ class MaintenanceReportTab extends StatelessWidget {
   Widget build(BuildContext context) => ReportTab<MaintenanceReport>(
     fetch: (repository) => repository.fetchMaintenance(),
     isEmpty: (report) => report.openCount == 0 && _dueTotal(report) == 0,
-    summary: (report) =>
-        '${report.openCount} açık bakım · ${report.overdue} geciken',
+    kpis: (report) => [
+      ReportKpi(
+        icon: AppIcons.eventBusy,
+        title: 'Geciken',
+        count: report.overdue,
+        note: 'Tarihi geçmiş plan',
+        tone: StatusChip.maintenanceToneOf(
+          MaintenanceStatus.planned,
+          isOverdue: true,
+        ),
+        isAlert: true,
+      ),
+      ReportKpi(
+        icon: AppIcons.event,
+        title: 'Yaklaşan',
+        count: report.upcoming,
+        note: '30 gün içinde',
+        tone: StatusChip.maintenanceToneOf(MaintenanceStatus.planned),
+      ),
+    ],
     cards: (context, report) => [_open(context, report), _due(context, report)],
   );
 

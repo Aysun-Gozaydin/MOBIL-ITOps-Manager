@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../models/enums.dart';
+import '../../../core/app_icons.dart';
 import '../../../core/app_theme.dart';
 import '../../../models/reports.dart';
 import '../../../widgets/charts/bar_rows.dart';
 import '../../../widgets/charts/chart_legend.dart';
 import '../../../widgets/status_chip.dart';
+import 'report_kpis.dart';
 import 'report_tab.dart';
 
 /// "Cihazlar" sekmesi: durum, kategori ve birim dağılımı (Ç1 - Ç3, FR-46).
@@ -18,8 +21,25 @@ class InventoryReportTab extends StatelessWidget {
     return ReportTab<InventoryReport>(
       fetch: (repository) => repository.fetchInventory(),
       isEmpty: (report) => report.total == 0,
-      summary: (report) =>
-          'Toplam ${report.total} cihaz (${report.retired} emekli dahil)',
+      kpis: (report) => [
+        ReportKpi(
+          icon: AppIcons.devices,
+          title: 'Toplam',
+          count: report.total,
+          note: 'Emekli dahil',
+        ),
+        for (final (status, icon) in const [
+          (AssetStatus.available, AppIcons.checkCircle),
+          (AssetStatus.faulty, AppIcons.report),
+        ])
+          ReportKpi(
+            icon: icon,
+            title: status.label,
+            count: report.countOf(status),
+            tone: StatusChip.toneOf(status),
+            isAlert: status == AssetStatus.faulty,
+          ),
+      ],
       cards: (context, report) => [
         _statuses(context, report),
         _categories(report, colors.first),

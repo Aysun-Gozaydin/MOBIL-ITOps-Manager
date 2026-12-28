@@ -82,7 +82,15 @@ Map<String, dynamic> maintenanceReportJson({
       ('WAITING', false, 3),
     ])
       for (var i = 0; i < count; i++)
-        {'maintenanceId': i, 'status': status, 'overdue': isOverdue},
+        {
+          'maintenanceId': i,
+          'status': status,
+          'overdue': isOverdue,
+          // Planların sekizi 30 gün içinde (biri bugün, biri 30. gün).
+          'daysUntil': isOverdue
+              ? -3
+              : const [0, 30, 5, 5, 5, 5, 5, 5].elementAtOrNull(i) ?? 31,
+        },
   ],
   'due': [
     for (final (days, hasPlan, count) in const [

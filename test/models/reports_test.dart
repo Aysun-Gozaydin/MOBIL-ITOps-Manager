@@ -94,6 +94,7 @@ void main() {
         maintenanceReportJson(),
         [
           ('schedule', 'overdue'),
+          ('schedule', 'daysUntil'),
           ('due', 'daysOverdue'),
           ('due', 'hasPendingPlan'),
         ],
@@ -118,12 +119,23 @@ void main() {
   group('T15 hesaplar (FR-46, FR-47, K13)', () {
     test('cihaz: toplam emeklileri sayar; birimler toplanıp sıralanır', () {
       final report = InventoryReport.fromJson(inventoryReportJson());
-      expect((report.total, report.retired, report.unassigned), (151, 13, 44));
+      expect((report.total, report.unassigned), (151, 44));
+      expect(report.countOf(AssetStatus.available), 60);
       expect(report.departments, [
         (name: 'Muhasebe', personal: 30, shared: 28),
         (name: 'İnsan Kaynakları', personal: 21, shared: 0),
         (name: 'Bilgi İşlem', personal: 1, shared: 14),
       ]);
+    });
+
+    test('cevapta olmayan durum 0 sayılır', () {
+      final report = InventoryReport.fromJson({
+        ...inventoryReportJson(),
+        'assetStatus': [
+          {'status': 'AVAILABLE', 'count': 4},
+        ],
+      });
+      expect(report.countOf(AssetStatus.faulty), 0);
     });
 
     test('talep: toplam ve açık, kategorilerin toplamıdır', () {
@@ -138,6 +150,8 @@ void main() {
         (report.overdue, report.planned, report.inProgress, report.waiting),
         (9, 10, 4, 3),
       );
+      // Sınırlar dahil: bugün ve 30. gün; süren ve bekleyen sayılmaz.
+      expect(report.upcoming, 8);
       expect(report.openCount, 26);
       expect(
         (report.dueWithoutPlan, report.dueWithPlan, report.notDue),

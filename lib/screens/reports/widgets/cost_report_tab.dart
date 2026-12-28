@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/app_icons.dart';
 import '../../../core/app_menu.dart';
 import '../../../core/formatters.dart';
 import '../../../core/permissions.dart';
 import '../../../models/reports.dart';
 import '../../../widgets/charts/bar_rows.dart';
+import 'report_kpis.dart';
 import 'report_tab.dart';
 
 /// "Maliyet" sekmesi (Ç8, Ç9, FR-47). Yalnızca `reportCosts` yetkisi olan rolde kurulur; diğer
@@ -20,9 +22,18 @@ class CostReportTab extends StatelessWidget {
     return ReportTab<CostReport>(
       fetch: (repository) => repository.fetchCosts(),
       isEmpty: (report) => report.categories.isEmpty,
-      summary: (report) =>
-          'Bakım maliyeti ${formatMoney(report.totalMaintenanceCost)} · '
-          'Satın alma değeri ${formatMoney(report.totalPurchaseValue)}',
+      kpis: (report) => [
+        ReportKpi.money(
+          icon: AppIcons.build,
+          title: 'Bakım maliyeti',
+          amount: report.totalMaintenanceCost,
+        ),
+        ReportKpi.money(
+          icon: AppIcons.receiptLong,
+          title: 'Satın alma değeri',
+          amount: report.totalPurchaseValue,
+        ),
+      ],
       cards: (context, report) => [
         ChartCard(
           title: 'Kategoriye göre bakım maliyeti',

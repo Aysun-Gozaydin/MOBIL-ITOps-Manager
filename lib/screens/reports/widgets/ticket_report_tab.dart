@@ -4,11 +4,14 @@ import '../../../core/app_colors.dart';
 import '../../../core/app_icons.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/formatters.dart';
+import '../../../models/enums.dart';
 import '../../../models/reports.dart';
 import '../../../widgets/card_action.dart';
 import '../../../widgets/charts/bar_rows.dart';
 import '../../../widgets/charts/chart_legend.dart';
 import '../../../widgets/charts/month_columns.dart';
+import '../../../widgets/status_chip.dart';
+import 'report_kpis.dart';
 import 'report_tab.dart';
 
 /// "Talepler" sekmesi: altı aylık gidiş ve kategoriler (Ç4, Ç5, FR-46).
@@ -19,7 +22,19 @@ class TicketReportTab extends StatelessWidget {
   Widget build(BuildContext context) => ReportTab<TicketReport>(
     fetch: (repository) => repository.fetchTickets(),
     isEmpty: (report) => report.total == 0,
-    summary: (report) => 'Toplam ${report.total} talep · ${report.open} açık',
+    kpis: (report) => [
+      ReportKpi(
+        icon: AppIcons.confirmationNumber,
+        title: 'Toplam talep',
+        count: report.total,
+      ),
+      ReportKpi(
+        icon: AppIcons.inbox,
+        title: 'Açık talep',
+        count: report.open,
+        tone: StatusChip.ticketToneOf(TicketStatus.open),
+      ),
+    ],
     cards: (context, report) => [
       _TrendCard(trend: report.trend),
       _categories(context, report),

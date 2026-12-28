@@ -212,6 +212,7 @@ _Parça 1-5 yazıldı; kalanı emülatör denemesinden sonra doldurulur._
 | Yatay çubuklar | Tek grafik, satır yüksekliği tek değişkenden | Her satır kendi `BarChart`'ını taşır, üst sınır ortaktır | İki satıra inen adlarda çubuk kaymaz |
 | Büyük yazı | Belirtilmedi | Yazı %115'ten büyükse çubuk adın altına iner | %130'da ad sütunu kelimeyi bölüyordu |
 | Golden G15, G16 | 6 görüntü | 10 görüntü: Bakım sekmesi ve Maliyet'in telefonu eklendi | DUR 2'de dört sekme gösterilecek |
+| Özet satırı | Düz metin | Ana sayfa kartlarının dilinde 2-3 özet kutusu (`report_kpis.dart`), ek istek yok | DUR 2'de kullanıcı isteği |
 | Yardım | 5 soru | 5 soru; `help_screen_test` listesine eklendi | Bölüm 7'deki "yeni sorular eklenir" |
 
 Yeni bölüm ve hızlı işlem yüzünden ana sayfa, cihaz ve talep detayının golden görüntüleri yenilendi. Beklentisi değişen testler: bakım bildiriminin hedefi (`notification_text_test`), "Tümünü gör" ve hızlı işlem listesi (`home_premium_test`).

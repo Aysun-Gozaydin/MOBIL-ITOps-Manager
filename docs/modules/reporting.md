@@ -29,7 +29,7 @@ Rapor uçları DTO değil `Map` döner; adlar SQL sütunlarının camelCase hali
 |---|---|---|
 | `InventoryReport` | `/reports/inventory` | `assetStatus[]{status, count}`, `categories[]{category, count}`, `departmentDistribution[]{departmentName, usageType, assetCount}` |
 | `TicketReport` | `/reports/tickets` | `trend[]{month, opened, resolved}`, `byCategory[]{category, total, open, resolved, avgResolutionHours?}` |
-| `MaintenanceReport` | `/reports/maintenance` | `schedule[]{status, overdue}`, `due[]{daysOverdue, hasPendingPlan}` |
+| `MaintenanceReport` | `/reports/maintenance` | `schedule[]{status, overdue, daysUntil}`, `due[]{daysOverdue, hasPendingPlan}` |
 | `CostReport` | `/reports/costs` | `byCategory[]{category, purchaseValue, maintenanceCost}`, `topMaintenanceCost[]{assetId, assetTag, brand, model, maintenanceCost}` |
 
 Cevaptaki `warranty`, `workload`, `open`, `repeatedFaults` ve `departmentAssetValue` okunmaz.
@@ -61,8 +61,17 @@ açıldığında atar, sekme değişince yeniden istemez; aşağı çekince yaln
 | Ç8 | Maliyet | Kategoriye göre bakım maliyeti | Yatay çubuk, ₺ | `costs.byCategory` | En çok Yazıcı 28.700 ₺ |
 | Ç9 | Maliyet | En çok bakım maliyeti olan 10 cihaz | Yatay çubuk, ₺ | `costs.topMaintenanceCost` | YZ-0018 20.450 ₺. Satıra dokununca cihaz detayı |
 
-Her sekmenin üstünde bir özet satırı vardır: toplam cihaz; toplam ve açık talep; açık bakım; toplam bakım maliyeti ve satın alma değeri. Bunlar aynı cevaptaki
-satırların toplamıdır, ek istek yoktur.
+**Özet kutuları** (2026-12-28; düz metin satırının yerine): her sekmenin üstünde, ana sayfadaki istatistik kartının dilinde (ikon kutusu, sayı, başlık) 2-3
+küçük kutu. Değerler sekmenin kendi cevabındaki satırlardan hesaplanır, **ek istek yoktur**. Dokunulmaz, bu yüzden oku yoktur.
+
+| Sekme | Kutular |
+|---|---|
+| Cihazlar | Toplam ("Emekli dahil"; ana sayfadaki "Toplam cihaz" emeklileri saymaz) · Müsait · Arızalı |
+| Talepler | Toplam talep · Açık talep |
+| Bakım | Geciken · Yaklaşan (30 gün içinde; ana sayfadaki kartla aynı tanım, en eski 100 açık bakıma göre) |
+| Maliyet | Bakım maliyeti · Satın alma değeri |
+
+Durum sayan kutunun ikonu durum etiketinin tonundadır; Arızalı ve Geciken 0'dan büyükse sayı uyarı rengindedir. Dar kutuya sığmayan tutar taşmak yerine küçülür.
 
 **Grafik kuralları**
 
@@ -169,7 +178,7 @@ Giriş alanı yoktur. 401'de giriş ekranı açılır. 403, ağ hatası ve 5xx s
 | T15 | Birim | Hesaplar: özet toplamları, Ç3 gruplaması, Ç6 ve Ç7 sayımı, 0 gün, 100 satır notu | K13 |
 | T16 | Birim | Repository: dört yol; `IT_STAFF` ile `/costs` çağrılmaz | K14 |
 | T17 | Ekran | Sekmeler role göre; istek ilk açılışta bir kez; bir sekmenin hatası diğerini etkilemez; yenileme | K14, K17 |
-| T18 | Ekran | Dokuz grafiğin adları ve değerleri, açıklamalar, ekran okuyucu metni, Ç4'te dokunma ve tablo, Ç9'dan cihaz detayı | K13, K15 |
+| T18 | Ekran | Özet kutuları (ek istek yok), dokuz grafiğin adları ve değerleri, açıklamalar, ekran okuyucu metni, Ç4'te dokunma ve tablo, Ç9'dan cihaz detayı | K13, K15 |
 | T19 | Birim | Grafik renklerinin gerçek kart yüzeyine kontrastı en az 3:1, iki temada | K16 |
 | T20 | Ekran | 360, 640 × 360, 800 dp, %130 yazı, animasyon kapalı | K18 |
 | G15 | Golden | Raporlar: Cihazlar, Talepler ve Bakım; telefon, açık ve koyu (6 görüntü) | K15, K16 |
