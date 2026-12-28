@@ -48,6 +48,17 @@ void main() {
   }
 
   group('T10 yeni plan (FR-38)', () {
+    testWidgets('eksik alan doldurulunca hatası hemen kalkar (NFR-03)', (
+      tester,
+    ) async {
+      await open(tester, '/maintenance/new?assetId=1');
+      await tap(tester, button('Bakımı planla'));
+      expect(find.text('Planlanan tarih zorunludur'), findsOneWidget);
+      await fill(tester);
+      expect(find.text('Bakım türü zorunludur'), findsNothing);
+      expect(find.text('Planlanan tarih zorunludur'), findsNothing);
+    });
+
     testWidgets('zorunlu alanlar boşken istek gitmez (NFR-03)', (tester) async {
       final app = await open(tester);
       await tap(tester, button('Bakımı planla'));
@@ -69,7 +80,7 @@ void main() {
       await fill(tester);
       expect(find.text('26.12.2026'), findsOneWidget);
       await tap(tester, find.text('Atanmamış'));
-      expect(find.text('0 açık bakım · 4 işlemdeki talep'), findsOneWidget);
+      expect(find.text('0 süren bakım · 4 işlemdeki talep'), findsOneWidget);
       await tap(tester, row('Deniz Kurt'));
       await tester.enterText(field('Açıklama'), ' Fan sesi ');
       app.responses[_path] = created;

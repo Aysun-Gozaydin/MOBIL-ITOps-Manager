@@ -219,7 +219,7 @@ class StaffWorkload {
   final int activeTickets;
   final int urgentTickets;
 
-  /// Kapanmamış bakımlar.
+  /// Devam eden ve bekleyen bakımlar; planlanmış olan sayılmaz (`v_it_staff_workload`).
   final int openMaintenance;
 }
 

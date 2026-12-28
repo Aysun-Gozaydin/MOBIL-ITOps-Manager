@@ -15,6 +15,8 @@ class DateField extends FormField<DateTime> {
     DateTime? firstDate,
     String? serverError,
   }) : super(
+         // Tarih seçilince eski hata kalkar.
+         autovalidateMode: AutovalidateMode.onUserInteraction,
          builder: (field) {
            final value = field.value;
            void change(DateTime? date) {

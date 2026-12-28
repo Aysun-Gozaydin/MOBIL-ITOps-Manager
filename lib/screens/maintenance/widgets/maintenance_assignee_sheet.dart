@@ -52,7 +52,7 @@ Future<AssigneeChoice?> showMaintenanceAssigneeSheet(
               ),
               title: Text(staff.name),
               subtitle: Text(
-                '${staff.openMaintenance} açık bakım · '
+                '${staff.openMaintenance} süren bakım · '
                 '${staff.activeTickets} işlemdeki talep',
               ),
               trailing: checkIf(staff.employeeId == currentId),
