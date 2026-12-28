@@ -16,6 +16,7 @@ import 'sample_assets.dart';
 import 'sample_assignments.dart';
 import 'sample_maintenance.dart';
 import 'sample_notifications.dart';
+import 'sample_reports.dart';
 import 'sample_summaries.dart';
 import 'sample_tickets.dart';
 
@@ -46,6 +47,12 @@ class AppHarness {
     }, 200),
     '/v1/reports/me': () async => jsonResponse(mySummaryJson(), 200),
     '/v1/reports/overview': () async => jsonResponse(overviewJson(), 200),
+    '/v1/reports/inventory': () async =>
+        jsonResponse(inventoryReportJson(), 200),
+    '/v1/reports/tickets': () async => jsonResponse(ticketReportJson(), 200),
+    '/v1/reports/maintenance': () async =>
+        jsonResponse(maintenanceReportJson(), 200),
+    '/v1/reports/costs': () async => jsonResponse(costReportJson(), 200),
     '/v1/notifications/unread-count': () async =>
         jsonResponse({'unread': 0}, 200),
     '/v1/notifications': () async =>

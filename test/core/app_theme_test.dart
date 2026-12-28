@@ -55,6 +55,28 @@ void main() {
       }
     });
 
+    test(
+      'T19 NFR-10 $name: grafik renkleri kart yüzeyinde en az 3:1 (K16)',
+      () {
+        final surface = AppSurfaces.card(scheme);
+        final charts = theme.extension<ChartColors>()!;
+        final colors = <String, Color>{
+          'birinci seri': charts.first,
+          'ikinci seri': charts.second,
+          // Ç1 ve Ç6: durum etiketinin yazı tonu.
+          for (final tone in StatusTone.values)
+            'durum ${tone.name}': statuses.of(tone).$2,
+        };
+        for (final MapEntry(key: use, value: color) in colors.entries) {
+          expect(
+            _contrast(color, surface),
+            greaterThanOrEqualTo(3),
+            reason: use,
+          );
+        }
+      },
+    );
+
     test('T30 NFR-10 $name: avatar harfleri en az 4,5:1 (K28)', () {
       final lowest = <bool, double>{};
       for (final onGradient in [false, true]) {

@@ -27,6 +27,11 @@ abstract final class AppSizes {
   /// Mini grafiğin yüksekliği.
   static const double sparkline = 32;
 
+  /// Rapor grafiklerinde yatay çubuğun kalınlığı, aylık sütunun eni ve sütun grafiğin yüksekliği.
+  static const double chartBar = 16;
+  static const double chartColumn = 12;
+  static const double chartHeight = 160;
+
   /// Basılan öğenin ölçeği.
   static const double pressedScale = 0.97;
 
@@ -161,7 +166,11 @@ abstract final class AppTheme {
       colorScheme: colors,
       fontFamily: fontFamily,
       textTheme: _textTheme,
-      extensions: [StatusColors(colors), ModuleColors(brightness)],
+      extensions: [
+        StatusColors(colors),
+        ModuleColors(brightness),
+        ChartColors(brightness),
+      ],
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {TargetPlatform.android: AppPageTransitionsBuilder()},
       ),

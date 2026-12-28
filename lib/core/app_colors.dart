@@ -192,6 +192,33 @@ extension ModuleColorsContext on BuildContext {
       Theme.of(this).extension<ModuleColors>()!.of(module);
 }
 
+/// Grafik serilerinin renkleri (docs/modules/reporting.md "Renkler"). İkisi renk körlüğünde de
+/// ayrılır; kart yüzeyine kontrastları `test/core/app_theme_test.dart` denetler.
+class ChartColors extends ThemeExtension<ChartColors> {
+  const ChartColors._(this.first, this.second);
+
+  factory ChartColors(Brightness brightness) =>
+      brightness == Brightness.light ? _light : _dark;
+
+  static const _light = ChartColors._(Color(0xFFAD1457), Color(0xFF0F56A8));
+  static const _dark = ChartColors._(Color(0xFFE0628F), Color(0xFF3D8BD9));
+
+  /// Tek seri veya birinci seri.
+  final Color first;
+  final Color second;
+
+  @override
+  ChartColors copyWith() => this;
+
+  @override
+  ChartColors lerp(ChartColors? other, double t) =>
+      t < 0.5 ? this : other ?? this;
+}
+
+extension ChartColorsContext on BuildContext {
+  ChartColors get chartColors => Theme.of(this).extension<ChartColors>()!;
+}
+
 /// Cihaz türünün ikonu ve renkleri (docs/05 "Cihaz türü renkleri").
 extension SpecTypeStyle on SpecType {
   IconData get icon => switch (this) {

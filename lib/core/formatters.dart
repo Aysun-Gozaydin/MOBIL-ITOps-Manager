@@ -14,6 +14,13 @@ String formatDate(DateTime date) =>
 String formatLongDate(DateTime date) =>
     DateFormat('d MMMM y EEEE', 'tr').format(date.toLocal());
 
+/// Aralık 2026
+String formatMonth(DateTime month) => DateFormat('MMMM y', 'tr').format(month);
+
+/// Ara
+String formatShortMonth(DateTime month) =>
+    DateFormat('MMM', 'tr').format(month);
+
 /// 16.12.2026 14:30. Backend zamanı UTC gönderir, telefonun saatine çevrilir.
 String formatDateTime(DateTime time) =>
     DateFormat('dd.MM.yyyy HH:mm', 'tr').format(time.toLocal());

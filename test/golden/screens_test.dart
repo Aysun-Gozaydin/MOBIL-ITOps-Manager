@@ -305,4 +305,20 @@ void main() {
     harness: _maintenance,
     open: _go('/maintenance/5/edit'),
   );
+  goldenApp(
+    'rapor-cihazlar',
+    harness: _staff,
+    devices: const {'telefon'},
+    open: _go('/reports'),
+  );
+  goldenApp(
+    'rapor-talepler',
+    harness: _staff,
+    devices: const {'telefon'},
+    open: (tester) async {
+      await _go('/reports')(tester);
+      await tester.tap(find.widgetWithText(Tab, 'Talepler'));
+      await tester.pumpAndSettle();
+    },
+  );
 }
