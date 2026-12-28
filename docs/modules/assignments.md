@@ -333,7 +333,7 @@ Diğerleri:
 
 **Backend testleri:** yedi zimmet satırı `PermissionMatrixIntegrationTest`'te üç rolle, "kendi" kuralları `AssignmentIntegrationTest`'te deneniyor.
 `GET /assets/{id}/assignments` için `EMPLOYEE` reddini deneyen backend testi **yoktur**; canlıda 403 döndüğü görüldü (2026-12-27). Satır, Adım 13'te
-genişletilecek yetki testine eklenir.
+`PermissionMatrixIntegrationTest`'e eklendi (2026-12-28).
 
 ## Hata yönetimi ve validasyon
 
@@ -383,7 +383,7 @@ kaydedilmiş olabileceği için formda ağ hatasına "İşlem kaydedilmiş olabi
   "Bir cihazı neden zimmetleyemiyorum?" ve "Bakımdaki cihazı neden devredemiyorum?" (`ADMIN`, `IT_STAFF`).
 - **Bildirimler (Adım 11):** "Size cihaz zimmetlendi" bildirimi cihaz detayını açar (kısıt 7).
 - **Bakım (Adım 12):** sahibi olan cihaz bakıma alınabilir; zimmet açık kalır, bakım bitince cihaz "Zimmetli"ye döner. `MOB-TEST-002` orada kullanılır.
-- **Kullanıcılar (Adım 13):** aktif zimmeti olan çalışan pasife alınamaz. **Genel arama (Adım 13)** ve **çevrimdışı liste (Adım 14a)** bu listeyi kullanır.
+- **Kullanıcılar (Adım 13):** hesabı kapatmak zimmeti etkilemez; backend yalnızca çalışan kaydının pasife alınmasını engeller. **Genel arama (Adım 13)** ve **çevrimdışı liste (Adım 14a)** bu listeyi kullanır.
 
 ## Test senaryoları
 

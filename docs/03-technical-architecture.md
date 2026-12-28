@@ -120,8 +120,8 @@ Ekran bu alanları ortak `AsyncView` widget'ına verir; Loading/Error/Empty gös
   değişikliği `changes` ile haber verir. Başka modülün verisini de değiştiren işlemde (zimmet ve bakım cihazın durumunu değiştirir) ilgili ekranlar iki
   bildirimi `Listenable.merge` ile birlikte dinler.
 - **Sayfalı listeler** `PagedListProvider`'dan türer (Adım 9): ilk sayfa, sonraki sayfa, yenileme, tekrar eden kayıt ve geç gelen eski
-  cevabın atılması tek yerdedir. Alt sınıf yalnızca isteği ve filtrelerini tanımlar. Cihaz, talep, zimmet ve bildirim listeleri kullanır; bakım
-  (Adım 12) ve denetim kaydı (Adım 13) da kullanacak. Satırı listeden silinen ekranda (bildirim, Adım 11) sonraki sayfanın numarası, sunucuda hâlâ listede
+  cevabın atılması tek yerdedir. Alt sınıf yalnızca isteği ve filtrelerini tanımlar. Cihaz, talep, zimmet ve bildirim, bakım ve
+  denetim kaydı (Adım 13) listeleri kullanır. Kullanıcı, kategori ve departman uçları sayfasızdır; kullanmaz. Satırı listeden silinen ekranda (bildirim, Adım 11) sonraki sayfanın numarası, sunucuda hâlâ listede
   olan yüklenmiş kayıt sayısından bulunur; yoksa sıra kayar ve bir kayıt atlanır.
 - `context.watch` yalnızca `build` içinde, `context.read` yalnızca olaylarda (`onPressed`) kullanılır.
 

@@ -28,7 +28,7 @@ yalnızca kalite ilkeleri alınır; marka, logo, çizim veya ekran düzeni kopya
 **Bu adımda yapılmayacaklar**
 
 - Backend değişmez. Mevcut ekranların iş kuralları, istekleri ve yetkileri değişmez; yalnızca görünümleri değişir.
-- Genel arama (FR-71): Adım 13, `user-role-management.md`. Talep geçmişinin zaman çizelgesi (FR-31): Adım 9, `tickets.md`.
+- Genel arama (FR-71): Adım 13, `search.md`. Talep geçmişinin zaman çizelgesi (FR-31): Adım 9, `tickets.md`.
 - Tema seçimi ekranı (FR-54): Adım 11. Bu adımda tema, telefonun ayarını izler.
 - Uygulama ikonu, son animasyon ve boşluk incelikleri, tanıtım amaçlı ekran görüntüleri: Adım 14b "Son cila turu".
 

@@ -171,7 +171,7 @@ tablette aynı öğelerle sol yan ray (NavigationRail) kullanılır.
 | Yardım | ✔ | ✔ | ✔ |
 | Hakkında | ✔ | ✔ | ✔ |
 
-Genel arama menüde değil, `ADMIN` ve `IT_STAFF` ana sayfasının başlığındaki arama ikonundadır.
+Genel arama menüde değil, `ADMIN` ve `IT_STAFF` ana sayfasının başlığındaki arama çubuğundadır.
 
 Ana sayfadaki kartlar da role göre değişir: `EMPLOYEE` kendi cihaz (aktif zimmet), açık talep ve toplam talep sayısını; `ADMIN` ve
 `IT_STAFF` kurumdaki cihaz durumları, aktif zimmet, açık talepler, geciken ve yaklaşan bakımları görür (ayrıntı: `modules/dashboard.md`). Teslim onayı bekleyen zimmet varsa

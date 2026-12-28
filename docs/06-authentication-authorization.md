@@ -161,8 +161,8 @@ Bakım kaydındaki maliyeti iki rol de görür ve girer; kurumun maliyet raporu 
 ### Kategori, departman, denetim kaydı ve arıza
 
 2026-12-25'te `SecurityConfig`'ten okunarak eklendi. Kategori, departman ve denetim kaydı satırları
-`PermissionMatrixIntegrationTest`'e Adım 13'te eklenecek (yalnızca test dosyası değişir). Son sütun, kuralı şu an hangi backend
-testinin denediğini gösterir.
+`PermissionMatrixIntegrationTest`'e Adım 13'te eklendi; `GET /employees` ve `GET /assets/{id}/assignments` ile birlikte test 59 satırdır (2026-12-28).
+Son sütun, kuralı deneyen diğer backend testlerini gösterir. Mobildeki karşılıkları: `categoryManage`, `departmentManage`, `auditView`.
 
 | İşlem | API | `ADMIN` | `IT_STAFF` | `EMPLOYEE` | Gereksinim | Backend testi |
 |---|---|---|---|---|---|---|
@@ -175,8 +175,8 @@ testinin denediğini gösterir.
 Okuma uçları (`GET /asset-categories`, `GET /departments`) üç role de açıktır, çünkü seçim listesi olarak kullanılır. Yönetim
 ekranlarını görme yetkisi ise yazma yetkisiyle aynıdır. Bu tablolarda silme ucu yoktur.
 
-**Bilinen eksik:** Backend, departman, parola ve kullanıcının kendi telefon değişikliğini `audit_logs` tablosuna yazmaz (`DepartmentService`,
-`AuthService.changePassword`, `AuthService.updateMyProfile`). Bu işlemler denetim kaydı ekranında görünmez.
+**Bilinen eksik:** Backend, departman, çalışan kaydı, kayıt başvurusu, parola ve kullanıcının kendi telefon değişikliğini `audit_logs`
+tablosuna yazmaz (`DepartmentService`, `EmployeeService`, `AuthService`). Bu işlemler denetim kaydı ekranında görünmez.
 
 ### Kullanıcı, rol ve profil
 

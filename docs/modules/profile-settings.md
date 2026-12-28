@@ -27,7 +27,7 @@ bilgisi ve çıkış aynı yerdedir. Üç rolde iki ekran da aynıdır.
 
 **Bu adımda yapılmayacaklar**
 
-- Ad, soyad, unvan, birim veya e-posta düzenleme: kurumsal kayıttır, backend bu uçta yalnızca telefonu kabul eder (yönetici işlemi: Adım 13).
+- Ad, soyad, unvan, birim veya e-posta düzenleme: kurumsal kayıttır, backend bu uçta yalnızca telefonu kabul eder (yönetici için de ekranı yoktur, karar 2026-12-28).
 - Profil fotoğrafı, dil seçimi, bildirim tercihi: backend'de karşılığı yoktur.
 - Parola ekranının kuralları (`auth.md`). Demo hesaplarının parolası bu adımda **değişmez**; Adım 14b'de değişecek.
 
@@ -170,7 +170,7 @@ kaydını okur, başkasınınkinde 403 alır. Üç demo hesabı canlıda kendi k
 - **Yardım (FR-69):** "Parolamı nasıl değiştiririm?" cevabı "Diğer → Profil → Parolamı değiştir" olur. Yeni sorular: "Koyu temayı nasıl açarım?",
   "Adım, unvanım veya birimim yanlış, nasıl düzeltilir?" (hepsi). Bildirimlerin iki sorusuyla birlikte dört yeni soru, Yardım testindeki
   beklenen soru listesini de değiştirdi; prompt yalnızca parola cevabını saymıştı (sapma, prompt bölüm 10).
-- **Kullanıcılar (Adım 13):** diğer bilgileri `ADMIN` oradan düzenler.
+- **Kullanıcılar (Adım 13):** ad, unvan ve birim orada yalnızca görünür; mobilde düzenlenmez.
 
 ## Test senaryoları
 

@@ -30,7 +30,7 @@ Kullanıcının kim olduğunu doğrulamak, oturumunu telefonda güvenli tutmak v
 - Rol bazlı menü ve gerçek ana sayfa: Adım 7. O zamana kadar `/home`'da **geçici bir ana sayfa** durur: ad, e-posta, rol,
   "Parolamı değiştir" ve "Çıkış yap". 21 ekrandan sayılmaz.
 - Profil (telefon güncelleme) ve Ayarlar: Adım 11. Çıkış düğmesi o zaman Ayarlar'a taşınır.
-- Başvuru onaylama: Adım 13. O zamana kadar onay mobilden yapılamaz.
+- Başvuru onaylama: Adım 13, `user-role-management.md`.
 - "Parolamı unuttum": gereksinimlerde yok, backend'de ucu yok.
 
 ## Veri modelleri
@@ -49,7 +49,7 @@ Kullanıcının kim olduğunu doğrulamak, oturumunu telefonda güvenli tutmak v
 | `mustChangePassword` | `mustChangePassword` | `bool` | FR-04 |
 | `lastLoginAt` | `lastLoginAt` | `DateTime?` | |
 
-Cevaptaki `approvedById`, `approvedAt` ve `createdAt` bu modülde kullanılmaz; gerekirse Adım 13'te eklenir.
+Cevaptaki `approvedById`, `approvedAt` ve `createdAt` bu modülde kullanılmaz; kullanıcı ekranları okur (Adım 13, `user-role-management.md`).
 
 **Giriş cevabı** (`LoginResponse`): `accessToken`, `tokenType`, `expiresInSeconds`, `role`, `mustChangePassword`. Yalnızca
 `accessToken` kullanılır. Rol ve parola zorunluluğu tek kaynaktan, `/auth/me`'den okunur.
@@ -238,7 +238,7 @@ atılır, parolaya dokunulmaz.
 **Bu adımda gerçek ortamda denenemeyebilecekler**
 
 - **Token süresinin dolması (AC-04):** 8 saat beklemek gerekir; otomatik testle (T07) denenir.
-- **Onaydan sonra giriş (AC-02'nin ikinci yarısı):** mobil onay ekranı Adım 13'te.
+- **Onaydan sonra giriş (AC-02'nin ikinci yarısı):** Adım 13'te denenecek (`user-role-management.md`, E2).
 - **Zorunlu parola değişimi:** geçici parolalı hesap gerekir; hesap yoksa yalnızca otomatik testle denenir.
 
 E3 bulut veritabanında kalıcı bir `PENDING` hesap açar; hesaplar silinemez. Örnek veride hesabı olmayan tek çalışan

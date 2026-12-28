@@ -32,7 +32,7 @@ Kullanıcı giriş yapınca rolüne uygun menüyü ve kendisini ilgilendiren say
 - Cihaz, talep, bildirim, zimmet, bakım, rapor, kullanıcı, profil ve ayarlar ekranlarının içeriği (Adım 8-13). Menüdeki
   yerleri açılır ama "Bu bölüm sonraki adımda eklenecek" yazan boş bir sayfaya gider. Bu sayfalar 21 ekrandan **sayılmaz**.
 - Karttan filtreli listeye gitme (örnek: "Arızalı" → yalnızca arızalı cihazlar). Listeler yazılınca ilgili modülde eklenir.
-- "Kullanıcılar" satırındaki onay bekleyen sayısı (`05`): Adım 13.
+- "Kullanıcılar" satırındaki onay bekleyen sayısı (`05`): Adım 13, `user-role-management.md`.
 - Grafikler ve listeler: Raporlar ekranı (`reporting.md`).
 
 ## Veri modelleri
