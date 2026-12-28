@@ -84,6 +84,15 @@ public class NotificationQueryRepository {
         return n == null ? 0 : n;
     }
 
+    /** Sistem bugün üretim yaptı mı? Gün, üretim fonksiyonundaki gibi veritabanının CURRENT_DATE değeridir. */
+    public boolean systemGeneratedToday() {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM audit_logs
+                                WHERE entity_type = 'notifications' AND action = 'CREATE'
+                                  AND actor_user_id IS NULL AND created_at >= CURRENT_DATE)
+                """, Map.of(), Boolean.class));
+    }
+
     // ------------------------------------------------------------------ denetim kayıtları
 
     private static final String A_FROM = """

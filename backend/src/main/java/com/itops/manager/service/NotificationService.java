@@ -24,7 +24,8 @@ import java.util.Map;
  * Bildirim merkezi ve denetim kayıtları.
  *  - Her kullanıcı yalnızca kendi bildirimlerini görür / okundu yapar / siler (recipient_id = oturumdaki kullanıcı).
  *  - Zamana bağlı bildirimler (garanti 60/30 gün, bakım) her gün fn_generate_due_notifications ile üretilir
- *    (@Scheduled, cron: app.notifications.cron). Fonksiyon idempotent olduğu için tekrar çalışması zararsızdır.
+ *    (@Scheduled, cron: app.notifications.cron; ayrıca sunucu açılınca, bkz. SchedulingConfig). Sistem günde bir kez
+ *    üretir. Fonksiyon idempotent olduğu için tekrar çalışması zararsızdır.
  *  - ADMIN sunum için üretimi elle tetikleyebilir (audit'e yazılır).
  *  - Denetim kayıtları yalnızca ADMIN tarafından okunur; değiştirilemez (DB trigger).
  */
@@ -87,13 +88,21 @@ public class NotificationService {
         return new GenerateResult(n);
     }
 
-    /** Günlük zamanlanmış üretim. actor_user_id NULL = sistem işlemi. */
+    /**
+     * Günlük sistem üretimi (actor_user_id NULL = sistem). 07.00 görevi ve sunucunun açılışı aynı metodu çağırır.
+     * Bugün zaten üretildiyse hiçbir şey yapmaz ve 0 döner: ücretsiz sunucu günde birçok kez uyanır; kullanıcının
+     * sildiği hatırlatma aynı gün geri gelmemeli, denetim kaydı da şişmemelidir.
+     */
     @Scheduled(cron = "${app.notifications.cron:0 0 7 * * *}")
     @Transactional
-    public void scheduledGenerate() {
+    public int generateDaily() {
+        if (q.systemGeneratedToday()) {
+            return 0;
+        }
         int n = q.generateDue();
         audit.record(null, AuditAction.CREATE, "notifications", null, null, Map.of("trigger", "SCHEDULED", "created", n));
         log.info("Zamanlanmis bildirim uretimi: {} yeni bildirim", n);
+        return n;
     }
 
     @Transactional(readOnly = true)

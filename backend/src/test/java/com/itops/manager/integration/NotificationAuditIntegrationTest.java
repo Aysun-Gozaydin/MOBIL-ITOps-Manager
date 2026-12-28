@@ -1,6 +1,10 @@
 package com.itops.manager.integration;
 
+import com.itops.manager.config.SchedulingConfig;
+import com.itops.manager.service.NotificationService;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 
 import java.util.Map;
 
@@ -15,6 +19,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Faz 6: bildirim merkezi, zamanlı üretim fonksiyonu, denetim kayıtları ve yeni audit yazımları. */
 class NotificationAuditIntegrationTest extends IntegrationTestBase {
+
+    @Autowired NotificationService notifications;
+    @Autowired ApplicationContext context;
 
     @Test
     void notificationsArePersonalAndCanBeMarkedRead() throws Exception {
@@ -95,6 +102,45 @@ class NotificationAuditIntegrationTest extends IntegrationTestBase {
         as(admin, post("/api/v1/notifications/generate")).andExpect(jsonPath("$.created").value(0));   // idempotent
         as(it, get("/api/v1/notifications?type=WARRANTY_EXPIRING&severity=CRITICAL"))
                 .andExpect(jsonPath("$.content[0].assetTag").value("NT-2"));
+    }
+
+    // ------------------------------------------------------------------ günlük sistem üretimi (FR-41, FR-45)
+
+    /** Garantisi 20 gün sonra biten cihaz: 1 ADMIN ve 2 IT_STAFF için birer hatırlatma gerektirir. */
+    private void assetWithExpiringWarranty(String tag) throws Exception {
+        as(admin, post("/api/v1/assets"), "{\"assetTag\":\"" + tag + "\",\"categoryId\":" + categoryId + ",\"brand\":\"A\",\"model\":\"B\","
+                + "\"warrantyStartDate\":\"2024-01-01\",\"warrantyEndDate\":\"" + java.time.LocalDate.now().plusDays(20) + "\"}")
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void dailyGenerationRunsOncePerDayAndKeepsDeletedReminderAwayUntilTomorrow() throws Exception {
+        assetWithExpiringWarranty("NG-1");
+        assertThat(notifications.generateDaily()).isGreaterThanOrEqualTo(3);
+        assertThat(auditCount("notifications", "CREATE")).isEqualTo(1);
+
+        long id = read(as(it, get("/api/v1/notifications?type=WARRANTY_EXPIRING"))).get("content").get(0)
+                .get("notificationId").asLong();
+        as(it, delete("/api/v1/notifications/" + id)).andExpect(status().isNoContent());
+
+        // Sunucu aynı gün yeniden uyanır veya 07.00 görevi çalışır: üretim de denetim satırı da yok
+        assertThat(notifications.generateDaily()).isZero();
+        as(it, get("/api/v1/notifications?type=WARRANTY_EXPIRING")).andExpect(jsonPath("$.totalElements").value(0));
+        assertThat(auditCount("notifications", "CREATE")).isEqualTo(1);
+    }
+
+    @Test
+    void yesterdaysOrManualGenerationDoesNotBlockTodaysRun() throws Exception {
+        jdbc.update("INSERT INTO audit_logs (action, entity_type, new_values, created_at) "
+                + "VALUES ('CREATE', 'notifications', '{\"trigger\":\"SCHEDULED\",\"created\":0}', CURRENT_DATE - interval '1 second')");
+        as(admin, post("/api/v1/notifications/generate")).andExpect(status().isOk());
+        assetWithExpiringWarranty("NG-2");
+        assertThat(notifications.generateDaily()).isEqualTo(3);
+    }
+
+    @Test
+    void schedulingIsOffInTests() {
+        assertThat(context.getBeansOfType(SchedulingConfig.class)).isEmpty();
     }
 
     @Test
