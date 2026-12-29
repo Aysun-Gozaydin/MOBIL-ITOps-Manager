@@ -30,8 +30,10 @@ SERVERS = {
     "cloud": "https://mobil-itops-manager.onrender.com",
 }
 ADMIN = "ahmet.yilmaz@itops.local"
-STAFF = "elif.demir@itops.local"
-EMPLOYEE = "ayse.celik@itops.local"
+STAFF = "deniz.kurt@demo.itops.local"
+EMPLOYEE = "kerem.erdogan@demo.itops.local"
+# AC-15 bulutta yalnızca bu cihazla yapılır; yerel veride aynı kişinin başka cihazı vardır.
+CLOUD_ASSET = "LT-0126"
 TEST_ASSET = "MOB-TEST-002"
 TITLE = "MOB-TEST AC-15 Bilgisayar açılmıyor"
 CLOSED_MAINTENANCE = ("COMPLETED", "CANCELLED")
@@ -51,7 +53,10 @@ class Api:
         # Yanlış parola yeniden denenmez: üst üste hata hesabı kilitler.
         body = {"email": email, "password": password}
         self.token = None
-        self.token = self._send("POST", "/v1/auth/login", body)["accessToken"]
+        try:
+            self.token = self._send("POST", "/v1/auth/login", body)["accessToken"]
+        except Stop as stop:
+            raise Stop(f"{email} giremedi, yeniden denenmez ({stop})") from None
 
     def _send(self, method, path, body=None):
         headers = {"Content-Type": "application/json"}
@@ -130,8 +135,8 @@ def scenario_maintenance(admin, tickets):
     return [m for m in admin.pages("/v1/maintenance") if m["ticketId"] in ids]
 
 
-def employee_asset(admin, employee):
-    """Çalışanın açık talebi, açık bakımı ve bekleyen teslim onayı olmayan zimmetli cihazı."""
+def employee_asset(admin, employee, tag=None):
+    """Çalışanın açık talebi, açık bakımı ve bekleyen teslim onayı olmayan zimmetli cihazı; [tag] verilirse yalnızca o."""
     busy = {t["assetId"] for t in admin.pages("/v1/tickets") if t["status"] != "CLOSED"}
     busy |= {m["assetId"] for m in admin.pages("/v1/maintenance") if m["status"] not in CLOSED_MAINTENANCE}
     for item in employee.get("/v1/assignments/my"):
@@ -140,9 +145,10 @@ def employee_asset(admin, employee):
             and item["acknowledgedAt"]
             and item["assetStatus"] == "ASSIGNED"
             and item["assetId"] not in busy
+            and tag in (None, item["assetTag"])
         ):
             return item["assetId"]
-    raise Stop("Çalışanın bu denemeye uygun cihazı yok")
+    raise Stop(f"{EMPLOYEE} için uygun cihaz yok ({tag or 'herhangi biri'})")
 
 
 # ------------------------------------------------------------------ yarıda kalanı kapatma
@@ -282,7 +288,7 @@ def main(command, target):
     else:
         if scenario_tickets(admin):
             raise Stop("AC-15 talebi zaten var; deneme yalnızca bir kez yapılır (yarıda kaldıysa: recover)")
-        asset_id = employee_asset(admin, employee)
+        asset_id = employee_asset(admin, employee, CLOUD_ASSET if target == "cloud" else None)
         before = snapshot(admin, asset_id)
     totals = counts(admin)
     print("Başlangıç:", totals, before)

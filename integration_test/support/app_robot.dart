@@ -52,6 +52,8 @@ class AppRobot {
     await initializeFormatters();
     // Mac'teki yerel denemede eklentiler yoktur.
     final onPhone = Platform.isAndroid;
+    // Profile sürümünde `enterText` yalnızca test klavyesiyle çalışır; telefonun klavyesi açılmaz.
+    if (onPhone) tester.testTextInput.register();
     final TokenStorage tokens = onPhone
         ? SecureTokenStorage()
         : _MemoryTokenStorage();
