@@ -28,7 +28,7 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 11 | Talep listesi | `/tickets` | Arama; durum filtresi (hepsi), öncelik ve "atanmamış" (A, B), "bana atanan" (B) | Hepsi (Ç: kendi) | FR-28, FR-29, FR-63 |
 | 12 | Talep detayı ve yorumlar | `/tickets/:id` | Açıklama, yorumlar, durum geçmişi; yorum yazma/silme; öncelik, atama, durum | Hepsi (işlemler role göre) | FR-31-FR-36 |
 | 13 | Yeni talep | `/tickets/new` | Talep formu; Ç öncelik seçemez, yalnızca kendi cihazını seçer | Hepsi | FR-30, FR-64 |
-| 14 | Bakım listesi | `/maintenance` | Bakımlar; geciken, yaklaşan ve durum süzgeçleri; gecikenler kırmızı "Gecikti" etiketiyle ayrılır | A, B | FR-37 |
+| 14 | Bakım listesi | `/maintenance` | Bakımlar; geciken, yaklaşan ve durum süzgeçleri; gecikenler kırmızı "Gecikti" etiketiyle ayrılır | A, B | FR-37, FR-63 |
 | 15 | Bakım detayı / formu | `/maintenance/new`, `/maintenance/:id`, `/maintenance/:id/edit` | Bakım planlama, durum değiştirme, maliyet ve parça girişi | A, B | FR-38, FR-39, FR-40, FR-64 |
 | 16 | Bildirimler | `/notifications` | Kendi bildirimleri; okundu yapma, silme ("Geri al" ile), ilgili kayda gitme (talep, cihaz veya bakım) | Hepsi | FR-41, FR-43, FR-44, FR-45, FR-63 |
 | 17 | Raporlar | `/reports` | Cihazlar, Talepler, Bakım ve Maliyet sekmeleri; dokuz grafik | A, B (maliyet yalnızca A) | FR-46, FR-47 |
@@ -426,7 +426,7 @@ Ek kurallar:
 - Liste ekranları aşağı çekerek yenilenir (NFR-02); sayfalı olanlarda sonraki sayfa kendiliğinden yüklenir (NFR-09).
   Sonraki sayfa beklenirken liste yenilenirse sayfa yeniden istenir; yenileme başarısızsa altta hata ve "Tekrar dene" çıkar.
 - İnternet yokken saklı liste varsa Error yerine liste ve üstünde "Çevrimdışı · Son güncelleme 25.12.2026 14:30" şeridi görünür;
-  ekleme ve değiştirme düğmeleri kapalıdır (FR-63).
+  ekleme ve değiştirme düğmeleri kapalıdır (FR-63). Ekleme düğmesi kaybolmaz, soluk durur ve ekran okuyucu nedenini söyler.
 - Yükleniyor durumu 300 ms'den kısa sürerse göz kırpmasın diye gösterge hemen çıkmayabilir (isteğe bağlı iyileştirme).
 
 ## Responsive kurallar

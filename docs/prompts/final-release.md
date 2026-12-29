@@ -106,7 +106,7 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
    1. **Kullanıcı** yeni bir Claude oturumu açar ve `independent-review.md` sonundaki metni yapıştırır. Bu sırada bu oturumda test ve derleme çalıştırılmaz.
    2. Kullanıcı sonucu bu oturuma yapıştırır. Her bulgu kaynağından doğrulanır: **düzelt**, **belgele** veya **geçersiz (kanıtıyla)**.
    3. **DUR 4:** Sınıflandırılmış listeyi göster. Düzeltmeler 31 Aralık sabahı yapılır; önce "kritik" olanlar.
-9. **Parça 7: Çevrimdışı okuma (FR-63)** · 30 Aralık, yalnızca kod ve otomatik test; emülatör denemesi 31 Aralık. Kurallar `docs/03`'te. Test: T07 - T10; E3.
+9. **Parça 7: Çevrimdışı okuma (FR-63)** · 29 Aralık'a alındı (kullanıcı, 2026-12-29; bakım listesi de kapsamda), yalnızca kod ve otomatik test; emülatör denemesi 31 Aralık. Kurallar `docs/03`'te. Test: T07 - T10; E3.
 10. **Parça 8: Form taslağı (FR-64)** · 31 Aralık sabahı. Kurallar `docs/03`'te. Test: T11 - T13; E4. 12.00'ye kadar bitmezse kod geri alınır, FR-64 kapsam dışı yazılır.
 11. **DUR 5 (kod dondurma):** Test sayısı, CI, denetim düzeltmeleri, E3 ve E4 sonuçları. Onaydan sonra Parça 9 başlar.
 12. **Parça 9: Teslim paketi (R01, R10, R18)** · 31 Aralık öğleden sonra
@@ -189,7 +189,7 @@ Kaynaklar: [Render ücretsiz plan](https://render.com/docs/free), [GitHub zamanl
 | 4 | `test/accessibility/`; denetimin gösterdiği ekranlar |
 | 5 | `android/app/src/main/res/`, `AndroidManifest.xml`; C2 - C6'nın ekran ve bileşenleri; `test/golden/images/` |
 | 6 | Bulgu tablosu bölüm 10'a |
-| 7 | `lib/services/list_cache.dart`, `lib/providers/paged_list_provider.dart`, `lib/widgets/paged_list_view.dart`, dört liste ekranı |
+| 7 | `lib/services/list_cache.dart`, `lib/providers/paged_list_provider.dart`, `lib/widgets/paged_list_view.dart`, beş liste ekranı ve modeli, `lib/main.dart`, `AndroidManifest.xml` |
 | 8 | `lib/services/draft_storage.dart`; cihaz, talep ve bakım formu |
 | 9 | `README.md`, `docs/demo-video.md`, `android/app/build.gradle.kts`, `.github/workflows/keep-awake.yml` (onaylanırsa); GitHub Release (repo dışı) |
 | 10 | Repoda dosya değişmez |
@@ -228,7 +228,7 @@ Kaynaklar: [Render ücretsiz plan](https://render.com/docs/free), [GitHub zamanl
 | T06 | Ekran | Çentik payıyla yatayda başlık ve içerik aynı hizada | NFR-05 |
 | T07 | Birim | Saklama: yalnızca filtresiz ilk sayfa; anahtarda kullanıcı numarası; bozuk kopya yok sayılır; fiyat yazılmaz | FR-63 |
 | T08 | Birim | Kopya yalnızca ağ hatasında kullanılır; 401, 403 ve 5xx'te kullanılmaz | FR-63 |
-| T09 | Ekran | Dört listede şerit ve zaman, kapalı ekleme düğmesi; kopya yoksa eski hata ekranı | AC-20, AC-14 |
+| T09 | Ekran | Beş listede şerit ve zaman, kapalı ekleme düğmesi; kopya yoksa eski hata ekranı | AC-20, AC-14 |
 | T10 | Birim | Çıkışta ve oturum bitince kopyalar ve taslaklar silinir; başka kullanıcı görmez | FR-63, FR-64 |
 | T11 | Ekran | Üç formda taslak: arka plana geçince yazılır, yeniden açınca gelir | AC-21 |
 | T12 | Ekran | Kaydedince ve "Değişiklikler kaybolacak" onayında silinir; "Taslağı sil" formu boşaltır | FR-64 |
@@ -250,7 +250,7 @@ Kaynaklar: [Render ücretsiz plan](https://render.com/docs/free), [GitHub zamanl
 |---|---|
 | E1 | TalkBack: giriş, ana sayfa, cihaz listesi ve detayı, bir form; her düğmenin adı ve sırası |
 | E2 | İkon, açılış ve uygulama adı; C3, C4, C7; açık ve koyu |
-| E3 | Dört listeyi aç → interneti kes → listeyi yeniden aç → şerit ve kapalı düğme → interneti aç → şerit kalkar |
+| E3 | Beş listeyi aç → interneti kes → listeyi yeniden aç → şerit ve kapalı düğme → interneti aç → şerit kalkar |
 | E4 | Yeni talebi yarıda bırak → uygulamayı kapat → aç → taslak gelir → sil. Gönderilmez |
 | E5 | Release APK: kurulum, üç rolle giriş, cihaz, talep, rapor, kamera izni |
 | E6 | Release'ten indirilen APK ve yeni parolayla son deneme |

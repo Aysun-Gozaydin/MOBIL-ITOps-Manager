@@ -137,7 +137,7 @@
 | No | Gereksinim | Roller | Ekran | Öncelik | Backend |
 |---|---|---|---|---|---|
 | FR-62 | Cihazın etiketindeki QR kod veya barkod kamerayla okutulur ve cihazın detayı açılır. Çalışan yalnızca kendi cihazını bulur. | Hepsi | 22 | F | ✔ |
-| FR-63 | İnternet yokken son görülen cihaz, zimmet, talep ve bildirim listesi "son güncelleme" zamanıyla okunur. Ekleme ve değiştirme yalnızca çevrimiçi yapılır. **Oturum doğrulanmadan saklı veri gösterilmez**, çünkü oturumu kapanmış ya da rolü değişmiş bir kullanıcıya eski ve yetkisiz veri gösterilebilir. | Hepsi | 5, 8, 11, 16 | F | — |
+| FR-63 | İnternet yokken son görülen cihaz, zimmet, talep, bakım ve bildirim listesi "son güncelleme" zamanıyla okunur. Ekleme ve değiştirme yalnızca çevrimiçi yapılır. **Oturum doğrulanmadan saklı veri gösterilmez**, çünkü oturumu kapanmış ya da rolü değişmiş bir kullanıcıya eski ve yetkisiz veri gösterilebilir. | Hepsi | 5, 8, 11, 16 | F | — |
 | FR-64 | Yeni cihaz, yeni talep ve yeni bakım formunda girilenler, uygulama arka plana geçip kapatılsa da taslak olarak kalır. | Hepsi | 7, 13, 15 | F | — |
 
 ### Tanıtım, yardım ve genel arama

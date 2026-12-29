@@ -268,19 +268,25 @@ provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
 
 | Konu | Son görülen listeler (FR-63) | Form taslağı (FR-64) |
 |---|---|---|
-| Ne saklanır? | Cihaz, zimmet, talep ve bildirim listesinin filtresiz ilk sayfası ve alındığı zaman | Yeni cihaz, yeni talep ve yeni bakım formunda yazılanlar |
-| Ne saklanmaz? | Kullanıcı listesi, denetim kaydı, raporlar, cihaz fiyatı | Parola formları |
+| Ne saklanır? | Cihaz, zimmet, talep, bakım ve bildirim listesinin ilk açılıştaki halinin ilk sayfası (en çok 20 satır), toplam ve alındığı zaman. Bakım 2026-12-29'da eklendi (kullanıcı kararı) | Yeni cihaz, yeni talep ve yeni bakım formunda yazılanlar |
+| Ne saklanmaz? | Kullanıcı listesi, denetim kaydı, raporlar, cihaz fiyatı, bakım maliyeti, seri numarası, konum, not ve açıklamalar | Parola formları |
 | Ne zaman yazılır? | Liste başarıyla geldiğinde | Uygulama arka plana geçtiğinde |
-| Ne zaman kullanılır? | Yalnızca `network` hatasında. 401 veya 403'te kullanılmaz | Aynı form yeniden açıldığında |
-| Ne zaman silinir? | Çıkışta ve oturum bitince | Kaydedince, "Değişiklikler kaybolacak" onaylanınca, çıkışta ve oturum bitince |
+| Ne zaman kullanılır? | Yalnızca `network` hatasında. 401, 403 ve 5xx'te kullanılmaz; 403'te kopya silinir | Aynı form yeniden açıldığında |
+| Ne zaman silinir? | Çıkışta, oturum bitince, kullanıcı veya rolü değişince | Kaydedince, "Değişiklikler kaybolacak" onaylanınca, çıkışta ve oturum bitince |
 
-- Anahtar kullanıcı numarasını içerir; başka kullanıcının kopyası gösterilmez.
+- Anahtar kullanıcı numarasını **ve rolünü** içerir; başka kullanıcının veya eski rolün kopyası gösterilmez.
+- Kopya ancak `/auth/me` oturumu doğruladıktan sonra okunur ve yazılır (`ListCache.open`). Çıkıştan sonra gelen geç cevap yazılmaz.
+- Hangi alanların yazılacağı modeldeki `toCacheJson` içinde tek tek sayılır: yalnızca satırda görünenler ve okumak için zorunlu olanlar. Backend'e yeni alan eklenirse kendiliğinden saklanmaz.
+- Android yedeği kapalıdır (`allowBackup="false"`): kopyalar Google hesabına yedeklenmez.
 - Yazma işlemleri sıraya alınmaz: internet yoksa düğme kapalıdır.
 
 **Davranış ayrıntıları (onaylandı, 2026-12-28)**
 
-- "Filtresiz" liste, ekranın ilk açılıştaki halidir. Filtre veya arama varken kopya kullanılmaz, bugünkü hata ekranı çıkar.
-- Kopya gösterilirken satırlar açılabilir; detay saklanmadığı için orada bugünkü hata ekranı görünür. Satır kaydırma işlemleri ve ekleme düğmesi kapalıdır.
+- "Filtresiz" liste, ekranın ilk açılıştaki halidir: zimmette yönetici ve BT için "Aktif", bakımda "Açık" süzgeci. Başka filtre veya arama varken kopya kullanılmaz, bugünkü hata ekranı çıkar.
+- Liste zaten ekrandayken internet kesilirse satırlar yerinde kalır, şerit onların alındığı zamanı yazar. Cihaz ve talep listesine başka sekmeden veya detaydan dönülünce liste sunucuya yeniden sorulur
+  (kesinti böyle fark edilir); kullanıcı aşağı kaydırdıysa yeri korunur. Bağlantı durumunu dinleyen paket eklenmedi: sunucuya ulaşılamaması da aynı sonuçtur.
+- Çevrimdışıyken listenin tamamı elde yoksa toplam yerine kaç kaydın gösterildiği yazar: "20 / 245 kayıt gösteriliyor".
+- Kopya gösterilirken satırlar açılabilir; detay saklanmadığı için orada bugünkü hata ekranı görünür. Satır kaydırma işlemleri, satır menüsü, "Tümünü okundu yap" ve ekleme düğmesi kapalıdır.
 - Aşağı çekince veya "Tekrar dene" ile liste sunucudan yeniden istenir; gelince şerit kalkar.
 - Okunamayan veya eski sürümden kalan kopya silinir ve yok sayılır; uygulama bu yüzden hata vermez.
 - Taslak **yalnızca yeni kayıt formlarında** tutulur. Düzenlemede tutulmaz: güncelleme bütün alanların yerine geçer, eski taslak başkasının bu sırada yaptığı değişikliği ezebilir.
