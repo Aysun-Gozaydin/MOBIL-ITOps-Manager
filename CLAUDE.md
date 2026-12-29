@@ -44,7 +44,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Görünüm (Adım 3, 2026-12-26'da genişledi): Material 3, indigo (`#283593`), modül başına vurgu rengi, gömülü Inter, 8 pt ızgara;
   telefonda alt menü, tablette yan ray. Değerler: `docs/05`; bileşenler: `docs/modules/design-system.md`.
 
-## Mevcut durum (2026-12-28)
+## Mevcut durum (2026-12-29)
 - Flutter 3.47.5, Dart 3.13.4. Adım 5 (Flutter temeli) tamam: tema, API istemcisi, token deposu, ortak widget'lar,
   geçici açılış ekranı; 85 test. Emülatörde (Pixel_8, API 36) buluta bağlandığı görüldü (2026-12-22).
 - İlk Gradle derlemesi ~6 GB indirdi (NDK vb.); disk dar, derleme öncesi boş alan kontrol edilir.
@@ -102,9 +102,8 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
 - Adım 14, Parça 1 (zorunlu kapanış) yapıldı (2026-12-28): doküman ile kod karşılaştırıldı, farklar düzeltildi, `docs/prompts/testing.md` dolduruldu. Test türleri,
   sayıları ve AC tablosu oradadır; test sayısı değişince orası da güncellenir. Onaylandı.
-- Adım 14, Parça 3a yapıldı (2026-12-28): `integration_test/` senaryoları (üç rol, AC-15) yazıldı, Mac'te yerel sunucuyla prova edildi; emülatörde ve bulutta **çalıştırılmadı**. 1235 mobil
-  test. Yalnızca `tool/integration_test.sh` ile başlatılır; güvenlik kuralları `docs/prompts/testing.md` "Buluta yazma güvenliği"ndedir.
-- Sıradaki iş: Adım 14a, Parça 3b: senaryoların emülatörde çalıştırılması ve AC-15. Sıra: `rehearsal` (yerel sunucu) → `roles cloud` iki kez → `ac15 cloud` **bir kez**. Yarıda kalırsa
-  `recover cloud`; AC-15 ikinci kez denenmez, kullanıcıya sorulur. Kalıcı sınır 1 talep ve 1 bakım (`MOB-TEST`), çalışanın cihazı sonunda aynı kişide ve "Zimmetli". Yerel provada
-  `itops_mobile`'daki Elif ve Ayşe'nin parolası `DEMO_PASSWORD` değildir: geçici kopya veritabanı kullanılır. Ayrıntı her zaman
-  `docs/07-requirements-checklist.md`'de.
+- Adım 14, Parça 3 (uçtan uca testler) yapıldı (2026-12-29): `integration_test/` emülatörde bulutla geçti: üç rol iki kez, AC-15 bir kez. 1235 mobil test. Yalnızca
+  `tool/integration_test.sh` ile başlatılır; kurallar `docs/prompts/testing.md` "Buluta yazma güvenliği"ndedir. Bulutta talep #311 ve bakım #202 kalıcıdır; AC-15 bulutta yeniden çalıştırılmaz.
+- Senaryo hesapları: Ahmet, Deniz, Kerem. Bulutta Elif ve Ayşe ile giriş denenmez: Elif'inki `DEMO_PASSWORD` ile 401 aldı. AC-15'in cihazı `LT-0126` (Kerem, "Zimmetli").
+- Bulut bir kez en az 7 dakika uyanmadı (2026-12-29): deneme, video ve teslimden önce `/api/health` 200 görülmelidir.
+- Sıradaki iş: Adım 14a, Parça 4 (erişilebilirlik). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

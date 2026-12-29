@@ -294,6 +294,19 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
   denetimi yeni klasörleri de kapsar; senaryolar CI'da çalışmaz. Üç rol, tek bir akış yerine rol başına bir testtir; I4 ve I5 ayrı test değil, rolün akışının içindedir.
 - **3b için sıra:** emülatörde `rehearsal` (yerel sunucu) → `roles cloud` iki kez → `ac15 cloud` bir kez. AC-15'in bulutta tek hakkı vardır.
 
+**Parça 3b (2026-12-29).** Senaryolar emülatörde çalıştırıldı. R09, R13 ve R15 kapandı.
+
+| Kontrol | Sonuç |
+|---|---|
+| Emülatörde yerel sunucuyla prova | İki senaryo da geçti |
+| Üç rol, bulut | Arka arkaya iki kez geçti; sayılar ve `MOB-TEST-002` ("Müsait", "İyi") aynı |
+| AC-15 (E7), bulut, bir kez | Geçti: talep #311 (Kapalı), bakım #202 (Tamamlandı); `LT-0126` aynı kişide, "Zimmetli" |
+
+- **Bulunan ve düzeltilen hata:** test robotu profile sürümünde form alanlarına yazamıyordu; test klavyesi kaydedildi. Uygulama kodu değişmedi.
+- **Sapma (kullanıcı kararı):** senaryolar Elif ve Ayşe yerine Deniz ve Kerem'le çalışır, çünkü Elif'in girişi bulutta 401 aldı. AC-15'in bulutta tek cihazı `LT-0126`'dır.
+- **Risk:** sunucu bir kez en az 7 dakika uyanmadı (önceki ölçüm 75,7 sn, uygulamanın bekleme sınırı 120 sn). Video ve teslim öncesi sunucu erkenden uyandırılmalıdır.
+- **Denenmeyen:** telefonun gerçek klavyesi (senaryolar test klavyesi kullanır). Ayrıntı: `testing.md` "Buluta yazma güvenliği".
+
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):** Bölüm 7, R19, R30, R31, R32 ve R33'ün Parça 1'de kapanacağını yazıyordu. Kapanmadılar: ilk üçü `testing.md`'nin onayını, R32 uzun

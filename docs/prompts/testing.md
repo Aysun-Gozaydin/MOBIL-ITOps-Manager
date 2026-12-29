@@ -96,7 +96,7 @@ Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 | Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
 | Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 136 | Aynı |
 | **Backend toplam** | | | **246** | |
-| Uçtan uca (`integration_test`) | Gerçek uygulama ve gerçek backend, üç rol | `integration_test/` | 4 senaryo: üç rol (I1 - I5) ve AC-15 | Yazıldı, Mac'te yerel sunucuyla prova edildi; **emülatörde ve bulutta henüz çalıştırılmadı** (Parça 3b) |
+| Uçtan uca (`integration_test`) | Gerçek uygulama ve gerçek backend, üç rol | `integration_test/` | 4 senaryo: üç rol (I1 - I5) ve AC-15 | Emülatörde bulutla geçti (2026-12-29): üç rol arka arkaya iki kez, AC-15 bir kez. Elle başlatılır, CI'da çalışmaz |
 | Emülatör senaryosu | Bulut, kamera, klavye, çentik, gerçek veri | Adım 6-13, E numaraları | Prompt'ların 10. bölümünde | Her modülün sonunda |
 
 `test/core` içindeki rota testleri uygulamayı da açar; tablo klasöre göre sayar.
@@ -128,10 +128,8 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | Son aktif yöneticinin korunması (AC-13) | Kontrol bozuk olsaydı bulutta yönetici kalmazdı. Kural backend'de üç test sınıfında denenir | Yalnızca testli kalır |
 | Aynı anda iki kişinin işlem yapması (409) | İkinci telefon yok. Zimmette ikinci istek betikten gönderilerek denendi (AC-08) | Yalnızca testli kalır |
 | Kullanım sırasında 401 (AC-04) | 8 saat beklemek gerekir. Ertesi gün açılışta "süre doldu" mesajı görüldü | Yalnızca testli kalır |
-| Bakımdaki ve arızalı cihazın zimmeti, zimmetli cihazın bakımdan dönüşü | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Bakımdan dönüş Parça 3'te (AC-15); diğerleri testli kalır |
+| Bakımdaki ve arızalı cihazın zimmeti | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Yalnızca testli kalır |
 | İnternetsiz yorum ve bakım durumu değiştirme | O sırada açık test kaydı yoktu. Formun internetsiz gönderimi denendi | Yalnızca testli kalır |
-| Yetkisiz adrese gitme (R13) | Menü bu bölümleri göstermez, elle gidilemez | Parça 3, I4 |
-| Yetkisiz isteğin telefondan reddi (R15) | Uygulama bu isteği hiç göndermez. Token ile dışarıdan denendi: 403 | Parça 3, I5 |
 | %130 yazı | Ekran testlerinde var, emülatörde denenmedi | Parça 4 |
 
 **Hiç denenmeyenler:** ekran okuyucu (Parça 4), release sürümü (Parça 9), gerçek telefon ve gerçek tablet, titreşimin hissi, CI kırmızıyken Render'ın durması, gece
@@ -148,8 +146,8 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-03 | Bulut | `authentication.md` E4 |
 | AC-04 | Bulut, kısmen | Açılışta süre dolması: `docs/screenshots/adim8-oturum-suresi-doldu.png`. Kullanım sırasında 401: Test |
 | AC-05 | Bulut | `navigation-and-roles.md` E1 |
-| AC-06 | Test ve canlı istek | `PermissionMatrixIntegrationTest`; canlıda 18/18 (2026-12-18). Telefondan: Parça 3, I5 |
-| AC-07 | Test | `TicketIntegrationTest`, `ticket_detail_screen_test.dart`. Telefondan: Parça 3b, I5 (senaryoya eklendi) |
+| AC-06 | Bulut | Telefondan 403: `roles_test.dart` I5 (2026-12-29). Ayrıca `PermissionMatrixIntegrationTest`; canlıda 18/18 (2026-12-18) |
+| AC-07 | Bulut | Telefondan 403: `roles_test.dart` I5 (2026-12-29). Ayrıca `TicketIntegrationTest`, `ticket_detail_screen_test.dart` |
 | AC-08 | Bulut | `assignments.md` E5 |
 | AC-09 | Bulut | `assignments.md` E4 |
 | AC-10 | Bulut, kısmen | Açıklamasız çözme `tickets.md` E2; açıklamasız kapatma: Test (T11) |
@@ -157,7 +155,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-12 | Bulut | `maintenance-reports.md` E3, E5 |
 | AC-13 | Test | `UserServiceTest`, `AuthIntegrationTest`, `user_detail_screen_test.dart` |
 | AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma gelince Parça 7'de yeniden denenir |
-| AC-15 | **Eksik** | Adımların her biri ayrı ayrı denendi (`tickets.md` E1, E2, E4; `maintenance-reports.md` E3, E5); baştan sona tek akış olarak denenmedi. Senaryosu yazıldı, yerel sunucuyla geçti (2026-12-28). Parça 3b, E7: bulutta, çalışanın kendi cihazıyla, en fazla 2 kalıcı kayıtla |
+| AC-15 | Bulut | `scenario_test.dart`, tek akış, tek deneme (2026-12-29): talep #311, bakım #202, cihaz `LT-0126` |
 | AC-16 | Bulut | `assets.md` E9 (sanal kamera) |
 | AC-17 | Bulut | `administration-and-search.md` E5 |
 | AC-18 | Bulut | `administration-and-search.md` E6 |
@@ -170,7 +168,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-25 | Bulut | `design-system.md` E2 |
 | AC-26 | Bulut, kısmen | Lisans listesi E2. Sürümün aynılığı: Test (`about_screen_test.dart`) |
 | AC-27 | Bulut | `design-system.md` E5 |
-| AC-28 | Bulut, kısmen | Arama `administration-and-search.md` E8. `EMPLOYEE`'nin adrese gitmesi: Test; Parça 3, I4 |
+| AC-28 | Bulut | Arama `administration-and-search.md` E8. `EMPLOYEE`'nin `/search` adresinden ana sayfaya yönlenmesi: `roles_test.dart` I4 (2026-12-29) |
 | AC-29 | Bulut | `design-system.md` E2, E7; `administration-and-search.md` E8, E9 |
 | AC-30 | Bulut, kısmen | Kaydırma `design-system.md` E7. Zimmetli satırın kaymaması: Test (`asset_premium_test.dart`) |
 | AC-31 | Bulut | `design-system.md` E7 |
@@ -214,7 +212,23 @@ Senaryolar yalnızca `tool/integration_test.sh` ile başlatılır; plan verilmed
 | Bakım sürerken test ve betik zorla öldürüldü | `recover` bakımı iptal etti, talebi kapattı; cihaz "Zimmetli" |
 | İkinci `ac15` | Reddedildi, hiçbir şey yazılmadı |
 
-Prova; Android eklentilerini (güvenli depo, tercih), klavyeyi, gerçek ekranı ve bulutu denemez. Bunlar Parça 3b'dedir.
+Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı ve bulutu denemez. Bunlar aşağıdaki çalıştırmalarda denendi.
+
+**Emülatör ve bulut (2026-12-29, Pixel 8, API 36, profile sürümü).** Hesaplar: Ahmet (`ADMIN`), Deniz (`IT_STAFF`), Kerem (`EMPLOYEE`).
+
+| Çalıştırma | Sonuç |
+|---|---|
+| `roles rehearsal`, `ac15 rehearsal` | Geçti (yerel sunucu, geçici kopya) |
+| `roles cloud`, arka arkaya iki kez | İkisi de geçti (2 dk 6 sn, 2 dk 5 sn). Bütün sayılar aynı; `MOB-TEST-002` "Müsait" ve "İyi" |
+| `ac15 cloud`, bir kez | Geçti (2 dk 28 sn). Kalıcı: talep #311 (Kapalı), bakım #202 (Tamamlandı). `LT-0126` aynı kişide ve aynı zimmette, "Zimmetli" |
+
+- **Klavye denenmedi:** `enterText` profile sürümünde metni alana yazmıyor (Flutter bunu yalnızca debug'da kabul eder). Bu yüzden robot test klavyesini kaydeder ve telefonun
+  klavyesi açılmaz. Gerçek klavye, modüllerin elle yapılan E denemelerinde kullanıldı.
+- **Hesaplar:** ilk bulut denemesi Elif ve Ayşe ile yazılmıştı; Elif'in girişi 401 aldı, betik kayıt açmadan durdu. Bu iki hesap bulutta hiç giriş yapmamış.
+  Ortak demo parolasını kullandığı bilinen hesaplara geçildi. Betik artık giremeyen hesabın adını yazar.
+- **Cihaz:** bulutta AC-15 yalnızca `LT-0126` ile başlar (`CLOUD_ASSET`); uygun değilse durur.
+- **Yerel prova için:** Kerem'in yerel cihazında (`LT-0092`) açık talep (#25) vardır; geçici kopyada kapatılır, üç hesabın parolası da orada ayarlanır.
+- **Sunucunun uyanması:** bir denemede sunucu en az 7 dakika cevap vermedi, sonra kendiliğinden açıldı; betik giriş yapmadan durdu. Nedeni bilinmiyor.
 
 ### Komutlar
 
@@ -257,4 +271,6 @@ Prova; Android eklentilerini (güvenli depo, tercih), klavyeyi, gerçek ekranı 
 - **Sapmalar:** Golden dışındaki 1123 testin 933'ünün adında FR veya NFR numarası var; 190'ında yok (çoğu ortak bileşen, tasarım değişkeni ve modül T numaralı test).
   FR-67'nin testleri `startup_screen_test.dart` içindedir ama adlarında numara yazmaz.
 - **Denenmeyenler:** bölüm 7'deki iki liste.
-- **Güncellenecek:** Parça 3, 4, 7, 8 ve 9 bitince sayılar ve AC tablosu.
+- **Parça 3b (2026-12-29):** uçtan uca senaryolar emülatörde ve bulutta geçti; AC-06, AC-07, AC-15 ve AC-28 "Bulut" oldu. Kapsamdaki 30 kriterin 27'si bulutta denendi (5'i
+  kısmen), 1'i testli (AC-13), 2'si eksik (AC-20, AC-21).
+- **Güncellenecek:** Parça 4, 7, 8 ve 9 bitince sayılar ve AC tablosu.
