@@ -6,6 +6,7 @@ import '../../core/app_colors.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
 import '../../core/app_router.dart';
+import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../models/asset.dart';
 import '../../models/enums.dart';
@@ -164,7 +165,15 @@ class _AssetListViewState extends State<_AssetListView> {
           IconButton(
             tooltip: 'QR / barkod okut',
             icon: const Icon(AppIcons.qrCodeScanner),
-            onPressed: () => _openPage(AppRoutes.assetScan),
+            // Okutulan kod sunucuda aranır. Kapalı görünür ama basılır: nedenini söyler (FR-63).
+            color: list.isOffline
+                ? Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: AppSizes.disabledOpacity)
+                : null,
+            onPressed: list.isOffline
+                ? () =>
+                      showMessage(context, 'QR okutma internet gelince açılır.')
+                : () => _openPage(AppRoutes.assetScan),
           ),
         ],
       ),

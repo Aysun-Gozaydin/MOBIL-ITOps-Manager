@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/core/app_icons.dart';
 import 'package:itops_mobile/providers/auth_provider.dart';
+import 'package:itops_mobile/screens/assets/asset_scan_screen.dart';
 import 'package:itops_mobile/widgets/app_list_row.dart';
 import 'package:itops_mobile/widgets/app_search_bar.dart';
 import 'package:itops_mobile/widgets/offline_banner.dart';
@@ -242,6 +244,31 @@ void main() {
     expect(find.text(_strip), findsOneWidget);
     expect(chip('Okunmamış').isEnabled, isFalse);
     expect(find.text('Filtreler internet gelince açılır.'), findsOneWidget);
+  });
+
+  testWidgets('T09 çevrimdışı QR simgesi soluktur, dokununca nedenini söyler; '
+      'internet gelince okutma açılır (FR-62, FR-63)', (tester) async {
+    final app = await openAt(tester, 'ADMIN', '/assets');
+    final qr = find.byTooltip('QR / barkod okut');
+    Color? iconColor() =>
+        IconTheme.of(tester.element(find.byIcon(AppIcons.qrCodeScanner))).color;
+    final openColor = iconColor();
+
+    final working = {...app.responses};
+    _cutInternet(app);
+    await pullDown(tester, find.byType(AppListRow));
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(iconColor(), isNot(openColor));
+    await tap(tester, qr);
+    expect(find.text('QR okutma internet gelince açılır.'), findsOneWidget);
+    expect(find.byType(AssetScanScreen), findsNothing);
+
+    app.responses.addAll(working);
+    await tap(tester, find.text('Yenile'));
+    expect(iconColor(), openColor);
+    await tap(tester, qr);
+    expect(find.byType(AssetScanScreen), findsOneWidget);
   });
 
   testWidgets('T09 aşağı çekince internet yoksa satırlar kalır, şerit çıkar '
