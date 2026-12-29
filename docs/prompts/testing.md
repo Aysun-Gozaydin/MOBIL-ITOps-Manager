@@ -88,11 +88,11 @@ Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 |---|---|---|---|---|
 | Birim | Kurallar, yetki tablosu, JSON okuma, istek adresi ve gövdesi, provider durumları, hata çevirme | `test/core` 189, `models` 72, `repositories` 80, `providers` 88, `services` 34 | 463 | Her commit'ten önce; her push'ta CI |
 | Bileşen | Ortak widget'lar: dört durum, sayfalı liste, etiketler, grafikler | `test/widgets` | 58 | Aynı |
-| Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 748 | Aynı |
+| Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 749 | Aynı |
 | Erişilebilirlik | Dokunma alanı, etiket, kontrast, öğe türü, çift okuma (T01); %130 ve %200 yazıda taşma (T02) | `test/accessibility` | 414 | Her commit'ten önce; her push'ta CI (82 piksel kontrastı testi yalnızca bu Mac'te) |
 | Golden | Görünümün istenmeden değişmesi | `test/golden` | 110 görüntü, 33 sahne | Yalnızca bu Mac'te, push'tan önce |
 | Uçtan uca testin yazma bekçisi | İzinsiz veya fazla yazma isteğinin buluta gitmesi | `test/integration_support` | 6 | Aynı |
-| **Mobil toplam** | | 114 dosya | **1799** | CI'da `golden` etiketi hariç 1607 |
+| **Mobil toplam** | | 114 dosya | **1800** | CI'da `golden` etiketi hariç 1608 |
 | Backend birim | Servis kuralları, JWT, hata çevirme, açılışta üretim | `service`, `security`, `exception`, `config` | 77 | Her push'ta CI |
 | Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
 | Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 136 | Aynı |
@@ -295,6 +295,6 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
   kısmen), 1'i testli (AC-13), 2'si eksik (AC-20, AC-21).
 - **Parça 4 (2026-12-29):** 404 erişilebilirlik testi eklendi, mobil toplam 1639.
 - **Parça 5 (2026-12-29):** 71 test eklendi (T03 - T06, ikon dosyaları, C7), mobil toplam 1710. Var olan testlerden yalnızca `design_tokens_test.dart` değişti: istisnadaki dosya adı.
-- **Parça 7 (2026-12-29):** 89 test eklendi (T07 - T10, kapalı arama ve filtreler, çevrimdışı sahnenin golden ve erişilebilirlik denetimi), mobil toplam 1799. AC-20 "Test" oldu. Kapsamdaki 30 kriterin 27'si bulutta
+- **Parça 7 (2026-12-29):** 90 test eklendi (T07 - T10, kapalı arama, filtreler ve QR, çevrimdışı sahnenin golden ve erişilebilirlik denetimi), mobil toplam 1800. AC-20 "Test" oldu. Kapsamdaki 30 kriterin 27'si bulutta
   (5'i kısmen), 2'si testli (AC-13, AC-20), 1'i eksik (AC-21). Beklentisi değişen bir test var: `final-release.md` bölüm 10, Parça 7.
 - **Güncellenecek:** Parça 8 ve 9 ile E3 bitince sayılar ve AC tablosu.

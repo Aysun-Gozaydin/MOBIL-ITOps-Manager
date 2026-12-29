@@ -404,11 +404,11 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 | Sahiplik | Anahtarda kullanıcı numarası ve rol. `/auth/me` cevap vermeden okunmaz; çıkışta, 401'de, kullanıcı veya rol değişince silinir; 403 gelen listenin kopyası silinir |
 | Hassas alan | Maliyet, firma, seri numarası, konum, not ve açıklama yazılmaz (`toCacheJson`); token ve parola hiç geçmez. Android yedeği kapatıldı |
 | Yazma | Ekleme düğmesi, satır kaydırma, bildirim menüsü ve "Tümünü okundu yap" kapalı |
-| Arama ve filtre | Çevrimdışıyken kapalı; aranan alanların ipucu yerine nedeni yazar. Etkin arama veya filtre sıfırlanınca saklanan listeye dönülür |
-| Testler | 1799 geçti (89 yeni), analiz 0. 4 yeni golden; var olan 106'sı değişmedi |
-| Release APK | `flutter build apk --release --split-per-abi` ve bulut ayarıyla derlendi (şimdilik debug imzasıyla); telefonda açılmadı. Arama ve filtre değişikliğinden önce derlendi |
+| Arama ve filtre | Çevrimdışıyken kapalı; aranan alanların ipucu yerine nedeni yazar. Etkin arama veya filtre sıfırlanınca saklanan listeye dönülür. QR simgesi soluktur, dokununca nedenini söyler |
+| Testler | 1800 geçti (90 yeni), analiz 0. 4 yeni golden; var olan 106'sı değişmedi |
+| Release APK | `flutter build apk --release --split-per-abi` ve bulut ayarıyla derlendi (şimdilik debug imzasıyla); telefonda açılmadı. Arama, filtre ve QR değişikliğinden sonra yeniden derlendi |
 
-- **Onay:** parça ve golden görüntüler onaylandı (kullanıcı, 2026-12-29). Ardından kullanıcının sorusuyla arama ve filtreler çevrimdışıyken kapatıldı; dört çevrimdışı golden bu yüzden yenilendi.
+- **Onay:** parça ve golden görüntüler onaylandı (kullanıcı, 2026-12-29). Ardından kullanıcının sorusuyla arama, filtreler ve QR simgesi çevrimdışıyken kapatıldı; dört çevrimdışı golden bu yüzden yenilendi.
 - **Sapma (kullanıcı kararı):** bakım listesi de kapsama alındı; onaylı metinde dört liste vardı. Parça, planlanandan bir gün önce yapıldı.
 - **Sapma:** dosya listesinde olmayanlar değişti: `api_client.dart` (`isConnected`), `app_scaffold.dart`, `module_fab.dart`, `offline_banner.dart`, beş model.
 - **Bulunan ve düzeltilen hatalar (yazarken):** ilk çözüm listeyi her dönüşte yeniden yüklüyordu; altı test bunun önceki kararı bozduğunu gösterdi. Yerine, sekmeye dokununca yalnızca okunmamış

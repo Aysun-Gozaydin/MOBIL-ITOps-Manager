@@ -292,6 +292,7 @@ provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
 - **Arama ve filtreler çevrimdışıyken kapalıdır** (karar 2026-12-29). Saklanan satırlarda aranmaz: kopya en çok 20 satırdır ve seri numarası gibi alanlar saklanmaz, "bulunamadı" cevabı yanlış
   olurdu. Aranan alanları yazan ipucunun yerine "Arama ve filtreler internet gelince açılır." yazar. Arama veya filtre etkinken internet kesilirse "Arama ve filtreyi sıfırla" listenin saklanan
   ilk haline döndürür; bildirimlerde bunu "Tümü" yapar.
+  Cihaz listesindeki QR simgesi de soluktur, dokununca "QR okutma internet gelince açılır." der: okutulan kod sunucuda aranır.
 - Aşağı çekince veya şeritteki "Yenile" ile liste sunucudan yeniden istenir; gelince şerit kalkar.
 - Okunamayan veya eski sürümden kalan kopya silinir ve yok sayılır; uygulama bu yüzden hata vermez.
 - Taslak **yalnızca yeni kayıt formlarında** tutulur. Düzenlemede tutulmaz: güncelleme bütün alanların yerine geçer, eski taslak başkasının bu sırada yaptığı değişikliği ezebilir.
@@ -370,7 +371,7 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 | Ortam | Ubuntu 24.04, Flutter **3.47.5** (sabit) | Ubuntu 24.04, Java **25** (Temurin), Maven |
 | Veritabanı | Yok; testler sahte HTTP cevabı kullanır | PostgreSQL **18** konteyneri, `itops_mobile_test` |
 | Adımlar | `flutter pub get --enforce-lockfile` → `dart format` kontrolü → `flutter analyze` → `flutter test` | Şemayı yükle (`database/01` - `05`) → `mvn test` |
-| Test sayısı (2026-12-29) | 1607 (`golden` etiketli 192 test hariç) | 246 |
+| Test sayısı (2026-12-29) | 1608 (`golden` etiketli 192 test hariç) | 246 |
 
 **Kararlar**
 
