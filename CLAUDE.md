@@ -106,6 +106,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   `tool/integration_test.sh` ile başlatılır; kurallar `docs/prompts/testing.md` "Buluta yazma güvenliği"ndedir. Bulutta talep #311 ve bakım #202 kalıcıdır; AC-15 bulutta yeniden çalıştırılmaz.
 - Senaryo hesapları: Ahmet, Deniz, Kerem. Bulutta Elif ve Ayşe ile giriş denenmez: Elif'inki `DEMO_PASSWORD` ile 401 aldı. AC-15'in cihazı `LT-0126` (Kerem, "Zimmetli").
 - Bulut bir kez yaklaşık 13 dakika uyanmadı (2026-12-29; araştırma ve uyanık tutma planı: `final-release.md` Parça 9): deneme, video ve teslimden önce `/api/health` 200 görülmelidir.
-- Adım 14, Parça 4 (erişilebilirlik) yapıldı (2026-12-29): `test/accessibility/` 31 ekranı denetler; 1559 mobil test. Yeni ekran `checked_screens.dart`'a eklenir. Dokunulan kart ve satır
+- Adım 14, Parça 4 (erişilebilirlik) yapıldı (2026-12-29): `test/accessibility/` 31 ekranı denetler; 1639 mobil test (kontrast ve golden yalnızca bu Mac'te). Yeni ekran `checked_screens.dart`'a eklenir. Dokunulan kart ve satır
   `Pressable` ile kurulur. TalkBack'te gezinmek için kaydırma `adb emu event mouse` ile gönderilir (`input swipe` algılanmaz); parola TalkBack kapalıyken yazılır.
 - Sıradaki iş: Adım 14a, Parça 5 (son cila). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

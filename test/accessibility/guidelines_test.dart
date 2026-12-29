@@ -10,16 +10,12 @@ import '../golden/golden_support.dart';
 import 'checked_screens.dart';
 
 // T01: Flutter'ın erişilebilirlik kılavuzları (docs/prompts/final-release.md bölüm 7).
+// Kontrast kılavuzu contrast_test.dart'tadır.
 
 const _guidelines = {
   'etiket': labeledTapTargetGuideline,
   'dokunma alanı': androidTapTargetGuideline,
-  'kontrast': textContrastGuideline,
 };
-
-/// Arama çubuğunun gölgesine düşen kısa yazı. Kılavuz en sık iki rengi (zemin ve gölge) karşılaştırıp yazının
-/// rengini hiç görmez; onun yerine aşağıdaki "gölgedeki yazı" testi vardır.
-const _onShadow = 'label: "Ad, e-posta veya unvan"';
 
 /// Dokunulabildiği halde türü (düğme, yazı alanı, anahtar ...) söylenmeyen ve aynı yazıyı iki kez okuyan öğeler. Flutter'ın kılavuzları bunu
 /// denetlemez; TalkBack turunda bulundu (2026-12-29).
@@ -53,18 +49,12 @@ List<String> _roleProblems(SemanticsNode node) {
   ];
 }
 
-/// Üç kılavuzu ve öğe türünü da çalıştırır; ilk hatada durmaz.
+/// İki kılavuzu ve öğe türünü da çalıştırır; ilk hatada durmaz.
 Future<void> expectAccessible(WidgetTester tester) async {
   final problems = <String>[];
   for (final MapEntry(key: name, value: guideline) in _guidelines.entries) {
     final result = await guideline.evaluate(tester);
-    if (result.passed) continue;
-    final reason = result.reason!;
-    final isOnlyShadow =
-        guideline == textContrastGuideline &&
-        reason.contains(_onShadow) &&
-        'Expected contrast'.allMatches(reason).length == 1;
-    if (!isOnlyShadow) problems.add('$name: $reason');
+    if (!result.passed) problems.add('$name: ${result.reason}');
   }
   final root = tester.binding.renderViews.single.owner!.semanticsOwner!;
   problems.addAll(_roleProblems(root.rootSemanticsNode!));
@@ -72,12 +62,11 @@ Future<void> expectAccessible(WidgetTester tester) async {
 }
 
 void main() {
-  // Kontrast gerçek yazı tipiyle ölçülür.
   setUpAll(loadAppFonts);
 
   for (final screen in checkedScreens) {
     for (final brightness in Brightness.values) {
-      testWidgets('T01 ${screen.name}, ${brightness.name} (NFR-10, NFR-11)', (
+      testWidgets('T01 ${screen.name}, ${brightness.name} (NFR-10)', (
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
@@ -85,15 +74,9 @@ void main() {
         setScreen(tester, const Size(400, 2600));
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-        // Flutter testte gölgeyi opak çizer; kontrast ölçümü onu zemin sanırdı.
-        debugDisableShadows = false;
-        try {
-          await screen.open(tester);
-          await expectAccessible(tester);
-        } finally {
-          debugDisableShadows = true;
-          semantics.dispose();
-        }
+        await screen.open(tester);
+        await expectAccessible(tester);
+        semantics.dispose();
       });
     }
   }

@@ -368,7 +368,8 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 | "Diğer" ekranında ad iki kez okunuyordu | TalkBack sonrası eklenen test | Avatar okunmaz |
 | %200 yazıda cihazın sahibi satırdan kesiliyordu | Emülatör görüntüsü | Büyük yazıda alt yazı kesilmez (`app_list_row.dart`) |
 
-- Her düzeltmenin testi önce kırmızı görüldü. 106 golden görüntünün hiçbiri değişmedi. 1559 test geçti, analiz 0.
+- Her düzeltmenin testi önce kırmızı görüldü. 106 golden görüntünün hiçbiri değişmedi. 1639 test geçti, analiz 0.
+- **CI:** ilk push'ta 19 kontrast testi Linux'ta kaldı (yazı kenarı farklı çizilir). Piksel kontrastı ayrı dosyaya alındı ve golden gibi yalnızca Mac'te çalışır; öbürleri CI'dadır.
 - **Sapma:** kural %130 iken %200 de denetlendi (kullanıcı isteği). Alttan açılan paneller ve onay pencereleri T01 ve T02'de yok.
 - **Denenmeyen:** kalan ekranlarda TalkBack, gerçek telefon, sesin kendisi. Satırın alt yazısının düzeltilmiş hali emülatörde görülmedi, testlidir.
 - Görüntüler: `docs/screenshots/final-talkback-*.png`.
