@@ -228,7 +228,7 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
   Ortak demo parolasını kullandığı bilinen hesaplara geçildi. Betik artık giremeyen hesabın adını yazar.
 - **Cihaz:** bulutta AC-15 yalnızca `LT-0126` ile başlar (`CLOUD_ASSET`); uygun değilse durur.
 - **Yerel prova için:** Kerem'in yerel cihazında (`LT-0092`) açık talep (#25) vardır; geçici kopyada kapatılır, üç hesabın parolası da orada ayarlanır.
-- **Sunucunun uyanması:** bir denemede sunucu en az 7 dakika cevap vermedi, sonra kendiliğinden açıldı; betik giriş yapmadan durdu. Nedeni bilinmiyor.
+- **Sunucunun uyanması:** bir denemede sunucu yaklaşık 13 dakika (13.44 - 13.57) cevap vermedi, sonra kendiliğinden açıldı; betik giriş yapmadan durdu. Nedeni bilinmiyor.
 
 ### Komutlar
 

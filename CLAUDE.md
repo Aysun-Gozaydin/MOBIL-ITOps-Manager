@@ -105,5 +105,5 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım 14, Parça 3 (uçtan uca testler) yapıldı (2026-12-29): `integration_test/` emülatörde bulutla geçti: üç rol iki kez, AC-15 bir kez. 1235 mobil test. Yalnızca
   `tool/integration_test.sh` ile başlatılır; kurallar `docs/prompts/testing.md` "Buluta yazma güvenliği"ndedir. Bulutta talep #311 ve bakım #202 kalıcıdır; AC-15 bulutta yeniden çalıştırılmaz.
 - Senaryo hesapları: Ahmet, Deniz, Kerem. Bulutta Elif ve Ayşe ile giriş denenmez: Elif'inki `DEMO_PASSWORD` ile 401 aldı. AC-15'in cihazı `LT-0126` (Kerem, "Zimmetli").
-- Bulut bir kez en az 7 dakika uyanmadı (2026-12-29): deneme, video ve teslimden önce `/api/health` 200 görülmelidir.
+- Bulut bir kez yaklaşık 13 dakika uyanmadı (2026-12-29; araştırma ve uyanık tutma planı: `final-release.md` Parça 9): deneme, video ve teslimden önce `/api/health` 200 görülmelidir.
 - Sıradaki iş: Adım 14a, Parça 4 (erişilebilirlik). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

@@ -115,7 +115,9 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
     2. **README:** proje özeti, CI rozeti, mimari şeması (Mermaid), ekran ve tablo sayısı, APK kurulumu, geliştirici kurulumu, rol başına ekran görüntüleri, demo hesapları (**parolasız**;
        "parola teslimle birlikte ayrıca iletilir"), PDD akışı ve bir özelliğin izi (FR → doküman → prompt → commit → test), bilinen sınırlar (sunucunun uyanması, iOS).
     3. **Video senaryosu** `docs/demo-video.md`: 3-4 dakika; sahne, süre, hesap, ekranda yapılacak, söylenecek cümle. Videoyu kullanıcı çeker. Çekimden önce sunucu uyandırılır.
-    4. **DUR 6:** README'yi, APK boyutunu ve SHA-256 değerini, Release metnini göster. Onaydan sonra `v1.0.0` etiketi ve GitHub Release yayımlanır; indirilen dosyanın SHA-256'sı karşılaştırılır.
+    4. **Bulut sunucusunun açık kalması** (kullanıcı isteği, 2026-12-29). Aşağıdaki "Sunucu kesintisi ve uyanık tutma" bölümüne uyulur: önce log incelemesi, sonra zamanlanmış
+       iş kullanıcı onayıyla eklenir. İş 30 Aralık'tan başlayacaksa bu madde Parça 9 beklenmeden, 30 Aralık'ta yapılır.
+    5. **DUR 6:** README'yi, APK boyutunu ve SHA-256 değerini, Release metnini göster. Onaydan sonra `v1.0.0` etiketi ve GitHub Release yayımlanır; indirilen dosyanın SHA-256'sı karşılaştırılır.
 13. **Parça 10: Demo parolaları (R10, R12; karar S6)** · 31 Aralık, APK denemesinden sonra, videodan önce
     1. Kullanıcı kendi terminalinde yeni parolayı `read -s` ile `~/.itops-env`'e yazar, özeti `PasswordHashTool` ile üretir. Sen parolayı ve özeti görmezsin.
     2. **DUR 7:** Çalışacak SQL'i (özet yerine değişken adıyla) ve etkilenecek hesap sayısını göster; onaydan sonra tek işlem (`BEGIN` / `COMMIT`) olarak çalışır, sayı farklıysa `ROLLBACK`.
@@ -126,6 +128,54 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
     3. **DUR 9:** Son `docs/07` tablosunu ve denenmeyenleri göster. Teslimi kullanıcı yapar.
 
 Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştirilerek geçirilmez; C2 ve FR-63'ün bilerek değiştirdiği beklentiler bölüm 10'a yazılır.
+
+### Sunucu kesintisi ve uyanık tutma (Parça 9, madde 4)
+
+Plan; henüz yapılmadı.
+
+**Olay:** 29 Aralık 2026, yaklaşık 13.44 - 13.57 (UTC 10.44 - 10.57). `/api/health` 13 dakika boyunca cevap vermedi, sonra kendiliğinden 200 döndü. O sırada deploy yoktu.
+
+**1. Nedenin aranması** (kullanıcı panelde bakar, yalnızca okur; gizli değer kopyalamaz)
+
+1. `dashboard.render.com` → proje → `mobil-itops-manager` servisi.
+2. **Events:** 29 Aralık 13.30 - 14.00 arasında "Deploy", "Instance failed", "Service suspended" veya yeniden başlatma var mı?
+3. **Logs:** zaman aralığı 13.40 - 14.00 seçilir. Sırayla aranır: `Starting` / `Started` (açılış ne kadar sürdü, kaç kez denendi), `Hikari` veya `Connection` (Neon'a bağlanamadı mı),
+   `OutOfMemory` veya `Killed` (512 MB yetmedi mi), `Exception`.
+4. **Metrics:** aynı aralıkta bellek 512 MB'a dayandı mı, CPU sürekli dolu muydu?
+5. **Workspace → Billing:** ücretsiz çalışma saatinin ne kadarı kullanıldı, çalışma alanında başka ücretsiz servis var mı?
+6. `status.render.com` ve `neonstatus.com`: o saatte duyurulmuş kesinti var mı?
+7. `console.neon.tech` → proje → **Monitoring**: bilgi işlem (compute) o saatte açılmış mı; **Usage**: CU-saat kullanımı.
+
+Loglar sınırlı süre saklanır, bu yüzden inceleme ertelenmez. Neden bulunamazsa "bulunamadı" yazılır, tahmin neden gibi yazılmaz.
+
+**2. Zamanlanmış iş önerisi:** `.github/workflows/keep-awake.yml`, 30 Aralık 2026 - 15 Ocak 2027
+
+| Konu | Öneri |
+|---|---|
+| Zaman | 10 dakikada bir, saat başı dışında: `7,17,27,37,47,57 * 30-31 12 *` ve `7,17,27,37,47,57 * 1-15 1 *` (UTC). Yıl yazılamaz; 15 Ocak'tan sonra dosya silinir, yoksa gelecek yıl yeniden çalışır |
+| İstek | `GET /api/health/live`, `curl` ile, sınırlı süre ve az sayıda yeniden deneme. Veritabanına gitmez |
+| Gizli bilgi | Yok: uç herkese açık, adres zaten repoda. `permissions: {}`, repo indirilmez |
+| Hata | Render yalnızca CI yeşilse deploy eder. Uyarı olarak yazılır, çalışma kırmızı bitmez; yoksa aynı commit'in deploy'unu engelleyebilir (denenecek) |
+| GitHub maliyeti | Repo herkese açık; standart çalıştırıcı dakikası ücretsizdir. 17 gün × 144 = 2448 çalışma |
+
+**Render saat hesabı** (sınır: çalışma alanı başına ayda 750 saat; devretmez, biterse servis ay sonuna kadar durur)
+
+| Ay | Sürekli açık | Sonuç |
+|---|---|---|
+| Aralık | En kötü durumda bütün ay: 31 × 24 = 744 saat (işin eklediği: 2 × 24 = 48) | 750'nin altında, pay 6 saat |
+| Ocak | 15 × 24 = 360 saat | Pay 390 saat; 16 Ocak'tan sonra servis yine uyur |
+
+Hesap, çalışma alanında **tek** ücretsiz servis varsa geçerlidir. İkinci bir servis sürekli açıksa Aralık'ta sınır aşılabilir; panelden bakılmadan iş eklenmez.
+
+**Neon hesabı** (sınır: ayda 100 CU-saat). `/api/health/live` veritabanına gitmez, ama uyanık backend'in bağlantı havuzu (HikariCP 6.3.3) boştaki bağlantıyı varsayılan olarak 2 dakikada bir
+yoklar; Neon'un 5 dakikalık uyku süresi bu yüzden hiç dolmayabilir. 0,25 CU'da en kötü durum: Aralık 48 × 0,25 = 12, Ocak 360 × 0,25 = **90 CU-saat**. Sınırın altında ama pay dardır; Neon
+panelinden CU boyutu ve kullanım okunur, ilk günün sonunda yeniden bakılır.
+
+**Garanti değildir:** GitHub zamanlanmış işleri yoğunlukta geciktirebilir veya atlayabilir. Render 15 dakika sonra uyuduğu için tek atlama bile uyutabilir. Uyanık tutma, 13 dakikalık kesintinin
+nedenini de çözmez. Video ve teslimden önce `/api/health` yine elle denenir.
+
+Kaynaklar: [Render ücretsiz plan](https://render.com/docs/free), [GitHub zamanlanmış işler](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows),
+[Neon planları](https://neon.com/docs/introduction/plans).
 
 ## 6. Beklenen çıktı biçimi
 
@@ -139,7 +189,7 @@ Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştiriler
 | 6 | Bulgu tablosu bölüm 10'a |
 | 7 | `lib/services/list_cache.dart`, `lib/providers/paged_list_provider.dart`, `lib/widgets/paged_list_view.dart`, dört liste ekranı |
 | 8 | `lib/services/draft_storage.dart`; cihaz, talep ve bakım formu |
-| 9 | `README.md`, `docs/demo-video.md`, `android/app/build.gradle.kts`; GitHub Release (repo dışı) |
+| 9 | `README.md`, `docs/demo-video.md`, `android/app/build.gradle.kts`, `.github/workflows/keep-awake.yml` (onaylanırsa); GitHub Release (repo dışı) |
 | 10 | Repoda dosya değişmez |
 | 11 | `docs/prompts/PROMPT_JOURNAL.md`, `PROMPT_LOG.md`, `docs/07-requirements-checklist.md`, `CLAUDE.md` |
 | Görüntü | `docs/screenshots/final-*.png` |
@@ -304,7 +354,7 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 
 - **Bulunan ve düzeltilen hata:** test robotu profile sürümünde form alanlarına yazamıyordu; test klavyesi kaydedildi. Uygulama kodu değişmedi.
 - **Sapma (kullanıcı kararı):** senaryolar Elif ve Ayşe yerine Deniz ve Kerem'le çalışır, çünkü Elif'in girişi bulutta 401 aldı. AC-15'in bulutta tek cihazı `LT-0126`'dır.
-- **Risk:** sunucu bir kez en az 7 dakika uyanmadı (önceki ölçüm 75,7 sn, uygulamanın bekleme sınırı 120 sn). Video ve teslim öncesi sunucu erkenden uyandırılmalıdır.
+- **Risk:** sunucu bir kez yaklaşık 13 dakika uyanmadı (önceki ölçüm 75,7 sn, uygulamanın bekleme sınırı 120 sn). Video ve teslim öncesi sunucu erkenden uyandırılmalıdır.
 - **Denenmeyen:** telefonun gerçek klavyesi (senaryolar test klavyesi kullanır). Ayrıntı: `testing.md` "Buluta yazma güvenliği".
 
 - **Tarih ve commit'ler:**
