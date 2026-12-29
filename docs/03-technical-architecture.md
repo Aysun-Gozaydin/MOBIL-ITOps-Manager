@@ -289,6 +289,9 @@ provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
   sayısı sorulduğu için açık duran sekmeye dönünce de kesinti fark edilir; liste yeniden yüklenmez. İnternet ayrıca yoklanmaz, bağlantı durumunu dinleyen paket eklenmedi.
 - Çevrimdışıyken listenin tamamı elde yoksa toplam yerine kaç kaydın gösterildiği yazar: "20 / 245 kayıt gösteriliyor".
 - Kopya gösterilirken satırlar açılabilir; detay saklanmadığı için orada bugünkü hata ekranı görünür. Satır kaydırma işlemleri, satır menüsü, "Tümünü okundu yap" ve ekleme düğmesi kapalıdır.
+- **Arama ve filtreler çevrimdışıyken kapalıdır** (karar 2026-12-29). Saklanan satırlarda aranmaz: kopya en çok 20 satırdır ve seri numarası gibi alanlar saklanmaz, "bulunamadı" cevabı yanlış
+  olurdu. Aranan alanları yazan ipucunun yerine "Arama ve filtreler internet gelince açılır." yazar. Arama veya filtre etkinken internet kesilirse "Arama ve filtreyi sıfırla" listenin saklanan
+  ilk haline döndürür; bildirimlerde bunu "Tümü" yapar.
 - Aşağı çekince veya şeritteki "Yenile" ile liste sunucudan yeniden istenir; gelince şerit kalkar.
 - Okunamayan veya eski sürümden kalan kopya silinir ve yok sayılır; uygulama bu yüzden hata vermez.
 - Taslak **yalnızca yeni kayıt formlarında** tutulur. Düzenlemede tutulmaz: güncelleme bütün alanların yerine geçer, eski taslak başkasının bu sırada yaptığı değişikliği ezebilir.
@@ -367,7 +370,7 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 | Ortam | Ubuntu 24.04, Flutter **3.47.5** (sabit) | Ubuntu 24.04, Java **25** (Temurin), Maven |
 | Veritabanı | Yok; testler sahte HTTP cevabı kullanır | PostgreSQL **18** konteyneri, `itops_mobile_test` |
 | Adımlar | `flutter pub get --enforce-lockfile` → `dart format` kontrolü → `flutter analyze` → `flutter test` | Şemayı yükle (`database/01` - `05`) → `mvn test` |
-| Test sayısı (2026-12-29) | 1598 (`golden` etiketli 192 test hariç) | 246 |
+| Test sayısı (2026-12-29) | 1607 (`golden` etiketli 192 test hariç) | 246 |
 
 **Kararlar**
 

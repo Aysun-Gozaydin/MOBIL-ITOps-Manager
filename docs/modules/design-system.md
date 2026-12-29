@@ -68,6 +68,7 @@ Yok. Bu modül hiçbir tabloyu okumaz ve hiçbir tabloya yazmaz.
 | `StatusMessage` | mevcut, genişler | İkon yerine `AppIllustration`, altında başlık, **ne yapılacağını söyleyen** açıklama ve varsa düğme |
 | `AnimatedCount` | `widgets/animated_count.dart` | 0'dan hedefe sayar; rakamlar sabit genişlikli (`tnum`), kart titremez. Yenilemede eski sayıdan yenisine gider. Ekran okuyucuya yalnızca son değer okunur |
 | `OfflineBanner` | `widgets/offline_banner.dart` | "Çevrimdışı · Son güncelleme ..." şeridi ve "Yenile"; `PagedListView` gösterir (FR-63) |
+| `OfflineFilterNote` | `widgets/offline_filter_note.dart` | Çevrimdışıyken kapalı arama ve filtrelerin nedeni; gerekirse "Arama ve filtreyi sıfırla" (FR-63) |
 | `ModuleFab` | `widgets/module_fab.dart` | Modül renginde FAB; `onPressed` null ise gri ve basılmaz. `heroTag` modül adından gelir (gerekçe: iş kuralı 6) |
 | `AlignedAppBar` | `widgets/aligned_app_bar.dart` | Sekme sayfasının başlık çubuğu: geniş ekranda içerik ortalanınca başlık da içeriğin sol kenarından başlar. Geri oku olan sayfada kullanılmaz |
 | `DisabledFade` | `widgets/module_badge.dart` | Seçilemeyen satırın renkli ikonunu pasif yazı kadar (%38) soluklaştırır |

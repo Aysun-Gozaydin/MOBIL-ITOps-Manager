@@ -106,13 +106,14 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   `tool/integration_test.sh` ile başlatılır; kurallar `docs/prompts/testing.md` "Buluta yazma güvenliği"ndedir. Bulutta talep #311 ve bakım #202 kalıcıdır; AC-15 bulutta yeniden çalıştırılmaz.
 - Senaryo hesapları: Ahmet, Deniz, Kerem. Bulutta Elif ve Ayşe ile giriş denenmez: Elif'inki `DEMO_PASSWORD` ile 401 aldı. AC-15'in cihazı `LT-0126` (Kerem, "Zimmetli").
 - Bulut bir kez yaklaşık 13 dakika uyanmadı (2026-12-29; araştırma ve uyanık tutma planı: `final-release.md` Parça 9): deneme, video ve teslimden önce `/api/health` 200 görülmelidir.
-- Adım 14, Parça 4 (erişilebilirlik) yapıldı (2026-12-29): `test/accessibility/` 31 ekranı denetler; 1639 mobil test, Parça 7'den sonra 1790 (kontrast ve golden yalnızca bu Mac'te). Yeni ekran `checked_screens.dart`'a eklenir. Dokunulan kart ve satır
+- Adım 14, Parça 4 (erişilebilirlik) yapıldı (2026-12-29): `test/accessibility/` 31 ekranı denetler; 1639 mobil test, Parça 7'den sonra 1799 (kontrast ve golden yalnızca bu Mac'te). Yeni ekran `checked_screens.dart`'a eklenir. Dokunulan kart ve satır
   `Pressable` ile kurulur. TalkBack'te gezinmek için kaydırma `adb emu event mouse` ile gönderilir (`input swipe` algılanmaz); parola TalkBack kapalıyken yazılır.
 - Adım 14, Parça 5 (son cila) yapıldı (2026-12-29): uygulama ikonu ve açılış işareti `tool/build_app_icon.py` ile üretilir. Sekme sayfası `AlignedAppBar`, form `validateForm` ve
   `UnsavedChangesScope` kullanır; yüzen düğmesi olan yeni sekme `app_scaffold.dart`'taki listeye eklenir. Yönetici hesabının adresi `ahmet.yilmaz@itops.local`'dır (`demo` yok).
 - Uyanık tutma işi 31 Aralık'ta, Parça 9'da eklenir ve bir kez çalıştığı doğrulanır (karar 2026-12-29).
 - Parça 5 onaylandı (ikon, açılış, avatar renkleri, 6 golden; 2026-12-29).
-- Adım 14, Parça 7 (çevrimdışı okuma, FR-63) kodu ve testleri yapıldı (2026-12-29, bir gün öne alındı): beş liste (bakım dahil), 1790 mobil test (110 golden), release APK derlendi. **Emülatörde
-  denenmedi**: E3, 31 Aralık; AC-20 o zamana kadar yalnızca testli. Kopya `ListCache` ile kullanıcı ve role bağlıdır; modele alan eklenirse `toCacheJson`'a yalnızca satırda görünen ve hassas olmayan alan yazılır.
+- Adım 14, Parça 7 (çevrimdışı okuma, FR-63) kodu ve testleri yapıldı (2026-12-29, bir gün öne alındı): beş liste (bakım dahil), 1799 mobil test (110 golden), release APK derlendi. **Emülatörde
+  denenmedi**: E3, 31 Aralık; AC-20 o zamana kadar yalnızca testli. Kopya `ListCache` ile kullanıcı ve role bağlıdır; modele alan eklenirse `toCacheJson`'a yalnızca satırda görünen ve hassas olmayan alan yazılır. Çevrimdışıyken arama ve
+  filtreler kapalıdır (`OfflineFilterNote`).
 - Sıradaki iş, 30 Aralık: Parça 6 (bağımsız denetim; kullanıcı yeni oturumda başlatır, o sırada bu oturumda test ve derleme çalıştırılmaz). 31 Aralık: denetim düzeltmeleri, E3, Parça 8. Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.
