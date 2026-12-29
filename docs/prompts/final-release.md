@@ -116,7 +116,8 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
        "parola teslimle birlikte ayrıca iletilir"), PDD akışı ve bir özelliğin izi (FR → doküman → prompt → commit → test), bilinen sınırlar (sunucunun uyanması, iOS).
     3. **Video senaryosu** `docs/demo-video.md`: 3-4 dakika; sahne, süre, hesap, ekranda yapılacak, söylenecek cümle. Videoyu kullanıcı çeker. Çekimden önce sunucu uyandırılır.
     4. **Bulut sunucusunun açık kalması** (kullanıcı isteği, 2026-12-29). Aşağıdaki "Sunucu kesintisi ve uyanık tutma" bölümüne uyulur: önce log incelemesi, sonra zamanlanmış
-       iş kullanıcı onayıyla eklenir. İş 30 Aralık'tan başlayacaksa bu madde Parça 9 beklenmeden, 30 Aralık'ta yapılır.
+       iş eklenir. Karar (kullanıcı, 2026-12-29): iş 31 Aralık'ta, bu parçada eklenir; 30 Aralık'ta sunucunun açık olması gerekmez, Neon kotası korunur. Eklendikten sonra **bir kez
+       çalıştığı doğrulanır** (elle başlatma ve ilk zamanlanmış çalışma).
     5. **DUR 6:** README'yi, APK boyutunu ve SHA-256 değerini, Release metnini göster. Onaydan sonra `v1.0.0` etiketi ve GitHub Release yayımlanır; indirilen dosyanın SHA-256'sı karşılaştırılır.
 13. **Parça 10: Demo parolaları (R10, R12; karar S6)** · 31 Aralık, APK denemesinden sonra, videodan önce
     1. Kullanıcı kendi terminalinde yeni parolayı `read -s` ile `~/.itops-env`'e yazar, özeti `PasswordHashTool` ile üretir. Sen parolayı ve özeti görmezsin.
@@ -148,27 +149,28 @@ Plan; henüz yapılmadı.
 
 Loglar sınırlı süre saklanır, bu yüzden inceleme ertelenmez. Neden bulunamazsa "bulunamadı" yazılır, tahmin neden gibi yazılmaz.
 
-**2. Zamanlanmış iş önerisi:** `.github/workflows/keep-awake.yml`, 30 Aralık 2026 - 15 Ocak 2027
+**2. Zamanlanmış iş önerisi:** `.github/workflows/keep-awake.yml`, 31 Aralık 2026 - 15 Ocak 2027
 
 | Konu | Öneri |
 |---|---|
-| Zaman | 10 dakikada bir, saat başı dışında: `7,17,27,37,47,57 * 30-31 12 *` ve `7,17,27,37,47,57 * 1-15 1 *` (UTC). Yıl yazılamaz; 15 Ocak'tan sonra dosya silinir, yoksa gelecek yıl yeniden çalışır |
+| Zaman | 10 dakikada bir, saat başı dışında: `7,17,27,37,47,57 * 31 12 *` ve `7,17,27,37,47,57 * 1-15 1 *` (UTC). Yıl yazılamaz; 15 Ocak'tan sonra dosya silinir, yoksa gelecek yıl yeniden çalışır |
 | İstek | `GET /api/health/live`, `curl` ile, sınırlı süre ve az sayıda yeniden deneme. Veritabanına gitmez |
 | Gizli bilgi | Yok: uç herkese açık, adres zaten repoda. `permissions: {}`, repo indirilmez |
 | Hata | Render yalnızca CI yeşilse deploy eder. Uyarı olarak yazılır, çalışma kırmızı bitmez; yoksa aynı commit'in deploy'unu engelleyebilir (denenecek) |
-| GitHub maliyeti | Repo herkese açık; standart çalıştırıcı dakikası ücretsizdir. 17 gün × 144 = 2448 çalışma |
+| GitHub maliyeti | Repo herkese açık; standart çalıştırıcı dakikası ücretsizdir. 16 gün × 144 = 2304 çalışma |
+| Doğrulama | `workflow_dispatch` ile bir kez elle başlatılır, cevabın 200 olduğu görülür; sonra ilk zamanlanmış çalışma `gh run list` ile kontrol edilir |
 
 **Render saat hesabı** (sınır: çalışma alanı başına ayda 750 saat; devretmez, biterse servis ay sonuna kadar durur)
 
 | Ay | Sürekli açık | Sonuç |
 |---|---|---|
-| Aralık | En kötü durumda bütün ay: 31 × 24 = 744 saat (işin eklediği: 2 × 24 = 48) | 750'nin altında, pay 6 saat |
+| Aralık | En kötü durumda bütün ay: 31 × 24 = 744 saat (işin eklediği: en çok 24) | 750'nin altında, pay 6 saat |
 | Ocak | 15 × 24 = 360 saat | Pay 390 saat; 16 Ocak'tan sonra servis yine uyur |
 
 Hesap, çalışma alanında **tek** ücretsiz servis varsa geçerlidir. İkinci bir servis sürekli açıksa Aralık'ta sınır aşılabilir; panelden bakılmadan iş eklenmez.
 
 **Neon hesabı** (sınır: ayda 100 CU-saat). `/api/health/live` veritabanına gitmez, ama uyanık backend'in bağlantı havuzu (HikariCP 6.3.3) boştaki bağlantıyı varsayılan olarak 2 dakikada bir
-yoklar; Neon'un 5 dakikalık uyku süresi bu yüzden hiç dolmayabilir. 0,25 CU'da en kötü durum: Aralık 48 × 0,25 = 12, Ocak 360 × 0,25 = **90 CU-saat**. Sınırın altında ama pay dardır; Neon
+yoklar; Neon'un 5 dakikalık uyku süresi bu yüzden hiç dolmayabilir. 0,25 CU'da en kötü durum: Aralık 24 × 0,25 = 6, Ocak 360 × 0,25 = **90 CU-saat**. Sınırın altında ama pay dardır; Neon
 panelinden CU boyutu ve kullanım okunur, ilk günün sonunda yeniden bakılır.
 
 **Garanti değildir:** GitHub zamanlanmış işleri yoğunlukta geciktirebilir veya atlayabilir. Render 15 dakika sonra uyuduğu için tek atlama bile uyutabilir. Uyanık tutma, 13 dakikalık kesintinin
@@ -373,6 +375,25 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 - **Sapma:** kural %130 iken %200 de denetlendi (kullanıcı isteği). Alttan açılan paneller ve onay pencereleri T01 ve T02'de yok.
 - **Denenmeyen:** kalan ekranlarda TalkBack, gerçek telefon, sesin kendisi. Satırın alt yazısının düzeltilmiş hali emülatörde görülmedi, testlidir.
 - Görüntüler: `docs/screenshots/final-talkback-*.png`.
+
+**Parça 5 (2026-12-29).** C1 - C8 yapıldı. Değişen golden: 6 (kullanıcı listesi 4, denetim ayrıntısı 2); 100'ü aynı.
+
+| No | Sonuç |
+|---|---|
+| C1 | İkon, tek renkli hal, eski sürüm PNG'leri ve açılış işareti `tool/build_app_icon.py` ile kendi çizimimizden üretilir. Ad "ITOps Mobile". Emülatörde görüldü: Flutter logosu yok |
+| C2 | Yönetici indigo, BT personeli yeşil, çalışan gri; kontrast iki temada en az 4,5:1; rol yazısı duruyor |
+| C3 | Cihaz ve talep sekmesinde şerit düğmenin üstüne çıkar (telefon, yatay, tablet, %200 yazı testli) |
+| C4 | Seçilemeyen cihazın ikonu yazısı kadar soluk; çalışan seçicide de aynı |
+| C5 | `home_screen` 131, `ticket_form_screen` 276, `app_illustration` 67, `maintenance_form` 292, `assignment_form` 287 satır. Formlardaki tekrar `validateForm` ve `UnsavedChangesScope`'a taşındı |
+| C6 | 40 sahne çentikle denetlendi. Raporlarda içerik çentiğe yapışıktı (16 dp eklendi). Sekme başlıkları geniş ekranda içerikten kayıktı (`AlignedAppBar`) |
+| C7 | Ekran testinde tekrarlanmadı. Emülatörde denenmedi: buluta yazmak gerekirdi |
+| C8 | 32 ekrana bakıldı: golden'lar, golden'ı olmayanlar için geçici görüntüler, açılış emülatörde. Bir bulgu düzeltildi: denetim ayrıntısındaki metin düğmesi 12 dp içerideydi |
+
+- 1710 test geçti (71 yeni), analiz 0. Davranış testleri değişmedi; yalnızca `design_tokens_test.dart`'taki dosya adı istisnası taşındı.
+- **Bırakılan:** tablette detay ekranının alt düğmeleri en fazla 720 dp'dir, kartlar tam genişliktedir; düğmeler kartlardan biraz içeride durur.
+- **Emülatör (Pixel 8, bulut, Ahmet):** yalnızca okuma. Şerit, internet kapatılıp liste yenilenerek görüldü. Yanlış yazılan bir adresle bir kez başarısız giriş yapıldı; bir de başarılı giriş kaydı oluştu.
+- **Denenmeyen:** Android 7 ve öncesinin ikonu, Android 13 temalı ikon, gerçek telefon, talep sekmesinde şerit (testli).
+- Görüntüler: `docs/screenshots/final-ikon.png`, `final-acilis.png`, `final-golden-once-sonra.png`, `final-avatar-renkleri.png`, `final-mesaj-seridi.png`, `final-secilemeyen-cihaz.png`, `final-yatay-*.png`, `final-yazi-200.png`.
 
 - **Tarih ve commit'ler:**
 - **Test sonucu:**

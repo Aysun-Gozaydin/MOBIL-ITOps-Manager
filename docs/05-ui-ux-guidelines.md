@@ -403,7 +403,7 @@ renginde olur (genel modülde 10,39).
 | Liste öğesi | Solda `ModuleBadge`, başlık, alt satırda ikincil bilgi, sağda ikonlu `StatusChip` |
 | Arama ve filtre | Arama kutusu listenin üstünde, filtreler alttan açılan panelde. Etkin filtre çip olarak görünür ve tek tek kaldırılır |
 | Birincil işlem | Listede sağ altta modül renginde `ModuleFab` (örnek: "Yeni talep"); formda en altta tam genişlik `FilledButton` |
-| Geri bildirim | Başarı ve kısa hata: `SnackBar`; backend'in geri alabildiği işlemde "Geri al" düğmesiyle. Silme ve geri alınamaz işlem (örnek: yorum silme, cihazı emekliye ayırma): onay diyaloğu (NFR-08). Bildirim silmede onay yerine "Geri al" vardır; istek 6 saniye sonra gider (`modules/notifications.md`). 409 çakışma mesajı: diyalog. Hatırlatma bildirimi silinirken "İş tamamlanmadıysa bu hatırlatma yeniden gelebilir" notu eklenir |
+| Geri bildirim | Başarı ve kısa hata: `SnackBar`, yüzen düğmesi olan sekmede düğmenin üstünde; backend'in geri alabildiği işlemde "Geri al" düğmesiyle. Silme ve geri alınamaz işlem (örnek: yorum silme, cihazı emekliye ayırma): onay diyaloğu (NFR-08). Bildirim silmede onay yerine "Geri al" vardır; istek 6 saniye sonra gider (`modules/notifications.md`). 409 çakışma mesajı: diyalog. Hatırlatma bildirimi silinirken "İş tamamlanmadıysa bu hatırlatma yeniden gelebilir" notu eklenir |
 | Form | Hata alanın altında (NFR-03); zorunlu alan `*` ile; gönderilirken düğme kilitli ve içinde küçük gösterge |
 | İkonlar ve çizimler | Material Symbols Rounded ve kodla çizim; başka görsel eklenmez |
 

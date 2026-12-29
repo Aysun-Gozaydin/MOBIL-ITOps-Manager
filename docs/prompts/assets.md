@@ -302,5 +302,5 @@ buradadır ve çelişkide bu ek geçerlidir.
   - Uygulama arka plandayken kameranın kapanması.
   - İki kişinin aynı anda işlem yapması (durum ve konum 409'u) ve boş cihaz listesi: yalnızca otomatik test.
   - Kategori filtresi ve "Bakımda" cihazın kilitli durum düğmesi: yalnızca otomatik test.
-  - Açık kalan gözlem: durum değişince detay ekranı bir kez en alta kaymış göründü; geçiş tekrarlandı, bir daha olmadı.
+  - Açık kalan gözlem: durum değişince detay ekranı bir kez en alta kaymış göründü; geçiş tekrarlandı, bir daha olmadı. Ekran testinde de tekrarlanmadı (2026-12-29, iki konumda).
 - **Güncellenen dokümanlar:** `docs/modules/assets.md`, `docs/07-requirements-checklist.md`, `docs/prompts/PROMPT_LOG.md`, `CLAUDE.md`

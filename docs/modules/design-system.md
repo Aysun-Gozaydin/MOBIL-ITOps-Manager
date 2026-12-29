@@ -30,7 +30,7 @@ yalnızca kalite ilkeleri alınır; marka, logo, çizim veya ekran düzeni kopya
 - Backend değişmez. Mevcut ekranların iş kuralları, istekleri ve yetkileri değişmez; yalnızca görünümleri değişir.
 - Genel arama (FR-71): Adım 13, `search.md`. Talep geçmişinin zaman çizelgesi (FR-31): Adım 9, `tickets.md`.
 - Tema seçimi ekranı (FR-54): Adım 11. Bu adımda tema, telefonun ayarını izler.
-- Uygulama ikonu, son animasyon ve boşluk incelikleri, tanıtım amaçlı ekran görüntüleri: Adım 14b "Son cila turu".
+- Uygulama ikonu ve son boşluk incelikleri: Adım 14, Parça 5'te yapıldı (`prompts/final-release.md` bölüm 10).
 
 ## Veri modelleri
 
@@ -61,13 +61,16 @@ Yok. Bu modül hiçbir tabloyu okumaz ve hiçbir tabloya yazmaz.
 |---|---|---|
 | `GradientHeader` | `widgets/gradient_header.dart` | Modül gradyanı üzerinde başlık, alt satır, isteğe bağlı avatar ve etiket. Yazı uzarsa kart uzar |
 | `ModuleBadge` | `widgets/module_badge.dart` | Modülün `container` renginde kare zemin, `onContainer` renginde ikon. Listede ve detay başlığında aynı parça; Hero bunun üzerindedir |
-| `InitialsAvatar` | `widgets/initials_avatar.dart` | Ad ve soyadın baş harfleri (Türkçe büyütme: `i` → `İ`). Ad boşsa kişi ikonu. Ekran okuyucuya ad okunur |
+| `InitialsAvatar` | `widgets/initials_avatar.dart` | Ad ve soyadın baş harfleri (Türkçe büyütme: `i` → `İ`). Ad boşsa kişi ikonu. Ekran okuyucuya ad okunur. Kullanıcı listesinde renk role göredir (`moduleOf`): yönetici indigo, BT personeli yeşil, çalışan gri; rol ayrıca yazıyla durur |
 | `StatusChip` | mevcut, genişler | Renk + **ikon** + yazı. İkon her durum tonunda farklıdır |
 | `AppSkeleton`, `SkeletonList`, `SkeletonDetail` | `widgets/skeleton.dart` | Gelecek içeriğin biçiminde gri kutular, üzerinden geçen ışık. Ekranda **tek** `AnimationController`. Ekran okuyucuya yalnızca "Yükleniyor" okunur |
 | `AppIllustration` | `widgets/app_illustration.dart` | Kodla çizilen şekiller (`CustomPainter`) ve Material ikonundan kompozisyon. Türleri: boş, arama sonucu yok, çevrimdışı, hata, sunucu uyanıyor, tanıtım 1-3 |
 | `StatusMessage` | mevcut, genişler | İkon yerine `AppIllustration`, altında başlık, **ne yapılacağını söyleyen** açıklama ve varsa düğme |
 | `AnimatedCount` | `widgets/animated_count.dart` | 0'dan hedefe sayar; rakamlar sabit genişlikli (`tnum`), kart titremez. Yenilemede eski sayıdan yenisine gider. Ekran okuyucuya yalnızca son değer okunur |
 | `ModuleFab` | `widgets/module_fab.dart` | Modül renginde FAB. `heroTag` modül adından gelir (gerekçe: iş kuralı 6) |
+| `AlignedAppBar` | `widgets/aligned_app_bar.dart` | Sekme sayfasının başlık çubuğu: geniş ekranda içerik ortalanınca başlık da içeriğin sol kenarından başlar. Geri oku olan sayfada kullanılmaz |
+| `DisabledFade` | `widgets/module_badge.dart` | Seçilemeyen satırın renkli ikonunu pasif yazı kadar (%38) soluklaştırır |
+| Uygulama ikonu | `tool/build_app_icon.py` | `AppMark` çiziminden uyarlanabilir ikon, tek renkli hal, eski sürüm PNG'leri ve açılış işareti. Elle değiştirilmez |
 | `PagedListView` | `widgets/paged_list_view.dart` | Dört sayfalı listenin ortak gövdesi. Ekranda `ModuleFab` varsa (`hasFab`) listenin sonuna düğme yüksekliği + boşluk (`AppSizes.fabClearance`, 88 dp) eklenir. Pay telefonun gezinme çubuğu boşluğunun **üstüne** eklenir, yerine geçmez; sona kaydırınca son satır düğmenin üstünde kalır (2026-12-28, `list_fab_clearance_test`). Yatayda çentik payı süzgece, toplama ve satırlara birlikte verilir (2026-12-28, `paged_list_view_test`) |
 | `showAppSheet` | `widgets/app_sheet.dart` | Alttan açılan panel: tutamaç, başlık, kaydırılabilir içerik. Tablette en fazla 560 dp. Filtre ve işlem seçiminde kullanılır |
 | `showUndoMessage` | `widgets/form_widgets.dart` | "Geri al" düğmeli snackbar (iş kuralı 4) |

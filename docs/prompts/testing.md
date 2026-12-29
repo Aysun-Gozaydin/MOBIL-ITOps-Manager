@@ -86,13 +86,13 @@ Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 
 | Tür | Neyi yakalar? | Nerede | Sayı | Ne zaman |
 |---|---|---|---|---|
-| Birim | Kurallar, yetki tablosu, JSON okuma, istek adresi ve gövdesi, provider durumları, hata çevirme | `test/core` 184, `models` 72, `repositories` 80, `providers` 71, `services` 14 | 421 | Her commit'ten önce; her push'ta CI |
+| Birim | Kurallar, yetki tablosu, JSON okuma, istek adresi ve gövdesi, provider durumları, hata çevirme | `test/core` 189, `models` 72, `repositories` 80, `providers` 71, `services` 14 | 426 | Her commit'ten önce; her push'ta CI |
 | Bileşen | Ortak widget'lar: dört durum, sayfalı liste, etiketler, grafikler | `test/widgets` | 58 | Aynı |
-| Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 644 | Aynı |
+| Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 710 | Aynı |
 | Erişilebilirlik | Dokunma alanı, etiket, kontrast, öğe türü, çift okuma (T01); %130 ve %200 yazıda taşma (T02) | `test/accessibility` | 404 | Her commit'ten önce; her push'ta CI (80 piksel kontrastı testi yalnızca bu Mac'te) |
 | Golden | Görünümün istenmeden değişmesi | `test/golden` | 106 görüntü, 32 sahne | Yalnızca bu Mac'te, push'tan önce |
 | Uçtan uca testin yazma bekçisi | İzinsiz veya fazla yazma isteğinin buluta gitmesi | `test/integration_support` | 6 | Aynı |
-| **Mobil toplam** | | 109 dosya | **1639** | CI'da `golden` etiketi hariç 1453 |
+| **Mobil toplam** | | 111 dosya | **1710** | CI'da `golden` etiketi hariç 1524 |
 | Backend birim | Servis kuralları, JWT, hata çevirme, açılışta üretim | `service`, `security`, `exception`, `config` | 77 | Her push'ta CI |
 | Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
 | Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 136 | Aynı |
@@ -149,7 +149,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | Kullanım sırasında 401 (AC-04) | 8 saat beklemek gerekir. Ertesi gün açılışta "süre doldu" mesajı görüldü | Yalnızca testli kalır |
 | Bakımdaki ve arızalı cihazın zimmeti | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Yalnızca testli kalır |
 | İnternetsiz yorum ve bakım durumu değiştirme | O sırada açık test kaydı yoktu. Formun internetsiz gönderimi denendi | Yalnızca testli kalır |
-| %200 yazı | Emülatörde ana sayfa ve cihaz listesi görüldü; diğer ekranlar ve satırın alt yazısının düzeltilmiş hali görülmedi | Testli; Parça 5'in emülatör turunda bakılır |
+| %200 yazı | Emülatörde ana sayfa ve cihaz listesi görüldü (satırın alt yazısı kesilmiyor, 2026-12-29); diğer ekranlar görülmedi | Testli |
 
 **Hiç denenmeyenler:** ekran okuyucu (Parça 4), release sürümü (Parça 9), gerçek telefon ve gerçek tablet, titreşimin hissi, CI kırmızıyken Render'ın durması, gece
 00.00 - 03.00 arasındaki denetim kaydının tarih süzgeci.
@@ -279,7 +279,7 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
 |---|---|---|
 | Sahte HTTP cevabı gerçek cevaptan farklı olur | Test yeşil, uygulama bozuk | Alanlar backend kaynağından yazılır; her modül bulutla denenir |
 | Test yazı tipi harfleri farklı genişlikte çizer | Taşma görülmez (Adım 8'de konum kutusunda oldu) | Golden'da gerçek Inter yüklenir; emülatörde bakılır |
-| Test ekranında çentik yoktur | Yatay hizalama hatası kaçar (Adım 7 ve 13'te oldu) | Çentik payı veren testler; Parça 5'te diğer ekranlar |
+| Test ekranında çentik yoktur | Yatay hizalama hatası kaçar (Adım 7 ve 13'te oldu) | Çentik payı veren testler; 40 sahnenin hepsinde (T06, `test/screens/polish_test.dart`) |
 | Golden CI'da çalışmaz | Görünüm bozulması gözden kaçar | Push'tan önce tam test |
 | Buluttaki veri değişir | Emülatör sayıları tutmaz | Beklenen sayı, o an API'den okunur |
 
@@ -293,4 +293,5 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
 - **Parça 3b (2026-12-29):** uçtan uca senaryolar emülatörde ve bulutta geçti; AC-06, AC-07, AC-15 ve AC-28 "Bulut" oldu. Kapsamdaki 30 kriterin 27'si bulutta denendi (5'i
   kısmen), 1'i testli (AC-13), 2'si eksik (AC-20, AC-21).
 - **Parça 4 (2026-12-29):** 404 erişilebilirlik testi eklendi, mobil toplam 1639.
+- **Parça 5 (2026-12-29):** 71 test eklendi (T03 - T06, ikon dosyaları, C7), mobil toplam 1710. Var olan testlerden yalnızca `design_tokens_test.dart` değişti: istisnadaki dosya adı.
 - **Güncellenecek:** Parça 7, 8 ve 9 bitince sayılar ve AC tablosu.
