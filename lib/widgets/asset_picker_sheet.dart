@@ -77,9 +77,12 @@ class _AssetRow extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
     enabled: disabledReason == null,
-    leading: IconBox(
-      icon: asset.specType.icon,
-      colors: asset.specType.colors(Theme.of(context).brightness),
+    leading: DisabledFade(
+      isDisabled: disabledReason != null,
+      child: IconBox(
+        icon: asset.specType.icon,
+        colors: asset.specType.colors(Theme.of(context).brightness),
+      ),
     ),
     title: Text(asset.title),
     subtitle: Text(

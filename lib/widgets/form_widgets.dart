@@ -133,6 +133,25 @@ class SubmitButton extends StatelessWidget {
   }
 }
 
+/// Alanları doğrular ve klavyeyi kapatır. Hata varsa ilk hatalı alanı görünür yapar: gönder düğmesi
+/// uzun formun en altındadır.
+Future<bool> validateForm(
+  BuildContext context,
+  GlobalKey<FormState> formKey,
+) async {
+  final invalid = formKey.currentState!.validateGranularly();
+  if (invalid.isEmpty) {
+    FocusScope.of(context).unfocus();
+    return true;
+  }
+  await Scrollable.ensureVisible(
+    invalid.first.context,
+    alignment: 0.2,
+    duration: AppMotion.of(context, AppMotion.short),
+  );
+  return false;
+}
+
 /// Alanın altında gösterilemeyen form hatasını SnackBar ile gösterir.
 void showFormError(BuildContext context, AppException? error) {
   if (error == null || error.fieldErrors.isNotEmpty) return;

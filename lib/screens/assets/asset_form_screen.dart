@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_exception.dart';
 import '../../core/app_menu.dart';
-import '../../core/app_motion.dart';
 import '../../core/permissions.dart';
 import '../../models/asset.dart';
 import '../../providers/asset_form_provider.dart';
@@ -74,17 +73,8 @@ class _AssetFormState extends State<_AssetForm> {
   }
 
   Future<void> _submit() async {
-    final invalid = _formKey.currentState!.validateGranularly();
-    if (invalid.isNotEmpty) {
-      // Form uzundur: ilk hatalı alan görünür yapılır.
-      await Scrollable.ensureVisible(
-        invalid.first.context,
-        alignment: 0.2,
-        duration: AppMotion.of(context, AppMotion.short),
-      );
-      return;
-    }
-    FocusScope.of(context).unfocus();
+    if (!await validateForm(context, _formKey)) return;
+    if (!mounted) return;
     final form = context.read<AssetFormProvider>();
     final succeeded = await form.save(
       _values.toInput(),

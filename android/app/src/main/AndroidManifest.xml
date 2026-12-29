@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
-        android:label="itops_mobile"
+        android:label="ITOps Mobile"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -35,6 +35,9 @@ abstract final class AppSizes {
   /// Basılan öğenin ölçeği.
   static const double pressedScale = 0.97;
 
+  /// Material 3'te pasif yazının opaklığı.
+  static const double disabledOpacity = 0.38;
+
   /// Yazı bundan fazla büyütülünce satırdaki etiket alta geçer.
   static const double largeTextScale = 1.15;
 

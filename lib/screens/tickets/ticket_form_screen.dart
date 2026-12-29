@@ -6,7 +6,6 @@ import '../../core/app_colors.dart';
 import '../../core/app_exception.dart';
 import '../../core/app_icons.dart';
 import '../../core/app_menu.dart';
-import '../../core/app_motion.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../core/validators.dart';
@@ -17,9 +16,10 @@ import '../../providers/form_submit_provider.dart';
 import '../../repositories/asset_repository.dart';
 import '../../repositories/ticket_repository.dart';
 import '../../widgets/asset_picker_sheet.dart';
-import '../../widgets/confirm_dialog.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/unsaved_changes_scope.dart';
+import 'widgets/ticket_form_fields.dart';
 
 /// Ekran 13: Yeni talep (FR-30).
 class TicketFormScreen extends StatelessWidget {
@@ -122,17 +122,8 @@ class _TicketFormState extends State<_TicketForm> {
   }
 
   Future<void> _submit() async {
-    final invalid = _formKey.currentState!.validateGranularly();
-    if (invalid.isNotEmpty) {
-      // Düğme en alttadır: ilk hatalı alan görünür yapılır.
-      await Scrollable.ensureVisible(
-        invalid.first.context,
-        alignment: 0.2,
-        duration: AppMotion.of(context, AppMotion.short),
-      );
-      return;
-    }
-    FocusScope.of(context).unfocus();
+    if (!await validateForm(context, _formKey)) return;
+    if (!mounted) return;
     final form = context.read<FormSubmitProvider>();
     final repository = context.read<TicketRepository>();
     TicketDetail? created;
@@ -159,17 +150,6 @@ class _TicketFormState extends State<_TicketForm> {
     );
   }
 
-  Future<void> _confirmLeave() async {
-    final leave = await showConfirmDialog(
-      context,
-      title: 'Değişiklikler kaybolacak',
-      message: 'Göndermeden çıkarsanız yazdıklarınız silinir.',
-      confirmLabel: 'Çık',
-      isDestructive: true,
-    );
-    if (leave && mounted) context.pop();
-  }
-
   /// Alanın altında gösterilmeyen hata. Talebin tekil alanı yoktur: cevabı gelmeyen istek
   /// kaydedilmiş olabilir, ikinci gönderim ikinci talebi açar (docs "Zaman aşımı ve çift kayıt").
   String? _formError(AppException? error) {
@@ -188,11 +168,10 @@ class _TicketFormState extends State<_TicketForm> {
   Widget build(BuildContext context) {
     final form = context.watch<FormSubmitProvider>();
     final formError = _formError(form.error);
-    return PopScope(
-      canPop: !_isDirty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !form.isSubmitting) _confirmLeave();
-      },
+    return UnsavedChangesScope(
+      isDirty: _isDirty,
+      isBusy: form.isSubmitting,
+      message: 'Göndermeden çıkarsanız yazdıklarınız silinir.',
       child: Scaffold(
         appBar: AppBar(title: const Text('Yeni talep')),
         body: Form(
@@ -245,19 +224,19 @@ class _TicketFormState extends State<_TicketForm> {
                 ),
               ]),
               _section('Sınıflandırma', AppIcons.category, [
-                _choices(
-                  'Kategori',
-                  TicketCategory.values,
-                  _category,
-                  (category) => _category = category,
+                TicketChoices(
+                  title: 'Kategori',
+                  options: TicketCategory.values,
+                  selected: _category,
+                  onSelected: (value) => _change(() => _category = value),
                   iconOf: (category) => category.icon,
                 ),
                 if (_choosesPriority)
-                  _choices(
-                    'Öncelik',
-                    TicketPriority.values,
-                    _priority,
-                    (priority) => _priority = priority,
+                  TicketChoices(
+                    title: 'Öncelik',
+                    options: TicketPriority.values,
+                    selected: _priority,
+                    onSelected: (value) => _change(() => _priority = value),
                   )
                 else
                   Text(
@@ -265,7 +244,13 @@ class _TicketFormState extends State<_TicketForm> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
               ]),
-              _section('Cihaz', AppIcons.devices, [_assetField()]),
+              _section('Cihaz', AppIcons.devices, [
+                TicketAssetField(
+                  label: _asset?.label,
+                  onPick: _pickAsset,
+                  onRemove: () => _change(() => _asset = null),
+                ),
+              ]),
               if (formError != null)
                 MessageBox(message: formError, isError: true),
               SubmitButton(
@@ -279,57 +264,6 @@ class _TicketFormState extends State<_TicketForm> {
       ),
     );
   }
-
-  Widget _assetField() {
-    final asset = _asset;
-    if (asset == null) {
-      return OutlinedButton.icon(
-        onPressed: _pickAsset,
-        icon: const Icon(AppIcons.add),
-        label: const Text('Cihaz seç (isteğe bağlı)'),
-      );
-    }
-    return Row(
-      spacing: AppSizes.sm,
-      children: [
-        Expanded(child: Text(asset.label)),
-        IconButton(
-          tooltip: 'Cihazı kaldır',
-          onPressed: () => _change(() => _asset = null),
-          icon: const Icon(AppIcons.close),
-        ),
-      ],
-    );
-  }
-
-  Widget _choices<T extends LabeledEnum>(
-    String title,
-    List<T> options,
-    T selected,
-    ValueChanged<T> select, {
-    IconData Function(T)? iconOf,
-  }) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSizes.sm,
-    children: [
-      Text(title, style: Theme.of(context).textTheme.titleSmall),
-      Wrap(
-        spacing: AppSizes.sm,
-        children: [
-          for (final option in options)
-            ChoiceChip(
-              // Seçili olanda ikonun yerini onay işareti alır; ikisi üst üste binmez.
-              avatar: iconOf == null || option == selected
-                  ? null
-                  : Icon(iconOf(option)),
-              label: Text(option.label),
-              selected: option == selected,
-              onSelected: (_) => _change(() => select(option)),
-            ),
-        ],
-      ),
-    ],
-  );
 
   static Widget _section(String title, IconData icon, List<Widget> children) =>
       SectionCard(

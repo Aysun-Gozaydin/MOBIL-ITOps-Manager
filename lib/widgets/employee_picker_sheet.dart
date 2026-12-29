@@ -6,6 +6,7 @@ import '../core/text_search.dart';
 import '../models/employee.dart';
 import 'app_sheet.dart';
 import 'initials_avatar.dart';
+import 'module_badge.dart';
 import 'search_picker.dart';
 
 /// Aktif çalışan seçtirir: zimmette cihazı alacak kişi (FR-24, FR-27), kullanıcılarda hesap açılacak
@@ -36,7 +37,10 @@ Future<EmployeeOption?> showEmployeePicker(
         enabled: !isHolder,
         // Ad yanında yazıyor; ekran okuyucu iki kez okumasın.
         leading: ExcludeSemantics(
-          child: InitialsAvatar(name: person.fullName, module: module),
+          child: DisabledFade(
+            isDisabled: isHolder,
+            child: InitialsAvatar(name: person.fullName, module: module),
+          ),
         ),
         title: Text(person.fullName),
         subtitle: Text(

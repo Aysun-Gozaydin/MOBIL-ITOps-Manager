@@ -65,3 +65,20 @@ class IconBox extends StatelessWidget {
     );
   }
 }
+
+/// Seçilemeyen satırın renkli ikonunu, pasif yazıyla aynı ölçüde soluklaştırır.
+class DisabledFade extends StatelessWidget {
+  const DisabledFade({
+    super.key,
+    required this.isDisabled,
+    required this.child,
+  });
+
+  final bool isDisabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => isDisabled
+      ? Opacity(opacity: AppSizes.disabledOpacity, child: child)
+      : child;
+}

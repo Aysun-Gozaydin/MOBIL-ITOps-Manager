@@ -6,7 +6,6 @@ import '../../../core/app_colors.dart';
 import '../../../core/app_exception.dart';
 import '../../../core/app_icons.dart';
 import '../../../core/app_menu.dart';
-import '../../../core/app_motion.dart';
 import '../../../core/app_theme.dart';
 import '../../../core/permissions.dart';
 import '../../../models/assignment.dart';
@@ -20,6 +19,7 @@ import '../../../widgets/confirm_dialog.dart';
 import '../../../widgets/form_widgets.dart';
 import '../../../widgets/picker_field.dart';
 import '../../../widgets/section_card.dart';
+import '../../../widgets/unsaved_changes_scope.dart';
 import 'assignment_errors.dart';
 import 'assignment_condition_fields.dart';
 import 'assignment_form_fields.dart';
@@ -156,17 +156,8 @@ class _AssignmentFormState extends State<AssignmentForm> {
   };
 
   Future<void> _submit() async {
-    final invalid = _formKey.currentState!.validateGranularly();
-    if (invalid.isNotEmpty) {
-      // Düğme en alttadır: ilk hatalı alan görünür yapılır.
-      await Scrollable.ensureVisible(
-        invalid.first.context,
-        alignment: 0.2,
-        duration: AppMotion.of(context, AppMotion.short),
-      );
-      return;
-    }
-    FocusScope.of(context).unfocus();
+    if (!await validateForm(context, _formKey)) return;
+    if (!mounted) return;
     final form = context.read<FormSubmitProvider>();
     final repository = context.read<AssignmentRepository>();
     Assignment? saved;
@@ -216,27 +207,14 @@ class _AssignmentFormState extends State<AssignmentForm> {
     }
   }
 
-  Future<void> _confirmLeave() async {
-    final leave = await showConfirmDialog(
-      context,
-      title: 'Değişiklikler kaybolacak',
-      message: 'Kaydetmeden çıkarsanız girdiğiniz bilgiler silinir.',
-      confirmLabel: 'Çık',
-      isDestructive: true,
-    );
-    if (leave && mounted) context.pop();
-  }
-
   @override
   Widget build(BuildContext context) {
     final form = context.watch<FormSubmitProvider>();
     final assignment = widget.assignment;
     final employeeLabel = _isAssign ? 'Çalışan' : 'Yeni çalışan';
-    return PopScope(
-      canPop: !_isDirty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !form.isSubmitting) _confirmLeave();
-      },
+    return UnsavedChangesScope(
+      isDirty: _isDirty,
+      isBusy: form.isSubmitting,
       child: Scaffold(
         appBar: AppBar(title: Text(_mode.title)),
         body: Form(

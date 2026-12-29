@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/app_icons.dart';
 import '../core/app_theme.dart';
+import '../models/enums.dart';
 
 /// Kişinin baş harfleri. Ekran okuyucu harfleri değil adı okur.
 class InitialsAvatar extends StatelessWidget {
@@ -18,6 +19,13 @@ class InitialsAvatar extends StatelessWidget {
 
   /// Gradyan başlıkta: beyaz zemin, modül renginde harf. Yumuşak zemin orada gradyana karışır.
   final bool onGradient;
+
+  /// Kullanıcı yönetiminde rolün rengi. Rol ayrıca yazıyla da belirtilir (NFR-10).
+  static AppModule moduleOf(UserRole role) => switch (role) {
+    UserRole.admin => AppModule.general,
+    UserRole.itStaff => AppModule.assignments,
+    UserRole.employee => AppModule.management,
+  };
 
   /// (zemin, harf); kontrastları testte ölçülür (K28).
   static (Color, Color) colorsOf(

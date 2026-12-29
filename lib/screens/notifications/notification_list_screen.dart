@@ -18,6 +18,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/notification_badge_provider.dart';
 import '../../providers/notification_list_provider.dart';
 import '../../repositories/notification_repository.dart';
+import '../../widgets/aligned_app_bar.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/form_widgets.dart';
@@ -183,7 +184,7 @@ class _NotificationListViewState extends State<_NotificationListView> {
     final unread = context.watch<NotificationBadgeProvider>().unread;
     final now = context.read<Clock>()();
     return Scaffold(
-      appBar: AppBar(
+      appBar: AlignedAppBar(
         title: Text(AppSection.notifications.label(widget.role)),
         actions: [
           IconButton(

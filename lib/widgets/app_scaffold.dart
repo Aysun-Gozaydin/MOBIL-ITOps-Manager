@@ -26,8 +26,36 @@ class AppScaffold extends StatelessWidget {
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) shell.goBranch(_homeIndex);
     },
-    child: _frame(context),
+    child: _aboveFab(context),
   );
+
+  /// Mesaj şeridini bu dıştaki [Scaffold] gösterir ve sekmenin yüzen düğmesini bilmez; düğmesi olan
+  /// sekmede şerit düğmenin üstüne çıkar.
+  Widget _aboveFab(BuildContext context) {
+    final role = context.select<AuthProvider, UserRole?>((a) => a.user?.role);
+    final createAction = switch (tabSections[shell.currentIndex]) {
+      AppSection.assets => AppAction.assetCreate,
+      AppSection.tickets => AppAction.ticketCreate,
+      _ => null,
+    };
+    if (role == null || createAction == null || !can(role, createAction)) {
+      return _frame(context);
+    }
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        snackBarTheme: theme.snackBarTheme.copyWith(
+          insetPadding: const EdgeInsets.fromLTRB(
+            AppSizes.lg,
+            0,
+            AppSizes.lg,
+            AppSizes.fabClearance,
+          ),
+        ),
+      ),
+      child: _frame(context),
+    );
+  }
 
   Widget _frame(BuildContext context) {
     final role = context.select<AuthProvider, UserRole?>((a) => a.user?.role);

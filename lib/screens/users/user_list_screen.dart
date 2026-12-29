@@ -158,7 +158,10 @@ class _UserTile extends StatelessWidget {
   Widget build(BuildContext context) => AppListRow(
     // Ad yanında yazıyor; ekran okuyucu iki kez okumasın.
     leading: ExcludeSemantics(
-      child: InitialsAvatar(name: user.fullName, module: AppModule.management),
+      child: InitialsAvatar(
+        name: user.fullName,
+        module: InitialsAvatar.moduleOf(user.role),
+      ),
     ),
     title: isMe ? '${user.fullName} (siz)' : user.fullName,
     details: [?user.jobTitle, user.role.label].join(' · '),

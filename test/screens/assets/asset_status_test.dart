@@ -52,6 +52,36 @@ void main() {
     expect(find.widgetWithText(SnackBar, 'Kaydedildi'), findsOneWidget);
   });
 
+  // Adım 8'de emülatörde bir kez, durum değişince sayfanın en alta kaydığı görüldü (final-release.md, C7).
+  for (final part in [0.0, 0.5]) {
+    testWidgets(
+      'T12 durum değişince ve geri alınınca sayfa kaymaz, konum $part (NFR-05)',
+      (tester) async {
+        final app = await _open(
+          tester,
+          'AVAILABLE',
+          answer: ok(_asset('FAULTY')),
+        );
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position;
+        expect(position.maxScrollExtent, greaterThan(100));
+        final offset = position.maxScrollExtent * part;
+        position.jumpTo(offset);
+        await tester.pumpAndSettle();
+        await _openFromMenu(tester);
+        await tap(tester, find.text('Arızalı'));
+        expect(app.requestCount(_status), 1);
+        expect(position.pixels, closeTo(offset, 1));
+        app.responses[_status] = ok(_asset('AVAILABLE'));
+        await tester.tap(find.text('Geri al'));
+        await tester.pumpAndSettle();
+        expect(app.requestCount(_status), 2);
+        expect(position.pixels, closeTo(offset, 1));
+      },
+    );
+  }
+
   testWidgets('T12 emekliye ayırma: "Vazgeç" istek göndermez, onay bir istek '
       'gönderir (FR-19, NFR-08)', (tester) async {
     final app = await _open(tester, 'FAULTY', answer: ok(_asset('RETIRED')));

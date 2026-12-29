@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tool/build_app_icon.py üretir, elle değiştirilmez -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:scaleX="2"
+        android:scaleY="2"
+        android:translateX="96"
+        android:translateY="96">
+        <path
+            android:pathData="M24.00,19.00L24.00,15.00M20.13,27.17L15.32,31.10M27.87,27.17L32.68,31.10M21,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0ZM10,33a3,3 0 1,0 6,0a3,3 0 1,0 -6,0ZM32,33a3,3 0 1,0 6,0a3,3 0 1,0 -6,0ZM12,2H36A10,10 0 0,1 46,12V36A10,10 0 0,1 36,46H12A10,10 0 0,1 2,36V12A10,10 0 0,1 12,2Z"
+            android:strokeWidth="2"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M19,24a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z" />
+    </group>
+</vector>

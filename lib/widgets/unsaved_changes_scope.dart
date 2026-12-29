@@ -9,17 +9,19 @@ class UnsavedChangesScope extends StatelessWidget {
     required this.isDirty,
     required this.isBusy,
     required this.child,
+    this.message = 'Kaydetmeden çıkarsanız girdiğiniz bilgiler silinir.',
   });
 
   final bool isDirty;
   final bool isBusy;
   final Widget child;
+  final String message;
 
   Future<void> _confirmLeave(BuildContext context) async {
     final leave = await showConfirmDialog(
       context,
       title: 'Değişiklikler kaybolacak',
-      message: 'Kaydetmeden çıkarsanız girdiğiniz bilgiler silinir.',
+      message: message,
       confirmLabel: 'Çık',
       isDestructive: true,
     );

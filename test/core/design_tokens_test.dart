@@ -47,7 +47,7 @@ void main() {
               // Çizimdeki yaylar arayüz köşesi değil, 144 birimlik alandaki
               // koordinatlardır. Dosyanın diğer kuralları geçerlidir.
               (found) =>
-                  !(file.path.endsWith('app_illustration.dart') &&
+                  !(file.path.endsWith('illustration_painter.dart') &&
                       found.endsWith(' köşe')),
             ),
     ];

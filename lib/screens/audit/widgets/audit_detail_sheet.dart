@@ -56,6 +56,8 @@ class _AuditDetailState extends State<_AuditDetail> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
+              // Yazısı üstteki satırlarla aynı hizada başlasın.
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
               onPressed: () => setState(() => _showsUnchanged = true),
               child: Text('Değişmeyen ${unchanged.length} alanı göster'),
             ),

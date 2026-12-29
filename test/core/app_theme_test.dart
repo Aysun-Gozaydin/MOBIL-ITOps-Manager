@@ -182,4 +182,21 @@ void main() {
       },
     );
   });
+
+  test('T03 NFR-11 rolün avatar rengi: üçü farklı, iki temada en az 4,5:1', () {
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      final modules = theme.extension<ModuleColors>()!;
+      final colors = [
+        for (final role in UserRole.values)
+          InitialsAvatar.colorsOf(
+            modules.of(InitialsAvatar.moduleOf(role)),
+            onGradient: false,
+          ),
+      ];
+      expect({for (final (background, _) in colors) background}, hasLength(3));
+      for (final (background, letters) in colors) {
+        expect(_contrast(background, letters), greaterThanOrEqualTo(4.5));
+      }
+    }
+  });
 }

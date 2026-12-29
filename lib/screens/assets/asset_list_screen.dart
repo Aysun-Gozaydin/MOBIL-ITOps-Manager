@@ -16,6 +16,7 @@ import '../../repositories/asset_repository.dart';
 import '../../repositories/category_repository.dart';
 import '../../repositories/assignment_repository.dart';
 import '../../repositories/maintenance_repository.dart';
+import '../../widgets/aligned_app_bar.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/app_list_row.dart';
 import '../../widgets/form_widgets.dart';
@@ -152,7 +153,7 @@ class _AssetListViewState extends State<_AssetListView> {
   Widget build(BuildContext context) {
     final list = context.watch<AssetListProvider>();
     return Scaffold(
-      appBar: AppBar(
+      appBar: AlignedAppBar(
         title: Text(widget.title),
         actions: [
           IconButton(

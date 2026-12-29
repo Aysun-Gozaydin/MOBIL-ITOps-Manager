@@ -13,6 +13,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/ticket_list_provider.dart';
 import '../../providers/ticket_list_request.dart';
 import '../../repositories/ticket_repository.dart';
+import '../../widgets/aligned_app_bar.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/module_fab.dart';
@@ -106,7 +107,7 @@ class _TicketListViewState extends State<_TicketListView> {
     final list = context.watch<TicketListProvider>();
     final canCreate = can(widget.role, AppAction.ticketCreate);
     return Scaffold(
-      appBar: AppBar(title: Text(AppSection.tickets.label(widget.role))),
+      appBar: AlignedAppBar(title: Text(AppSection.tickets.label(widget.role))),
       floatingActionButton: canCreate
           ? ModuleFab(
               module: AppModule.tickets,

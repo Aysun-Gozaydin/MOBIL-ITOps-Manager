@@ -8,6 +8,7 @@ import '../../core/app_menu.dart';
 import '../../core/app_theme.dart';
 import '../../core/permissions.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/aligned_app_bar.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/initials_avatar.dart';
@@ -27,7 +28,10 @@ class MoreScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(AppSection.more.label(user.role))),
+      appBar: AlignedAppBar(
+        contentWidth: AppSizes.maxFormWidth + 2 * AppSizes.screenPadding,
+        title: Text(AppSection.more.label(user.role)),
+      ),
       body: FormBody(
         children: [
           AppCard(

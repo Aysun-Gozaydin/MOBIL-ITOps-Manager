@@ -96,9 +96,9 @@ class _ReportTabState<T> extends State<ReportTab<T>>
     child: SingleChildScrollView(
       // İçerik ekrana sığsa da aşağı çekilebilsin.
       physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSizes.screenPadding),
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.all(AppSizes.screenPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSizes.lg,
