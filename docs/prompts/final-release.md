@@ -390,7 +390,8 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 | C8 | 32 ekrana bakıldı: golden'lar, golden'ı olmayanlar için geçici görüntüler, açılış emülatörde. Bir bulgu düzeltildi: denetim ayrıntısındaki metin düğmesi 12 dp içerideydi |
 
 - 1710 test geçti (71 yeni), analiz 0. Davranış testleri değişmedi; yalnızca `design_tokens_test.dart`'taki dosya adı istisnası taşındı.
-- **Bırakılan:** tablette detay ekranının alt düğmeleri en fazla 720 dp'dir, kartlar tam genişliktedir; düğmeler kartlardan biraz içeride durur.
+- **Onay:** ikon, açılış, avatar renkleri ve 6 golden onaylandı (kullanıcı, 2026-12-29).
+- **Bilinen kısıt (kullanıcı kararı, 2026-12-29):** tablette detay ekranının alt düğmeleri en fazla 720 dp'dir, kartlar tam genişliktedir; düğmeler kartlardan biraz içeride durur.
 - **Emülatör (Pixel 8, bulut, Ahmet):** yalnızca okuma. Şerit, internet kapatılıp liste yenilenerek görüldü. Yanlış yazılan bir adresle bir kez başarısız giriş yapıldı; bir de başarılı giriş kaydı oluştu.
 - **Denenmeyen:** Android 7 ve öncesinin ikonu, Android 13 temalı ikon, gerçek telefon, talep sekmesinde şerit (testli).
 - Görüntüler: `docs/screenshots/final-ikon.png`, `final-acilis.png`, `final-golden-once-sonra.png`, `final-avatar-renkleri.png`, `final-mesaj-seridi.png`, `final-secilemeyen-cihaz.png`, `final-yatay-*.png`, `final-yazi-200.png`.

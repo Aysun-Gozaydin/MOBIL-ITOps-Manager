@@ -111,4 +111,5 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım 14, Parça 5 (son cila) yapıldı (2026-12-29): uygulama ikonu ve açılış işareti `tool/build_app_icon.py` ile üretilir. Sekme sayfası `AlignedAppBar`, form `validateForm` ve
   `UnsavedChangesScope` kullanır; yüzen düğmesi olan yeni sekme `app_scaffold.dart`'taki listeye eklenir. Yönetici hesabının adresi `ahmet.yilmaz@itops.local`'dır (`demo` yok).
 - Uyanık tutma işi 31 Aralık'ta, Parça 9'da eklenir ve bir kez çalıştığı doğrulanır (karar 2026-12-29).
-- Sıradaki iş: Adım 14a, Parça 6 (bağımsız denetim, 30 Aralık). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Parça 5 onaylandı (ikon, açılış, avatar renkleri, 6 golden; 2026-12-29).
+- Sıradaki iş, 30 Aralık: Parça 6 (bağımsız denetim; kullanıcı yeni oturumda başlatır, o sırada bu oturumda test ve derleme çalıştırılmaz), sonra Parça 7 (çevrimdışı okuma). Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

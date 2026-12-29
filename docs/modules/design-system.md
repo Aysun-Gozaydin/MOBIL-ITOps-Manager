@@ -494,3 +494,6 @@ Genel kurallar: `03-technical-architecture.md`. Bu modüle özel olanlar:
   genişletilip süre 300 ms yapılır; Android'in geri hareketi önizlemesi korunur.
 - Inter dosyaları değiştirilmeden eklenir. "Inter" ayrılmış font adıdır; kırpılmış sürüm bu adla dağıtılamaz.
 - Bileşen modül adı veya backend modeli bilmez; modül kendi verisini bileşenin beklediği sınıfa çevirir.
+
+**Bilinen kısıt (karar 2026-12-29).** Tablette detay ekranının alt düğmeleri en fazla 720 dp genişliktedir, kartlar tam genişliktedir; düğmeler kartlardan biraz içeride
+durur. İşlevi etkilemez, düzeltilmeyecek.
