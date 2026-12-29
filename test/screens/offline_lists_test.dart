@@ -1,0 +1,319 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:itops_mobile/core/app_exception.dart';
+import 'package:itops_mobile/providers/auth_provider.dart';
+import 'package:itops_mobile/widgets/app_list_row.dart';
+import 'package:itops_mobile/widgets/offline_banner.dart';
+
+import '../fakes/pump_app.dart';
+import '../fakes/sample_assets.dart';
+import '../fakes/sample_assignments.dart';
+import '../fakes/sample_maintenance.dart';
+import '../fakes/sample_notifications.dart';
+import '../fakes/sample_tickets.dart';
+import '../fakes/sample_user.dart';
+import 'assets/asset_test_helpers.dart';
+
+/// Liste adresi → (istek yolu, satırın yazısı, ekleme düğmesinin yazısı).
+const _lists = {
+  '/assets': ('/v1/assets', 'Dell Latitude 5440', 'Cihaz ekle'),
+  '/tickets': ('/v1/tickets', 'KOPYA-TALEP', 'Talep aç'),
+  '/assignments': ('/v1/assignments', 'Dell Latitude 5440', 'Zimmetle'),
+  '/maintenance': ('/v1/maintenance', 'Dell Latitude 5440', 'Bakım planla'),
+  '/notifications': ('/v1/notifications', 'KOPYA-BILDIRIM', null),
+};
+
+Map<String, dynamic> _page(String path, {int total = 1}) => pageJson([
+  switch (path) {
+    '/v1/assets' => assetListItemJson(),
+    '/v1/tickets' => ticketItemJson(title: 'KOPYA-TALEP'),
+    '/v1/assignments' => assignmentJson(),
+    '/v1/maintenance' => maintenanceJson(cost: 987654),
+    _ => notificationJson(title: 'KOPYA-BILDIRIM'),
+  },
+], total: total);
+
+const _strip = 'Çevrimdışı · Son güncelleme 26.12.2026 10:00';
+
+void _go(WidgetTester tester, String location) =>
+    GoRouter.of(tester.element(find.byType(Scaffold).last)).go(location);
+
+Future<void> _visit(WidgetTester tester, String location) async {
+  _go(tester, location);
+  await tester.pumpAndSettle();
+  await tester.pumpAndSettle();
+}
+
+void _cutInternet(AppHarness app) {
+  for (final path in app.responses.keys.toList()) {
+    app.responses[path] = networkError;
+  }
+}
+
+/// Uygulama kapanıp açılır: bellekteki her şey gider, telefonda saklanan kalır. Sunucu yalnızca
+/// oturumu doğrulayana kadar açıktır.
+Future<AppHarness> _reopenOffline(
+  WidgetTester tester,
+  AppHarness before,
+  String location, {
+  String role = 'ADMIN',
+}) async {
+  await tester.pumpWidget(const SizedBox());
+  final app = AppHarness(token: 't', listStorage: before.listStorage);
+  app.repo.onFetchMe = () async => sampleUser(role: role);
+  final health = app.responses['/health']!;
+  _cutInternet(app);
+  app.responses['/health'] = health;
+  await app.pump(tester);
+  await _visit(tester, location);
+  return app;
+}
+
+VoidCallback? _fabAction(WidgetTester tester, String label) => tester
+    .widget<FloatingActionButton>(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.byType(FloatingActionButton),
+      ),
+    )
+    .onPressed;
+
+void main() {
+  _lists.forEach((route, expected) {
+    final (path, row, addLabel) = expected;
+
+    testWidgets('T09 $route: internet kesilince son liste, zamanı ve kapalı '
+        'ekleme düğmesi; internet gelince şerit kalkar (AC-20, FR-63)', (
+      tester,
+    ) async {
+      final first = await openAt(
+        tester,
+        'ADMIN',
+        route,
+        responses: {path: ok(_page(path))},
+      );
+      expect(find.byType(OfflineBanner), findsNothing);
+      if (addLabel != null) expect(_fabAction(tester, addLabel), isNotNull);
+
+      final app = await _reopenOffline(tester, first, route);
+      expect(find.text(_strip), findsOneWidget);
+      expect(find.text(row), findsOneWidget);
+      if (addLabel != null) expect(_fabAction(tester, addLabel), isNull);
+
+      app.responses[path] = ok(_page(path));
+      await tap(tester, find.text('Yenile'));
+      expect(find.byType(OfflineBanner), findsNothing);
+      expect(find.text(row), findsOneWidget);
+      if (addLabel != null) expect(_fabAction(tester, addLabel), isNotNull);
+    });
+
+    testWidgets('T09 $route: kopya yoksa bugünkü hata ekranı (AC-14)', (
+      tester,
+    ) async {
+      await openAt(tester, 'ADMIN', route, responses: {path: networkError});
+      expect(find.byType(OfflineBanner), findsNothing);
+      expect(find.text(AppErrorMessages.network), findsOneWidget);
+      expect(find.text('Tekrar dene'), findsOneWidget);
+    });
+
+    testWidgets('T09 $route: 403 alan kullanıcıya kopya gösterilmez '
+        '(FR-63)', (tester) async {
+      final first = await openAt(
+        tester,
+        'ADMIN',
+        route,
+        responses: {path: ok(_page(path))},
+      );
+      final app = await _reopenOffline(tester, first, '/home');
+      app.responses[path] = failure(403, 'x');
+      await _visit(tester, route);
+      expect(find.byType(AppListRow), findsNothing);
+      expect(find.text(AppErrorMessages.forbidden), findsOneWidget);
+    });
+  });
+
+  for (final (route, tab) in [
+    ('/assets', 'Cihazlar'),
+    ('/tickets', 'Talepler'),
+  ]) {
+    testWidgets('T09 $route: açık sekmeye internetsiz dönülünce şerit çıkar '
+        '(AC-20)', (tester) async {
+      final app = await openAt(tester, 'ADMIN', route);
+      _cutInternet(app);
+      final before = app.requestCount(_lists[route]!.$1);
+      Finder menu(String name) => find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(name),
+      );
+      await tap(tester, menu('Ana sayfa'));
+      await tap(tester, menu(tab));
+      expect(app.requestCount(_lists[route]!.$1), before);
+      expect(find.text(_strip), findsOneWidget);
+      expect(find.byType(AppListRow), findsOneWidget);
+    });
+  }
+
+  testWidgets('T09 aşağı çekince internet yoksa satırlar kalır, şerit çıkar '
+      '(FR-63, NFR-02)', (tester) async {
+    final app = await openAt(tester, 'ADMIN', '/assets');
+    _cutInternet(app);
+    await pullDown(tester, find.byType(AppListRow));
+    expect(find.text(_strip), findsOneWidget);
+    expect(find.byType(AppListRow), findsOneWidget);
+  });
+
+  testWidgets('T09 listenin tamamı yoksa kaç kaydın gösterildiği yazar '
+      '(FR-63)', (tester) async {
+    final first = await openAt(
+      tester,
+      'ADMIN',
+      '/assets',
+      responses: {'/v1/assets': ok(_page('/v1/assets', total: 245))},
+    );
+    expect(find.textContaining('245 cihaz'), findsOneWidget);
+    await _reopenOffline(tester, first, '/assets');
+    expect(find.text('1 / 245 kayıt gösteriliyor'), findsOneWidget);
+    expect(find.textContaining('245 cihaz'), findsNothing);
+  });
+
+  testWidgets('T09 çevrimdışı satır kaymaz, bildirimde menü ve "Tümünü okundu '
+      'yap" kapalıdır (FR-63)', (tester) async {
+    final app = await openAt(
+      tester,
+      'ADMIN',
+      '/notifications',
+      responses: {
+        '/v1/notifications/unread-count': ok({'unread': 1}),
+        '/v1/assets': ok(pageJson([assetListItemJson(status: 'AVAILABLE')])),
+      },
+    );
+    AppListRow rowOf() => tester.widget<AppListRow>(find.byType(AppListRow));
+    VoidCallback? button(String tooltip) => tester
+        .widget<IconButton>(
+          find.ancestor(
+            of: find.byTooltip(tooltip),
+            matching: find.byType(IconButton),
+          ),
+        )
+        .onPressed;
+    expect(rowOf().swipeAction, isNotNull);
+    expect(button('Tümünü okundu yap'), isNotNull);
+    await _visit(tester, '/assets');
+    expect(rowOf().swipeAction, isNotNull);
+
+    _cutInternet(app);
+    await pullDown(tester, find.byType(AppListRow));
+    expect(rowOf().swipeAction, isNull);
+
+    await _visit(tester, '/notifications');
+    await pullDown(tester, find.byType(AppListRow));
+    expect(find.byType(OfflineBanner), findsOneWidget);
+    expect(rowOf().swipeAction, isNull);
+    expect(button('Tümünü okundu yap'), isNull);
+    expect(button('Bildirim işlemleri'), isNull);
+  });
+
+  testWidgets('T09 çevrimdışı açılan bildirim okundu isteği göndermez '
+      '(FR-63)', (tester) async {
+    final app = await openAt(
+      tester,
+      'ADMIN',
+      '/notifications',
+      responses: {
+        '/v1/notifications': ok(pageJson([notificationJson(id: 5)])),
+      },
+    );
+    _cutInternet(app);
+    await pullDown(tester, find.byType(AppListRow));
+    app.sent.clear();
+    await tap(tester, find.byType(AppListRow));
+    expect(app.sent.where((r) => r.method != 'GET'), isEmpty);
+  });
+
+  testWidgets('T09 çalışan yalnızca kendi kopyasını görür; satırdan açılan '
+      'detay bugünkü hata ekranıdır (FR-63)', (tester) async {
+    final first = await openAt(tester, 'EMPLOYEE', '/assets');
+    await _reopenOffline(tester, first, '/assets', role: 'EMPLOYEE');
+    expect(find.text(_strip), findsOneWidget);
+    await tap(tester, find.byType(AppListRow));
+    expect(find.text(AppErrorMessages.network), findsOneWidget);
+  });
+
+  testWidgets('T07 saklanan metinlerde maliyet, token ve seri numarası yok '
+      '(FR-63, NFR-06)', (tester) async {
+    final app = await openAt(
+      tester,
+      'ADMIN',
+      '/maintenance',
+      responses: {
+        for (final (path, _, _) in _lists.values) path: ok(_page(path)),
+      },
+    );
+    for (final route in _lists.keys) {
+      await _visit(tester, route);
+    }
+    expect(app.listStorage.data, hasLength(5));
+    final all = app.listStorage.data.values.join().toLowerCase();
+    for (final secret in [
+      '987654',
+      'cost',
+      'price',
+      'token',
+      'password',
+      'sn-dl-0001',
+      'sn-1',
+      'toz temizliği',
+      'çantasıyla',
+    ]) {
+      expect(all, isNot(contains(secret)));
+    }
+  });
+
+  group('T10 oturum (FR-63)', () {
+    Future<AppHarness> openAssets(WidgetTester tester) async {
+      final app = await openAt(tester, 'ADMIN', '/assets');
+      expect(app.listStorage.data, isNotEmpty);
+      return app;
+    }
+
+    testWidgets('çıkışta kopyalar silinir', (tester) async {
+      final app = await openAssets(tester);
+      await app.auth.logout();
+      await tester.pumpAndSettle();
+      expect(app.listStorage.data, isEmpty);
+    });
+
+    testWidgets('oturum bitince (401) kopyalar silinir, giriş ekranı gelir', (
+      tester,
+    ) async {
+      final app = await openAssets(tester);
+      app.responses['/v1/assets'] = failure(401, 'x');
+      await pullDown(tester, find.byType(AppListRow));
+      expect(app.auth.status, AuthStatus.signedOut);
+      expect(find.byType(AppListRow), findsNothing);
+      expect(app.listStorage.data, isEmpty);
+    });
+
+    testWidgets('oturum doğrulanamazsa (internetsiz açılış) kopya görünmez '
+        've okunmaz', (tester) async {
+      final before = await openAssets(tester);
+      await tester.pumpWidget(const SizedBox());
+      final app = AppHarness(token: 't', listStorage: before.listStorage);
+      app.repo.onFetchMe = () async => throw const AppException.network();
+      await app.pump(tester);
+      expect(app.auth.status, AuthStatus.unknown);
+      expect(find.byType(AppListRow), findsNothing);
+      expect(find.byType(OfflineBanner), findsNothing);
+      expect(before.listStorage.data, isNotEmpty, reason: 'sahibine kalır');
+    });
+
+    testWidgets('rolü düşürülen kullanıcı eski rolün listesini görmez '
+        '(FR-09)', (tester) async {
+      final before = await openAssets(tester);
+      await _reopenOffline(tester, before, '/assets', role: 'EMPLOYEE');
+      expect(find.byType(AppListRow), findsNothing);
+      expect(find.text(AppErrorMessages.network), findsOneWidget);
+    });
+  });
+}

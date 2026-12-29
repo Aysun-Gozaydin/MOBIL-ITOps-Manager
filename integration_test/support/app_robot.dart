@@ -12,6 +12,7 @@ import 'package:itops_mobile/providers/auth_provider.dart';
 import 'package:itops_mobile/providers/settings_provider.dart';
 import 'package:itops_mobile/repositories/auth_repository.dart';
 import 'package:itops_mobile/services/api_client.dart';
+import 'package:itops_mobile/services/list_cache.dart';
 import 'package:itops_mobile/services/settings_storage.dart';
 import 'package:itops_mobile/services/token_storage.dart';
 import 'package:itops_mobile/widgets/titleless_page.dart';
@@ -80,6 +81,7 @@ class AppRobot {
         authRepository: repository,
         authProvider: auth,
         settings: settings,
+        listStorage: onPhone ? PrefsListStorage() : _MemoryListStorage(),
       ),
     );
     final robot = AppRobot._(tester, plan, guard, api);
@@ -299,6 +301,22 @@ class _MemoryTokenStorage implements TokenStorage {
 
   @override
   Future<void> delete() async => _token = null;
+}
+
+class _MemoryListStorage implements ListStorage {
+  final _data = <String, String>{};
+
+  @override
+  Future<Set<String>> keys() async => _data.keys.toSet();
+
+  @override
+  Future<String?> read(String key) async => _data[key];
+
+  @override
+  Future<void> write(String key, String text) async => _data[key] = text;
+
+  @override
+  Future<void> delete(Set<String> keys) async => keys.forEach(_data.remove);
 }
 
 class _MemorySettingsStorage implements SettingsStorage {

@@ -49,8 +49,10 @@ class NotificationTile extends StatelessWidget {
   /// Göreli zaman buna göre yazılır.
   final DateTime now;
   final VoidCallback onOpen;
-  final VoidCallback onMenu;
-  final VoidCallback onDelete;
+
+  /// İkisi de internet yokken null: düğme pasif olur, satır kaymaz (FR-63).
+  final VoidCallback? onMenu;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) => AppListRow(
@@ -82,12 +84,15 @@ class NotificationTile extends StatelessWidget {
       tooltip: 'Bildirim işlemleri',
       icon: const Icon(AppIcons.moreVert),
     ),
-    swipeAction: RowSwipeAction(
-      icon: AppIcons.delete,
-      label: 'Sil',
-      module: notification.type.module,
-      removesRow: true,
-      onTriggered: onDelete,
-    ),
+    swipeAction: switch (onDelete) {
+      null => null,
+      final onDelete => RowSwipeAction(
+        icon: AppIcons.delete,
+        label: 'Sil',
+        module: notification.type.module,
+        removesRow: true,
+        onTriggered: onDelete,
+      ),
+    },
   );
 }

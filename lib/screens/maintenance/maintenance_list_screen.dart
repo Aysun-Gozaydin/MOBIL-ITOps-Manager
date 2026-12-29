@@ -12,6 +12,7 @@ import '../../models/maintenance_filters.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/maintenance_list_provider.dart';
 import '../../repositories/maintenance_repository.dart';
+import '../../services/list_cache.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/module_fab.dart';
@@ -52,6 +53,7 @@ class MaintenanceListScreen extends StatelessWidget {
           query: initialQuery,
           assetId: assetId,
         ),
+        cache: context.read<ListCache>(),
       )..load(),
       child: _MaintenanceListView(role: role),
     );
@@ -125,7 +127,7 @@ class _MaintenanceListViewState extends State<_MaintenanceListView> {
               module: AppModule.maintenance,
               icon: AppIcons.add,
               label: 'Bakım planla',
-              onPressed: _openForm,
+              onPressed: list.isOffline ? null : _openForm,
             )
           : null,
       appBar: AppBar(title: Text(AppSection.maintenance.label(widget.role))),
@@ -154,7 +156,7 @@ class _MaintenanceListViewState extends State<_MaintenanceListView> {
         hint: 'Planlanan bakımlar burada görünür.',
         action: can(widget.role, AppAction.maintenanceCreate)
             ? FilledButton.tonal(
-                onPressed: _openForm,
+                onPressed: list.isOffline ? null : _openForm,
                 child: const Text('Bakım planla'),
               )
             : null,

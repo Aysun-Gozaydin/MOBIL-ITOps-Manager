@@ -26,6 +26,7 @@ import 'repositories/ticket_repository.dart';
 import 'repositories/user_repository.dart';
 import 'screens/home/home_content.dart';
 import 'services/api_client.dart';
+import 'services/list_cache.dart';
 import 'services/settings_storage.dart';
 import 'services/token_storage.dart';
 import 'widgets/camera_code_reader.dart';
@@ -53,6 +54,7 @@ Future<void> main() async {
       authRepository: authRepository,
       authProvider: authProvider,
       settings: settings,
+      listStorage: PrefsListStorage(),
     ),
   );
 }
@@ -65,6 +67,7 @@ class ItOpsApp extends StatefulWidget {
     required this.authRepository,
     required this.authProvider,
     required this.settings,
+    required this.listStorage,
     this.codeReader = CameraCodeReader.new,
     this.clock = DateTime.now,
   });
@@ -75,10 +78,13 @@ class ItOpsApp extends StatefulWidget {
   final AuthProvider authProvider;
   final SettingsProvider settings;
 
+  /// Son görülen listelerin saklandığı yer (FR-63).
+  final ListStorage listStorage;
+
   /// QR / barkod okuyucu; testte kamera olmadığı için yerine sahtesi verilir.
   final CodeReaderBuilder codeReader;
 
-  /// Ana sayfadaki selamlamanın saati; testte sabitlenir.
+  /// Selamlamanın ve saklanan listelerin saati; testte sabitlenir.
   final Clock clock;
 
   @override
@@ -90,11 +96,19 @@ class _ItOpsAppState extends State<ItOpsApp> {
   late final _router = createRouter(widget.authProvider, widget.settings);
   late final NotificationRepository _notifications;
   late final NotificationBadgeProvider _badge;
+  late final ListCache _listCache;
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _listCache = ListCache(
+      widget.listStorage,
+      now: widget.clock,
+      isConnected: widget.apiClient.isConnected,
+    );
+    widget.authProvider.addListener(_syncListCache);
+    _syncListCache();
     _notifications = NotificationRepository(widget.apiClient);
     _badge = NotificationBadgeProvider(
       repository: _notifications,
@@ -104,8 +118,21 @@ class _ItOpsAppState extends State<ItOpsApp> {
     _lifecycle = AppLifecycleListener(onResume: _badge.refreshAll);
   }
 
+  /// Kopyalar ancak sunucu oturumu doğrulayınca açılır, oturum bitince silinir (FR-63).
+  void _syncListCache() {
+    final auth = widget.authProvider;
+    switch ((auth.status, auth.user)) {
+      case (AuthStatus.signedIn, final user?):
+        _listCache.open(userId: user.id, role: user.role);
+      case (AuthStatus.signedOut, _):
+        _listCache.close();
+      default: // Açılış kontrolü sürüyor: ne okunur ne silinir.
+    }
+  }
+
   @override
   void dispose() {
+    widget.authProvider.removeListener(_syncListCache);
     _lifecycle.dispose();
     _badge.dispose();
     _router.dispose();
@@ -150,6 +177,7 @@ class _ItOpsAppState extends State<ItOpsApp> {
           create: (_) => DepartmentRepository(widget.apiClient),
         ),
         Provider<NotificationRepository>.value(value: _notifications),
+        Provider<ListCache>.value(value: _listCache),
         Provider<Clock>.value(value: widget.clock),
         Provider<CodeReaderBuilder>.value(value: widget.codeReader),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.authProvider),

@@ -12,6 +12,7 @@ import '../../models/user.dart';
 import '../../providers/assignment_list_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../repositories/assignment_repository.dart';
+import '../../services/list_cache.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/module_fab.dart';
@@ -46,6 +47,7 @@ class AssignmentListScreen extends StatelessWidget {
         user: user,
         initialFilter: initialFilter,
         initialQuery: initialQuery,
+        cache: context.read<ListCache>(),
       )..load(),
       child: _AssignmentListView(user: user),
     );
@@ -113,7 +115,7 @@ class _AssignmentListViewState extends State<_AssignmentListView> {
               module: AppModule.assignments,
               icon: AppIcons.add,
               label: 'Zimmetle',
-              onPressed: _openForm,
+              onPressed: list.isOffline ? null : _openForm,
             )
           : null,
       appBar: AppBar(
@@ -163,7 +165,7 @@ class _AssignmentListViewState extends State<_AssignmentListView> {
           : 'Size bir cihaz verildiğinde burada görünür.',
       action: list.showsAll
           ? FilledButton.tonal(
-              onPressed: _openForm,
+              onPressed: list.isOffline ? null : _openForm,
               child: const Text('Zimmetle'),
             )
           : null,

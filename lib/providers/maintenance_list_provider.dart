@@ -2,6 +2,7 @@ import '../models/enums.dart';
 import '../models/maintenance.dart';
 import '../models/maintenance_filters.dart';
 import '../repositories/maintenance_repository.dart';
+import '../services/list_cache.dart';
 import 'paged_list_provider.dart';
 
 /// Bakım listesinin durumu (FR-37). Süzgeçleri backend uygular, telefonda süzülmez.
@@ -10,9 +11,18 @@ class MaintenanceListProvider extends PagedListProvider<MaintenanceItem> {
     required MaintenanceRepository repository,
     required this._now,
     required MaintenanceFilters filters,
+    ListCache? cache,
   }) : _repo = repository,
        _filters = filters,
-       super(changes: repository.changes, query: filters.query);
+       super(
+         changes: repository.changes,
+         query: filters.query,
+         copy: cache?.copyOf(
+           'maintenance',
+           toJson: (item) => item.toCacheJson(),
+           fromJson: MaintenanceItem.fromJson,
+         ),
+       );
 
   final MaintenanceRepository _repo;
 
@@ -26,6 +36,12 @@ class MaintenanceListProvider extends PagedListProvider<MaintenanceItem> {
 
   @override
   bool get isFiltered => !filters.isEmpty;
+
+  /// Liste "Açık" süzgeciyle açılır.
+  @override
+  bool get isOpeningView =>
+      filters.status == MaintenanceFilters.initial().status &&
+      filters.copyWith(status: () => null).isEmpty;
 
   void setStatus(MaintenanceStatusFilter? value) {
     if (value == _filters.status) return;

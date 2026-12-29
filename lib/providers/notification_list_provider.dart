@@ -4,6 +4,7 @@ import '../core/app_exception.dart';
 import '../core/app_motion.dart';
 import '../models/app_notification.dart';
 import '../repositories/notification_repository.dart';
+import '../services/list_cache.dart';
 import 'notification_badge_provider.dart';
 import 'paged_list_provider.dart';
 
@@ -16,8 +17,16 @@ class NotificationListProvider extends PagedListProvider<AppNotification> {
     required NotificationRepository repository,
     required this._badge,
     this.onDeleteFailed,
+    ListCache? cache,
   }) : _repo = repository,
-       super(changes: _badge.reloads);
+       super(
+         changes: _badge.reloads,
+         copy: cache?.copyOf(
+           'notifications',
+           toJson: (item) => item.toCacheJson(),
+           fromJson: AppNotification.fromJson,
+         ),
+       );
 
   final NotificationRepository _repo;
   final NotificationBadgeProvider _badge;

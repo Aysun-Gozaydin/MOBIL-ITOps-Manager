@@ -9,6 +9,7 @@ import '../models/asset_category.dart';
 import '../models/enums.dart';
 import '../repositories/asset_repository.dart';
 import '../repositories/category_repository.dart';
+import '../services/list_cache.dart';
 import 'paged_list_provider.dart';
 
 typedef AssetFilters = ({
@@ -27,12 +28,18 @@ class AssetListProvider extends PagedListProvider<AssetListItem> {
     AssetStatus? status,
     super.query,
     Listenable? relatedChanges,
+    ListCache? cache,
   }) : _repo = repository,
        _statusFilter = status,
        showsAll = can(role, AppAction.assetListAll),
        super(
          // Zimmet, iade ve bakım cihazın durumunu değiştirir.
          changes: Listenable.merge([repository.changes, relatedChanges]),
+         copy: cache?.copyOf(
+           'assets',
+           toJson: (item) => item.toCacheJson(),
+           fromJson: AssetListItem.fromJson,
+         ),
        );
 
   final AssetRepository _repo;

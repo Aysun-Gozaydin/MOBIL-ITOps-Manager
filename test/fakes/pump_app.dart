@@ -12,6 +12,7 @@ import 'fake_code_reader.dart';
 import 'fake_http_adapter.dart';
 import 'fake_settings_storage.dart';
 import 'in_memory_token_storage.dart';
+import 'memory_list_storage.dart';
 import 'sample_assets.dart';
 import 'sample_assignments.dart';
 import 'sample_audit.dart';
@@ -26,12 +27,18 @@ import 'sample_user.dart';
 /// Uygulamanın tamamını sahte sunucuyla açar: açılış kontrolü ve router gerçek kodla çalışır.
 class AppHarness {
   /// Tanıtım varsayılan olarak görülmüş sayılır; ilk açılışı [introSeen] ile deneyin.
-  AppHarness({String? token, bool introSeen = true})
-    : storage = InMemoryTokenStorage(token),
-      settingsStorage = FakeSettingsStorage(introSeen: introSeen);
+  /// [listStorage] verilirse önceki açılışta saklanan listeler durur.
+  AppHarness({
+    String? token,
+    bool introSeen = true,
+    MemoryListStorage? listStorage,
+  }) : storage = InMemoryTokenStorage(token),
+       listStorage = listStorage ?? MemoryListStorage(),
+       settingsStorage = FakeSettingsStorage(introSeen: introSeen);
 
   final InMemoryTokenStorage storage;
   final FakeSettingsStorage settingsStorage;
+  final MemoryListStorage listStorage;
 
   /// Ana sayfanın gördüğü saat.
   DateTime now = DateTime(2026, 12, 26, 10);
@@ -129,6 +136,7 @@ class AppHarness {
         authRepository: repo,
         authProvider: auth,
         settings: settings,
+        listStorage: listStorage,
         clock: () => now,
         codeReader: ({required onCode}) => FakeCodeReader(onCode: onCode),
       ),

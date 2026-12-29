@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../accessibility/checked_screens.dart' show goOffline;
 import '../fakes/fake_http_adapter.dart';
 import '../fakes/pump_app.dart';
 import '../fakes/sample_assets.dart';
@@ -281,6 +282,18 @@ void main() {
   goldenApp('tanitim', harness: () => AppHarness(introSeen: false));
   goldenApp('ana-sayfa', harness: _admin);
   goldenApp('cihaz-listesi', harness: _admin, open: _go('/assets'));
+  late AppHarness offline;
+  goldenApp(
+    'cihaz-listesi-cevrimdisi',
+    harness: () =>
+        offline = _admin()
+          ..responses['/v1/assets'] = () async =>
+              jsonResponse(pageJson(_rows(), total: 245), 200),
+    open: (tester) async {
+      await _go('/assets')(tester);
+      await goOffline(tester, offline);
+    },
+  );
   goldenApp('cihaz-detayi', harness: _admin, open: _go('/assets/1'));
   goldenApp('talep-listesi', harness: _staff, open: _go('/tickets'));
   goldenApp('talep-detayi', harness: _staff, open: _go('/tickets/12'));

@@ -1,22 +1,38 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../fakes/fake_http_adapter.dart';
 import '../fakes/pump_app.dart';
+import '../fakes/sample_assets.dart';
 import '../fakes/sample_assignments.dart';
 import '../fakes/sample_catalog.dart';
 import '../fakes/sample_user.dart';
+import '../screens/assets/asset_test_helpers.dart' show networkError;
 import '../screens/search/search_test_helpers.dart';
 
 /// Denetlenen bir ekran. [role] yoksa oturum açılmaz; [then] ekran açıldıktan sonra yapılır.
 class CheckedScreen {
-  const CheckedScreen(this.name, this.location, {this.role, this.then});
+  const CheckedScreen(
+    this.name,
+    this.location, {
+    this.role,
+    this.then,
+    this.responses = const {},
+    this.thenOffline = false,
+  });
 
   final String name;
   final String location;
   final String? role;
   final Future<void> Function(WidgetTester tester)? then;
+  final Map<String, Future<ResponseBody> Function()> responses;
+
+  /// Ekran açıldıktan sonra internet kesilir ve liste yenilenir.
+  final bool thenOffline;
 
   Future<void> open(WidgetTester tester) async {
     final app = AppHarness(
@@ -37,6 +53,7 @@ class CheckedScreen {
     app.responses['/v1/asset-categories'] = () async =>
         jsonResponse(categoriesJson(), 200);
     if (location == '/search') app.responses.addAll(searchResponses());
+    app.responses.addAll(responses);
     await app.pump(tester);
     final router = GoRouter.of(tester.element(find.byType(Scaffold).last));
     router.go(location);
@@ -48,7 +65,23 @@ class CheckedScreen {
       Uri.parse(location).path,
     );
     await then?.call(tester);
+    if (thenOffline) await goOffline(tester, app);
   }
+}
+
+/// Sunucuya ulaşılamaz olur; açık liste yenilenince bunu fark eder.
+Future<void> goOffline(WidgetTester tester, AppHarness app) async {
+  for (final path in app.responses.keys.toList()) {
+    app.responses[path] = networkError;
+  }
+  // Beklenmez: cevap, test saati ilerleyince gelir.
+  unawaited(
+    tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh(),
+  );
+  await tester.pumpAndSettle();
+  // "Sunucuya ulaşılamadı" mesajı kapanır, geriye şerit kalır.
+  await tester.pump(const Duration(seconds: 10));
+  await tester.pumpAndSettle();
 }
 
 Future<void> Function(WidgetTester) _tap(Finder Function() finder) =>
@@ -78,6 +111,17 @@ final checkedScreens = [
     CheckedScreen('ana sayfa $role', '/home', role: role),
   const CheckedScreen('diğer', '/more', role: 'ADMIN'),
   const CheckedScreen('cihaz listesi', '/assets', role: 'ADMIN'),
+  // Şerit, soluk ekleme düğmesi ve "20 / 245 kayıt" yazısı (FR-63).
+  CheckedScreen(
+    'cihaz listesi, çevrimdışı',
+    '/assets',
+    role: 'ADMIN',
+    responses: {
+      '/v1/assets': () async =>
+          jsonResponse(pageJson([assetListItemJson()], total: 245), 200),
+    },
+    thenOffline: true,
+  ),
   const CheckedScreen('cihaz detayı', '/assets/1', role: 'ADMIN'),
   const CheckedScreen('cihaz formu', '/assets/new', role: 'ADMIN'),
   const CheckedScreen('okutma', '/assets/scan', role: 'IT_STAFF'),

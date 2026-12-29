@@ -54,6 +54,22 @@ class AssetListItem {
     warrantyState: enumFromApi(WarrantyState.values, json['warrantyState']),
   );
 
+  /// Telefondaki kopya (FR-63): yalnızca satırda görünenler ve okumak için zorunlu olanlar.
+  Map<String, dynamic> toCacheJson() => {
+    'assetId': id,
+    'assetTag': assetTag,
+    'categoryId': categoryId,
+    'categoryName': categoryName,
+    'specType': specType.apiValue,
+    'brand': brand,
+    'model': model,
+    'status': status.apiValue,
+    'physicalCondition': physicalCondition.apiValue,
+    'departmentName': departmentName,
+    'holderName': holderName,
+    'warrantyState': warrantyState.apiValue,
+  };
+
   final int id;
 
   /// Demirbaş etiketi; kurumda tekildir.

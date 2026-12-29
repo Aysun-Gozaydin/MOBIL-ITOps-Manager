@@ -3,6 +3,7 @@ import '../models/assignment.dart';
 import '../models/assignment_filters.dart';
 import '../models/user.dart';
 import '../repositories/assignment_repository.dart';
+import '../services/list_cache.dart';
 import 'paged_list_provider.dart';
 
 /// Zimmet listesinin durumu. Yetkisi olan rol bütün zimmetleri sayfa sayfa görür (FR-22);
@@ -13,6 +14,7 @@ class AssignmentListProvider extends PagedListProvider<Assignment> {
     required User user,
     String? initialFilter,
     String initialQuery = '',
+    ListCache? cache,
   }) : this._(
          repository,
          user,
@@ -21,13 +23,26 @@ class AssignmentListProvider extends PagedListProvider<Assignment> {
            name: initialFilter,
            query: initialQuery,
          ),
+         cache,
        );
 
-  AssignmentListProvider._(this._repo, this._user, AssignmentFilters filters)
-    : showsAll = can(_user.role, AppAction.assignmentListAll),
+  AssignmentListProvider._(
+    this._repo,
+    this._user,
+    AssignmentFilters filters,
+    ListCache? cache,
+  ) : showsAll = can(_user.role, AppAction.assignmentListAll),
       _state = filters.state,
       _mine = filters.mine,
-      super(changes: _repo.changes, query: filters.query);
+      super(
+        changes: _repo.changes,
+        query: filters.query,
+        copy: cache?.copyOf(
+          'assignments',
+          toJson: (item) => item.toCacheJson(),
+          fromJson: Assignment.fromJson,
+        ),
+      );
 
   final AssignmentRepository _repo;
   final User _user;
@@ -39,12 +54,23 @@ class AssignmentListProvider extends PagedListProvider<Assignment> {
   /// Kendi zimmetlerinin süzülmemiş hali: filtre değişince yeniden istenmez.
   List<Assignment>? _own;
   bool _reusesOwn = false;
+  bool _isFromServer = true;
 
   AssignmentFilters get filters =>
       AssignmentFilters(query: query, state: _state, mine: _mine);
 
   @override
   bool get isFiltered => !filters.isEmpty;
+
+  /// Bütün zimmetleri gören rolde liste "Aktif" süzgeciyle açılır.
+  @override
+  bool get isOpeningView =>
+      query.isEmpty &&
+      !_mine &&
+      _state == AssignmentFilters.initial(showsAll: showsAll).state;
+
+  @override
+  bool get isFromServer => _isFromServer;
 
   void setState(AssignmentStateFilter? value) {
     if (value == _state) return;
@@ -94,6 +120,7 @@ class AssignmentListProvider extends PagedListProvider<Assignment> {
     _reusesOwn = false;
     final own = reused ?? await _repo.fetchMine();
     _own = own;
+    _isFromServer = reused == null;
     final items = own.where((a) => _state?.matches(a) ?? true).toList();
     return (items: items, total: items.length, next: null);
   }

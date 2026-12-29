@@ -266,15 +266,32 @@ void main() {
     await _open(
       tester,
       rows: [notificationJson(ticketId: null, title: 'Duyuru')],
-      responses: {'$_path/1/read': networkError},
+      responses: {'$_path/1/read': failure(500, 'x')},
     );
     await tap(tester, find.textContaining('Duyuru'));
     expect(find.byType(SnackBar), findsNothing);
     expect(_row(tester, 'Duyuru').isUnread, isTrue);
     await tap(tester, find.byTooltip('Bildirim işlemleri'));
     await tap(tester, find.text('Okundu yap'));
+    expect(find.text(AppErrorMessages.server), findsOneWidget);
+    expect(_row(tester, 'Duyuru').isUnread, isTrue);
+  });
+
+  testWidgets('T09 okundu yaparken internet kesilirse mesaj çıkar, satır '
+      'okunmamış kalır ve yazma işlemleri kapanır (FR-43, FR-63)', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      rows: [notificationJson(ticketId: null, title: 'Duyuru')],
+      responses: {'$_path/1/read': networkError},
+    );
+    await tap(tester, find.byTooltip('Bildirim işlemleri'));
+    await tap(tester, find.text('Okundu yap'));
     expect(find.text(AppErrorMessages.network), findsOneWidget);
     expect(_row(tester, 'Duyuru').isUnread, isTrue);
+    expect(find.textContaining('Çevrimdışı · '), findsOneWidget);
+    expect(_row(tester, 'Duyuru').swipeAction, isNull);
   });
 
   testWidgets('T09 menüden okundu yapma kaydı açmaz; "Okunmamış" filtresinde '

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../core/app_config.dart';
 import '../core/app_exception.dart';
@@ -46,6 +47,12 @@ class ApiClient {
   };
 
   final Dio _dio;
+
+  final _isConnected = ValueNotifier<bool>(true);
+
+  /// Son istekte sunucudan cevap geldi mi? Hata cevabı da cevaptır. Çevrimdışı liste şeridi bunu
+  /// dinler (FR-63); internetin kendisi ayrıca yoklanmaz.
+  ValueListenable<bool> get isConnected => _isConnected;
   final TokenStorage _storage;
 
   /// Oturum düştüğünde çağrılır (AuthProvider bağlanır).
@@ -85,9 +92,16 @@ class ApiClient {
         queryParameters: query,
         options: Options(method: method, receiveTimeout: receiveTimeout),
       );
+      _isConnected.value = true;
       return response.data;
     } on DioException catch (e) {
-      throw _toAppException(e);
+      final error = _toAppException(e);
+      if (error.type == AppErrorType.network) {
+        _isConnected.value = false;
+      } else if (e.response != null) {
+        _isConnected.value = true;
+      }
+      throw error;
     }
   }
 

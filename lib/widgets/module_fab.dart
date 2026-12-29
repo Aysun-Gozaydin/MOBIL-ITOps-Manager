@@ -16,21 +16,29 @@ class ModuleFab extends StatelessWidget {
   final AppModule module;
   final IconData icon;
   final String label;
-  final VoidCallback onPressed;
+
+  /// Null ise düğme gri durur ve basılmaz (internet yokken, FR-63).
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.moduleColors(module);
+    final colors = Theme.of(context).colorScheme;
+    final isEnabled = onPressed != null;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSizes.radius),
-        boxShadow: AppShadows.high,
+        boxShadow: isEnabled ? AppShadows.high : null,
       ),
       child: FloatingActionButton.extended(
         // Varsayılan etiket bütün sekmelerde aynıdır; iki sekmede FAB olunca detay açılırken hata verir.
         heroTag: 'fab-${module.name}',
-        backgroundColor: palette.accent,
-        foregroundColor: palette.onAccent,
+        // Pasifken gri ve gölgesiz, ama yazısı okunur (NFR-11). Opak: altından kayan satır görünmez.
+        backgroundColor: isEnabled
+            ? palette.accent
+            : colors.surfaceContainerHighest,
+        foregroundColor: isEnabled ? palette.onAccent : colors.onSurfaceVariant,
+        tooltip: isEnabled ? null : 'İnternet yokken kullanılamaz',
         elevation: 0,
         highlightElevation: 0,
         onPressed: onPressed,

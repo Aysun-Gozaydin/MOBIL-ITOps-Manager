@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/app_exception.dart';
 import '../core/view_status.dart';
+import '../services/list_cache.dart';
 
 /// Listenin bir parçası. [next] sonraki parçanın yeri; null ise liste bitti.
 typedef ListSlice<T> = ({List<T> items, int total, Object? next});
@@ -13,14 +14,17 @@ typedef ListSlice<T> = ({List<T> items, int total, Object? next});
 /// Alt sınıf yalnızca isteği ([fetchSlice]) ve filtrelerini tanımlar.
 abstract class PagedListProvider<T> extends ChangeNotifier {
   /// [changes] haber verince (kayıt eklendi veya değişti) liste kendini yeniler.
-  PagedListProvider({required this._changes, this._query = ''}) {
+  /// [copy] verilirse son görülen liste telefonda saklanır ve internet yokken gösterilir (FR-63).
+  PagedListProvider({required this._changes, this._query = '', this._copy}) {
     _changes.addListener(refresh);
+    _copy?.isConnected?.addListener(_onConnectionChanged);
   }
 
   /// Yazma bu kadar durunca arama isteği gider.
   static const searchDelay = Duration(milliseconds: 400);
 
   final Listenable _changes;
+  final ListCopy<T>? _copy;
 
   ViewStatus _status = ViewStatus.loading;
   AppException? _error;
@@ -30,6 +34,14 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
   bool _isLoadingMore = false;
   AppException? _loadMoreError;
   String _query;
+  bool _isOffline = false;
+  DateTime? _updatedAt;
+
+  /// İlk sayfadan sonrası da yüklendi mi?
+  bool _hasLoadedMore = false;
+
+  /// İlk sayfanın cevabı bekleniyor.
+  bool _isFetching = false;
 
   Timer? _searchTimer;
   bool _disposed = false;
@@ -45,8 +57,23 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
   AppException? get loadMoreError => _loadMoreError;
   String get query => _query;
 
+  /// Son istekte sunucuya ulaşılamadı. Liste varsa güncel değildir; yazma işlemleri kapatılır.
+  /// Yalnızca kopyası saklanan listelerde kullanılır.
+  bool get isOffline => _isOffline;
+
+  /// Ekrandaki satırların sunucudan alındığı zaman; kopyası saklanmayan listede null.
+  DateTime? get updatedAt => _updatedAt;
+
   /// Arama veya filtre var mı? Boş listenin mesajını belirler.
   bool get isFiltered;
+
+  /// Liste ilk açılıştaki halinde mi? Yalnızca bu hali saklanır ve internet yokken gösterilir.
+  @protected
+  bool get isOpeningView => !isFiltered;
+
+  /// Son parça sunucudan mı geldi? Telefonda süzülen liste güncel sayılmaz.
+  @protected
+  bool get isFromServer => true;
 
   /// Listenin [cursor] ile gösterilen parçası; null ise başı.
   @protected
@@ -68,26 +95,57 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
     notify();
     onReload();
     final id = ++_requestId;
+    _isFetching = true;
     try {
       await _fetchFirst(id);
     } on AppException catch (e) {
       if (id != _requestId) return;
-      _status = ViewStatus.error;
-      _error = e;
+      await _showFailure(id, e);
     }
+    if (id == _requestId) _isFetching = false;
     notify();
   }
 
   /// Aşağı çekerek yenileme (NFR-02). Hata olursa eski liste kalır ve hata döner.
-  Future<AppException?> refresh() async {
+  Future<AppException?> refresh() => _refresh();
+
+  /// Başka bir istek sunucuya ulaşamadı veya yeniden ulaştı (FR-63). Kesilince liste güncel
+  /// olmadığını söyler; bağlantı gelince kendini yeniler, kullanıcının kaydırdığı yer korunur.
+  void _onConnectionChanged() {
+    // Kendi isteği sürüyorsa sonucu zaten işlenecek.
+    if (_isFetching || _isLoadingMore) return;
+    if (_copy!.isConnected!.value) {
+      if (_isOffline) unawaited(_refresh(keepsPlace: true));
+    } else if (!_isOffline) {
+      _isOffline = true;
+      notify();
+    }
+  }
+
+  Future<AppException?> _refresh({bool keepsPlace = false}) async {
     onReload();
     final id = ++_requestId;
+    _isFetching = true;
     try {
-      await _fetchFirst(id);
+      await _fetchFirst(id, keepsPlace: keepsPlace);
+      if (id == _requestId) _isFetching = false;
       notify();
       return null;
     } on AppException catch (e) {
       if (id != _requestId) return null;
+      if (_copy != null && !_canKeepRows(e)) {
+        await _showFailure(id, e);
+        if (id != _requestId) return null;
+        _isFetching = false;
+        notify();
+        return e;
+      }
+      _isFetching = false;
+      if (_copy != null) {
+        _forgetIfForbidden(e);
+        _isOffline = e.type == AppErrorType.network;
+        notify();
+      }
       if (_isLoadingMore) {
         // Beklenen sonraki sayfanın cevabı artık yok sayılır; gösterge dönüp kalmasın.
         _isLoadingMore = false;
@@ -119,8 +177,11 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
       ];
       _total = slice.total;
       _next = slice.next;
+      _hasLoadedMore = true;
+      _isOffline = false;
     } on AppException catch (e) {
       if (id != _requestId) return;
+      if (_copy != null) _isOffline = e.type == AppErrorType.network;
       _loadMoreError = e;
     } finally {
       if (id == _requestId) {
@@ -148,6 +209,7 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
     _items = items;
     _total = _total + totalChange;
     _status = items.isEmpty && !hasMore ? ViewStatus.empty : ViewStatus.data;
+    _saveCopy();
     notify();
   }
 
@@ -155,15 +217,58 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
   @protected
   void replaceQuery(String text) => _query = text.trim();
 
-  Future<void> _fetchFirst(int id) async {
+  Future<void> _fetchFirst(int id, {bool keepsPlace = false}) async {
     final slice = await fetchSlice(null);
     if (id != _requestId) return;
+    if (isFromServer) _isOffline = false;
+    if (keepsPlace && (_hasLoadedMore || _isLoadingMore)) return;
+    if (isFromServer) _updatedAt = _copy?.now();
     _items = slice.items;
     _total = slice.total;
     _next = slice.next;
     _isLoadingMore = false;
     _loadMoreError = null;
+    _hasLoadedMore = false;
     _status = _items.isEmpty ? ViewStatus.empty : ViewStatus.data;
+    _saveCopy();
+  }
+
+  /// Yenileme başarısız olunca ekrandaki satırlar kalabilir mi? Çevrimdışı gösterilen liste yalnızca
+  /// ağ hatasında kalır: sunucu "yetkiniz yok" dediyse eski veri gösterilmez.
+  bool _canKeepRows(AppException e) =>
+      (_status == ViewStatus.data || _status == ViewStatus.empty) &&
+      (!_isOffline || e.type == AppErrorType.network);
+
+  /// Gösterilecek satır yok: ağ hatasında telefondaki kopya, o da yoksa hata durumu.
+  Future<void> _showFailure(int id, AppException e) async {
+    _forgetIfForbidden(e);
+    _isOffline = _copy != null && e.type == AppErrorType.network;
+    final saved = _isOffline && isOpeningView ? await _copy?.read() : null;
+    if (id != _requestId) return;
+    _isLoadingMore = false;
+    _loadMoreError = null;
+    if (saved == null) {
+      _status = ViewStatus.error;
+      _error = e;
+      return;
+    }
+    _items = saved.items;
+    _total = saved.total;
+    _updatedAt = saved.savedAt;
+    _next = null;
+    _hasLoadedMore = false;
+    _status = _items.isEmpty ? ViewStatus.empty : ViewStatus.data;
+  }
+
+  /// Yetkisi kalkan kullanıcının kopyası, internet kesilince de görünmesin.
+  void _forgetIfForbidden(AppException e) {
+    if (e.type == AppErrorType.forbidden) unawaited(_copy?.delete());
+  }
+
+  void _saveCopy() {
+    final savedAt = _updatedAt;
+    if (savedAt == null || !isOpeningView) return;
+    unawaited(_copy?.write((items: _items, total: _total, savedAt: savedAt)));
   }
 
   @protected
@@ -175,6 +280,7 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _changes.removeListener(refresh);
+    _copy?.isConnected?.removeListener(_onConnectionChanged);
     _searchTimer?.cancel();
     super.dispose();
   }

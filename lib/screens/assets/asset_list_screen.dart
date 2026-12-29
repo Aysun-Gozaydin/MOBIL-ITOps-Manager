@@ -16,6 +16,7 @@ import '../../repositories/asset_repository.dart';
 import '../../repositories/category_repository.dart';
 import '../../repositories/assignment_repository.dart';
 import '../../repositories/maintenance_repository.dart';
+import '../../services/list_cache.dart';
 import '../../widgets/aligned_app_bar.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/app_list_row.dart';
@@ -50,6 +51,7 @@ class AssetListScreen extends StatelessWidget {
           ]),
           status: asked.status,
           query: asked.query,
+          cache: context.read<ListCache>(),
         )..load();
       },
       child: _AssetListView(role: role),
@@ -139,8 +141,11 @@ class _AssetListViewState extends State<_AssetListView> {
   }
 
   /// Kilitli cihazda ve yetkisiz rolde seçilebilecek durum yoktur, satır kaymaz (K19).
-  RowSwipeAction? _swipeAction(AssetListItem asset) =>
-      selectableStatuses(widget.role, asset.status).isEmpty
+  /// İnternet yokken de kaymaz (FR-63).
+  RowSwipeAction? _swipeAction(
+    AssetListItem asset, {
+    required bool isOffline,
+  }) => isOffline || selectableStatuses(widget.role, asset.status).isEmpty
       ? null
       : RowSwipeAction(
           icon: AppIcons.swapHoriz,
@@ -168,7 +173,9 @@ class _AssetListViewState extends State<_AssetListView> {
               module: AppModule.assets,
               icon: AppIcons.add,
               label: 'Cihaz ekle',
-              onPressed: () => _openPage(AppRoutes.assetNew),
+              onPressed: list.isOffline
+                  ? null
+                  : () => _openPage(AppRoutes.assetNew),
             )
           : null,
       body: PagedListView(
@@ -189,7 +196,7 @@ class _AssetListViewState extends State<_AssetListView> {
         itemBuilder: (asset) => AssetTile(
           key: ValueKey(asset.id),
           asset: asset,
-          swipeAction: _swipeAction(asset),
+          swipeAction: _swipeAction(asset, isOffline: list.isOffline),
         ),
       ),
     );

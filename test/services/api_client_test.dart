@@ -52,6 +52,25 @@ void main() {
     );
   });
 
+  test('isConnected: cevap gelmezse false, hata cevabı dahil cevap gelince '
+      'true (FR-63)', () async {
+    var answers = false;
+    setUpClient(
+      (options) async => answers
+          ? jsonResponse({'status': 500}, 500)
+          : throw DioException(
+              requestOptions: options,
+              type: DioExceptionType.connectionError,
+            ),
+    );
+    expect(client.isConnected.value, isTrue);
+    await expectAppException(client.get('/v1/assets'));
+    expect(client.isConnected.value, isFalse);
+    answers = true;
+    await expectAppException(client.get('/v1/assets'));
+    expect(client.isConnected.value, isTrue);
+  });
+
   test('korumalı isteğe Bearer token eklenir', () async {
     setUpClient((_) async => jsonResponse({}, 200));
     await client.get('/v1/assets');

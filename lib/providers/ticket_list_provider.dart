@@ -3,6 +3,7 @@ import '../models/page_result.dart';
 import '../models/ticket.dart';
 import '../models/ticket_filters.dart';
 import '../repositories/ticket_repository.dart';
+import '../services/list_cache.dart';
 import 'paged_list_provider.dart';
 
 /// Listenin kaldığı yer: hangi önceliğin kaçıncı sayfası. [others]: o an okunmayan önceliklerin
@@ -14,11 +15,20 @@ class TicketListProvider extends PagedListProvider<TicketItem> {
   TicketListProvider({
     required TicketRepository repository,
     TicketFilters filters = const TicketFilters(),
+    ListCache? cache,
   }) : _repo = repository,
        _status = filters.status,
        _priority = filters.priority,
        _assignment = filters.assignment,
-       super(changes: repository.changes, query: filters.query);
+       super(
+         changes: repository.changes,
+         query: filters.query,
+         copy: cache?.copyOf(
+           'tickets',
+           toJson: (item) => item.toCacheJson(),
+           fromJson: TicketItem.fromJson,
+         ),
+       );
 
   final TicketRepository _repo;
 

@@ -18,6 +18,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/notification_badge_provider.dart';
 import '../../providers/notification_list_provider.dart';
 import '../../repositories/notification_repository.dart';
+import '../../services/list_cache.dart';
 import '../../widgets/aligned_app_bar.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/confirm_dialog.dart';
@@ -45,6 +46,7 @@ class NotificationListScreen extends StatelessWidget {
           }
           showMessage(context, 'Bildirim silinemedi. ${error.message}');
         },
+        cache: context.read<ListCache>(),
       )..load(),
       child: _NotificationListView(role: role),
     );
@@ -119,7 +121,8 @@ class _NotificationListViewState extends State<_NotificationListView> {
 
   /// İlgili kayıt hemen açılır; okundu isteği arkada gider, hatası gösterilmez (FR-43, FR-45).
   void _open(AppNotification notification) {
-    unawaited(_list.markRead(notification));
+    // İnternet yokken yazma isteği gönderilmez (FR-63).
+    if (!_list.isOffline) unawaited(_list.markRead(notification));
     final target = notificationTarget(notification, widget.role);
     if (target != null) context.push(target);
   }
@@ -188,7 +191,9 @@ class _NotificationListViewState extends State<_NotificationListView> {
         title: Text(AppSection.notifications.label(widget.role)),
         actions: [
           IconButton(
-            onPressed: unread == 0 ? null : () => _markAllRead(unread),
+            onPressed: unread == 0 || list.isOffline
+                ? null
+                : () => _markAllRead(unread),
             tooltip: 'Tümünü okundu yap',
             icon: const Icon(AppIcons.markEmailRead),
           ),
@@ -213,8 +218,8 @@ class _NotificationListViewState extends State<_NotificationListView> {
           notification: notification,
           now: now,
           onOpen: () => _open(notification),
-          onMenu: () => _openMenu(notification),
-          onDelete: () => _delete(notification),
+          onMenu: list.isOffline ? null : () => _openMenu(notification),
+          onDelete: list.isOffline ? null : () => _delete(notification),
         ),
       ),
     );

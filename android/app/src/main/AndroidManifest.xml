@@ -2,7 +2,9 @@
     <!-- Release sürümünde backend API'sine erişim için gerekli. -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
+    <!-- Yedek kapalı: saklanan listeler (FR-63) Google hesabına kopyalanmaz. -->
     <application
+        android:allowBackup="false"
         android:label="ITOps Mobile"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

@@ -65,8 +65,15 @@ class AppScaffold extends StatelessWidget {
     final sections = bottomMenuFor(role);
     final selectedIndex = sections.indexOf(tabSections[shell.currentIndex]);
     void open(int index) {
-      if (sections[index] == AppSection.notifications) {
-        context.read<NotificationBadgeProvider>().refreshAll();
+      final badge = context.read<NotificationBadgeProvider>();
+      switch (sections[index]) {
+        case AppSection.notifications:
+          badge.refreshAll();
+        case AppSection.assets || AppSection.tickets:
+          // Açık duran liste yeniden yüklenmez. Bu küçük istek sunucuya ulaşamazsa liste çevrimdışı
+          // olduğunu anlar (FR-63).
+          badge.refresh();
+        default:
       }
       final branch = tabSections.indexOf(sections[index]);
       // Açık sekmeye yeniden dokunulursa sekmenin ilk sayfasına dönülür.

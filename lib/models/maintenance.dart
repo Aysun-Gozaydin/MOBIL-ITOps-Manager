@@ -59,6 +59,21 @@ class MaintenanceItem {
         isOverdue: json['overdue'] as bool,
       );
 
+  /// Telefondaki kopya (FR-63): yalnızca satırda görünenler ve okumak için zorunlu olanlar.
+  /// Maliyet, firma, açıklama ve değişen parça yazılmaz.
+  Map<String, dynamic> toCacheJson() => {
+    'maintenanceId': id,
+    'assetId': assetId,
+    'assetTag': assetTag,
+    'assetModel': assetModel,
+    'maintenanceType': type.apiValue,
+    'status': status.apiValue,
+    'scheduledDate': formatApiDate(scheduledDate),
+    'assigneeName': assigneeName,
+    'coveredByWarranty': coveredByWarranty,
+    'overdue': isOverdue,
+  };
+
   final int id;
   final int assetId;
   final String assetTag;

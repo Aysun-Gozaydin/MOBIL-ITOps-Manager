@@ -30,6 +30,20 @@ class AppNotification {
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
 
+  /// Telefondaki kopya (FR-63). Bütün alanları satırda veya ilgili kayda giderken kullanılır.
+  Map<String, dynamic> toCacheJson() => {
+    'notificationId': id,
+    'notificationType': type.apiValue,
+    'severity': severity.apiValue,
+    'title': title,
+    'message': message,
+    'assetId': assetId,
+    'ticketId': ticketId,
+    'maintenanceId': maintenanceId,
+    'read': isRead,
+    'createdAt': createdAt.toIso8601String(),
+  };
+
   final int id;
   final NotificationType type;
   final NotificationSeverity severity;

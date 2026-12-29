@@ -101,6 +101,31 @@ class Assignment {
     };
   }
 
+  /// Telefondaki kopya (FR-63): yalnızca satırda görünenler ve okumak için zorunlu olanlar.
+  /// Not ve hasar açıklaması yazılmaz.
+  Map<String, dynamic> toCacheJson() => {
+    'assignmentId': id,
+    'assetId': assetId,
+    'assetTag': assetTag,
+    'categoryName': categoryName,
+    'brand': brand,
+    'model': model,
+    'assetStatus': assetStatus.apiValue,
+    'employeeId': employeeId,
+    'employeeName': employeeName,
+    'departmentName': departmentName,
+    'assignedAt': assignedAt.toIso8601String(),
+    'assignedByName': assignedByName,
+    'deliveryCondition': deliveryCondition.apiValue,
+    'acknowledgedAt': acknowledgedAt?.toIso8601String(),
+    'returnedAt': returnedAt?.toIso8601String(),
+    'returnType': switch (state) {
+      AssignmentState.returned => ReturnType.returned.apiValue,
+      AssignmentState.transferred => ReturnType.transferred.apiValue,
+      _ => null,
+    },
+  };
+
   final int id;
   final int assetId;
   final String assetTag;

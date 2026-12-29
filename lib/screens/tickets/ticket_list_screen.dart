@@ -13,6 +13,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/ticket_list_provider.dart';
 import '../../providers/ticket_list_request.dart';
 import '../../repositories/ticket_repository.dart';
+import '../../services/list_cache.dart';
 import '../../widgets/aligned_app_bar.dart';
 import '../../widgets/app_illustration.dart';
 import '../../widgets/form_widgets.dart';
@@ -36,6 +37,7 @@ class TicketListScreen extends StatelessWidget {
         repository: context.read<TicketRepository>(),
         // Ana sayfa kartıyla açıldıysa istenen filtre (FR-12).
         filters: context.read<TicketListRequest>().take(),
+        cache: context.read<ListCache>(),
       )..load(),
       child: _TicketListView(role: role),
     );
@@ -113,7 +115,7 @@ class _TicketListViewState extends State<_TicketListView> {
               module: AppModule.tickets,
               icon: AppIcons.add,
               label: 'Talep aç',
-              onPressed: _openForm,
+              onPressed: list.isOffline ? null : _openForm,
             )
           : null,
       body: PagedListView(

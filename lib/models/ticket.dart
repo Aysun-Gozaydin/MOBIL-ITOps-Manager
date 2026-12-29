@@ -56,6 +56,24 @@ class TicketItem {
     ageHours: _int(json['ageHours']),
   );
 
+  /// Telefondaki kopya (FR-63): yalnızca satırda görünenler ve okumak için zorunlu olanlar.
+  Map<String, dynamic> toCacheJson() => {
+    'ticketId': id,
+    'title': title,
+    'ticketType': type.apiValue,
+    'category': category.apiValue,
+    'priority': priority.apiValue,
+    'status': status.apiValue,
+    'requesterId': requesterId,
+    'requesterName': requesterName,
+    'requesterDepartment': requesterDepartment,
+    'assigneeName': assigneeName,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+    'resolvedAt': resolvedAt?.toIso8601String(),
+    'ageHours': ageHours,
+  };
+
   final int id;
   final String title;
   final TicketType type;

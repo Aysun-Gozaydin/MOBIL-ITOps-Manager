@@ -11,6 +11,7 @@ import 'app_refresh.dart';
 import 'async_view.dart';
 import 'centered_content.dart';
 import 'form_widgets.dart';
+import 'offline_banner.dart';
 import 'section_header.dart';
 import 'skeleton.dart';
 
@@ -70,8 +71,28 @@ class PagedListView<T> extends StatelessWidget {
     if (context.mounted) showMessage(context, error.message);
   }
 
+  bool get _hasRows =>
+      list.status == ViewStatus.data || list.status == ViewStatus.empty;
+
+  /// İnternet yokken listenin tamamı elde olmayabilir; "245 cihaz" yazıp 20 satır göstermeyelim.
+  String? get _totalText =>
+      totalText != null && list.isOffline && list.items.length < list.total
+      ? '${list.items.length} / ${list.total} kayıt gösteriliyor'
+      : totalText;
+
   @override
-  Widget build(BuildContext context) => AppRefresh(
+  Widget build(BuildContext context) => Column(
+    children: [
+      if (list.isOffline && _hasRows && list.updatedAt != null)
+        OfflineBanner(
+          updatedAt: list.updatedAt!,
+          onRetry: () => _refresh(context),
+        ),
+      Expanded(child: _scroll(context)),
+    ],
+  );
+
+  Widget _scroll(BuildContext context) => AppRefresh(
     module: module,
     onRefresh: () => _refresh(context),
     child: CustomScrollView(
@@ -135,7 +156,7 @@ class PagedListView<T> extends StatelessWidget {
   }
 
   List<Widget> _rows(BuildContext context) => [
-    if (totalText != null)
+    if (_totalText != null)
       _header(
         CenteredContent(
           child: Padding(
@@ -146,7 +167,7 @@ class PagedListView<T> extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                totalText!,
+                _totalText!,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
