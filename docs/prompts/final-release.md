@@ -357,6 +357,22 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 - **Risk:** sunucu bir kez yaklaşık 13 dakika uyanmadı (önceki ölçüm 75,7 sn, uygulamanın bekleme sınırı 120 sn). Video ve teslim öncesi sunucu erkenden uyandırılmalıdır.
 - **Denenmeyen:** telefonun gerçek klavyesi (senaryolar test klavyesi kullanır). Ayrıntı: `testing.md` "Buluta yazma güvenliği".
 
+**Parça 4 (2026-12-29).** Otomatik denetim 31 ekranda, TalkBack turu beş ekranda yapıldı. NFR-10 karşılandı; R08 Parça 5'i (T06, C8) bekliyor.
+
+| Bulunan sorun | Nasıl bulundu | Düzeltme |
+|---|---|---|
+| Arama alanının dokunma yüksekliği 24 dp | T01 | 48 dp oldu, görünüm aynı (`app_search_bar.dart`) |
+| Boş arama alanının adı iki kez okunuyordu | T01 | Ad bir kez okunur |
+| %200 yazıda giriş ve kayıt başlığı 16 piksel taşıyordu | T02 | Başlığın sınırı yazıyla büyür (`auth_layout.dart`) |
+| Liste satırları, kartlar ve arama çubuğu "düğme" diye okunmuyordu | TalkBack; sonra teste eklendi, 15 sahnede çıktı | `pressable.dart` türü söyler; Yardım sorularında da eklendi |
+| "Diğer" ekranında ad iki kez okunuyordu | TalkBack sonrası eklenen test | Avatar okunmaz |
+| %200 yazıda cihazın sahibi satırdan kesiliyordu | Emülatör görüntüsü | Büyük yazıda alt yazı kesilmez (`app_list_row.dart`) |
+
+- Her düzeltmenin testi önce kırmızı görüldü. 106 golden görüntünün hiçbiri değişmedi. 1559 test geçti, analiz 0.
+- **Sapma:** kural %130 iken %200 de denetlendi (kullanıcı isteği). Alttan açılan paneller ve onay pencereleri T01 ve T02'de yok.
+- **Denenmeyen:** kalan ekranlarda TalkBack, gerçek telefon, sesin kendisi. Satırın alt yazısının düzeltilmiş hali emülatörde görülmedi, testlidir.
+- Görüntüler: `docs/screenshots/final-talkback-*.png`.
+
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):** Bölüm 7, R19, R30, R31, R32 ve R33'ün Parça 1'de kapanacağını yazıyordu. Kapanmadılar: ilk üçü `testing.md`'nin onayını, R32 uzun

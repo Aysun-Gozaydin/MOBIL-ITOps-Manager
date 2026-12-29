@@ -82,16 +82,17 @@ Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 
 ### Test türleri ve sayıları
 
-2026-12-28'de komut çıktısından alındı.
+2026-12-29'da komut çıktısından alındı.
 
 | Tür | Neyi yakalar? | Nerede | Sayı | Ne zaman |
 |---|---|---|---|---|
 | Birim | Kurallar, yetki tablosu, JSON okuma, istek adresi ve gövdesi, provider durumları, hata çevirme | `test/core` 184, `models` 72, `repositories` 80, `providers` 71, `services` 14 | 421 | Her commit'ten önce; her push'ta CI |
 | Bileşen | Ortak widget'lar: dört durum, sayfalı liste, etiketler, grafikler | `test/widgets` | 58 | Aynı |
 | Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 644 | Aynı |
+| Erişilebilirlik | Dokunma alanı, etiket, kontrast, öğe türü, çift okuma (T01); %130 ve %200 yazıda taşma (T02) | `test/accessibility` | 324 | Her commit'ten önce; her push'ta CI |
 | Golden | Görünümün istenmeden değişmesi | `test/golden` | 106 görüntü, 32 sahne | Yalnızca bu Mac'te, push'tan önce |
 | Uçtan uca testin yazma bekçisi | İzinsiz veya fazla yazma isteğinin buluta gitmesi | `test/integration_support` | 6 | Aynı |
-| **Mobil toplam** | | 106 dosya | **1235** | CI'da golden hariç 1129 |
+| **Mobil toplam** | | 108 dosya | **1559** | CI'da golden hariç 1453 |
 | Backend birim | Servis kuralları, JWT, hata çevirme, açılışta üretim | `service`, `security`, `exception`, `config` | 77 | Her push'ta CI |
 | Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
 | Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 136 | Aynı |
@@ -106,6 +107,22 @@ alan veya yanlış rol yönlendirmesi de ekran testinde yakalanır.
 
 **Yetki iki tarafta denenir:** `test/core/permissions_test.dart` mobil tabloyu, `PermissionMatrixIntegrationTest` backend'i (59 işlem × 3 rol) denetler. Beklenen değerler
 ikisinde de `docs/06`'dan elle yazılmıştır.
+
+### Erişilebilirlik nasıl denetlenir?
+
+`test/accessibility/checked_screens.dart` 32 ekranın 31'ini 40 sahnede açar (roller, rapor sekmeleri ve form hatası ayrı sahnedir). Açılış ekranı kendi testindedir, çünkü yalnızca sunucu
+beklenirken görünür. Her sahnede beklenen adrese gelindiği de denetlenir.
+
+- **T01, açık ve koyu tema:** Flutter'ın üç kılavuzu (48 dp dokunma alanı, etiket, 4,5:1 kontrast) ve kendi iki kuralımız: dokunulan her öğenin türü (düğme, yazı alanı ...) söylenir,
+  aynı yazı iki kez okunmaz. Uzun görünümde açılır; kaydırınca görünen kısım da denetlenir.
+- **T02:** %130 ve %200 yazı; 360 dp, sayfanın tamamı ve yatay.
+- **Bilinen istisna:** arama çubuğunun altındaki kısa ipucu. Kılavuz zemin ile gölgeyi karşılaştırıp yazının rengini görmüyor; o yazının kontrastı ayrı testle ölçülür.
+- **Göremediği:** `…` ile kesilen yazı taşma sayılmaz. Birleşik okunan satırlarda kontrast ölçülmez; renk çiftleri `app_theme_test.dart`'tadır. Alttan açılan paneller ve
+  onay pencereleri bu iki testte yoktur.
+
+**TalkBack turu (E1, 2026-12-29, Pixel 8, TalkBack 16.0, bulut):** giriş, ana sayfa, cihaz listesi, cihaz detayı ve talep formu sağa kaydırarak gezildi; okunan metin TalkBack'in günlüğünden
+alındı. Sıra ekrandaki sırayla aynı, düğmelerin adı var, seçili seçenek söyleniyor; satır çift dokunuşla açıldı. Ana sayfanın ilk 17, detayın ilk 22, formun ilk 12 öğesi dinlendi. Ses dinlenmedi;
+TalkBack İngilizceydi ("Button"). Kayıt gönderilmedi, giriş kaydı dışında buluta yazılmadı.
 
 ### Golden testleri neden yalnızca macOS'ta denetlenir?
 
@@ -130,7 +147,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | Kullanım sırasında 401 (AC-04) | 8 saat beklemek gerekir. Ertesi gün açılışta "süre doldu" mesajı görüldü | Yalnızca testli kalır |
 | Bakımdaki ve arızalı cihazın zimmeti | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Yalnızca testli kalır |
 | İnternetsiz yorum ve bakım durumu değiştirme | O sırada açık test kaydı yoktu. Formun internetsiz gönderimi denendi | Yalnızca testli kalır |
-| %130 yazı | Ekran testlerinde var, emülatörde denenmedi | Parça 4 |
+| %200 yazı | Emülatörde ana sayfa ve cihaz listesi görüldü; diğer ekranlar ve satırın alt yazısının düzeltilmiş hali görülmedi | Testli; Parça 5'in emülatör turunda bakılır |
 
 **Hiç denenmeyenler:** ekran okuyucu (Parça 4), release sürümü (Parça 9), gerçek telefon ve gerçek tablet, titreşimin hissi, CI kırmızıyken Render'ın durması, gece
 00.00 - 03.00 arasındaki denetim kaydının tarih süzgeci.
@@ -273,4 +290,5 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
 - **Denenmeyenler:** bölüm 7'deki iki liste.
 - **Parça 3b (2026-12-29):** uçtan uca senaryolar emülatörde ve bulutta geçti; AC-06, AC-07, AC-15 ve AC-28 "Bulut" oldu. Kapsamdaki 30 kriterin 27'si bulutta denendi (5'i
   kısmen), 1'i testli (AC-13), 2'si eksik (AC-20, AC-21).
-- **Güncellenecek:** Parça 4, 7, 8 ve 9 bitince sayılar ve AC tablosu.
+- **Parça 4 (2026-12-29):** 324 erişilebilirlik testi eklendi, mobil toplam 1559.
+- **Güncellenecek:** Parça 7, 8 ve 9 bitince sayılar ve AC tablosu.

@@ -388,7 +388,8 @@ renginde olur (genel modülde 10,39).
 - Yazı tipi: uygulamaya gömülü Inter; ağdan indirilmez, font paketi kullanılmaz.
 - Boyutlar yalnızca `Theme.of(context).textTheme` üzerinden: ekran başlığı `titleLarge`, kart başlığı `titleMedium`,
   gövde `bodyMedium`, ikincil bilgi `bodySmall`. Sabit `fontSize` yazılmaz.
-- Telefonun yazı büyütme ayarına uyulur; ekranlar %130 büyütmede de taşmamalı.
+- Telefonun yazı büyütme ayarına uyulur; ekranlar %130 büyütmede de taşmamalı (%200'de de taşmadığı testlidir).
+  Büyük yazıda liste satırının alt yazısı kesilmez, satır uzar.
 - Metinler Türkçe, kısa ve eylem bildiren düğmeler: "Kaydet", "Zimmetle", "Talebi çöz". "Tamam/Submit" gibi belirsiz
   düğme adı kullanılmaz.
 
@@ -398,6 +399,7 @@ renginde olur (genel modülde 10,39).
 |---|---|
 | Boşluk, köşe, gölge | "Görsel tasarım dili" tablolarındaki değişkenler; ekranda sayı yazılmaz |
 | Dokunma alanı | En az 48 × 48 dp |
+| Ekran okuyucu | Dokunulan her öğenin türü söylenir: kart, satır ve arama çubuğu `Pressable` ile kurulur, "düğme" diye okunur. Aynı yazı iki kez okunmaz; adın yanındaki avatar `ExcludeSemantics` içindedir |
 | Liste öğesi | Solda `ModuleBadge`, başlık, alt satırda ikincil bilgi, sağda ikonlu `StatusChip` |
 | Arama ve filtre | Arama kutusu listenin üstünde, filtreler alttan açılan panelde. Etkin filtre çip olarak görünür ve tek tek kaldırılır |
 | Birincil işlem | Listede sağ altta modül renginde `ModuleFab` (örnek: "Yeni talep"); formda en altta tam genişlik `FilledButton` |
