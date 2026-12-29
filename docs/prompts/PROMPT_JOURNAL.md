@@ -468,3 +468,133 @@ demekti.
 - Planlanandan fazla kayıt oluştu mu? Hayır.
 - Başka hesap değişti mi? Hayır, 59 hesap başlangıçla aynı.
 - Her şey denendi mi? Hayır; reddetme ve hesap açmanın gönderimi yalnızca testli, gerçek telefon denenmedi.
+
+---
+
+## Kayıt 18: Final (Adım 14)
+
+**Tarih:** 2026-12-28'de başladı, sürüyor
+
+**Projenin durumu:** Bütün modüller bitmişti: 32 ekran, 1229 test. Teslime dört gün vardı.
+
+**Neden verildi:** Kalan işler birbirinden çok farklıydı: eksik isterler, bulut görevleri, uçtan uca testler, cila, ek özellikler ve teslim paketi. Plansız yapılırsa zorunlu olanlar sona kalabilirdi.
+
+**Prompt (düzenlenmiş):**
+
+> Teslimden sorumlu proje lideri gibi davran. Bugün yalnızca plan ve prompt yaz, kod yazma. İşleri risk kuralına göre sırala: zorunlu kapanış, uçtan uca testler, erişilebilirlik, son cila, ek özellikler, bağımsız denetim, teslim paketi. Kararları önerinle birlikte sor.
+
+**Sonuç:** İş parçalara bölündü, altı karar (S1 - S6) onaylandı. Arıza kaydı, gerekçesi yazılarak kapsam dışı bırakıldı.
+
+**Parça 1, zorunlu kapanış:**
+
+- Doküman ile kod karşılaştırıldı. Eskimiş satırlar düzeltildi, `testing.md` gerçek test stratejisiyle dolduruldu.
+- R02, R27 ve R29 kapandı. Üç kabul kriteri eksik çıktı: AC-15, AC-20, AC-21.
+- Ders: Her adımda güncellenen dokümanlar bile eskiyebiliyor. Silinmiş bir ekran üç dokümanda hâlâ duruyordu.
+
+### 18.1 Bulutta hatırlatma üretimi (Parça 2)
+
+**Tarih:** 2026-12-28
+
+**Durum:** Bakım ve garanti hatırlatmaları her sabah 07.00'de üretilecek biçimde yazılmıştı. Ücretsiz sunucu o saatte uyuduğu için bulutta hiç üretilmiyordu.
+
+**Neden verildi:** Bildirim modülünün bir gereksinimi canlıda çalışmıyordu.
+
+**Prompt (düzenlenmiş):**
+
+> Hatırlatmalar sunucu açılınca günde bir kez üretilsin. Önce oluşacak bildirim sayısını yalnızca okuyarak hesapla ve göster. Testleri yaz, onayım olmadan push etme. Sonra CI'ı, deploy'u ve sunucunun sağlığını izle; oluşan sayıyı hesabınla karşılaştır.
+
+**Sonuç:**
+
+- Beklenen 135 bildirim oluştu; altı alıcının her birinde de sayı aynıydı.
+- 246 backend testi geçti (5 yeni).
+- Ders: Buluta yazan bir değişiklikte sayıyı önceden hesaplamak, sonucu tahminle değil karşılaştırmayla doğrulattı.
+
+**Öz denetim:**
+
+- Beklenenden fazla kayıt oluştu mu? Hayır: 135 bildirim ve 1 denetim satırı.
+- Her şey bulutta görüldü mü? Hayır; aynı gün ikinci açılışta üretim olmaması ve silinen hatırlatmanın ertesi gün dönmesi o gün yalnızca testliydi.
+
+### 18.2 Uçtan uca testler ve AC-15 (Parça 3a - 3b)
+
+**Tarih:** 2026-12-28 ve 2026-12-29
+
+**Durum:** Roller emülatörde elle denenmişti ama tekrar çalıştırılabilen bir uçtan uca senaryo yoktu. AC-15 (talepten bakıma tek akış) hiç denenmemişti.
+
+**Neden verildi:** R09, R13 ve R15'in son kanıtı eksikti. Senaryolar canlı veriye yazacağı için yarıda kalma da planlanmalıydı.
+
+**Prompt (düzenlenmiş):**
+
+> Parçayı ikiye böl. Önce emülatörü açmadan senaryoları yaz ve yarıda kalırsa bulutta beklenmeyen kayıt bırakmayacak biçimde tasarla. Sonra yerel sunucuyla prova et; prova geçmeden buluta geçme. Bulutta en fazla bir `MOB-TEST` talep ve bir bakım oluşsun, cihaz sonunda aynı kişide ve Zimmetli kalsın. Giriş 401 alırsa tekrar deneme, dur.
+
+**Sonuç:**
+
+- Üç rolün senaryosu bulutta iki kez, AC-15 bir kez geçti. R09, R13 ve R15 kapandı.
+- Yazma bekçisi, plan dışı bir yazma isteğini sunucuya gitmeden durduruyor.
+- Provada test robotunun form alanlarına yazamadığı bulundu ve düzeltildi. Uygulama kodu değişmedi.
+- Elif'in girişi bulutta 401 aldı. Tekrar denenmedi; senaryolar daha önce kullanılan Deniz ve Kerem hesaplarına geçirildi.
+- Ders: Yerelde geçen senaryo bulutta geçmeyebilir; hesapların parolası iki ortamda aynı değildi.
+- Ders: Sunucu bir kez yaklaşık 13 dakika uyanmadı. Teslim planına nedenini araştırma ve uyanık tutma maddesi eklendi.
+
+**Öz denetim:**
+
+- Planlanandan fazla kayıt oluştu mu? Hayır: talep #311 (Kapalı) ve bakım #202 (Tamamlandı).
+- Cihaz eski haline döndü mü? Evet, `LT-0126` aynı kişide ve Zimmetli.
+- Her şey denendi mi? Hayır; senaryolar test klavyesi kullanıyor, telefonun klavyesi bu senaryolarda denenmedi.
+
+### 18.3 Erişilebilirlik ve son cila (Parça 4 - 5)
+
+**Tarih:** 2026-12-29
+
+**Durum:** 1235 test vardı ama ekran okuyucu hiç denenmemişti. Uygulama hâlâ Flutter logosuyla açılıyordu ve biriken bir cila listesi vardı.
+
+**Neden verildi:** NFR-10 ve R08'in kanıtı eksikti; ilk izlenimi bozan küçük kusurlar kalmıştı.
+
+**Prompt (düzenlenmiş):**
+
+> Dokunma alanı, etiket ve kontrastı otomatik denetle; %130 ve %200 yazıda taşma ara. Emülatörde TalkBack ile giriş, ana sayfa, bir liste, bir detay ve bir formu gez; çalışmazsa "denenmedi" yaz. Her sorunu önce testini yazarak düzelt. Sonra cila listesinin tamamını bitir, değişen görüntüleri göster ve dur. Buluta yazma.
+
+**Sonuç:**
+
+- 31 ekran otomatik denetleniyor; altı erişilebilirlik sorunu bulundu ve düzeltildi.
+- Kendi ikonumuz ve açılış işaretimiz, role göre avatar rengi ve yatay hizalar tamamlandı. Uzun dosyalar bölündü.
+- 1710 test. Cila, 106 golden görüntüden 6'sını değiştirdi.
+- Ders: Otomatik denetim, satırların "düğme" diye okunmadığını kaçırdı; TalkBack buldu. Kural teste eklenince aynı sorun 15 sahnede çıktı.
+- Ders: Kontrast testleri Mac'te geçti, CI'da kaldı; Linux yazının kenarını farklı çiziyor. Bu testler artık yalnızca Mac'te çalışıyor.
+
+**Öz denetim:**
+
+- Davranış testleri değişti mi? Hayır; yalnızca bir testteki dosya adı istisnası taşındı.
+- Buluta yazıldı mı? Kayıt değiştirilmedi. Yanlış yazılan bir adresle bir başarısız, ardından bir başarılı giriş kaydı oluştu.
+- Her şey denendi mi? Hayır; TalkBack beş ekranda denendi, gerçek telefon denenmedi. Mesaj şeridindeki bir kusur (C7) tekrar oluşturulamadı.
+
+### 18.4 Çevrimdışı okuma (Parça 7)
+
+**Tarih:** 2026-12-29
+
+**Durum:** İnternet yokken listeler hata ekranına dönüyordu. AC-20 eksikti. Plandan önde olunduğu için parça bir gün öne alındı.
+
+**Neden verildi:** Depoda veya zayıf bağlantıda son görülen listeye bakabilmek için. Asıl risk, saklanan verinin yanlış kişiye görünmesiydi.
+
+**Prompt (düzenlenmiş):**
+
+> Son görülen beş listeyi telefonda sakla; internet yokken son güncelleme zamanıyla göster, yazma işlemlerini kapat. Oturum doğrulanmadan gösterme; çıkışta ve kullanıcı değişince sil. Parola, token ve maliyet gibi hassas alanlar yetkisiz kullanıcıya görünmesin. Önce testleri yaz, sonra kodu. Emülatör açma, buluta yazma.
+
+Sonuç görülünce eklenen istek:
+
+> Çevrimdışıyken aranan alanların ipucu yanıltıcı olmasın: ya ipucu değişsin ya arama kapansın. Hangisi daha tutarlıysa onu yap.
+
+**Sonuç:**
+
+- Beş liste çevrimdışı okunuyor; kopya kullanıcıya ve role bağlı, hassas alanlar hiç yazılmıyor.
+- 1799 test (89 yeni). Release APK, arama değişikliğinden önce derlendi.
+- İlk çözüm listeyi her dönüşte yeniden yüklüyordu. Var olan altı test bunun eski bir kararı bozduğunu gösterdi; testler değil, tasarım değiştirildi.
+- Arama ve filtreler çevrimdışıyken kapatıldı, çünkü 20 satırlık kopyada "bulunamadı" demek yanlış olabilirdi.
+- QR simgesi de çevrimdışıyken kapalı görünüyor ve dokununca nedenini söylüyor; toplam 1800 test oldu, release APK son haliyle yeniden derlendi.
+- Ders: Eski testler yalnızca hatayı değil, unutulan kararları da yakalıyor.
+- Ders: Bütün testler geçtiği hâlde yanıltıcı ipucunu kullanıcının sorusu ortaya çıkardı.
+
+**Öz denetim:**
+
+- Başka kullanıcının verisi görünebilir mi? Testlere göre hayır: çıkış, 401, 403, rol ve kullanıcı değişimi ayrı ayrı denendi.
+- Var olan bir testin beklentisi değişti mi? Evet, bir tane; ağ hatasından sonra bildirim menüsü artık kapanıyor. Gerekçesi `final-release.md`'de.
+- Her şey denendi mi? Hayır; emülatör denemesi 31 Aralık'ta, AC-20 o zamana kadar yalnızca testli.
