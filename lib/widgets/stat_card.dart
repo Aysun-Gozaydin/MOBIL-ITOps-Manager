@@ -61,62 +61,59 @@ class StatCard extends StatelessWidget {
         : (palette.container, palette.onContainer);
 
     return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: AppCard(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSizes.lg),
-            // Yan yana kartlar aynı boya uzayınca alt kısım tabana oturur.
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    IconBox(icon: icon, colors: iconColors),
-                    const SizedBox(height: AppSizes.lg),
-                    AnimatedCount(
-                      value: count,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        color: highlighted ? colors.error : null,
-                      ),
+      child: AppCard(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.lg),
+          // Yan yana kartlar aynı boya uzayınca alt kısım tabana oturur.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconBox(icon: icon, colors: iconColors),
+                  const SizedBox(height: AppSizes.lg),
+                  AnimatedCount(
+                    value: count,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: highlighted ? colors.error : null,
                     ),
-                    Text(title, style: theme.textTheme.titleSmall),
+                  ),
+                  Text(title, style: theme.textTheme.titleSmall),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSizes.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: AppSizes.sm,
+                  children: [
+                    Expanded(
+                      child: Sparkline.canDraw(trend)
+                          ? Sparkline(
+                              values: trend,
+                              label: trendLabel,
+                              color: palette.accent,
+                            )
+                          : Text(
+                              note ?? '',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                    ),
+                    Icon(
+                      AppIcons.chevronRight,
+                      size: AppSizes.iconSmall,
+                      color: colors.onSurfaceVariant,
+                      semanticLabel: openLabel,
+                    ),
                   ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSizes.sm),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    spacing: AppSizes.sm,
-                    children: [
-                      Expanded(
-                        child: Sparkline.canDraw(trend)
-                            ? Sparkline(
-                                values: trend,
-                                label: trendLabel,
-                                color: palette.accent,
-                              )
-                            : Text(
-                                note ?? '',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                      ),
-                      Icon(
-                        AppIcons.chevronRight,
-                        size: AppSizes.iconSmall,
-                        color: colors.onSurfaceVariant,
-                        semanticLabel: openLabel,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

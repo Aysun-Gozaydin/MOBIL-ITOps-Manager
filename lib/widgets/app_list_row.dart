@@ -100,10 +100,12 @@ class AppListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(1) > AppSizes.largeTextScale;
     // Yazı büyütülünce etiket başlığa yer bırakmaz; alta geçer.
     final stacked =
         NarrowRows._isIn(context) ||
-        MediaQuery.textScalerOf(context).scale(1) > AppSizes.largeTextScale ||
+        largeText ||
         (trailingBelowOnPhone &&
             MediaQuery.sizeOf(context).width < AppSizes.tabletBreakpoint);
     final unread = isUnread ?? false;
@@ -137,8 +139,9 @@ class AppListRow extends StatelessWidget {
                     if (details != null)
                       Text(
                         details!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        // Büyük yazıda satırlar uzar; ikinci bilgi (sahip, tarih) kesilmesin.
+                        maxLines: largeText ? null : 2,
+                        overflow: largeText ? null : TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../core/app_icons.dart';
@@ -117,6 +119,14 @@ class _FieldState extends State<_Field> {
     super.dispose();
   }
 
+  /// Tek satırı 48 dp'lik dokunma alanına tamamlar; büyük yazıda satır zaten yüksektir.
+  double _touchPadding(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyLarge!;
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return math.max(0, (AppSizes.minTouchTarget - line) / 2);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([widget.controller, _focus]),
@@ -132,18 +142,23 @@ class _FieldState extends State<_Field> {
               },
               icon: const Icon(AppIcons.close),
             ),
-      // İpucu yazılınca kaybolur; alanın adı ekran okuyucuda kalır.
+      // İpucu yazılınca kaybolur; alanın adı ekran okuyucuda kalır. Boşken ipucu zaten okunur.
       child: Semantics(
-        label: widget.hint,
+        label: widget.controller.text.isEmpty ? null : widget.hint,
         child: TextField(
           controller: widget.controller,
           focusNode: _focus,
           onChanged: widget.onChanged,
           textInputAction: TextInputAction.search,
-          decoration: InputDecoration.collapsed(
-            hintText: widget.hint,
-            hintStyle: AppSearchBar._hintStyle(context),
-          ),
+          decoration:
+              InputDecoration.collapsed(
+                hintText: widget.hint,
+                hintStyle: AppSearchBar._hintStyle(context),
+              ).copyWith(
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: _touchPadding(context),
+                ),
+              ),
         ),
       ),
     ),

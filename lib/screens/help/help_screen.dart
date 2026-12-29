@@ -99,6 +99,8 @@ class _TopicList extends StatelessWidget {
                 ExpansionTile(
                   // Arama listeyi daraltınca açık soru başka soruya geçmesin.
                   key: ValueKey(topic.question),
+                  // Ekran okuyucu soruyu "düğme" diye söyler.
+                  internalAddSemanticForOnTap: true,
                   shape: const Border(),
                   title: Text(
                     topic.question,

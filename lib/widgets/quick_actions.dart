@@ -33,35 +33,30 @@ class QuickActions extends StatelessWidget {
       children: [
         for (final action in actions)
           MergeSemantics(
-            child: Semantics(
-              button: true,
-              child: Pressable(
-                onTap: action.onTap,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSizes.sm),
-                  child: Column(
-                    spacing: AppSizes.sm,
-                    children: [
-                      Container(
-                        width: AppSizes.quickAction,
-                        height: AppSizes.quickAction,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: context.moduleColors(action.module).container,
-                        ),
-                        child: Icon(
-                          action.icon,
-                          color: context
-                              .moduleColors(action.module)
-                              .onContainer,
-                        ),
+            child: Pressable(
+              onTap: action.onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSizes.sm),
+                child: Column(
+                  spacing: AppSizes.sm,
+                  children: [
+                    Container(
+                      width: AppSizes.quickAction,
+                      height: AppSizes.quickAction,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: context.moduleColors(action.module).container,
                       ),
-                      Text(
-                        action.label,
-                        style: Theme.of(context).textTheme.labelMedium,
+                      child: Icon(
+                        action.icon,
+                        color: context.moduleColors(action.module).onContainer,
                       ),
-                    ],
-                  ),
+                    ),
+                    Text(
+                      action.label,
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ],
                 ),
               ),
             ),

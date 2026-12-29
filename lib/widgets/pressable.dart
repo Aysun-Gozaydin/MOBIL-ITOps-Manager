@@ -52,13 +52,17 @@ class _PressableState extends State<Pressable> {
         clipBehavior: widget.color == null ? Clip.none : Clip.antiAlias,
         child: widget.onTap == null
             ? widget.child
-            : InkWell(
-                onTap: widget.onTap,
-                borderRadius: widget.borderRadius,
-                // Kaydırma başlayınca InkWell basmayı kendisi bırakır.
-                onHighlightChanged: (value) =>
-                    setState(() => _isPressed = value),
-                child: widget.child,
+            // Ekran okuyucu dokunulabildiğini "düğme" diye söyler.
+            : Semantics(
+                button: true,
+                child: InkWell(
+                  onTap: widget.onTap,
+                  borderRadius: widget.borderRadius,
+                  // Kaydırma başlayınca InkWell basmayı kendisi bırakır.
+                  onHighlightChanged: (value) =>
+                      setState(() => _isPressed = value),
+                  child: widget.child,
+                ),
               ),
       ),
     ),

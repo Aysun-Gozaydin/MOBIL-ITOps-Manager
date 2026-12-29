@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/app_colors.dart';
@@ -30,6 +32,8 @@ class AuthLayout extends StatelessWidget {
     name: pageName,
     child: LayoutBuilder(
       builder: (context, constraints) {
+        // Yazı büyütülünce sınır da büyür, içerik taşmaz. Oran gövde yazısından alınır.
+        final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
         final isCompact = constraints.maxHeight < AppSizes.compactHeight;
         final brand = isCompact
             ? GradientHeader(
@@ -62,8 +66,9 @@ class AuthLayout extends StatelessWidget {
                     Flexible(
                       flex: isCompact ? 0 : 1,
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxHeight: AppSizes.maxBrandHeight,
+                        constraints: BoxConstraints(
+                          maxHeight:
+                              AppSizes.maxBrandHeight * math.max(1, textScale),
                         ),
                         child: brand,
                       ),

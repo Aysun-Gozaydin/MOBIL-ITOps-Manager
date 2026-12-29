@@ -37,7 +37,8 @@ class MoreScreen extends StatelessWidget {
               child: Row(
                 spacing: AppSizes.lg,
                 children: [
-                  InitialsAvatar(name: user.fullName),
+                  // Ad yanında yazar; ekran okuyucu iki kez söylemesin.
+                  ExcludeSemantics(child: InitialsAvatar(name: user.fullName)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
