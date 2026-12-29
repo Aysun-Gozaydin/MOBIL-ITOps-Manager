@@ -19,7 +19,8 @@ class AppSearchBar extends StatelessWidget {
   }) : controller = null,
        onChanged = null,
        focusNode = null,
-       helper = null;
+       helper = null,
+       isEnabled = true;
 
   const AppSearchBar.field({
     super.key,
@@ -28,6 +29,7 @@ class AppSearchBar extends StatelessWidget {
     required ValueChanged<String> this.onChanged,
     this.focusNode,
     this.helper,
+    this.isEnabled = true,
   }) : onTap = null,
        trailing = null;
 
@@ -42,6 +44,9 @@ class AppSearchBar extends StatelessWidget {
 
   /// Çubuğun altında, hangi alanlarda arandığı.
   final String? helper;
+
+  /// Kapalıyken yazılmaz ve [helper] gösterilmez (internet yokken, FR-63).
+  final bool isEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -68,8 +73,9 @@ class AppSearchBar extends StatelessWidget {
           controller: controller,
           onChanged: onChanged!,
           focusNode: focusNode,
+          isEnabled: isEnabled,
         ),
-        if (helper != null)
+        if (helper != null && isEnabled)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.lg),
             child: Text(
@@ -97,12 +103,14 @@ class _Field extends StatefulWidget {
     required this.controller,
     required this.onChanged,
     required this.focusNode,
+    required this.isEnabled,
   });
 
   final String hint;
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final FocusNode? focusNode;
+  final bool isEnabled;
 
   @override
   State<_Field> createState() => _FieldState();
@@ -132,7 +140,8 @@ class _FieldState extends State<_Field> {
     listenable: Listenable.merge([widget.controller, _focus]),
     builder: (context, _) => _Surface(
       isFocused: _focus.hasFocus,
-      trailing: widget.controller.text.isEmpty
+      isEnabled: widget.isEnabled,
+      trailing: widget.controller.text.isEmpty || !widget.isEnabled
           ? null
           : IconButton(
               tooltip: 'Aramayı temizle',
@@ -148,6 +157,7 @@ class _FieldState extends State<_Field> {
         child: TextField(
           controller: widget.controller,
           focusNode: _focus,
+          enabled: widget.isEnabled,
           onChanged: widget.onChanged,
           textInputAction: TextInputAction.search,
           decoration:
@@ -172,6 +182,7 @@ class _Surface extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.isFocused = false,
+    this.isEnabled = true,
   });
 
   final Widget child;
@@ -181,6 +192,9 @@ class _Surface extends StatelessWidget {
   /// Yazılan çubuk ana renkte ince bir çerçeve alır; gölge tek başına belli etmez.
   final bool isFocused;
 
+  /// Kapalı çubuk gri ve gölgesizdir; yazısı okunur kalır (NFR-11).
+  final bool isEnabled;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -188,10 +202,10 @@ class _Surface extends StatelessWidget {
     final radius = BorderRadius.circular(AppSizes.searchBar / 2);
     return Pressable(
       onTap: onTap,
-      color: isLight
+      color: isLight && isEnabled
           ? colors.surfaceContainerLowest
           : colors.surfaceContainerHighest,
-      shadows: isLight ? AppShadows.search : const [],
+      shadows: isLight && isEnabled ? AppShadows.search : const [],
       borderRadius: radius,
       child: Container(
         height: AppSizes.searchBar,

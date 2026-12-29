@@ -181,7 +181,7 @@ class _MaintenanceListViewState extends State<_MaintenanceListView> {
         message: 'Bu ölçütlere uyan bakım yok',
         hint: 'Aramayı kısaltın veya filtreleri kaldırın.',
         action: FilledButton.tonal(
-          onPressed: _clearFilters,
+          onPressed: list.isOffline ? null : _clearFilters,
           child: const Text('Filtreleri temizle'),
         ),
       ),

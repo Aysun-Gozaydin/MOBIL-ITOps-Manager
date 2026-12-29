@@ -146,7 +146,7 @@ class _TicketListViewState extends State<_TicketListView> {
         message: 'Aramanızla eşleşen talep yok',
         hint: 'Aramayı kısaltın veya filtreleri kaldırın.',
         action: FilledButton.tonal(
-          onPressed: _clearFilters,
+          onPressed: list.isOffline ? null : _clearFilters,
           child: const Text('Filtreleri temizle'),
         ),
       );

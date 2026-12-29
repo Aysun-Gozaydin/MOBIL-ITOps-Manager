@@ -223,7 +223,7 @@ class _AssetListViewState extends State<_AssetListView> {
       message: 'Aramanızla eşleşen kayıt yok',
       hint: 'Aramayı kısaltın veya filtreleri kaldırın.',
       action: FilledButton.tonal(
-        onPressed: _clearFilters,
+        onPressed: list.isOffline ? null : _clearFilters,
         child: const Text('Filtreleri temizle'),
       ),
     );

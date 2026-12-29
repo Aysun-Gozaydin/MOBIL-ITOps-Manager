@@ -6,6 +6,7 @@ import '../../../models/enums.dart';
 import '../../../providers/asset_list_provider.dart';
 import '../../../widgets/app_search_bar.dart';
 import '../../../widgets/filter_menu.dart';
+import '../../../widgets/offline_filter_note.dart';
 
 /// Arama kutusu ile durum ve kategori filtresi (FR-15).
 class AssetFilterBar extends StatelessWidget {
@@ -28,6 +29,7 @@ class AssetFilterBar extends StatelessWidget {
         spacing: AppSizes.sm,
         children: [
           AppSearchBar.field(
+            isEnabled: !list.isOffline,
             controller: searchController,
             onChanged: list.setQuery,
             hint: 'Cihaz ara…',
@@ -37,6 +39,7 @@ class AssetFilterBar extends StatelessWidget {
             spacing: AppSizes.sm,
             children: [
               FilterMenu(
+                isEnabled: !list.isOffline,
                 name: 'Durum',
                 value: list.statusFilter,
                 options: AssetStatus.values,
@@ -45,6 +48,7 @@ class AssetFilterBar extends StatelessWidget {
               ),
               if (list.categories.isNotEmpty)
                 FilterMenu(
+                  isEnabled: !list.isOffline,
                   name: 'Kategori',
                   value: list.categoryFilter,
                   options: list.categories,
@@ -53,6 +57,15 @@ class AssetFilterBar extends StatelessWidget {
                 ),
             ],
           ),
+          if (list.isOffline)
+            OfflineFilterNote(
+              onReset: list.isOpeningView
+                  ? null
+                  : () {
+                      searchController.clear();
+                      list.clearFilters();
+                    },
+            ),
         ],
       ),
     );

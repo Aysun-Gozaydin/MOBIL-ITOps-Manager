@@ -13,6 +13,7 @@ class FilterMenu<T extends Object> extends StatelessWidget {
     required this.labelOf,
     required this.onChanged,
     this.detailOf,
+    this.isEnabled = true,
   });
 
   final String name;
@@ -23,6 +24,9 @@ class FilterMenu<T extends Object> extends StatelessWidget {
   /// Seçenek panelinde adın altındaki açıklama; çipte yazmaz.
   final String? Function(T)? detailOf;
   final ValueChanged<T?> onChanged;
+
+  /// Kapalıyken değeri görünür ama değiştirilemez (internet yokken, FR-63).
+  final bool isEnabled;
 
   Future<void> _choose(BuildContext context) async {
     final chosen = await showOptionSheet<T>(
@@ -44,8 +48,9 @@ class FilterMenu<T extends Object> extends StatelessWidget {
       avatar: selected == null ? const Icon(AppIcons.filterList) : null,
       selected: selected != null,
       showCheckmark: false,
+      isEnabled: isEnabled,
       onPressed: () => _choose(context),
-      onDeleted: selected == null ? null : () => onChanged(null),
+      onDeleted: selected == null || !isEnabled ? null : () => onChanged(null),
       deleteButtonTooltipMessage: '$name filtresini kaldır',
     );
   }

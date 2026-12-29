@@ -8,6 +8,7 @@ import '../../../models/ticket_filters.dart';
 import '../../../providers/ticket_list_provider.dart';
 import '../../../widgets/app_search_bar.dart';
 import '../../../widgets/filter_menu.dart';
+import '../../../widgets/offline_filter_note.dart';
 
 /// Arama ve filtreler (FR-29). Çalışan yalnızca kendi taleplerinde arar ve duruma göre süzer.
 class TicketFilterBar extends StatelessWidget {
@@ -37,6 +38,7 @@ class TicketFilterBar extends StatelessWidget {
         spacing: AppSizes.sm,
         children: [
           AppSearchBar.field(
+            isEnabled: !list.isOffline,
             controller: searchController,
             onChanged: list.setQuery,
             hint: 'Talep ara…',
@@ -48,6 +50,7 @@ class TicketFilterBar extends StatelessWidget {
             spacing: AppSizes.sm,
             children: [
               FilterMenu(
+                isEnabled: !list.isOffline,
                 name: 'Durum',
                 value: filters.status,
                 options: TicketStatusFilter.values,
@@ -57,6 +60,7 @@ class TicketFilterBar extends StatelessWidget {
               ),
               if (managesTickets) ...[
                 FilterMenu(
+                  isEnabled: !list.isOffline,
                   name: 'Öncelik',
                   value: filters.priority,
                   options: TicketPriorityFilter.values,
@@ -65,6 +69,7 @@ class TicketFilterBar extends StatelessWidget {
                   onChanged: list.setPriority,
                 ),
                 FilterMenu(
+                  isEnabled: !list.isOffline,
                   name: 'Atama',
                   value: filters.assignment,
                   options: [
@@ -78,6 +83,15 @@ class TicketFilterBar extends StatelessWidget {
               ],
             ],
           ),
+          if (list.isOffline)
+            OfflineFilterNote(
+              onReset: list.isOpeningView
+                  ? null
+                  : () {
+                      searchController.clear();
+                      list.applyFilters(const TicketFilters());
+                    },
+            ),
         ],
       ),
     );

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:itops_mobile/core/app_exception.dart';
 import 'package:itops_mobile/providers/auth_provider.dart';
 import 'package:itops_mobile/widgets/app_list_row.dart';
+import 'package:itops_mobile/widgets/app_search_bar.dart';
 import 'package:itops_mobile/widgets/offline_banner.dart';
 
 import '../fakes/pump_app.dart';
@@ -34,6 +35,8 @@ Map<String, dynamic> _page(String path, {int total = 1}) => pageJson([
   },
 ], total: total);
 
+const _filtersClosed = 'Arama ve filtreler internet gelince açılır.';
+const _resetFilters = 'Arama ve filtreyi sıfırla';
 const _strip = 'Çevrimdışı · Son güncelleme 26.12.2026 10:00';
 
 void _go(WidgetTester tester, String location) =>
@@ -153,6 +156,93 @@ void main() {
       expect(find.byType(AppListRow), findsOneWidget);
     });
   }
+
+  for (final route in ['/assets', '/tickets', '/assignments', '/maintenance']) {
+    final (path, row, _) = _lists[route]!;
+    TextField search(WidgetTester tester) =>
+        tester.widget<TextField>(find.byType(TextField));
+    Iterable<InputChip> filters(WidgetTester tester) =>
+        tester.widgetList<InputChip>(find.byType(InputChip));
+
+    testWidgets('T09 $route: çevrimdışı arama ve filtreler kapalı, aranan '
+        'alanların ipucu yazmaz; internet gelince açılır (FR-63)', (
+      tester,
+    ) async {
+      final app = await openAt(
+        tester,
+        'ADMIN',
+        route,
+        responses: {path: ok(_page(path))},
+      );
+      final helper = tester
+          .widget<AppSearchBar>(find.byType(AppSearchBar))
+          .helper!;
+      expect(search(tester).enabled, isNot(false));
+      expect(filters(tester).every((chip) => chip.isEnabled), isTrue);
+
+      _cutInternet(app);
+      await pullDown(tester, find.byType(AppListRow));
+      expect(search(tester).enabled, isFalse);
+      expect(filters(tester), isNotEmpty);
+      expect(filters(tester).any((chip) => chip.isEnabled), isFalse);
+      expect(find.text(helper), findsNothing);
+      expect(find.text(_filtersClosed), findsOneWidget);
+      expect(find.text(_resetFilters), findsNothing);
+
+      app.responses[path] = ok(_page(path));
+      await tap(tester, find.text('Yenile'));
+      expect(search(tester).enabled, isNot(false));
+      expect(filters(tester).every((chip) => chip.isEnabled), isTrue);
+      expect(find.text(helper), findsOneWidget);
+      expect(find.text(_filtersClosed), findsNothing);
+    });
+
+    testWidgets('T09 $route: arama sırasında internet kesilirse sıfırlayınca '
+        'saklanan listeye dönülür (FR-63)', (tester) async {
+      final app = await openAt(
+        tester,
+        'ADMIN',
+        route,
+        responses: {path: ok(_page(path))},
+      );
+      _cutInternet(app);
+      await tester.enterText(find.byType(TextField), 'SN-DL-0001');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text(row), findsNothing);
+      expect(find.text(AppErrorMessages.network), findsOneWidget);
+      expect(find.byTooltip('Aramayı temizle'), findsNothing);
+
+      await tap(tester, find.text(_resetFilters));
+      expect(search(tester).controller!.text, isEmpty);
+      expect(find.text(row), findsOneWidget);
+      expect(find.text(_strip), findsOneWidget);
+      expect(find.text(_resetFilters), findsNothing);
+    });
+  }
+
+  testWidgets('T09 bildirimlerde çevrimdışı "Okunmamış" kapalı, "Tümü" '
+      'saklanan listeye döndürür (FR-63)', (tester) async {
+    const path = '/v1/notifications';
+    final app = await openAt(
+      tester,
+      'ADMIN',
+      '/notifications',
+      responses: {path: ok(_page(path))},
+    );
+    ChoiceChip chip(String label) =>
+        tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label));
+    _cutInternet(app);
+    await tap(tester, find.text('Okunmamış'));
+    expect(find.text('KOPYA-BILDIRIM'), findsNothing);
+    expect(chip('Okunmamış').isEnabled, isFalse);
+
+    await tap(tester, find.text('Tümü'));
+    expect(find.text('KOPYA-BILDIRIM'), findsOneWidget);
+    expect(find.text(_strip), findsOneWidget);
+    expect(chip('Okunmamış').isEnabled, isFalse);
+    expect(find.text('Filtreler internet gelince açılır.'), findsOneWidget);
+  });
 
   testWidgets('T09 aşağı çekince internet yoksa satırlar kalır, şerit çıkar '
       '(FR-63, NFR-02)', (tester) async {

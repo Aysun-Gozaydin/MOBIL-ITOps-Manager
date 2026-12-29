@@ -23,6 +23,7 @@ import '../../widgets/aligned_app_bar.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/form_widgets.dart';
+import '../../widgets/offline_filter_note.dart';
 import '../../widgets/paged_list_view.dart';
 import '../home/home_content.dart' show Clock;
 import 'widgets/notification_tile.dart';
@@ -205,6 +206,7 @@ class _NotificationListViewState extends State<_NotificationListView> {
         scrollController: _scroll,
         filterBar: _FilterBar(
           unreadOnly: list.unreadOnly,
+          isOffline: list.isOffline,
           onChanged: list.setUnreadOnly,
         ),
         totalText: list.unreadOnly
@@ -248,9 +250,16 @@ class _NotificationListViewState extends State<_NotificationListView> {
 }
 
 class _FilterBar extends StatelessWidget {
-  const _FilterBar({required this.unreadOnly, required this.onChanged});
+  const _FilterBar({
+    required this.unreadOnly,
+    required this.isOffline,
+    required this.onChanged,
+  });
 
   final bool unreadOnly;
+
+  /// Kapalı süzgeç yalnızca "Okunmamış"tır; "Tümü" saklanan listedir (FR-63).
+  final bool isOffline;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -261,22 +270,25 @@ class _FilterBar extends StatelessWidget {
       AppSizes.screenPadding,
       0,
     ),
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Wrap(
-        spacing: AppSizes.sm,
-        children: [
-          for (final (value, label) in const [
-            (false, 'Tümü'),
-            (true, 'Okunmamış'),
-          ])
-            ChoiceChip(
-              label: Text(label),
-              selected: unreadOnly == value,
-              onSelected: (_) => onChanged(value),
-            ),
-        ],
-      ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: AppSizes.sm,
+          children: [
+            for (final (value, label) in const [
+              (false, 'Tümü'),
+              (true, 'Okunmamış'),
+            ])
+              ChoiceChip(
+                label: Text(label),
+                selected: unreadOnly == value,
+                onSelected: isOffline && value ? null : (_) => onChanged(value),
+              ),
+          ],
+        ),
+        if (isOffline) const OfflineFilterNote(hasSearch: false),
+      ],
     ),
   );
 }

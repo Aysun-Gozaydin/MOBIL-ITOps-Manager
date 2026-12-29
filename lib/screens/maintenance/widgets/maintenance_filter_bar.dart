@@ -8,6 +8,7 @@ import '../../../models/maintenance_filters.dart';
 import '../../../providers/maintenance_list_provider.dart';
 import '../../../widgets/app_search_bar.dart';
 import '../../../widgets/filter_menu.dart';
+import '../../../widgets/offline_filter_note.dart';
 
 /// Arama ve süzgeçler (FR-37).
 class MaintenanceFilterBar extends StatelessWidget {
@@ -36,6 +37,7 @@ class MaintenanceFilterBar extends StatelessWidget {
         spacing: AppSizes.sm,
         children: [
           AppSearchBar.field(
+            isEnabled: !list.isOffline,
             controller: searchController,
             onChanged: list.setQuery,
             hint: 'Bakım ara…',
@@ -50,10 +52,12 @@ class MaintenanceFilterBar extends StatelessWidget {
                   label: const Text('Yalnızca bu cihaz'),
                   selected: true,
                   showCheckmark: false,
-                  onDeleted: list.clearAsset,
+                  isEnabled: !list.isOffline,
+                  onDeleted: list.isOffline ? null : list.clearAsset,
                   deleteButtonTooltipMessage: 'Cihaz filtresini kaldır',
                 ),
               FilterMenu(
+                isEnabled: !list.isOffline,
                 name: 'Durum',
                 value: filters.status,
                 options: MaintenanceStatusFilter.values,
@@ -62,6 +66,7 @@ class MaintenanceFilterBar extends StatelessWidget {
                 onChanged: list.setStatus,
               ),
               FilterMenu(
+                isEnabled: !list.isOffline,
                 name: 'Tür',
                 value: filters.type,
                 options: MaintenanceType.values,
@@ -71,6 +76,7 @@ class MaintenanceFilterBar extends StatelessWidget {
               // Bakım atanamayan rolde bu liste hep boş olurdu.
               if (canBeAssignedMaintenance(role))
                 FilterMenu(
+                  isEnabled: !list.isOffline,
                   name: 'Kişi',
                   value: filters.mine ? true : null,
                   options: const [true],
@@ -79,6 +85,15 @@ class MaintenanceFilterBar extends StatelessWidget {
                 ),
             ],
           ),
+          if (list.isOffline)
+            OfflineFilterNote(
+              onReset: list.isOpeningView
+                  ? null
+                  : () {
+                      searchController.clear();
+                      list.applyFilters(MaintenanceFilters.initial());
+                    },
+            ),
         ],
       ),
     );

@@ -6,6 +6,7 @@ import '../../../models/assignment_filters.dart';
 import '../../../providers/assignment_list_provider.dart';
 import '../../../widgets/app_search_bar.dart';
 import '../../../widgets/filter_menu.dart';
+import '../../../widgets/offline_filter_note.dart';
 
 /// Arama ve filtreler (FR-22). Kendi zimmetlerini gören rolde yalnızca durum filtresi vardır.
 class AssignmentFilterBar extends StatelessWidget {
@@ -30,6 +31,7 @@ class AssignmentFilterBar extends StatelessWidget {
         children: [
           if (list.showsAll)
             AppSearchBar.field(
+              isEnabled: !list.isOffline,
               controller: searchController,
               onChanged: list.setQuery,
               hint: 'Zimmet ara…',
@@ -39,6 +41,7 @@ class AssignmentFilterBar extends StatelessWidget {
             spacing: AppSizes.sm,
             children: [
               FilterMenu(
+                isEnabled: !list.isOffline,
                 name: 'Durum',
                 value: filters.state,
                 options: AssignmentFilters.optionsFor(list.showsAll),
@@ -47,6 +50,7 @@ class AssignmentFilterBar extends StatelessWidget {
               ),
               if (list.showsAll)
                 FilterMenu(
+                  isEnabled: !list.isOffline,
                   name: 'Kişi',
                   value: filters.mine ? true : null,
                   options: const [true],
@@ -55,6 +59,18 @@ class AssignmentFilterBar extends StatelessWidget {
                 ),
             ],
           ),
+          if (list.isOffline)
+            OfflineFilterNote(
+              hasSearch: list.showsAll,
+              onReset: list.isOpeningView
+                  ? null
+                  : () {
+                      searchController.clear();
+                      list.applyFilters(
+                        AssignmentFilters.initial(showsAll: list.showsAll),
+                      );
+                    },
+            ),
         ],
       ),
     );

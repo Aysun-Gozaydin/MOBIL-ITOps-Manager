@@ -68,7 +68,6 @@ abstract class PagedListProvider<T> extends ChangeNotifier {
   bool get isFiltered;
 
   /// Liste ilk açılıştaki halinde mi? Yalnızca bu hali saklanır ve internet yokken gösterilir.
-  @protected
   bool get isOpeningView => !isFiltered;
 
   /// Son parça sunucudan mı geldi? Telefonda süzülen liste güncel sayılmaz.

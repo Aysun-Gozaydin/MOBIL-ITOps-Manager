@@ -150,7 +150,7 @@ class _AssignmentListViewState extends State<_AssignmentListView> {
             ? 'Aramayı kısaltın veya filtreleri kaldırın.'
             : 'Filtreyi kaldırınca bütün zimmetleriniz görünür.',
         action: FilledButton.tonal(
-          onPressed: _clearFilters,
+          onPressed: list.isOffline ? null : _clearFilters,
           child: const Text('Filtreleri temizle'),
         ),
       );
