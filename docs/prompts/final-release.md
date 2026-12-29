@@ -396,6 +396,26 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 - **Denenmeyen:** Android 7 ve öncesinin ikonu, Android 13 temalı ikon, gerçek telefon, talep sekmesinde şerit (testli).
 - Görüntüler: `docs/screenshots/final-ikon.png`, `final-acilis.png`, `final-golden-once-sonra.png`, `final-avatar-renkleri.png`, `final-mesaj-seridi.png`, `final-secilemeyen-cihaz.png`, `final-yatay-*.png`, `final-yazi-200.png`.
 
+**Parça 7 (2026-12-29).** Kod ve otomatik testler bitti. **Emülatörde ve bulutta denenmedi** (E3, 31 Aralık); AC-20 bu yüzden yalnızca "Test".
+
+| Konu | Sonuç |
+|---|---|
+| Listeler | Cihaz, talep, zimmet, bakım, bildirim: ilk açılıştaki halin ilk sayfası, en çok 20 satır |
+| Sahiplik | Anahtarda kullanıcı numarası ve rol. `/auth/me` cevap vermeden okunmaz; çıkışta, 401'de, kullanıcı veya rol değişince silinir; 403 gelen listenin kopyası silinir |
+| Hassas alan | Maliyet, firma, seri numarası, konum, not ve açıklama yazılmaz (`toCacheJson`); token ve parola hiç geçmez. Android yedeği kapatıldı |
+| Yazma | Ekleme düğmesi, satır kaydırma, bildirim menüsü ve "Tümünü okundu yap" kapalı |
+| Testler | 1790 geçti (80 yeni), analiz 0. 4 yeni golden; var olan 106'sı değişmedi |
+| Release APK | `flutter build apk --release --split-per-abi` ve bulut ayarıyla derlendi (şimdilik debug imzasıyla); telefonda açılmadı |
+
+- **Sapma (kullanıcı kararı):** bakım listesi de kapsama alındı; onaylı metinde dört liste vardı. Parça, planlanandan bir gün önce yapıldı.
+- **Sapma:** dosya listesinde olmayanlar değişti: `api_client.dart` (`isConnected`), `app_scaffold.dart`, `module_fab.dart`, `offline_banner.dart`, beş model.
+- **Bulunan ve düzeltilen hatalar (yazarken):** ilk çözüm listeyi her dönüşte yeniden yüklüyordu; altı test bunun önceki kararı bozduğunu gösterdi. Yerine, sekmeye dokununca yalnızca okunmamış
+  sayısı sorulur. Pasif düğmenin yazısı kontrast sınırının altındaydı.
+- **Beklentisi bilerek değişen test:** `notification_list_screen_test.dart`, "okundu isteği başarısızsa ... menüde var". Ağ hatasından sonra menü artık kapanır; test sunucu hatasıyla (500)
+  sürüyor, ağ hatası için ayrı test eklendi.
+- **Bilinen kısıt:** sunucu uyurken gelen zaman aşımı da "Çevrimdışı" görünür; telefon bu ikisini ayıramaz. Kopya şifreli değildir, uygulamanın özel alanındadır.
+- **Güncellenen dokümanlar:** `02`, `03`, `05`, `07`, `testing.md`, `design-system.md`, `notifications.md`.
+
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):** Bölüm 7, R19, R30, R31, R32 ve R33'ün Parça 1'de kapanacağını yazıyordu. Kapanmadılar: ilk üçü `testing.md`'nin onayını, R32 uzun

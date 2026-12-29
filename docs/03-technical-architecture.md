@@ -283,11 +283,13 @@ provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
 **Davranış ayrıntıları (onaylandı, 2026-12-28)**
 
 - "Filtresiz" liste, ekranın ilk açılıştaki halidir: zimmette yönetici ve BT için "Aktif", bakımda "Açık" süzgeci. Başka filtre veya arama varken kopya kullanılmaz, bugünkü hata ekranı çıkar.
-- Liste zaten ekrandayken internet kesilirse satırlar yerinde kalır, şerit onların alındığı zamanı yazar. Cihaz ve talep listesine başka sekmeden veya detaydan dönülünce liste sunucuya yeniden sorulur
-  (kesinti böyle fark edilir); kullanıcı aşağı kaydırdıysa yeri korunur. Bağlantı durumunu dinleyen paket eklenmedi: sunucuya ulaşılamaması da aynı sonuçtur.
+- Liste zaten ekrandayken internet kesilirse satırlar yerinde kalır, şerit onların alındığı zamanı yazar. Kesinti, uygulamanın herhangi bir isteğinin
+  sunucuya ulaşamamasından anlaşılır (`ApiClient.isConnected`): açık listelerin hepsi şeridi gösterir. Sonraki bir istek cevap alınca listeler kendini yeniler, kullanıcının kaydırdığı yer
+  korunur. Cihazlar veya Talepler sekmesine dokununca okunmamış bildirim
+  sayısı sorulduğu için açık duran sekmeye dönünce de kesinti fark edilir; liste yeniden yüklenmez. İnternet ayrıca yoklanmaz, bağlantı durumunu dinleyen paket eklenmedi.
 - Çevrimdışıyken listenin tamamı elde yoksa toplam yerine kaç kaydın gösterildiği yazar: "20 / 245 kayıt gösteriliyor".
 - Kopya gösterilirken satırlar açılabilir; detay saklanmadığı için orada bugünkü hata ekranı görünür. Satır kaydırma işlemleri, satır menüsü, "Tümünü okundu yap" ve ekleme düğmesi kapalıdır.
-- Aşağı çekince veya "Tekrar dene" ile liste sunucudan yeniden istenir; gelince şerit kalkar.
+- Aşağı çekince veya şeritteki "Yenile" ile liste sunucudan yeniden istenir; gelince şerit kalkar.
 - Okunamayan veya eski sürümden kalan kopya silinir ve yok sayılır; uygulama bu yüzden hata vermez.
 - Taslak **yalnızca yeni kayıt formlarında** tutulur. Düzenlemede tutulmaz: güncelleme bütün alanların yerine geçer, eski taslak başkasının bu sırada yaptığı değişikliği ezebilir.
 - Taslak varsa form dolu açılır, üstünde "Taslak geri yüklendi" ve "Taslağı sil" yazar.
@@ -365,7 +367,7 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 | Ortam | Ubuntu 24.04, Flutter **3.47.5** (sabit) | Ubuntu 24.04, Java **25** (Temurin), Maven |
 | Veritabanı | Yok; testler sahte HTTP cevabı kullanır | PostgreSQL **18** konteyneri, `itops_mobile_test` |
 | Adımlar | `flutter pub get --enforce-lockfile` → `dart format` kontrolü → `flutter analyze` → `flutter test` | Şemayı yükle (`database/01` - `05`) → `mvn test` |
-| Test sayısı (2026-12-29) | 1524 (`golden` etiketli 186 test hariç) | 246 |
+| Test sayısı (2026-12-29) | 1598 (`golden` etiketli 192 test hariç) | 246 |
 
 **Kararlar**
 

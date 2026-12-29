@@ -426,7 +426,7 @@ Ek kurallar:
 - Liste ekranları aşağı çekerek yenilenir (NFR-02); sayfalı olanlarda sonraki sayfa kendiliğinden yüklenir (NFR-09).
   Sonraki sayfa beklenirken liste yenilenirse sayfa yeniden istenir; yenileme başarısızsa altta hata ve "Tekrar dene" çıkar.
 - İnternet yokken saklı liste varsa Error yerine liste ve üstünde "Çevrimdışı · Son güncelleme 25.12.2026 14:30" şeridi görünür;
-  ekleme ve değiştirme düğmeleri kapalıdır (FR-63). Ekleme düğmesi kaybolmaz, soluk durur ve ekran okuyucu nedenini söyler.
+  ekleme ve değiştirme düğmeleri kapalıdır (FR-63). Ekleme düğmesi kaybolmaz: gri ve gölgesiz durur, yazısı okunur, ipucu nedenini söyler.
 - Yükleniyor durumu 300 ms'den kısa sürerse göz kırpmasın diye gösterge hemen çıkmayabilir (isteğe bağlı iyileştirme).
 
 ## Responsive kurallar

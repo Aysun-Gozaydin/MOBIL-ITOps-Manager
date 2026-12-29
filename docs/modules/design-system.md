@@ -67,7 +67,8 @@ Yok. Bu modül hiçbir tabloyu okumaz ve hiçbir tabloya yazmaz.
 | `AppIllustration` | `widgets/app_illustration.dart` | Kodla çizilen şekiller (`CustomPainter`) ve Material ikonundan kompozisyon. Türleri: boş, arama sonucu yok, çevrimdışı, hata, sunucu uyanıyor, tanıtım 1-3 |
 | `StatusMessage` | mevcut, genişler | İkon yerine `AppIllustration`, altında başlık, **ne yapılacağını söyleyen** açıklama ve varsa düğme |
 | `AnimatedCount` | `widgets/animated_count.dart` | 0'dan hedefe sayar; rakamlar sabit genişlikli (`tnum`), kart titremez. Yenilemede eski sayıdan yenisine gider. Ekran okuyucuya yalnızca son değer okunur |
-| `ModuleFab` | `widgets/module_fab.dart` | Modül renginde FAB. `heroTag` modül adından gelir (gerekçe: iş kuralı 6) |
+| `OfflineBanner` | `widgets/offline_banner.dart` | "Çevrimdışı · Son güncelleme ..." şeridi ve "Yenile"; `PagedListView` gösterir (FR-63) |
+| `ModuleFab` | `widgets/module_fab.dart` | Modül renginde FAB; `onPressed` null ise gri ve basılmaz. `heroTag` modül adından gelir (gerekçe: iş kuralı 6) |
 | `AlignedAppBar` | `widgets/aligned_app_bar.dart` | Sekme sayfasının başlık çubuğu: geniş ekranda içerik ortalanınca başlık da içeriğin sol kenarından başlar. Geri oku olan sayfada kullanılmaz |
 | `DisabledFade` | `widgets/module_badge.dart` | Seçilemeyen satırın renkli ikonunu pasif yazı kadar (%38) soluklaştırır |
 | Uygulama ikonu | `tool/build_app_icon.py` | `AppMark` çiziminden uyarlanabilir ikon, tek renkli hal, eski sürüm PNG'leri ve açılış işareti. Elle değiştirilmez |
@@ -416,7 +417,7 @@ Yardım aramasından başka giriş alanı yoktur; doğrulama gerekmez.
 | K11 | Performans | Yüklenen listede bekleyen animasyon karesi yok; iskelette tek denetleyici; profile sürümünde kaydırmanın ortalama kare süresi eskisinden en çok %10 uzun | NFR-13 | T10, E6 |
 | K12 | Ek ekranlar | Tanıtım bir kez; Yardım role göre; Hakkında doğru sürüm, geliştirici, ders ve OFL metni | FR-67 - FR-70 | T11 - T14 |
 | K13 | Bozulmama | Adım 6-8'in davranış testleri değişmeden geçer | NFR-01, NFR-05 | T15 |
-| K14 | Görünüm sabitliği | Golden görüntülerin hepsi eşleşir (Adım 8.5'te 24, 2026-12-28'de 106) | NFR-05, NFR-11 | G1 - G19 |
+| K14 | Görünüm sabitliği | Golden görüntülerin hepsi eşleşir (Adım 8.5'te 24, 2026-12-28'de 106, 2026-12-29'da 110) | NFR-05, NFR-11 | G1 - G19 |
 | K15 | Ortak parçalar | Listeden detaya rozet Hero ile taşınır ve iki sekmede aynı etiket yoktur; FAB ve yenileme göstergesi modül renginde; avatar baş harfleri Türkçe | NFR-02, NFR-11 | T17 |
 
 **Otomatik testler**

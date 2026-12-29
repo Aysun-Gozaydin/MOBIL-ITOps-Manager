@@ -43,7 +43,7 @@ R02, R09, R20 - R24 ve R29 - R33 her modülde olduğu gibi ilerler.
 - Telefonun bildirim çubuğuna düşen bildirim (push) ve sürekli sorgulama: backend yalnızca uygulama içi bildirim üretir.
 - "Okunmadı yap", toplu silme, tür ve önem filtresi. İlk ikisinin backend'de ucu yoktur.
 - Elle bildirim üretme (`POST /notifications/generate`, yalnızca `ADMIN`): bir FR'si yoktur ("Bilinen kısıtlar" 1).
-- Çevrimdışı liste (FR-63): Adım 14, Parça 7'de eklenecek (`03`).
+- Çevrimdışı liste (FR-63): Adım 14, Parça 7'de eklendi (`03` "Telefonda saklanan veriler"). İnternet yokken silme, okundu yapma ve satır menüsü kapalıdır.
 
 ## Veri modelleri
 

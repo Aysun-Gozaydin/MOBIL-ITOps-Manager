@@ -86,13 +86,13 @@ Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 
 | Tür | Neyi yakalar? | Nerede | Sayı | Ne zaman |
 |---|---|---|---|---|
-| Birim | Kurallar, yetki tablosu, JSON okuma, istek adresi ve gövdesi, provider durumları, hata çevirme | `test/core` 189, `models` 72, `repositories` 80, `providers` 71, `services` 14 | 426 | Her commit'ten önce; her push'ta CI |
+| Birim | Kurallar, yetki tablosu, JSON okuma, istek adresi ve gövdesi, provider durumları, hata çevirme | `test/core` 189, `models` 72, `repositories` 80, `providers` 88, `services` 34 | 463 | Her commit'ten önce; her push'ta CI |
 | Bileşen | Ortak widget'lar: dört durum, sayfalı liste, etiketler, grafikler | `test/widgets` | 58 | Aynı |
-| Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 710 | Aynı |
-| Erişilebilirlik | Dokunma alanı, etiket, kontrast, öğe türü, çift okuma (T01); %130 ve %200 yazıda taşma (T02) | `test/accessibility` | 404 | Her commit'ten önce; her push'ta CI (80 piksel kontrastı testi yalnızca bu Mac'te) |
-| Golden | Görünümün istenmeden değişmesi | `test/golden` | 106 görüntü, 32 sahne | Yalnızca bu Mac'te, push'tan önce |
+| Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 739 | Aynı |
+| Erişilebilirlik | Dokunma alanı, etiket, kontrast, öğe türü, çift okuma (T01); %130 ve %200 yazıda taşma (T02) | `test/accessibility` | 414 | Her commit'ten önce; her push'ta CI (82 piksel kontrastı testi yalnızca bu Mac'te) |
+| Golden | Görünümün istenmeden değişmesi | `test/golden` | 110 görüntü, 33 sahne | Yalnızca bu Mac'te, push'tan önce |
 | Uçtan uca testin yazma bekçisi | İzinsiz veya fazla yazma isteğinin buluta gitmesi | `test/integration_support` | 6 | Aynı |
-| **Mobil toplam** | | 111 dosya | **1710** | CI'da `golden` etiketi hariç 1524 |
+| **Mobil toplam** | | 114 dosya | **1790** | CI'da `golden` etiketi hariç 1598 |
 | Backend birim | Servis kuralları, JWT, hata çevirme, açılışta üretim | `service`, `security`, `exception`, `config` | 77 | Her push'ta CI |
 | Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
 | Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 136 | Aynı |
@@ -110,7 +110,7 @@ ikisinde de `docs/06`'dan elle yazılmıştır.
 
 ### Erişilebilirlik nasıl denetlenir?
 
-`test/accessibility/checked_screens.dart` 32 ekranın 31'ini 40 sahnede açar (roller, rapor sekmeleri ve form hatası ayrı sahnedir). Açılış ekranı kendi testindedir, çünkü yalnızca sunucu
+`test/accessibility/checked_screens.dart` 32 ekranın 31'ini 41 sahnede açar (roller, rapor sekmeleri, form hatası ve çevrimdışı liste ayrı sahnedir). Açılış ekranı kendi testindedir, çünkü yalnızca sunucu
 beklenirken görünür. Her sahnede beklenen adrese gelindiği de denetlenir.
 
 - **T01, açık ve koyu tema:** Flutter'ın üç kılavuzu (48 dp dokunma alanı, etiket, 4,5:1 kontrast) ve kendi iki kuralımız: dokunulan her öğenin türü (düğme, yazı alanı ...) söylenir,
@@ -149,6 +149,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | Kullanım sırasında 401 (AC-04) | 8 saat beklemek gerekir. Ertesi gün açılışta "süre doldu" mesajı görüldü | Yalnızca testli kalır |
 | Bakımdaki ve arızalı cihazın zimmeti | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Yalnızca testli kalır |
 | İnternetsiz yorum ve bakım durumu değiştirme | O sırada açık test kaydı yoktu. Formun internetsiz gönderimi denendi | Yalnızca testli kalır |
+| Çevrimdışı okuma (FR-63, AC-20) | Kod 29 Aralık'ta yazıldı, o gün emülatör açılmadı | E3, 31 Aralık. Telefonun gerçek deposu (`shared_preferences`) da ilk kez orada denenir |
 | %200 yazı | Emülatörde ana sayfa ve cihaz listesi görüldü (satırın alt yazısı kesilmiyor, 2026-12-29); diğer ekranlar görülmedi | Testli |
 
 **Hiç denenmeyenler:** ekran okuyucu (Parça 4), release sürümü (Parça 9), gerçek telefon ve gerçek tablet, titreşimin hissi, CI kırmızıyken Render'ın durması, gece
@@ -173,13 +174,13 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-11 | Bulut, kısmen | Kendi yorumu E1, yöneticinin başkasınınkini silmesi E4. `EMPLOYEE`'nin başkasınınkini silememesi: Test |
 | AC-12 | Bulut | `maintenance-reports.md` E3, E5 |
 | AC-13 | Test | `UserServiceTest`, `AuthIntegrationTest`, `user_detail_screen_test.dart` |
-| AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma gelince Parça 7'de yeniden denenir |
+| AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma geldi (Parça 7): kopya yoksa aynı hata ekranı, kopya varsa liste ve şerit: Test (`offline_lists_test.dart`). Bulutta E3'te, 31 Aralık |
 | AC-15 | Bulut | `scenario_test.dart`, tek akış, tek deneme (2026-12-29): talep #311, bakım #202, cihaz `LT-0126` |
 | AC-16 | Bulut | `assets.md` E9 (sanal kamera) |
 | AC-17 | Bulut | `administration-and-search.md` E5 |
 | AC-18 | Bulut | `administration-and-search.md` E6 |
 | AC-19 | Bulut | `administration-and-search.md` E7 |
-| AC-20 | **Eksik** | Özellik yok; Parça 7 |
+| AC-20 | **Test** (2026-12-29) | `offline_lists_test.dart` (beş liste), `offline_list_provider_test.dart`, `list_cache_test.dart`. Emülatörde ve bulutta **henüz denenmedi**: E3, 31 Aralık |
 | AC-21 | **Eksik** | Özellik yok; Parça 8 |
 | AC-22 | Bulut | `notifications-profile-settings.md` E8 |
 | AC-23 | Kapsam dışı | Karar 2026-12-28 |
@@ -279,7 +280,7 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
 |---|---|---|
 | Sahte HTTP cevabı gerçek cevaptan farklı olur | Test yeşil, uygulama bozuk | Alanlar backend kaynağından yazılır; her modül bulutla denenir |
 | Test yazı tipi harfleri farklı genişlikte çizer | Taşma görülmez (Adım 8'de konum kutusunda oldu) | Golden'da gerçek Inter yüklenir; emülatörde bakılır |
-| Test ekranında çentik yoktur | Yatay hizalama hatası kaçar (Adım 7 ve 13'te oldu) | Çentik payı veren testler; 40 sahnenin hepsinde (T06, `test/screens/polish_test.dart`) |
+| Test ekranında çentik yoktur | Yatay hizalama hatası kaçar (Adım 7 ve 13'te oldu) | Çentik payı veren testler; 41 sahnenin hepsinde (T06, `test/screens/polish_test.dart`) |
 | Golden CI'da çalışmaz | Görünüm bozulması gözden kaçar | Push'tan önce tam test |
 | Buluttaki veri değişir | Emülatör sayıları tutmaz | Beklenen sayı, o an API'den okunur |
 
@@ -294,4 +295,6 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
   kısmen), 1'i testli (AC-13), 2'si eksik (AC-20, AC-21).
 - **Parça 4 (2026-12-29):** 404 erişilebilirlik testi eklendi, mobil toplam 1639.
 - **Parça 5 (2026-12-29):** 71 test eklendi (T03 - T06, ikon dosyaları, C7), mobil toplam 1710. Var olan testlerden yalnızca `design_tokens_test.dart` değişti: istisnadaki dosya adı.
-- **Güncellenecek:** Parça 7, 8 ve 9 bitince sayılar ve AC tablosu.
+- **Parça 7 (2026-12-29):** 80 test eklendi (T07 - T10, çevrimdışı sahnenin golden ve erişilebilirlik denetimi), mobil toplam 1790. AC-20 "Test" oldu. Kapsamdaki 30 kriterin 27'si bulutta
+  (5'i kısmen), 2'si testli (AC-13, AC-20), 1'i eksik (AC-21). Beklentisi değişen bir test var: `final-release.md` bölüm 10, Parça 7.
+- **Güncellenecek:** Parça 8 ve 9 ile E3 bitince sayılar ve AC tablosu.
