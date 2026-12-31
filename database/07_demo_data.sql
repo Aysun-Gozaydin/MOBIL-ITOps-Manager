@@ -25,7 +25,7 @@
 --   Kuru deneme (transaction açık kalır, ardından ROLLBACK yapılır):
 --     psql ... -v demo_hash=... -v dry_run=1 -f database/07_demo_data.sql
 --
--- TEKRAR ÇALIŞTIRILABİLİR: demo çalışanları (@demo.itops.local) zaten varsa hiçbir şey eklemez.
+-- TEKRAR ÇALIŞTIRILABİLİR: demo çalışanları zaten varsa hiçbir şey eklemez.
 -- Tarihler çalıştırma gününe görecelidir. setseed rastgeleliği sabitler; ancak bazı seçimler kayıt
 -- id'lerine bağlı olduğundan farklı veritabanlarında satır sayıları birkaç adet farklı olabilir.
 -- =====================================================================
@@ -94,6 +94,7 @@ DECLARE
     v_admin_user  INTEGER;      -- hesapları onaylayan mevcut ADMIN (yoksa NULL)
     v_admin_emp   INTEGER;      -- satın alma / konum işlemlerini yapan kişi
     v_it          INTEGER[];    -- aktif BT personeli (mevcut + demo)
+    v_new         INTEGER[] := '{}'; -- bu dosyanın eklediği çalışanlar
     v_emps        INTEGER[];    -- demo çalışanları (BT hariç)
     v_final_pool  INTEGER[];    -- sonunda cihazı olacak çalışanlar
     v_leavers     INTEGER[];    -- sonunda işten ayrılacak (pasif) çalışanlar
@@ -133,8 +134,8 @@ BEGIN
     -- -----------------------------------------------------------------
     -- 0. Ön kontroller
     -- -----------------------------------------------------------------
-    IF EXISTS (SELECT 1 FROM employees WHERE email LIKE '%@demo.itops.local') THEN
-        RAISE NOTICE 'Demo verisi zaten yüklü (@demo.itops.local çalışanları var). Hiçbir şey eklenmedi.';
+    IF EXISTS (SELECT 1 FROM employees WHERE email IN ('deniz.kurt@itops.local', 'deniz.kurt@demo.itops.local')) THEN
+        RAISE NOTICE 'Demo verisi zaten yüklü (deniz.kurt var). Hiçbir şey eklenmedi.';
         RETURN;
     END IF;
     IF v_hash !~ '^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$' THEN
@@ -208,12 +209,13 @@ BEGIN
             INSERT INTO employees (department_id, first_name, last_name, email, phone, job_title,
                                    hire_date, created_at, updated_at)
             VALUES (r.department_id, c_first[i], c_last[i],
-                    pg_temp.ascii_lower(c_first[i]) || '.' || pg_temp.ascii_lower(c_last[i]) || '@demo.itops.local',
+                    pg_temp.ascii_lower(c_first[i]) || '.' || pg_temp.ascii_lower(c_last[i]) || '@itops.local',
                     '0532 ' || lpad((100 + i)::TEXT, 3, '0') || ' ' || lpad(pg_temp.rnd(10, 99)::TEXT, 2, '0')
                         || ' ' || lpad(pg_temp.rnd(10, 99)::TEXT, 2, '0'),
                     r.titles[1 + (k - 1) % array_length(r.titles, 1)],
                     v_d, v_d::TIMESTAMPTZ + INTERVAL '9 hours', v_d::TIMESTAMPTZ + INTERVAL '9 hours')
             RETURNING employee_id INTO v_id;
+            v_new := v_new || v_id;
 
             -- Admin'in açtığı hesap: ACTIVE, onaylayan mevcut ADMIN (ADMIN yoksa onay alanları boş)
             INSERT INTO users (employee_id, password_hash, role, account_status, approved_by_id, approved_at,
@@ -231,7 +233,7 @@ BEGIN
      WHERE u.role = 'IT_STAFF' AND u.account_status = 'ACTIVE' AND e.is_active;
     SELECT array_agg(e.employee_id ORDER BY e.employee_id) INTO v_emps
       FROM employees e JOIN users u ON u.employee_id = e.employee_id
-     WHERE e.email LIKE '%@demo.itops.local' AND u.role = 'EMPLOYEE';
+     WHERE e.employee_id = ANY (v_new) AND u.role = 'EMPLOYEE';
     IF v_admin_emp IS NULL THEN v_admin_emp := v_it[array_length(v_it, 1)]; END IF;
 
     -- Sonunda işten ayrılacak 4 kişi; kalanlar "son zimmet" havuzu (karışık sırada)
