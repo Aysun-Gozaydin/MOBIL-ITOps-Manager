@@ -43,7 +43,7 @@ onay istenir (NFR-08). Duyurudaki gerçek silme isteri (R03) yorum ve bildirim s
 - Zimmet verme, iade, devir ve teslim onayı (Adım 10). Detayda cihazın sahibi yalnızca okunur.
 - Bakım ve arıza işlemleri. Burada yalnızca yaşam döngüsünde görünürler; Adım 12'de detaya "Bakım" bölümü eklenir (`maintenance.md`).
 - Satın alma kaydı seçme. Var olan bağ gösterilir ve düzenlemede korunur (iş kuralı 6).
-- Kategori ve departman yönetimi (Adım 13), son görülen listenin çevrimdışı okunması ve form taslağı (Adım 14a).
+- Kategori ve departman yönetimi (Adım 13), son görülen listenin çevrimdışı okunması (Adım 14a). Form taslağı (FR-64) kapsam dışıdır.
 - Tedarikçi yönetimi; departmana veya kişiye göre filtre; sıralama seçimi. Gereksinimlerde yok.
 - Fotoğraf, dışa aktarma, uygulamanın QR etiketi üretmesi.
 

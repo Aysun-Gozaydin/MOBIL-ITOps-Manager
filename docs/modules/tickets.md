@@ -38,7 +38,7 @@ onay ister (NFR-08). Duyurudaki gerçek silme isteri (R03) bu modülde **yorum s
 **Bu adımda yapılmayacaklar**
 
 - Bildirimler ekranı (Adım 11). Bu adımdaki işlemler bildirim üretir ama yalnızca menüdeki sayı görünür.
-- Form taslağı ve çevrimdışı liste (FR-63, FR-64: Adım 14a), genel arama (FR-71: Adım 13).
+- Çevrimdışı liste (FR-63: Adım 14a), genel arama (FR-71: Adım 13).
 - Taleple ilişkili arıza kaydı açma. Bakım planlama bağlantısı Adım 12'de eklenir (`maintenance.md`).
 - Dosya eki, yorum düzenleme, sıralama seçimi, belirli bir personele göre filtre. İlk ikisi backend'de yoktur; diğerleri gereksinimlerde yok.
 - Listede kaydırma işlemi: durum değiştirmenin çoğu açıklama ister, tek hareketle yapılmaz.
@@ -356,7 +356,7 @@ edin." eklenir. Yorumda detay yenilenir ki yazılmışsa görünsün.
   "Önceliği neden seçemiyorum?" (`EMPLOYEE`), "Talebi neden kendime atayamıyorum?" (`ADMIN`).
 - **Bildirimler (Adım 11):** bildirimden `/tickets/:id` açılır. Backend'in bildirim metni ham durum adı içerir ("Talep durumu: OPEN -> IN_PROGRESS");
   Türkçeye çevirme o adımda ele alınır.
-- **Bakım ve arıza (Adım 12), genel arama (Adım 13), çevrimdışı liste ve form taslağı (Adım 14a)** bu modülün liste, detay ve formunu kullanır.
+- **Bakım ve arıza (Adım 12), genel arama (Adım 13), çevrimdışı liste (Adım 14a)** bu modülün liste, detay ve formunu kullanır.
 
 ## Test senaryoları
 

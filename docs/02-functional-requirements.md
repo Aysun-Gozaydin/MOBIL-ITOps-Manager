@@ -138,7 +138,10 @@
 |---|---|---|---|---|---|
 | FR-62 | Cihazın etiketindeki QR kod veya barkod kamerayla okutulur ve cihazın detayı açılır. Çalışan yalnızca kendi cihazını bulur. | Hepsi | 22 | F | ✔ |
 | FR-63 | İnternet yokken son görülen cihaz, zimmet, talep, bakım ve bildirim listesi "son güncelleme" zamanıyla okunur. Ekleme ve değiştirme yalnızca çevrimiçi yapılır. **Oturum doğrulanmadan saklı veri gösterilmez**, çünkü oturumu kapanmış ya da rolü değişmiş bir kullanıcıya eski ve yetkisiz veri gösterilebilir. | Hepsi | 5, 8, 11, 16 | F | — |
-| FR-64 | Yeni cihaz, yeni talep ve yeni bakım formunda girilenler, uygulama arka plana geçip kapatılsa da taslak olarak kalır. | Hepsi | 7, 13, 15 | F | — |
+| FR-64 | (**Kapsam dışı**, karar 2026-12-31) Yeni cihaz, yeni talep ve yeni bakım formunda girilenler, uygulama arka plana geçip kapatılsa da taslak olarak kalır. | Hepsi | 7, 13, 15 | F | — |
+
+**FR-64 neden yapılmadı?** Zorunlu bir ister değildir. Risk kuralında gün kayarsa ilk ertelenecek iş oydu (`07`). Son gün üç forma birden dokunmak, kod dondurmadan hemen önce çalışan
+ekranları bozabilirdi; süre bağımsız denetimin bulgularına ve teslim paketine ayrıldı. Formdan geri çıkarken "Değişiklikler kaybolacak" uyarısı vardır; uygulama tamamen kapanırsa yazılanlar kaybolur.
 
 ### Tanıtım, yardım ve genel arama
 
@@ -233,7 +236,7 @@ Adım 14'teki son testte hepsi gerçek backend ile denenir.
 | AC-18 | Aktif çalışanı olan departmanı pasife al | Reddedilir, anlaşılır mesaj gösterilir | FR-59 |
 | AC-19 | Kullanıcının rolünü değiştir, denetim kaydına bak; `IT_STAFF` token'ıyla `GET /api/v1/audit-logs` iste | `ADMIN` eski ve yeni rolü görür; `IT_STAFF` 403 alır | FR-60, FR-61 |
 | AC-20 | Cihaz listesini aç, interneti kapat, listeyi yeniden aç | Son liste ve "son güncelleme" zamanı görünür; ekleme düğmesi kapalıdır | FR-63 |
-| AC-21 | Yeni talep formunu yarıda bırak, uygulamayı kapat, formu yeniden aç | Girilenler geri gelir; gönderince taslak silinir | FR-64 |
+| AC-21 | (Kapsam dışı) Yeni talep formunu yarıda bırak, uygulamayı kapat, formu yeniden aç | Girilenler geri gelir; gönderince taslak silinir | FR-64 |
 | AC-22 | Koyu temayı seç, uygulamayı kapatıp aç | Koyu tema sürer | FR-54 |
 | AC-23 | (Kapsam dışı) Arızayı sonuç yazmadan kapat; kapatılmış arızayı değiştir | İkisi de reddedilir | FR-66 |
 | AC-24 | Uygulamayı ilk kez aç, tanıtımı bitir veya atla; kapatıp yeniden aç | Tanıtım ilkinde görünür, ikincisinde görünmez | FR-67, FR-68 |

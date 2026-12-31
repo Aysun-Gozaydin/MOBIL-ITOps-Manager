@@ -21,15 +21,15 @@ Roller: A = `ADMIN`, B = `IT_STAFF`, Ç = `EMPLOYEE`.
 | 4 | Ana sayfa (Dashboard) | `/home` | Role göre özet kartlar; karta dokununca ilgili liste | Hepsi (içerik role göre) | FR-09, FR-10, FR-11, FR-12, FR-42 |
 | 5 | Cihaz listesi | `/assets` | Arama, durum ve kategori filtresi, sayfalı liste | A, B: tümü · Ç: kendi cihazları | FR-13, FR-14, FR-15, FR-63 |
 | 6 | Cihaz detayı | `/assets/:id` | Teknik özellik, sahip, konum, garanti; durum ve konum değiştirme; yaşam döngüsü | Hepsi (Ç: kendi, fiyatsız) | FR-16, FR-19, FR-20, FR-21 |
-| 7 | Cihaz ekle / düzenle | `/assets/new`, `/assets/:id/edit` | Cihaz formu; kategoriye göre teknik özellik alanları | A, B | FR-17, FR-18, FR-64 |
+| 7 | Cihaz ekle / düzenle | `/assets/new`, `/assets/:id/edit` | Cihaz formu; kategoriye göre teknik özellik alanları | A, B | FR-17, FR-18 |
 | 8 | Zimmet listesi | `/assignments` | Zimmetler; aktif / geçmiş, "bana zimmetli" ve (Ç) "onay bekleyen" filtreleri | A, B: tümü · Ç: kendi | FR-22, FR-23, FR-63 |
 | 9 | Zimmet detayı | `/assignments/:id` | Zimmet bilgisi ve teslim onayı | Hepsi (Ç: kendi) | FR-23, FR-25 |
 | 10 | Zimmet ver / iade / devir | `/assignments/new`, `/assignments/:id/return`, `/assignments/:id/transfer` | Tek form ekranı, üç kip | A, B | FR-24, FR-26, FR-27 |
 | 11 | Talep listesi | `/tickets` | Arama; durum filtresi (hepsi), öncelik ve "atanmamış" (A, B), "bana atanan" (B) | Hepsi (Ç: kendi) | FR-28, FR-29, FR-63 |
 | 12 | Talep detayı ve yorumlar | `/tickets/:id` | Açıklama, yorumlar, durum geçmişi; yorum yazma/silme; öncelik, atama, durum | Hepsi (işlemler role göre) | FR-31-FR-36 |
-| 13 | Yeni talep | `/tickets/new` | Talep formu; Ç öncelik seçemez, yalnızca kendi cihazını seçer | Hepsi | FR-30, FR-64 |
+| 13 | Yeni talep | `/tickets/new` | Talep formu; Ç öncelik seçemez, yalnızca kendi cihazını seçer | Hepsi | FR-30 |
 | 14 | Bakım listesi | `/maintenance` | Bakımlar; geciken, yaklaşan ve durum süzgeçleri; gecikenler kırmızı "Gecikti" etiketiyle ayrılır | A, B | FR-37, FR-63 |
-| 15 | Bakım detayı / formu | `/maintenance/new`, `/maintenance/:id`, `/maintenance/:id/edit` | Bakım planlama, durum değiştirme, maliyet ve parça girişi | A, B | FR-38, FR-39, FR-40, FR-64 |
+| 15 | Bakım detayı / formu | `/maintenance/new`, `/maintenance/:id`, `/maintenance/:id/edit` | Bakım planlama, durum değiştirme, maliyet ve parça girişi | A, B | FR-38, FR-39, FR-40 |
 | 16 | Bildirimler | `/notifications` | Kendi bildirimleri; okundu yapma, silme ("Geri al" ile), ilgili kayda gitme (talep, cihaz veya bakım) | Hepsi | FR-41, FR-43, FR-44, FR-45, FR-63 |
 | 17 | Raporlar | `/reports` | Cihazlar, Talepler, Bakım ve Maliyet sekmeleri; dokuz grafik | A, B (maliyet yalnızca A) | FR-46, FR-47 |
 | 18 | Kullanıcı listesi | `/users` | Kullanıcılar; "onay bekleyenler" filtresi | A, B (B salt okunur) | FR-48 |

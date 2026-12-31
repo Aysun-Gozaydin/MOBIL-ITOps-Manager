@@ -50,7 +50,7 @@ R02, R09, R20 - R24 ve R29 - R33 her modülde olduğu gibi ilerler.
 - Zimmet alanlarını düzenleme (veritabanı izin vermez), teslim tutanağı çıktısı, toplu zimmet, zimmetten vazgeçme.
 - `ADMIN` ve `IT_STAFF` için "onay bekleyen" filtresi: backend'de parametresi yoktur ("Bilinen kısıtlar" 1).
 - Bildirimler ekranı (Adım 11), çevrimdışı liste (FR-63, Adım 14a), genel arama (FR-71, Adım 13).
-- Form taslağı: FR-64 cihaz, talep ve bakım formlarını kapsar, zimmeti kapsamaz.
+- Form taslağı (FR-64): kapsam dışı (`02`).
 
 ## Veri modelleri
 

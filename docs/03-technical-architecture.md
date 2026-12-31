@@ -262,17 +262,19 @@ güncellenir → router role göre yönlendirir.
 **Çıkış (FR-08):** `POST /auth/logout` çağrılır (cevap beklenmeden veya hata alınsa bile) → token silinir → ekran
 provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
 
-## Telefonda saklanan veriler (FR-63, FR-64)
+## Telefonda saklanan veriler (FR-63)
 
 2026-12-25'te eklendi. Verinin asıl kaynağı her zaman backend'dir; telefondaki kopya yalnızca okunur.
 
-| Konu | Son görülen listeler (FR-63) | Form taslağı (FR-64) |
-|---|---|---|
-| Ne saklanır? | Cihaz, zimmet, talep, bakım ve bildirim listesinin ilk açılıştaki halinin ilk sayfası (en çok 20 satır), toplam ve alındığı zaman. Bakım 2026-12-29'da eklendi (kullanıcı kararı) | Yeni cihaz, yeni talep ve yeni bakım formunda yazılanlar |
-| Ne saklanmaz? | Kullanıcı listesi, denetim kaydı, raporlar, cihaz fiyatı, bakım maliyeti, seri numarası, konum, not ve açıklamalar | Parola formları |
-| Ne zaman yazılır? | Liste başarıyla geldiğinde | Uygulama arka plana geçtiğinde |
-| Ne zaman kullanılır? | Yalnızca `network` hatasında. 401, 403 ve 5xx'te kullanılmaz; 403'te kopya silinir | Aynı form yeniden açıldığında |
-| Ne zaman silinir? | Çıkışta, oturum bitince, kullanıcı veya rolü değişince | Kaydedince, "Değişiklikler kaybolacak" onaylanınca, çıkışta ve oturum bitince |
+**Form taslağı (FR-64) kapsam dışıdır** (karar 2026-12-31): kodda yoktur, gerekçesi `02`'dedir. Tasarımı burada duruyordu, kaldırıldı.
+
+| Konu | Son görülen listeler (FR-63) |
+|---|---|
+| Ne saklanır? | Cihaz, zimmet, talep, bakım ve bildirim listesinin ilk açılıştaki halinin ilk sayfası (en çok 20 satır), toplam ve alındığı zaman. Bakım 2026-12-29'da eklendi (kullanıcı kararı) |
+| Ne saklanmaz? | Kullanıcı listesi, denetim kaydı, raporlar, cihaz fiyatı, bakım maliyeti, seri numarası, konum, not ve açıklamalar |
+| Ne zaman yazılır? | Liste başarıyla geldiğinde |
+| Ne zaman kullanılır? | Yalnızca `network` hatasında. 401, 403 ve 5xx'te kullanılmaz; 403'te kopya silinir |
+| Ne zaman silinir? | Çıkışta, oturum bitince, kullanıcı veya rolü değişince |
 
 - Anahtar kullanıcı numarasını **ve rolünü** içerir; başka kullanıcının veya eski rolün kopyası gösterilmez.
 - Kopya ancak `/auth/me` oturumu doğruladıktan sonra okunur ve yazılır (`ListCache.open`). Çıkıştan sonra gelen geç cevap yazılmaz.
@@ -295,8 +297,6 @@ provider'ları ve bildirim sayısı temizlenir → giriş ekranı.
   Cihaz listesindeki QR simgesi de soluktur, dokununca "QR okutma internet gelince açılır." der: okutulan kod sunucuda aranır.
 - Aşağı çekince veya şeritteki "Yenile" ile liste sunucudan yeniden istenir; gelince şerit kalkar.
 - Okunamayan veya eski sürümden kalan kopya silinir ve yok sayılır; uygulama bu yüzden hata vermez.
-- Taslak **yalnızca yeni kayıt formlarında** tutulur. Düzenlemede tutulmaz: güncelleme bütün alanların yerine geçer, eski taslak başkasının bu sırada yaptığı değişikliği ezebilir.
-- Taslak varsa form dolu açılır, üstünde "Taslak geri yüklendi" ve "Taslağı sil" yazar.
 
 - **Bilinen sınır:** Uygulama internetsiz **sıfırdan** açılırsa oturum doğrulanamaz ve bugünkü gibi hata ekranı çıkar. Liste,
   uygulama açıkken internet kesilirse okunur. Bu bilinçli bir karardır (FR-63): doğrulanmamış oturumda saklı veri gösterilirse,
@@ -371,7 +371,7 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 | Ortam | Ubuntu 24.04, Flutter **3.47.5** (sabit) | Ubuntu 24.04, Java **25** (Temurin), Maven |
 | Veritabanı | Yok; testler sahte HTTP cevabı kullanır | PostgreSQL **18** konteyneri, `itops_mobile_test` |
 | Adımlar | `flutter pub get --enforce-lockfile` → `dart format` kontrolü → `flutter analyze` → `flutter test` | Şemayı yükle (`database/01` - `05`) → `mvn test` |
-| Test sayısı (2026-12-29) | 1608 (`golden` etiketli 192 test hariç) | 246 |
+| Test sayısı (2026-12-31) | 1613 (`golden` etiketli 192 test hariç) | 252 |
 
 **Kararlar**
 
@@ -402,7 +402,7 @@ kullanılmıyordu, kaldırıldı (2026-12-28).
 | `go_router` | Rotalar, rota koruması, adresle ekran açma (bildirimden ilgili kayda gitme) | R06, R13, FR-45 |
 | `dio` | HTTP istekleri; token ekleme ve hata yakalama için interceptor | R09, R10 |
 | `flutter_secure_storage` | Token'ı Keystore/Keychain'de saklama | R12, NFR-06 |
-| `shared_preferences` | Tanıtımın görüldüğü bilgisi (Adım 8.5'te bununla eklendi), tema tercihi, son görülen listeler ve form taslağı. Gizli bilgi yazılmaz. Birkaç küçük JSON metni için yeterli; yerel veritabanı (`sqflite`, `hive`) eklenmez | FR-68, FR-54, FR-63, FR-64 |
+| `shared_preferences` | Tanıtımın görüldüğü bilgisi (Adım 8.5'te bununla eklendi), tema tercihi ve son görülen listeler. Gizli bilgi yazılmaz. Birkaç küçük JSON metni için yeterli; yerel veritabanı (`sqflite`, `hive`) eklenmez | FR-68, FR-54, FR-63 |
 | `mobile_scanner` | Kamerayla QR ve barkod okuma. 7.5.1 incelendi (2026-12-25): Android 6.0 (API 23) ve üstü ister, bizim sınırımız API 24; kamera iznini kendi bildirir. Okuyucu uygulamanın içinde gelir, uygulamayı 3-10 MB büyütür | FR-62 |
 | `flutter_localizations` (Flutter SDK) | Hazır widget metinlerinin Türkçesi ("Back" yerine "Geri") | NFR-04 |
 | `intl` | Türkçe tarih ve para biçimi | NFR-04 |

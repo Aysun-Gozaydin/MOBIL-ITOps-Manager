@@ -44,7 +44,7 @@ R02, R20 - R24 ve R29 - R33 her modülde olduğu gibi ilerler.
 
 - Arıza ve garanti servisi ekranları (`/faults`, `/warranty-services`). Bağlı arıza varsa detayda yalnızca numarası yazar.
 - Bakım silme: ucu yoktur, veritabanı da reddeder. Yanlış plan "İptal et" ile kapatılır.
-- Form taslağı (FR-64) ve genel arama (FR-71): Adım 14a ve 13.
+- Genel arama (FR-71): Adım 13. Form taslağı (FR-64) kapsam dışıdır (`02`).
 - Hatırlatma üretme. Bulutta üretilmemesi bilinen kısıttır (`notifications.md`), karar Adım 14b'dedir.
 
 ## Veri modelleri
@@ -294,7 +294,6 @@ Dört işlem `permissions.dart`'ta hazırdır; `actionForPath`'e `/maintenance/n
 - **Raporlar:** aynı kayıtları özetler (`reporting.md`).
 - **Yardım (FR-69):** "Bakımı neden tamamlayamıyorum?", "Tamamlanan bakımın maliyetini nasıl düzeltirim?", "Bakımı iptal edince cihaz neden Müsait oldu?"
   (`ADMIN`, `IT_STAFF`).
-- **Adım 14a:** form taslağı bu formu da kapsar.
 
 ## Test senaryoları
 
