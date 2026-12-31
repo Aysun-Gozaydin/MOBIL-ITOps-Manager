@@ -68,7 +68,8 @@ public class AuthController {
 
     /**
      * Durumsuz logout: sunucu tarafında yapılacak bir şey yok, istemci tokeni siler.
-     * Token süresi dolana kadar (JWT_EXPIRATION, varsayılan 8 saat) teknik olarak geçerli kalır.
+     * Token, süresi dolana (JWT_EXPIRATION, varsayılan 8 saat) veya kullanıcı parolasını değiştirene kadar
+     * teknik olarak geçerli kalır.
      */
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
