@@ -56,4 +56,4 @@ echo "4/4 Sunucu (uyuyorsa 1-2 dakika sürebilir)"
 wait $wake
 [[ "$(cat health.txt)" == 200 ]] && echo "    hazır" || echo "    UYARI: cevap yok ($(cat health.txt)). Uygulamada 'Tekrar dene' ile yeniden deneyin."
 "$adb" -s "$device" shell am start -n "$package/.MainActivity" >/dev/null || fail "Uygulama açılmadı."
-echo "Hazır. Hesaplar README 'Demo hesapları' bölümünde."
+echo "Hazır. Hesaplar README 'Giriş hesapları' bölümünde."

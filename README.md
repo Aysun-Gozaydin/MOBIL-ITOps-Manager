@@ -12,11 +12,11 @@ Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven D
 | Ekran | 32 ([liste](docs/05-ui-ux-guidelines.md)) |
 | Veritabanı | 22 tablo, 45 yabancı anahtar ([docs/04](docs/04-database-design.md)) |
 | Rol | 3; yetki hem uygulamada hem backend'de denetlenir ([docs/06](docs/06-authentication-authorization.md)) |
-| Test | 1805 mobil, 252 backend ([ayrıntı](docs/prompts/testing.md)) |
+| Test | 1811 mobil, 252 backend ([ayrıntı](docs/prompts/testing.md)) |
 | Sunucu | Canlıda: Render (Spring Boot) ve Neon (PostgreSQL). Uygulamada mock veri yoktur |
 
-**İçindekiler:** [Kurulum](#uygulamayı-telefona-kurma) · [Demo hesapları](#demo-hesapları) · [Kayıt denemesi](#kayıt-akışını-deneme) · [Ekran görüntüleri](#ekran-görüntüleri) ·
-[Mimari](#mimari) · [PDD akışı](#pdd-akışı) · [Testler](#testler-ve-ci) · [Bilinen kısıtlar](#bilinen-kısıtlar) · [Geliştirici kurulumu](#mobil-uygulamayı-çalıştırma-geliştirici)
+**İçindekiler:** [Kurulum](#uygulamayı-telefona-kurma) · [Giriş hesapları](#giriş-hesapları) · [Yeni kullanıcı kaydı](#yeni-kullanıcı-kaydı) · [Ekran görüntüleri](#ekran-görüntüleri) ·
+[Gösterim günü](#gösterim-günü-kontrol-listesi) · [Mimari](#mimari) · [PDD akışı](#pdd-akışı) · [Testler](#testler-ve-ci) · [Bilinen kısıtlar](#bilinen-kısıtlar) · [Geliştirici kurulumu](#mobil-uygulamayı-çalıştırma-geliştirici)
 
 ## Neler yapar?
 
@@ -35,27 +35,32 @@ Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven D
 
 ## Uygulamayı telefona kurma
 
-1. [v1.0.0 sürümünden](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/tag/v1.0.0) `itops-mobile-1.0.0-arm64-v8a.apk` dosyasını indirin. Güncel Android telefonların çoğu bunu kullanır;
-   eski 32 bit telefonlar için `armeabi-v7a`, x86 emülatörler için `x86_64` dosyası vardır.
-2. Dosyayı açın. Android, mağaza dışından kurulum için izin isterse verin.
-3. Uygulamayı açın. Sunucu ücretsiz planda uyur; ilk açılışta uyanması bir dakikayı aşabilir. Uygulama bekler ve geçen süreyi gösterir.
+<img src="docs/images/release-qr.png" width="180" alt="v1.0.0 sürüm sayfasının QR kodu">
 
-## Demo hesapları
+1. **İndir:** Android telefonun kamerasıyla QR kodu okutun veya [v1.0.0 sayfasını](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/tag/v1.0.0) açın; `itops-mobile-1.0.0-arm64-v8a.apk` dosyasını indirin.
+   Güncel telefonların çoğu bunu kullanır; eski 32 bit telefonlar için `armeabi-v7a`, x86 emülatörler için `x86_64` dosyası vardır.
+2. **İzin ver:** Dosyayı açın. Android "bilinmeyen kaynak" uyarısı verirse **Ayarlar**'a dokunup dosyayı açan uygulamaya (ör. Chrome) izin verin.
+3. **Kur:** Geri dönüp **Yükle**'ye dokunun. İşiniz bitince izni kapatabilirsiniz.
+4. **Gir:** Uygulamayı açıp aşağıdaki hesaplardan biriyle girin. Sunucu uyuyorsa ilk açılış 1 - 2 dakika sürebilir; uygulama bekler ve geçen süreyi gösterir.
+
+Bu adımlar emülatörde denendi, gerçek telefonda denenmedi. iPhone'da çalışmaz.
+
+## Giriş hesapları
 
 | Rol | E-posta |
 |---|---|
 | Yönetici (`ADMIN`) | `ahmet.yilmaz@itops.local` |
-| BT personeli (`IT_STAFF`) | `deniz.kurt@demo.itops.local` |
-| Çalışan (`EMPLOYEE`) | `kerem.erdogan@demo.itops.local` |
+| BT personeli (`IT_STAFF`) | `deniz.kurt@itops.local` |
+| Çalışan (`EMPLOYEE`) | `kerem.erdogan@itops.local` |
 
 **Parola bu repoda yoktur; teslimle birlikte hocaya ayrıca iletilir.** Kişiler ve kayıtlar örnektir, gerçek kişilere ait değildir.
 
-## Kayıt akışını deneme
+## Yeni kullanıcı kaydı
 
-Kayıt herkese açık değildir: yalnızca kurumda kayıtlı olup henüz hesabı olmayan bir çalışan başvurabilir. Bunu denemek için bulutta iki demo çalışan hazırdır:
+Kayıt herkese açık değildir: yalnızca kurumda kayıtlı olup henüz hesabı olmayan bir çalışan başvurabilir. Bulutta bu durumda iki çalışan vardır:
 
-- `kayit.demo2@itops.local`
-- `kayit.demo3@itops.local`
+- `elcin.tuna@itops.local` (Elçin Tuna, Satış)
+- `ceren.aktas@itops.local` (Ceren Aktaş, İnsan Kaynakları)
 
 1. Giriş ekranından kayıt ekranını açın, bu adreslerden birini ve kendi seçtiğiniz bir parolayı (en az 8 karakter) yazın.
 2. Uygulama "E-postanız kurumda kayıtlıysa yönetici onayından sonra giriş yapabilirsiniz." der. Bu cümle her adreste aynıdır; hangi e-postanın kayıtlı olduğu belli edilmez.
@@ -64,8 +69,18 @@ Kayıt herkese açık değildir: yalnızca kurumda kayıtlı olup henüz hesabı
 5. Çıkış yapıp 1. adımdaki adres ve parolayla girin: çalışan menüsü açılır.
 
 Her adres **bir kez** kullanılabilir, çünkü hesaplar silinmez. Başvuru "Onay bekliyor" olarak çıkmıyorsa o adres daha önce kullanılmıştır, sıradakini deneyin.
-Aynı akış 2026-12-31'de üçüncü bir demo çalışanla (`kayit.demo1@itops.local`) bulutta baştan sona denendi; o adres artık kullanılmıştır.
+Aynı akış 2026-12-31'de Selim Aydoğan'ın hesabıyla (`selim.aydogan@itops.local`) bulutta baştan sona denendi.
 Yönetici parolası repoda yoktur, teslimle birlikte ayrıca iletilir.
+
+## Gösterim günü kontrol listesi
+
+Gösterim Mac'teki Android emülatöründen yapılır. Ayrıntılı senaryo: [docs/gosterim-gunu.md](docs/gosterim-gunu.md)
+
+- [ ] Docker Desktop'ı kapatın (menü → **Quit Docker Desktop**); açıkken emülatör yavaşlar.
+- [ ] **5 dakika önce:** `zsh tool/demo.sh`. Sunucuyu uyandırır, emülatörü açar, imzalı APK'yı indirip kurar ve uygulamayı başlatır.
+- [ ] Sonunda "Sunucu: hazır" ve "Hazır" yazdığını görün. Sunucu 22.00 - 06.00 arasında uyur; o saatlerde ilk açılış 1 - 2 dakika sürebilir.
+- [ ] Üç hesabın parolasını yanınızda bulundurun; ekranda veya repoda göstermeyin.
+- [ ] İnternet yoksa videoları gösterin (videolar hazırlanıyor, bağlantıları buraya eklenecek).
 
 ## Ekran görüntüleri
 
@@ -131,7 +146,7 @@ Bir özelliğin izi, QR ile cihaz bulma:
 
 | Tür | Sayı | Nerede çalışır? |
 |---|---|---|
-| Mobil: birim, provider, ekran, erişilebilirlik, golden | 1805 | Yerelde tamamı; CI'da 1613 (golden ve kontrast testleri yalnızca macOS'ta) |
+| Mobil: birim, provider, ekran, erişilebilirlik, golden | 1811 | Yerelde tamamı; CI'da 1619 (golden ve kontrast testleri yalnızca macOS'ta) |
 | Backend: birim ve gerçek PostgreSQL ile entegrasyon | 252 | Yerelde ve CI'da |
 | Uçtan uca (`integration_test/`) | Üç rol ve bir uçtan uca senaryo | Emülatörde, canlı sunucuyla |
 
@@ -148,6 +163,7 @@ Golden (görüntü) testleri CI'da atlanır, çünkü yazılar Linux'ta macOS'ta
 - **Emülatörde denendi**, gerçek telefon ve tablette denenmedi.
 - **İnternetsizken yalnızca okunur:** beş listenin son görülen kayıtları açılır; arama, filtre ve kayıt işlemleri kapalıdır.
 - **Kapsam dışı:** arıza kaydı (FR-65, FR-66) ve form taslağı (FR-64). Gerekçeleri [docs/02](docs/02-functional-requirements.md)'dedir.
+- **Örnek veride iz:** emekli cihaz `LT-0135`'in konum geçmişinde "Test Odasi" yazar. Geçmiş kayıtlar değiştirilemediği için bırakıldı.
 - **Denenmeyenler** tek listede: [testing.md](docs/prompts/testing.md)
 
 ## Backend kurulumu
@@ -175,9 +191,9 @@ for d in itops_mobile itops_mobile_test; do
 done
 ```
 
-**3. Örnek ve demo veri** (yalnızca `itops_mobile`)
+**3. Örnek veri** (yalnızca `itops_mobile`)
 
-Repoda kullanılabilir bir demo parolası yoktur. Demo parolasını kendin seçersin; aşağıdaki araç onu gizli okur ve yalnızca
+Repoda kullanılabilir bir parola yoktur. Örnek hesapların parolasını kendin seçersin; aşağıdaki araç onu gizli okur ve yalnızca
 BCrypt özetini verir. Özet de dosyaya yazılmaz.
 
 ```zsh
@@ -196,7 +212,7 @@ unset DEMO_HASH
 
 `UPDATE` adımı gereklidir ve `07`'den **önce** çalışır: `06_sample_data.sql` içindeki dokuz hesap internette yaygın bir örnek özeti paylaşır,
 hepsinin parolası değişir. `07_demo_data.sql` ise `ADMIN` hesabı açmaz.
-Seçilen parolayla `ADMIN` olarak `ahmet.yilmaz@itops.local`, diğer roller için `@demo.itops.local` uzantılı hesaplar kullanılır.
+Seçilen parolayla `ADMIN` olarak `ahmet.yilmaz@itops.local`, diğer roller için `deniz.kurt@itops.local` ve `kerem.erdogan@itops.local` kullanılır.
 
 **4. Çalıştırma ve testler**
 
