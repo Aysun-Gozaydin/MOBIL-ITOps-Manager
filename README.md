@@ -3,38 +3,152 @@
 [![CI](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/actions/workflows/ci.yml?query=branch%3Amain)
 
 Kurumların IT cihazlarını, zimmetlerini, destek taleplerini ve bakımlarını telefondan yönetmek için geliştirilen Flutter uygulaması.
-Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven Development)** yaklaşımıyla geliştirilir.
+Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven Development)** yaklaşımıyla geliştirildi.
 
-> **Durum:** Geliştirme aşamasında. Güncel durum: [İster kontrol listesi](docs/07-requirements-checklist.md)
+> **Sürüm:** v1.0.0 · [APK'yı indir](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/tag/v1.0.0) · Duyurudaki isterlerin durumu: [İster kontrol listesi](docs/07-requirements-checklist.md)
 
-## Roller
+| | |
+|---|---|
+| Ekran | 32 ([liste](docs/05-ui-ux-guidelines.md)) |
+| Veritabanı | 22 tablo, 45 yabancı anahtar ([docs/04](docs/04-database-design.md)) |
+| Rol | 3; yetki hem uygulamada hem backend'de denetlenir ([docs/06](docs/06-authentication-authorization.md)) |
+| Test | 1805 mobil, 252 backend ([ayrıntı](docs/prompts/testing.md)) |
+| Sunucu | Canlıda: Render (Spring Boot) ve Neon (PostgreSQL). Uygulamada mock veri yoktur |
+
+**İçindekiler:** [Kurulum](#uygulamayı-telefona-kurma) · [Demo hesapları](#demo-hesapları) · [Kayıt denemesi](#kayıt-akışını-deneme) · [Ekran görüntüleri](#ekran-görüntüleri) ·
+[Mimari](#mimari) · [PDD akışı](#pdd-akışı) · [Testler](#testler-ve-ci) · [Bilinen kısıtlar](#bilinen-kısıtlar) · [Geliştirici kurulumu](#mobil-uygulamayı-çalıştırma-geliştirici)
+
+## Neler yapar?
+
+- **Cihazlar:** arama, filtre, ekleme ve düzenleme, durum ve konum değiştirme, yaşam döngüsü, QR / barkod okutma
+- **Zimmet:** verme, çalışanın teslim onayı, iade, devir
+- **Destek talepleri:** açma, atama, durum değiştirme, yorumlar
+- **Bakım ve raporlar:** bakım planlama, gecikenler; cihaz, talep, bakım ve maliyet grafikleri
+- **Yönetim:** kullanıcı onayı, roller, kategoriler, departmanlar, denetim kaydı, genel arama
+- **Her yerde:** yükleniyor / hata / boş durumları, açık ve koyu tema, telefon ve tablet düzeni, internetsizken son listeleri okuma
 
 | Rol | Özet |
 |---|---|
-| `ADMIN` | Kullanıcı, rol, cihaz, zimmet, talep ve rapor yönetimi |
-| `IT_STAFF` | Cihaz, zimmet, destek talebi ve bakım işlemleri |
+| `ADMIN` | Kullanıcı, rol, cihaz, zimmet, talep, bakım, rapor ve denetim kaydı yönetimi |
+| `IT_STAFF` | Cihaz, zimmet, destek talebi, bakım işlemleri ve raporlar |
 | `EMPLOYEE` | Kendi cihazları, zimmet onayı ve kendi destek talepleri |
 
-## Teknolojiler
+## Uygulamayı telefona kurma
 
-- **Mobil:** Flutter, Dart (Android)
+1. [v1.0.0 sürümünden](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/tag/v1.0.0) `itops-mobile-1.0.0-arm64-v8a.apk` dosyasını indirin. Güncel Android telefonların çoğu bunu kullanır;
+   eski 32 bit telefonlar için `armeabi-v7a`, x86 emülatörler için `x86_64` dosyası vardır.
+2. Dosyayı açın. Android, mağaza dışından kurulum için izin isterse verin.
+3. Uygulamayı açın. Sunucu ücretsiz planda uyur; ilk açılışta uyanması bir dakikayı aşabilir. Uygulama bekler ve geçen süreyi gösterir.
+
+## Demo hesapları
+
+| Rol | E-posta |
+|---|---|
+| Yönetici (`ADMIN`) | `ahmet.yilmaz@itops.local` |
+| BT personeli (`IT_STAFF`) | `deniz.kurt@demo.itops.local` |
+| Çalışan (`EMPLOYEE`) | `kerem.erdogan@demo.itops.local` |
+
+**Parola bu repoda yoktur; teslimle birlikte hocaya ayrıca iletilir.** Kişiler ve kayıtlar örnektir, gerçek kişilere ait değildir.
+
+## Kayıt akışını deneme
+
+Kayıt herkese açık değildir: yalnızca kurumda kayıtlı olup henüz hesabı olmayan bir çalışan başvurabilir. Bunu denemek için bulutta iki demo çalışan hazırdır:
+
+- `kayit.demo2@itops.local`
+- `kayit.demo3@itops.local`
+
+1. Giriş ekranından kayıt ekranını açın, bu adreslerden birini ve kendi seçtiğiniz bir parolayı (en az 8 karakter) yazın.
+2. Uygulama "E-postanız kurumda kayıtlıysa yönetici onayından sonra giriş yapabilirsiniz." der. Bu cümle her adreste aynıdır; hangi e-postanın kayıtlı olduğu belli edilmez.
+3. Onaydan önce giriş yapmayı deneyin: reddedilir.
+4. Yönetici hesabıyla (`ahmet.yilmaz@itops.local`) girin: **Diğer → Kullanıcılar** listesinde başvuru "Onay bekliyor" olarak en üsttedir. Açıp onaylayın.
+5. Çıkış yapıp 1. adımdaki adres ve parolayla girin: çalışan menüsü açılır.
+
+Her adres **bir kez** kullanılabilir, çünkü hesaplar silinmez. Başvuru "Onay bekliyor" olarak çıkmıyorsa o adres daha önce kullanılmıştır, sıradakini deneyin.
+Aynı akış 2026-12-31'de üçüncü bir demo çalışanla (`kayit.demo1@itops.local`) bulutta baştan sona denendi; o adres artık kullanılmıştır.
+Yönetici parolası repoda yoktur, teslimle birlikte ayrıca iletilir.
+
+## Ekran görüntüleri
+
+Görüntüler v1.0.0 APK'sıyla, canlı sunucuya bağlı Android emülatöründe alındı. Diğerleri: [docs/screenshots](docs/screenshots/)
+
+| Yönetici | BT personeli | Çalışan |
+|---|---|---|
+| <img src="docs/screenshots/readme-admin-ana-sayfa.png" width="240" alt="Yönetici ana sayfası"> | <img src="docs/screenshots/readme-bt-ana-sayfa.png" width="240" alt="BT personeli ana sayfası"> | <img src="docs/screenshots/readme-calisan-ana-sayfa.png" width="240" alt="Çalışan ana sayfası"> |
+| Ana sayfa | Ana sayfa | Ana sayfa |
+| <img src="docs/screenshots/readme-admin-menu.png" width="240" alt="Yönetici menüsü"> | <img src="docs/screenshots/readme-bt-menu.png" width="240" alt="BT personeli menüsü"> | <img src="docs/screenshots/readme-calisan-menu.png" width="240" alt="Çalışan menüsü"> |
+| Role göre menü | Role göre menü | Role göre menü |
+| <img src="docs/screenshots/readme-admin-raporlar.png" width="240" alt="Raporlar"> | <img src="docs/screenshots/readme-bt-talepler.png" width="240" alt="Talep listesi"> | <img src="docs/screenshots/readme-calisan-cihazlar.png" width="240" alt="Çalışanın cihazları"> |
+| Raporlar | Bütün talepler | Yalnızca kendi cihazları |
+
+## Mimari
+
+```mermaid
+flowchart LR
+    subgraph APP["Flutter uygulaması (Android)"]
+        S["screens/ ve widgets/"] --> P["providers/<br/>ekranın durumu"]
+        P --> R["repositories/<br/>modülün API çağrıları"]
+        R --> C["services/api_client<br/>Dio, token, hata çevirme"]
+    end
+    subgraph RENDER["Render"]
+        F["Spring Security<br/>JWT ve rol denetimi"] --> K["Controller"] --> V["Service<br/>iş kuralları"] --> J["Repository"]
+    end
+    C -- "HTTPS + JSON<br/>Bearer token" --> F
+    J --> D[("Neon<br/>PostgreSQL")]
+```
+
+- **Mobil:** Flutter, Dart; Provider, `go_router`, `dio`, `flutter_secure_storage`, `fl_chart`
 - **Backend:** Java, Spring Boot REST API, JWT
-- **Veritabanı:** PostgreSQL
+- **Veritabanı:** PostgreSQL; bazı kurallar tetikleyicilerle veritabanında da korunur
+- **Oturum:** token telefonda Android Keystore ile korunur. Parola değişince önceki token'lar geçersiz olur.
+
+Ayrıntı: [docs/03](docs/03-technical-architecture.md)
 
 Backend, aynı öğrencinin başka bir ders için geliştirdiği
 [ITOps Manager](https://github.com/Aysun-Gozaydin/YDG3-ITOps-Manager) projesine dayanır.
 `backend/` ve `database/` klasörleri o projenin
 [`b4f72b9`](https://github.com/Aysun-Gozaydin/YDG3-ITOps-Manager/commit/b4f72b9fe39a2999651888bea1ba44f3995b0621)
-commit'inden 2026-12-16'da kopyalandı; mobil için gereken değişiklikler bu kopyada yapılır.
+commit'inden 2026-12-16'da kopyalandı; mobil için gereken değişiklikler bu kopyada yapıldı.
 
-## PDD dokümanları
+## PDD akışı
 
-Her özellik şu sırayla geliştirilir: gereksinim → modül dokümanı → prompt → kod → test.
+Her özellik şu sırayla geliştirildi: **gereksinim → modül dokümanı → prompt → kod → test**.
 
-- [Hocanın duyurusu](docs/00-hoca-duyurusu.md)
-- [Analiz ve tasarım dokümanları](docs/)
-- [Modül dokümanları](docs/modules/)
-- [Prompt'lar](docs/prompts/) · [Prompt standardı](docs/prompts/PROMPT_STANDARD.md) · [Prompt günlüğü](docs/prompts/PROMPT_JOURNAL.md) · [Prompt kayıt defteri](docs/prompts/PROMPT_LOG.md)
+Bir özelliğin izi, QR ile cihaz bulma:
+
+| Adım | Nerede? |
+|---|---|
+| Gereksinim | [docs/02](docs/02-functional-requirements.md): FR-62 ve kabul kriteri AC-16 |
+| Modül dokümanı | [modules/assets.md](docs/modules/assets.md): FR-62, K9 |
+| Prompt | [prompts/assets.md](docs/prompts/assets.md), Parça 5 |
+| Kod | [`ba25dc7`](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/commit/ba25dc7): [`asset_scan_screen.dart`](lib/screens/assets/asset_scan_screen.dart) |
+| Test | [`asset_scan_screen_test.dart`](test/screens/assets/asset_scan_screen_test.dart); emülatör denemesi E9 ve E10 |
+
+- [Hocanın duyurusu](docs/00-hoca-duyurusu.md) · [Modül dokümanları](docs/modules/) · [Prompt'lar](docs/prompts/)
+- [Prompt günlüğü](docs/prompts/PROMPT_JOURNAL.md): önemli prompt'lar, sonuçları ve çıkarılan dersler · [Prompt kayıt defteri](docs/prompts/PROMPT_LOG.md) · [Prompt standardı](docs/prompts/PROMPT_STANDARD.md)
+- [Bağımsız denetim raporu](docs/reviews/2026-12-30-bagimsiz-denetim.md): projeyi ayrı bir yapay zekâ oturumu denetledi; bulgular ve her birinin sonucu raporun "Kapanış" bölümündedir
+
+## Testler ve CI
+
+| Tür | Sayı | Nerede çalışır? |
+|---|---|---|
+| Mobil: birim, provider, ekran, erişilebilirlik, golden | 1805 | Yerelde tamamı; CI'da 1613 (golden ve kontrast testleri yalnızca macOS'ta) |
+| Backend: birim ve gerçek PostgreSQL ile entegrasyon | 252 | Yerelde ve CI'da |
+| Uçtan uca (`integration_test/`) | Üç rol ve bir uçtan uca senaryo | Emülatörde, canlı sunucuyla |
+
+Her push ve pull request'te GitHub Actions iki işi paralel çalıştırır: mobil (biçim, analiz, testler) ve backend (gerçek PostgreSQL ile
+testler). Ayrıntı: [docs/03, "Sürekli entegrasyon"](docs/03-technical-architecture.md#sürekli-entegrasyon).
+
+Golden (görüntü) testleri CI'da atlanır, çünkü yazılar Linux'ta macOS'takinden farklı çizilir. macOS'ta çalıştırmak için:
+`flutter test test/golden`
+
+## Bilinen kısıtlar
+
+- **Sunucu uyur:** ücretsiz planda 15 dakika istek gelmezse durur. Uyanması 75 - 85 saniye ölçüldü; bir kez yaklaşık 13 dakika cevap vermedi.
+- **Yalnızca Android.** iOS süre nedeniyle kapsam dışıdır.
+- **Emülatörde denendi**, gerçek telefon ve tablette denenmedi.
+- **İnternetsizken yalnızca okunur:** beş listenin son görülen kayıtları açılır; arama, filtre ve kayıt işlemleri kapalıdır.
+- **Kapsam dışı:** arıza kaydı (FR-65, FR-66) ve form taslağı (FR-64). Gerekçeleri [docs/02](docs/02-functional-requirements.md)'dedir.
+- **Denenmeyenler** tek listede: [testing.md](docs/prompts/testing.md)
 
 ## Backend kurulumu
 
@@ -116,7 +230,7 @@ Backend Render'da Docker ile (`backend/Dockerfile`), veritabanı Neon'da (Postgr
 Actions'ın bütün işleri yeşil olmadan yeni sürümü yayınlamaz ([Render dokümanı](https://render.com/docs/deploys)). Root Directory `backend`
 olduğu için yalnızca bu klasör değişince deploy başlar.
 
-## Mobil uygulamayı çalıştırma
+## Mobil uygulamayı çalıştırma (geliştirici)
 
 Gereksinim: Flutter 3.47 ve açık bir Android emülatörü ya da bağlı bir telefon.
 
@@ -128,27 +242,8 @@ flutter run --dart-define-from-file=config/cloud.json
 Sunucu adresi `config/cloud.json` dosyasındadır; bu ayar verilmezse uygulama "Sunucu adresi ayarlanmamış" der. Sunucu ücretsiz planda uyur:
 ilk açılışta uyanması bir dakikayı aşabilir, uygulama bu sırada bekler ve geçen süreyi gösterir.
 
-### Kayıt akışını deneme
+**İmzalı APK:** `zsh tool/create_release_key.sh` anahtarı repo dışında (`~/.itops-keys/`) oluşturur, parolayı gizli okur. Anahtar yoksa APK debug anahtarıyla imzalanır.
 
-Kayıt herkese açık değildir: yalnızca kurumda kayıtlı olup henüz hesabı olmayan bir çalışan başvurabilir. Bunu denemek için bulutta iki demo çalışan hazırdır:
-
-- `kayit.demo2@itops.local`
-- `kayit.demo3@itops.local`
-
-1. Giriş ekranından kayıt ekranını açın, bu adreslerden birini ve kendi seçtiğiniz bir parolayı (en az 8 karakter) yazın.
-2. Uygulama "E-postanız kurumda kayıtlıysa yönetici onayından sonra giriş yapabilirsiniz." der. Bu cümle her adreste aynıdır; hangi e-postanın kayıtlı olduğu belli edilmez.
-3. Onaydan önce giriş yapmayı deneyin: reddedilir.
-4. Yönetici hesabıyla (`ahmet.yilmaz@itops.local`) girin: **Diğer → Kullanıcılar** listesinde başvuru "Onay bekliyor" olarak en üsttedir. Açıp onaylayın.
-5. Çıkış yapıp 1. adımdaki adres ve parolayla girin: çalışan menüsü açılır.
-
-Her adres **bir kez** kullanılabilir, çünkü hesaplar silinmez. Başvuru "Onay bekliyor" olarak çıkmıyorsa o adres daha önce kullanılmıştır, sıradakini deneyin.
-Aynı akış 2026-12-31'de üçüncü bir demo çalışanla (`kayit.demo1@itops.local`) bulutta baştan sona denendi; o adres artık kullanılmıştır.
-Yönetici parolası repoda yoktur, teslimle birlikte ayrıca iletilir.
-
-## Otomatik denetim (CI)
-
-Her push ve pull request'te GitHub Actions iki işi paralel çalıştırır: mobil (biçim, analiz, testler) ve backend (gerçek PostgreSQL ile
-testler). Ayrıntı: [docs/03, "Sürekli entegrasyon"](docs/03-technical-architecture.md#sürekli-entegrasyon).
-
-Golden (görüntü) testleri CI'da atlanır, çünkü yazılar Linux'ta macOS'takinden farklı çizilir. macOS'ta çalıştırmak için:
-`flutter test test/golden`
+```bash
+flutter build apk --release --split-per-abi --dart-define-from-file=config/cloud.json
+```
