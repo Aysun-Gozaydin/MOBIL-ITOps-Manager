@@ -6,7 +6,7 @@ import 'package:itops_mobile/repositories/audit_repository.dart';
 
 import 'support/app_robot.dart';
 import 'support/run_plan.dart';
-import 'support/write_guard.dart';
+import 'support/write_rules.dart';
 
 // Üç rolün uçtan uca akışı (docs/prompts/final-release.md bölüm 7, I1 - I5).
 // Gerçek sunucuyla çalışır; yalnızca tool/integration_test.sh ile başlatılır.
@@ -98,14 +98,11 @@ void main() {
   testWidgets(
     'I2, I4, I5: IT_STAFF cihazı bulur, durumunu değiştirir; yönetici işlerini yapamaz (R09, R13, R15, FR-19, FR-71)',
     (tester) async {
-      final app = await AppRobot.launch(tester, plan, [
-        WriteRule(
-          'PATCH',
-          '/v1/assets/${plan.asset.id}/status',
-          max: 2,
-          allows: (body) => {'FAULTY', 'AVAILABLE'}.contains(body['status']),
-        ),
-      ]);
+      final app = await AppRobot.launch(
+        tester,
+        plan,
+        assetStatusRules(plan.asset.id),
+      );
       await app.signIn(plan.itStaff);
 
       await app.tapText('Cihaz, talep, etiket ara…');

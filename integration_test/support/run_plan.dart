@@ -16,7 +16,6 @@ class RunPlan {
       itStaff = json['itStaff'] as String,
       employee = json['employee'] as String,
       asset = (id: json['assetId'] as int, tag: json['assetTag'] as String),
-      title = json['title'] as String,
       foreignTicketId = json['foreignTicketId'] as int?;
 
   static const _url = 'http://127.0.0.1:8765/plan';
@@ -50,11 +49,8 @@ class RunPlan {
   final String itStaff;
   final String employee;
 
-  /// `roles`: `MOB-TEST-002`. `ac15`: çalışanın kendi zimmetli cihazı.
+  /// Betiğin numarasıyla seçtiği cihaz. `roles`: boştaki cihaz. `ac15`: çalışanın kendi zimmetli cihazı.
   final PlannedAsset asset;
-
-  /// AC-15 talebinin başlığı; `MOB-TEST` ile başlar.
-  final String title;
 
   /// [employee]'nin açmadığı bir talep (AC-07).
   final int? foreignTicketId;

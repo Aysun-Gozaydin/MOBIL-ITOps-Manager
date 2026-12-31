@@ -1,6 +1,6 @@
 """Uçtan uca testleri güvenle çalıştırır: önce durumu denetler, testi başlatır, sonra sonucu denetler.
 
-  roles    Üç rolün akışı. Yalnızca MOB-TEST-002'nin durumu değişir ve geri döner.
+  roles    Üç rolün akışı. Yalnızca LT-0136'nın (bulutta 285 numara) durumu değişir ve geri döner.
   ac15     Örnek senaryo, bir kez. En fazla 1 talep ve 1 bakım kalır.
   recover  Test çalıştırmaz; yarıda kalan denemenin kayıtlarını kapatır.
 
@@ -8,12 +8,14 @@
   rehearsal  Emülatörde, aynı yerel sunucuyla
   cloud      Emülatörde, buluttaki sunucuyla
 
+Bulutta kayıtlar adla değil numarayla seçilir; numara ile etiket birlikte tutmazsa test başlamaz.
+
 Çıkış kodu: 0 başarılı, 1 test başarısız, 2 DUR (durum beklenenden farklı).
 """
 
 import http.server
 import json
-import re
+import pathlib
 import signal
 import subprocess
 import sys
@@ -30,12 +32,19 @@ SERVERS = {
     "cloud": "https://mobil-itops-manager.onrender.com",
 }
 ADMIN = "ahmet.yilmaz@itops.local"
-STAFF = "deniz.kurt@demo.itops.local"
-EMPLOYEE = "kerem.erdogan@demo.itops.local"
-# AC-15 bulutta yalnızca bu cihazla yapılır; yerel veride aynı kişinin başka cihazı vardır.
-CLOUD_ASSET = "LT-0126"
-TEST_ASSET = "MOB-TEST-002"
-TITLE = "MOB-TEST AC-15 Bilgisayar açılmıyor"
+STAFF = "deniz.kurt@itops.local"
+EMPLOYEE = "kerem.erdogan@itops.local"
+# Buluttaki kayıtlar: numara ve beklenen etiket. Yerel kopyada numaralar farklıdır, etiketle aranır.
+ROLES_TAG = "LT-0136"
+CLOUD_ROLES_ASSET = 285
+CLOUD_AC15_ASSET, CLOUD_AC15_TAG = 275, "LT-0126"
+# AC-15 bulutta 2026-12-29'da bir kez çalıştı ve bu talebi bıraktı; ikinci kez çalışmaz.
+CLOUD_AC15_TICKET = 311
+# integration_test/support/write_rules.dart ile aynı.
+TITLE = "Bilgisayar açılmıyor"
+DESCRIPTION = "Güç tuşuna basınca tepki vermiyor."
+# Süren çalıştırmanın başlangıcı; betik ölürse `recover` buradan okur. Parola içermez.
+RUN_FILE = pathlib.Path.home() / ".itops-integration-run.json"
 CLOSED_MAINTENANCE = ("COMPLETED", "CANCELLED")
 
 
@@ -44,12 +53,11 @@ class Stop(Exception):
 
 
 class Api:
-    """Betiğin kendi istekleri. Yazma yalnızca `recover_*` içinden, izinli iki yola yapılır."""
-
-    WRITABLE = re.compile(r"^/v1/(assets|tickets|maintenance)/\d+/status$")
+    """Betiğin kendi istekleri. Yazma yalnızca `recover_*` içinden, [allowed]'a eklenen kayda yapılır."""
 
     def __init__(self, server, email, password):
         self.server = server
+        self.allowed = set()
         # Yanlış parola yeniden denenmez: üst üste hata hesabı kilitler.
         body = {"email": email, "password": password}
         self.token = None
@@ -74,7 +82,7 @@ class Api:
         return self._send("GET", path)
 
     def change_status(self, path, body):
-        if not self.WRITABLE.match(path):
+        if path not in self.allowed:
             raise Stop("Betiğin yazmasına izin verilmeyen yol: " + path)
         return self._send("PATCH", path, body)
 
@@ -113,10 +121,16 @@ def counts(admin):
     }
 
 
-def test_asset(admin):
-    found = [a for a in admin.pages("/v1/assets?q=" + TEST_ASSET) if a["assetTag"] == TEST_ASSET]
+def roles_asset(admin, target):
+    """Bulutta numarayla bulunur ve etiketi de tutmalıdır; yerelde etiketle aranır."""
+    if target == "cloud":
+        asset = admin.get(f"/v1/assets/{CLOUD_ROLES_ASSET}")
+        if asset["assetTag"] != ROLES_TAG:
+            raise Stop(f"{CLOUD_ROLES_ASSET} numaralı cihazın etiketi {ROLES_TAG} değil: {asset['assetTag']}")
+        return asset
+    found = [a for a in admin.pages("/v1/assets?q=" + ROLES_TAG) if a["assetTag"] == ROLES_TAG]
     if len(found) != 1:
-        raise Stop(TEST_ASSET + " bulunamadı")
+        raise Stop(ROLES_TAG + " bulunamadı")
     return found[0]
 
 
@@ -126,8 +140,39 @@ def snapshot(admin, asset_id):
     return {k: asset[k] for k in ("assetTag", "status", "physicalCondition", "holderName", "activeAssignmentId")}
 
 
-def scenario_tickets(admin):
-    return [t for t in admin.pages("/v1/tickets") if t["title"] == TITLE]
+def last_ticket_id(admin):
+    return max((t["ticketId"] for t in admin.pages("/v1/tickets")), default=0)
+
+
+def refuse_second_ac15(admin, target, asset_id):
+    """AC-15 yalnızca bir kez yapılır. Bulutta #311 kilittir; okunamasa da başlamaz."""
+    if target == "cloud":
+        admin.get(f"/v1/tickets/{CLOUD_AC15_TICKET}")
+        raise Stop(f"AC-15 bulutta zaten yapıldı (talep #{CLOUD_AC15_TICKET}); yeniden çalıştırılmaz")
+    same = [t for t in admin.pages("/v1/tickets") if t["title"] == TITLE and t["assetId"] == asset_id]
+    if any(admin.get(f"/v1/tickets/{t['ticketId']}")["description"] == DESCRIPTION for t in same):
+        raise Stop("AC-15 talebi zaten var; deneme yalnızca bir kez yapılır (yarıda kaldıysa: recover)")
+
+
+def remember_run(started):
+    RUN_FILE.write_text(json.dumps(started))
+
+
+def started_run(target):
+    """Bu hedefte başlamış son AC-15; yoksa None."""
+    if not RUN_FILE.exists():
+        return None
+    started = json.loads(RUN_FILE.read_text())
+    return started if started["target"] == target else None
+
+
+def scenario_tickets(admin, started):
+    """Bu çalıştırmanın açtığı talep: başlangıçtan sonraki numara, aynı cihaz, aynı başlık."""
+    return [
+        t
+        for t in admin.pages("/v1/tickets")
+        if t["ticketId"] > started["lastTicketId"] and t["assetId"] == started["assetId"] and t["title"] == TITLE
+    ]
 
 
 def scenario_maintenance(admin, tickets):
@@ -135,8 +180,8 @@ def scenario_maintenance(admin, tickets):
     return [m for m in admin.pages("/v1/maintenance") if m["ticketId"] in ids]
 
 
-def employee_asset(admin, employee, tag=None):
-    """Çalışanın açık talebi, açık bakımı ve bekleyen teslim onayı olmayan zimmetli cihazı; [tag] verilirse yalnızca o."""
+def employee_asset(admin, employee, target):
+    """Çalışanın açık talebi, açık bakımı ve bekleyen teslim onayı olmayan zimmetli cihazı; bulutta yalnızca 275."""
     busy = {t["assetId"] for t in admin.pages("/v1/tickets") if t["status"] != "CLOSED"}
     busy |= {m["assetId"] for m in admin.pages("/v1/maintenance") if m["status"] not in CLOSED_MAINTENANCE}
     for item in employee.get("/v1/assignments/my"):
@@ -145,32 +190,42 @@ def employee_asset(admin, employee, tag=None):
             and item["acknowledgedAt"]
             and item["assetStatus"] == "ASSIGNED"
             and item["assetId"] not in busy
-            and tag in (None, item["assetTag"])
+            and (target != "cloud" or (item["assetId"], item["assetTag"]) == (CLOUD_AC15_ASSET, CLOUD_AC15_TAG))
         ):
             return item["assetId"]
-    raise Stop(f"{EMPLOYEE} için uygun cihaz yok ({tag or 'herhangi biri'})")
+    raise Stop(f"{EMPLOYEE} için uygun cihaz yok")
 
 
 # ------------------------------------------------------------------ yarıda kalanı kapatma
 
 
-def recover_roles(admin, staff):
+def recover_roles(admin, staff, target):
     """Cihaz "Arızalı" kaldıysa "Müsait" yapar. Döner: düzeltme yapıldı mı?"""
-    asset = test_asset(admin)
+    asset = roles_asset(admin, target)
     if asset["status"] == "AVAILABLE":
         return False
     if asset["status"] != "FAULTY":
-        raise Stop(f"{TEST_ASSET} beklenmeyen durumda: {asset['status']}")
-    staff.change_status(f"/v1/assets/{asset['assetId']}/status", {"status": "AVAILABLE"})
-    print(f"DÜZELTİLDİ: {TEST_ASSET} yeniden Müsait")
+        raise Stop(f"{ROLES_TAG} beklenmeyen durumda: {asset['status']}")
+    path = f"/v1/assets/{asset['assetId']}/status"
+    staff.allowed = {path}
+    staff.change_status(path, {"status": "AVAILABLE"})
+    print(f"DÜZELTİLDİ: {ROLES_TAG} yeniden Müsait")
     return True
 
 
-def recover_ac15(admin, staff):
-    """Önce bakımı iptal eder (cihaz sahibinde "Zimmetli" olur), sonra talebi kapatır."""
+def recover_ac15(admin, staff, started):
+    """Önce bakımı iptal eder (cihaz sahibinde "Zimmetli" olur), sonra talebi kapatır.
+
+    Yalnızca [started] çalıştırmasının açtığı kayıtlara yazar; başlamış çalıştırma yoksa hiçbir şey yapmaz.
+    """
+    if started is None:
+        return False
     fixed = False
-    tickets = scenario_tickets(admin)
-    for record in scenario_maintenance(admin, tickets):
+    tickets = scenario_tickets(admin, started)
+    records = scenario_maintenance(admin, tickets)
+    staff.allowed = {f"/v1/maintenance/{m['maintenanceId']}/status" for m in records}
+    staff.allowed |= {f"/v1/tickets/{t['ticketId']}/status" for t in tickets}
+    for record in records:
         if record["status"] not in CLOSED_MAINTENANCE:
             path = f"/v1/maintenance/{record['maintenanceId']}/status"
             staff.change_status(path, {"status": "CANCELLED"})
@@ -178,7 +233,7 @@ def recover_ac15(admin, staff):
             fixed = True
     for ticket in tickets:
         if ticket["status"] != "CLOSED":
-            body = {"status": "CLOSED", "note": "MOB-TEST: yarıda kalan deneme kapatıldı"}
+            body = {"status": "CLOSED", "note": "Yarıda kaldı, kapatıldı."}
             staff.change_status(f"/v1/tickets/{ticket['ticketId']}/status", body)
             print(f"DÜZELTİLDİ: talep #{ticket['ticketId']} kapatıldı")
             fixed = True
@@ -275,21 +330,23 @@ def main(command, target):
     admin, staff, employee = (Api(server, email, password) for email in (ADMIN, STAFF, EMPLOYEE))
 
     if command == "recover":
-        fixed = [recover_ac15(admin, staff), recover_roles(admin, staff)]
+        fixed = [recover_ac15(admin, staff, started_run(target)), recover_roles(admin, staff, target)]
         print("Kapatılan kayıt var" if any(fixed) else "Yarıda kalan kayıt yok")
         return 0
 
+    started = None
     # Önce durum: uygun değilse hiçbir şey yazılmadan durulur.
     if command == "roles":
-        asset_id = test_asset(admin)["assetId"]
+        asset_id = roles_asset(admin, target)["assetId"]
         before = snapshot(admin, asset_id)
         if (before["status"], before["physicalCondition"]) != ("AVAILABLE", "GOOD"):
-            raise Stop(f"{TEST_ASSET} Müsait ve İyi değil: {before}")
+            raise Stop(f"{ROLES_TAG} Müsait ve İyi değil: {before}")
     else:
-        if scenario_tickets(admin):
-            raise Stop("AC-15 talebi zaten var; deneme yalnızca bir kez yapılır (yarıda kaldıysa: recover)")
-        asset_id = employee_asset(admin, employee, CLOUD_ASSET if target == "cloud" else None)
+        asset_id = employee_asset(admin, employee, target)
+        refuse_second_ac15(admin, target, asset_id)
         before = snapshot(admin, asset_id)
+        started = {"target": target, "assetId": asset_id, "lastTicketId": last_ticket_id(admin)}
+        remember_run(started)
     totals = counts(admin)
     print("Başlangıç:", totals, before)
 
@@ -303,7 +360,6 @@ def main(command, target):
         "employee": EMPLOYEE,
         "assetId": asset_id,
         "assetTag": before["assetTag"],
-        "title": TITLE,
         "foreignTicketId": next(t["ticketId"] for t in admin.pages("/v1/tickets") if t["ticketId"] not in own),
     }
     plan_server = serve_plan(plan)
@@ -316,13 +372,13 @@ def main(command, target):
         if result != 0:
             # Yolda kalmış son istek sunucuya ulaşmış olabilir.
             time.sleep(5)
-        fixed = (recover_roles if command == "roles" else recover_ac15)(admin, staff)
+        fixed = recover_roles(admin, staff, target) if command == "roles" else recover_ac15(admin, staff, started)
 
     print("Sonuç denetimi:")
     differences = []
     expected = dict(totals)
     if command == "ac15":
-        tickets = scenario_tickets(admin)
+        tickets = scenario_tickets(admin, started)
         records = scenario_maintenance(admin, tickets)
         done = result == 0
         expected["talep"] += 1 if done else len(tickets)

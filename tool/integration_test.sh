@@ -7,5 +7,5 @@ cd "$(dirname "$0")/.."
 source ~/.itops-env
 # Parola komut satırında görünmesin diye standart girdiden verilir; diğer gizli değerler alt süreçlere geçmez.
 secret="$DEMO_PASSWORD"
-unset DEMO_PASSWORD DB_PASSWORD JWT_SECRET NEON_URL
+unset DEMO_PASSWORD DB_PASSWORD JWT_SECRET NEON_URL RENDER_API_KEY
 printf '%s' "$secret" | exec python3 tool/integration_run.py "$@"
