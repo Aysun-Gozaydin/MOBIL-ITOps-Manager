@@ -82,15 +82,27 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  /// Parolayı değiştirir (FR-04, FR-05). Token geçerli kalır, yeniden giriş gerekmez.
+  /// Parolayı değiştirir (FR-04, FR-05). Sunucu eski token'ı artık reddeder; oturum, cevapla gelen
+  /// yeni token ile sürer ve yeniden giriş gerekmez.
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
   }) async {
-    await _repo.changePassword(
+    final userId = _user?.id;
+    final token = await _repo.changePassword(
       currentPassword: currentPassword,
       newPassword: newPassword,
     );
+    // Bu sırada çıkış yapıldıysa oturum geri açılmaz.
+    if (userId == null || _user?.id != userId) return;
+    try {
+      await _storage.write(token);
+    } on Object {
+      // Parola değişti ama yeni token saklanamadı: eldeki geçersiz, yeniden giriş gerekir.
+      await _deleteToken();
+      _expireSession();
+      return;
+    }
     // Oturumda bir şey değişmediyse bildirim gönderilmez: router sayfa yığınını yeniden kurar ve
     // o sırada kapanan parola ekranını geri getirir.
     if (!mustChangePassword) return;

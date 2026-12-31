@@ -22,7 +22,9 @@ class FakeAuthRepository extends AuthRepository {
   Future<String> Function() onLogin = () async => 'yeni-token';
   Future<String> Function() onRegister = () async => 'Başvuru bilgisi';
   Future<User> Function() onFetchMe = () async => sampleUser();
-  Future<void> Function() onChangePassword = () async {};
+
+  /// Yeni parolaya bağlı token'ı döner.
+  Future<String> Function() onChangePassword = () async => 'yenilenen-token';
   Future<void> Function() onLogout = () async {};
 
   /// Verilmezse sunucu gibi davranır: boş metin telefonu siler.
@@ -68,7 +70,7 @@ class FakeAuthRepository extends AuthRepository {
   }
 
   @override
-  Future<void> changePassword({
+  Future<String> changePassword({
     required String currentPassword,
     required String newPassword,
   }) {

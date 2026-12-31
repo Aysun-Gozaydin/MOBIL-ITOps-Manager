@@ -212,7 +212,40 @@ void main() {
     await auth.changePassword(currentPassword: 'a', newPassword: 'b');
     expect(auth.mustChangePassword, isFalse);
     expect(auth.status, AuthStatus.signedIn);
-    expect(storage.token, 't');
+  });
+
+  test('parola değişince yeni token saklanır: sunucu eskisini artık reddeder '
+      '(FR-05)', () async {
+    setUpAuth(token: 't');
+    await auth.restoreSession();
+    await auth.changePassword(currentPassword: 'a', newPassword: 'b');
+    expect(storage.token, 'yenilenen-token');
+    expect(auth.status, AuthStatus.signedIn);
+  });
+
+  test('parola değişirken çıkış yapıldıysa gelen token saklanmaz '
+      '(FR-05, FR-08)', () async {
+    setUpAuth(token: 't');
+    await auth.restoreSession();
+    final answer = Completer<String>();
+    repo.onChangePassword = () => answer.future;
+    final change = auth.changePassword(currentPassword: 'a', newPassword: 'b');
+    await auth.logout();
+    answer.complete('geç-gelen-token');
+    await change;
+    expect(storage.token, isNull);
+    expect(auth.status, AuthStatus.signedOut);
+  });
+
+  test('yeni token saklanamazsa giriş ekranına dönülür, hata sayılmaz '
+      '(FR-05, FR-07)', () async {
+    setUpAuth(token: 't');
+    await auth.restoreSession();
+    storage.failOnWrite = true;
+    await auth.changePassword(currentPassword: 'a', newPassword: 'b');
+    expect(storage.token, isNull);
+    expect(auth.status, AuthStatus.signedOut);
+    expect(auth.sessionMessage, AppErrorMessages.sessionExpired);
   });
 
   test(

@@ -93,11 +93,12 @@ void main() {
     }
   });
 
-  test('T02 parola değiştirme (FR-05)', () async {
-    await repository(
-      null,
-      204,
-    ).changePassword(currentPassword: 'eski', newPassword: 'yeni');
+  test('T02 parola değiştirme, yeni token döner (FR-05)', () async {
+    final token = await repository({
+      'accessToken': 'yeni-token',
+      'mustChangePassword': false,
+    }, 200).changePassword(currentPassword: 'eski', newPassword: 'yeni');
+    expect(token, 'yeni-token');
     expectRequest('POST', 'change-password', {
       'currentPassword': 'eski',
       'newPassword': 'yeni',

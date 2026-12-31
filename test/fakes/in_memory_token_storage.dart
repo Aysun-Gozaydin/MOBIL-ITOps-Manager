@@ -6,11 +6,17 @@ class InMemoryTokenStorage implements TokenStorage {
 
   String? token;
 
+  /// Güvenli depoya yazılamayan telefon.
+  bool failOnWrite = false;
+
   @override
   Future<String?> read() async => token;
 
   @override
-  Future<void> write(String token) async => this.token = token;
+  Future<void> write(String token) async {
+    if (failOnWrite) throw Exception('depoya yazılamadı');
+    this.token = token;
+  }
 
   @override
   Future<void> delete() async => token = null;

@@ -23,6 +23,10 @@ class AuthRepository {
       data: {'email': email.trim(), 'password': password},
       receiveTimeout: wakeTimeout,
     );
+    return _tokenIn(data);
+  }
+
+  static String _tokenIn(Object? data) {
     final token = data is Map ? data['accessToken'] : null;
     if (token is! String || token.isEmpty) throw const AppException.server();
     return token;
@@ -56,13 +60,16 @@ class AuthRepository {
     User.fromJson,
   );
 
-  /// Parolayı değiştirir; eldeki token geçerli kalır (FR-04, FR-05).
-  Future<void> changePassword({
+  /// Parolayı değiştirir (FR-04, FR-05). Sunucu önceki token'ları artık reddeder; oturumun süreceği
+  /// yeni token'ı döner (docs/06 "Oturum yönetimi").
+  Future<String> changePassword({
     required String currentPassword,
     required String newPassword,
-  }) => _api.post(
-    '/v1/auth/change-password',
-    data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+  }) async => _tokenIn(
+    await _api.post(
+      '/v1/auth/change-password',
+      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+    ),
   );
 
   /// Sunucuya çıkışı bildirir. Sunucu token'ı iptal etmez (docs/06 "Bilinen sınır").

@@ -256,7 +256,7 @@ void main() {
     }
     await tap(tester, find.text('Parolayı değiştir'));
     expect(find.text('Mevcut parola hatalı'), findsOneWidget);
-    app.repo.onChangePassword = () async {};
+    app.repo.onChangePassword = () async => 'yenilenen-token';
     await tap(tester, find.text('Parolayı değiştir'));
     expect(find.text('Parolanız değiştirildi'), findsOneWidget);
     expect(title('Profil'), findsOneWidget);
