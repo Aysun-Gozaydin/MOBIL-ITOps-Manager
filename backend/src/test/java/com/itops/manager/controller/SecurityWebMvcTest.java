@@ -77,7 +77,7 @@ class SecurityWebMvcTest {
         User user = TestData.user(id, role, status, "$2a$04$" + "x".repeat(53));
         user.setMustChangePassword(mustChange);
         when(userRepository.findByIdWithEmployee(id)).thenReturn(Optional.of(user));
-        return jwtService.generateToken(id);
+        return jwtService.generateToken(id, user.getPasswordHash());
     }
 
     private String token(int id, UserRole role) {
@@ -170,7 +170,7 @@ class SecurityWebMvcTest {
         mvc.perform(auth(get("/api/v1/auth/me"), pending)).andExpect(status().isUnauthorized());
 
         when(userRepository.findByIdWithEmployee(4)).thenReturn(Optional.empty());
-        mvc.perform(auth(get("/api/v1/auth/me"), jwtService.generateToken(4))).andExpect(status().isUnauthorized());
+        mvc.perform(auth(get("/api/v1/auth/me"), jwtService.generateToken(4, "$2a$04$" + "x".repeat(53)))).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -190,11 +190,14 @@ class SecurityWebMvcTest {
     void mustChangePasswordTokenOnlyWorksForMeChangePasswordAndLogout() throws Exception {
         String token = tokenFor(7, UserRole.ADMIN, AccountStatus.ACTIVE, true);
         when(authService.me(7)).thenReturn(sampleUser());
+        when(authService.changePassword(any(), any()))
+                .thenReturn(new LoginResponse("yeni", "Bearer", 1800, UserRole.ADMIN, false));
 
         mvc.perform(auth(get("/api/v1/auth/me"), token)).andExpect(status().isOk());
         mvc.perform(auth(post("/api/v1/auth/change-password"), token).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"currentPassword\":\"Eski-Parola-1\",\"newPassword\":\"Yeni-Parola-1\"}"))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").value("yeni"));
         mvc.perform(auth(post("/api/v1/auth/logout"), token)).andExpect(status().isNoContent());
 
         // Profil güncelleme de parola değiştirilene kadar kapalı (istisna yalnızca GET /me)

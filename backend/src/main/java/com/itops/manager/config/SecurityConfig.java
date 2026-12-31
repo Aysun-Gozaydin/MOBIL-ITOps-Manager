@@ -5,7 +5,6 @@ import com.itops.manager.dto.ErrorResponse;
 import com.itops.manager.security.AppUserDetailsService;
 import com.itops.manager.security.AuthenticatedUser;
 import com.itops.manager.security.JwtAuthenticationFilter;
-import com.itops.manager.security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -57,8 +56,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,
-                                                   AppUserDetailsService userDetailsService,
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AppUserDetailsService userDetailsService,
                                                    ObjectMapper objectMapper) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())   // çerez/oturum yok; token başlıktan gelir
@@ -135,7 +133,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/suppliers", "/api/v1/suppliers/**",
                                 "/api/v1/purchases", "/api/v1/purchases/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("ADMIN", "IT_STAFF", "EMPLOYEE"))
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService),
+                .addFilterBefore(new JwtAuthenticationFilter(userDetailsService),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

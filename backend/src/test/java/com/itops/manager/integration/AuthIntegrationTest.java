@@ -194,16 +194,63 @@ class AuthIntegrationTest {
         String tempToken = token(NEWHIRE_EMAIL, "Gecici-Parola-1");
         as(tempToken, get("/api/v1/users")).andExpect(status().isForbidden());
         as(tempToken, get("/api/v1/auth/me")).andExpect(status().isOk());
-        as(tempToken, post("/api/v1/auth/change-password").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"currentPassword\":\"Gecici-Parola-1\",\"newPassword\":\"Kalici-Parola-1\"}"))
-                .andExpect(status().isNoContent());
-        refresh();
+        String newToken = changePassword(tempToken, "Gecici-Parola-1", "Kalici-Parola-1");
 
-        // Aynı token artık IT_STAFF yetkisiyle çalışır (bayrak her istekte DB'den okunur)
-        as(tempToken, get("/api/v1/users")).andExpect(status().isOk());
+        // Cevaptaki yeni token IT_STAFF yetkisiyle çalışır; geçici parolayla alınan token artık geçersizdir
+        as(newToken, get("/api/v1/users")).andExpect(status().isOk());
+        as(tempToken, get("/api/v1/auth/me")).andExpect(status().isUnauthorized());
         login(NEWHIRE_EMAIL, "Gecici-Parola-1").andExpect(status().isUnauthorized());
         login(NEWHIRE_EMAIL, "Kalici-Parola-1").andExpect(status().isOk())
                 .andExpect(jsonPath("$.mustChangePassword").value(false));
+    }
+
+    // ------------------------------------------------------------------ parola değişince eski token'lar
+
+    /** Parolayı değiştirir ve cevaptaki yeni token'ı döner. */
+    private String changePassword(String token, String current, String next) throws Exception {
+        String body = as(token, post("/api/v1/auth/change-password").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("currentPassword", current, "newPassword", next))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mustChangePassword").value(false))
+                .andReturn().getResponse().getContentAsString();
+        refresh();
+        return json.readTree(body).get("accessToken").asText();
+    }
+
+    /** Denetim bulgusu 5: çalınan oturum, parola değişince kapanır. Başkasının oturumu etkilenmez. */
+    @Test
+    void changingPasswordRejectsEveryTokenIssuedBefore() throws Exception {
+        String thisPhone = token(EMP_EMAIL, EMP_PW);
+        String otherPhone = token(EMP_EMAIL, EMP_PW);
+        String adminToken = token(ADMIN_EMAIL, ADMIN_PW);
+
+        String renewed = changePassword(thisPhone, EMP_PW, "Yeni-Calisan-Parola-1");
+
+        as(otherPhone, get("/api/v1/auth/me")).andExpect(status().isUnauthorized());
+        as(thisPhone, get("/api/v1/auth/me")).andExpect(status().isUnauthorized());
+        as(renewed, get("/api/v1/auth/me")).andExpect(status().isOk());
+        as(token(EMP_EMAIL, "Yeni-Calisan-Parola-1"), get("/api/v1/auth/me")).andExpect(status().isOk());
+        as(adminToken, get("/api/v1/auth/me")).andExpect(status().isOk());
+    }
+
+    @Test
+    void failedPasswordChangeKeepsTokenValid() throws Exception {
+        String empToken = token(EMP_EMAIL, EMP_PW);
+        as(empToken, post("/api/v1/auth/change-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\":\"yanlis-parola\",\"newPassword\":\"Yeni-Calisan-Parola-1\"}"))
+                .andExpect(status().isBadRequest());
+        refresh();
+        as(empToken, get("/api/v1/auth/me")).andExpect(status().isOk());
+    }
+
+    /** Demo parolaları SQL ile değiştirilir (final-release.md Parça 10): o oturumlar da kapanır. */
+    @Test
+    void passwordChangedDirectlyInDatabaseRejectsOldTokens() throws Exception {
+        String empToken = token(EMP_EMAIL, EMP_PW);
+        refresh();   // girişin bekleyen UPDATE'i, aşağıdaki SQL'in üstüne yazmasın
+        jdbc.update("UPDATE users SET password_hash = ? WHERE user_id = ?", encoder.encode("Sql-Parola-1"), empUserId);
+        refresh();
+        as(empToken, get("/api/v1/auth/me")).andExpect(status().isUnauthorized());
     }
 
     // ------------------------------------------------------------------ kilit

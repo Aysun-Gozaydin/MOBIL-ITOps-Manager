@@ -59,11 +59,11 @@ public class AuthController {
         return authService.updateMyProfile(user.userId(), request);
     }
 
+    /** Önceki token'lar geçersiz olur; oturum cevaptaki yeni token ile sürer. */
     @PostMapping("/change-password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changePassword(@AuthenticationPrincipal AuthenticatedUser user,
+    public LoginResponse changePassword(@AuthenticationPrincipal AuthenticatedUser user,
                                @Valid @RequestBody ChangePasswordRequest request) {
-        authService.changePassword(user.userId(), request);
+        return authService.changePassword(user.userId(), request);
     }
 
     /**

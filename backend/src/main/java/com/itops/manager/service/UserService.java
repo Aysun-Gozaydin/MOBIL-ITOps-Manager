@@ -31,7 +31,7 @@ import java.util.Map;
  *    approved_by_id / approved_at olarak yazılır. fn_users_guard yalnızca PENDING -> ACTIVE'i denetler.
  *  - Son aktif ADMIN pasifleştirilemez ve rolü düşürülemez.
  *
- * NOT (kapsam dışı, final): rol/durum değişiklikleri audit_logs'a yazılmalıdır.
+ * Hesap açma, rol ve hesap durumu değişiklikleri audit_logs'a yazılır; profil (ad, telefon, unvan) yazılmaz.
  */
 @Service
 public class UserService {

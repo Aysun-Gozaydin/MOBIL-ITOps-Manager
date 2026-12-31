@@ -32,7 +32,8 @@ import java.util.Optional;
 /**
  * Giriş, kayıt (başvuru), profil ve parola değiştirme.
  *
- * NOT (kapsam dışı, final): login / logout / rol değişikliği audit_logs'a yazılmalıdır.
+ * Başarılı ve başarısız giriş audit_logs'a yazılır; rol ve hesap durumu değişikliğini UserService yazar.
+ * Kayıt başvurusu, parola, kendi telefonu ve çıkış yazılmaz (docs/06 "Bilinen eksik").
  */
 @Service
 public class AuthService {
@@ -117,7 +118,12 @@ public class AuthService {
         user.setLockedUntil(null);
         user.setLastLoginAt(now);
         audit.record(user.getUserId(), AuditAction.LOGIN_SUCCESS, "users", user.getUserId(), null, null);
-        return new LoginResponse(jwtService.generateToken(user.getUserId()), "Bearer",
+        return tokenResponse(user);
+    }
+
+    /** Token, kullanıcının o anki parola özetine bağlıdır (JwtService). */
+    private LoginResponse tokenResponse(User user) {
+        return new LoginResponse(jwtService.generateToken(user.getUserId(), user.getPasswordHash()), "Bearer",
                 jwtService.getExpirationSeconds(), user.getRole(), user.isMustChangePassword());
     }
 
@@ -180,8 +186,12 @@ public class AuthService {
         return UserResponse.from(user);
     }
 
+    /**
+     * Parola değişince önceki bütün token'lar geçersiz olur (JwtService parmak izi). Değişikliği yapan
+     * telefonun oturumu kapanmasın diye yeni parolaya bağlı bir token döner.
+     */
     @Transactional
-    public void changePassword(Integer userId, ChangePasswordRequest request) {
+    public LoginResponse changePassword(Integer userId, ChangePasswordRequest request) {
         User user = loadUser(userId);
         if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
             throw ApiException.badRequest("Mevcut parola hatalı");
@@ -192,6 +202,7 @@ public class AuthService {
         PasswordPolicy.validate(request.newPassword());
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         user.setMustChangePassword(false);
+        return tokenResponse(user);
     }
 
     private User loadUser(Integer userId) {

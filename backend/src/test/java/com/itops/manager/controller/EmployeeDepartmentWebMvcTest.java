@@ -78,7 +78,7 @@ class EmployeeDepartmentWebMvcTest {
     private String token(int id, UserRole role) {
         User user = TestData.user(id, role, AccountStatus.ACTIVE, "$2a$04$" + "x".repeat(53));
         when(userRepository.findByIdWithEmployee(id)).thenReturn(Optional.of(user));
-        return jwtService.generateToken(id);
+        return jwtService.generateToken(id, user.getPasswordHash());
     }
 
     private static MockHttpServletRequestBuilder as(String token, MockHttpServletRequestBuilder req) {

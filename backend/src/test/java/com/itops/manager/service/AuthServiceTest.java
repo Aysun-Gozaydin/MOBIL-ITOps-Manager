@@ -86,7 +86,7 @@ class AuthServiceTest {
     void successfulLoginResetsCounterAndSetsLastLogin() {
         user.setFailedLoginAttempts(3);
         when(userRepository.findByEmailWithEmployee(EMAIL)).thenReturn(Optional.of(user));
-        when(jwtService.generateToken(1)).thenReturn("token");
+        when(jwtService.generateToken(1, hash)).thenReturn("token");
         when(jwtService.getExpirationSeconds()).thenReturn(1800L);
 
         LoginResponse response = service.login(new LoginRequest(EMAIL, PASSWORD));
@@ -104,7 +104,7 @@ class AuthServiceTest {
         Locale.setDefault(Locale.forLanguageTag("tr-TR"));
         try {
             when(userRepository.findByEmailWithEmployee(EMAIL)).thenReturn(Optional.of(user));
-            when(jwtService.generateToken(1)).thenReturn("token");
+            when(jwtService.generateToken(1, hash)).thenReturn("token");
             // Turkce locale'de "I".toLowerCase() = "ı" olurdu; "USER1@ITOPS.LOCAL" eşleşmezdi.
             service.login(new LoginRequest("  USER1@ITOPS.LOCAL ", PASSWORD));
             verify(userRepository).findByEmailWithEmployee(EMAIL);
@@ -143,7 +143,7 @@ class AuthServiceTest {
         when(userRepository.findByEmailWithEmployee(EMAIL)).thenReturn(Optional.of(user));
         assertThat(loginFailureReason(PASSWORD)).isEqualTo(Reason.LOCKED);
         assertThat(user.getFailedLoginAttempts()).isEqualTo(5);
-        verify(jwtService, never()).generateToken(any());
+        verify(jwtService, never()).generateToken(any(), any());
     }
 
     @Test
@@ -151,7 +151,7 @@ class AuthServiceTest {
         user.setFailedLoginAttempts(5);
         user.setLockedUntil(NOW.minusSeconds(1));
         when(userRepository.findByEmailWithEmployee(EMAIL)).thenReturn(Optional.of(user));
-        when(jwtService.generateToken(1)).thenReturn("token");
+        when(jwtService.generateToken(1, hash)).thenReturn("token");
 
         service.login(new LoginRequest(EMAIL, PASSWORD));
 
@@ -183,7 +183,7 @@ class AuthServiceTest {
         user.getEmployee().setActive(false);
         assertThat(loginFailureReason(PASSWORD)).isEqualTo(Reason.EMPLOYEE_INACTIVE);
 
-        verify(jwtService, never()).generateToken(any());
+        verify(jwtService, never()).generateToken(any(), any());
     }
 
     // ------------------------------------------------------------------ register
@@ -253,8 +253,13 @@ class AuthServiceTest {
         user.setMustChangePassword(true);
         when(userRepository.findByIdWithEmployee(1)).thenReturn(Optional.of(user));
 
-        service.changePassword(1, new ChangePasswordRequest(PASSWORD, "Yeni-Parola-123"));
+        when(jwtService.generateToken(any(), any())).thenReturn("yeni-token");
 
+        LoginResponse response = service.changePassword(1, new ChangePasswordRequest(PASSWORD, "Yeni-Parola-123"));
+
+        assertThat(response.accessToken()).isEqualTo("yeni-token");
+        assertThat(response.mustChangePassword()).isFalse();
+        verify(jwtService).generateToken(1, user.getPasswordHash());   // token YENİ özete bağlı
         assertThat(user.isMustChangePassword()).isFalse();
         assertThat(encoder.matches("Yeni-Parola-123", user.getPasswordHash())).isTrue();
     }

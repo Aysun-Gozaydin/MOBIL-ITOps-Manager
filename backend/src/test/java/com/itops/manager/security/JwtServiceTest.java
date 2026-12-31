@@ -14,6 +14,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class JwtServiceTest {
 
     private static final Instant T0 = Instant.parse("2026-11-15T10:00:00Z");
+    private static final String HASH = "$2a$04$" + "x".repeat(53);
+    private static final String OTHER_HASH = "$2a$04$" + "y".repeat(53);
     private final String secret = TestSecrets.randomJwtSecret();
 
     private JwtService service(Instant now) {
@@ -37,36 +39,57 @@ class JwtServiceTest {
     @Test
     void tokenRoundTripReturnsUserId() {
         JwtService jwt = service(T0);
-        assertThat(jwt.parseUserId(jwt.generateToken(42))).contains(42);
+        assertThat(jwt.parse(jwt.generateToken(42, HASH))).map(JwtService.TokenClaims::userId).contains(42);
         assertThat(jwt.getExpirationSeconds()).isEqualTo(1800);
     }
 
     @Test
     void expiredTokenIsRejected() {
-        String token = service(T0).generateToken(42);
-        assertThat(service(T0.plus(Duration.ofMinutes(29))).parseUserId(token)).contains(42);
-        assertThat(service(T0.plus(Duration.ofMinutes(31))).parseUserId(token)).isEmpty();
+        String token = service(T0).generateToken(42, HASH);
+        assertThat(service(T0.plus(Duration.ofMinutes(29))).parse(token)).map(JwtService.TokenClaims::userId).contains(42);
+        assertThat(service(T0.plus(Duration.ofMinutes(31))).parse(token)).isEmpty();
     }
 
     /** E3: 8 saatlik token 7:59'da geçerli, 8:01'de geçersiz. */
     @Test
     void eightHourTokenExpiresAfterEightHours() {
         Duration eightHours = Duration.ofHours(8);
-        String token = new JwtService(secret, eightHours, Clock.fixed(T0, ZoneOffset.UTC)).generateToken(42);
-        assertThat(service(T0.plus(eightHours).minusSeconds(60)).parseUserId(token)).contains(42);
-        assertThat(service(T0.plus(eightHours).plusSeconds(60)).parseUserId(token)).isEmpty();
+        String token = new JwtService(secret, eightHours, Clock.fixed(T0, ZoneOffset.UTC)).generateToken(42, HASH);
+        assertThat(service(T0.plus(eightHours).minusSeconds(60)).parse(token)).map(JwtService.TokenClaims::userId).contains(42);
+        assertThat(service(T0.plus(eightHours).plusSeconds(60)).parse(token)).isEmpty();
     }
 
     @Test
     void tamperedOrForeignTokenIsRejected() {
         JwtService jwt = service(T0);
-        String token = jwt.generateToken(42);
+        String token = jwt.generateToken(42, HASH);
         String tampered = token.substring(0, token.length() - 2) + (token.endsWith("AA") ? "BB" : "AA");
-        assertThat(jwt.parseUserId(tampered)).isEmpty();
+        assertThat(jwt.parse(tampered)).isEmpty();
 
         JwtService other = new JwtService(TestSecrets.randomJwtSecret(), Duration.ofMinutes(30),
                 Clock.fixed(T0, ZoneOffset.UTC));
-        assertThat(jwt.parseUserId(other.generateToken(42))).isEmpty();
-        assertThat(jwt.parseUserId("not-a-jwt")).isEmpty();
+        assertThat(jwt.parse(other.generateToken(42, HASH))).isEmpty();
+        assertThat(jwt.parse("not-a-jwt")).isEmpty();
+    }
+
+    @Test
+    void tokenMatchesOnlyThePasswordItWasIssuedFor() {
+        JwtService jwt = service(T0);
+        JwtService.TokenClaims claims = jwt.parse(jwt.generateToken(42, HASH)).orElseThrow();
+        assertThat(jwt.matchesPassword(claims, HASH)).isTrue();
+        assertThat(jwt.matchesPassword(claims, OTHER_HASH)).isFalse();
+    }
+
+    /** Bu kontrolden önce verilmiş token'larda parmak izi yoktur. */
+    @Test
+    void tokenWithoutFingerprintIsNotAccepted() {
+        assertThat(service(T0).matchesPassword(new JwtService.TokenClaims(42, null), HASH)).isFalse();
+    }
+
+    @Test
+    void passwordHashIsNotWrittenIntoToken() {
+        String payload = new String(java.util.Base64.getUrlDecoder()
+                .decode(service(T0).generateToken(42, HASH).split("\\.")[1]), java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(payload).contains("\"pwf\"").doesNotContain(HASH);
     }
 }
