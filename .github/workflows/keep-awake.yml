@@ -1,0 +1,37 @@
+# Ücretsiz sunucunun gündüz uyumasını azaltır: docs/03-technical-architecture.md "Uyanık tutma".
+# Gizli bilgi içermez, repoyu indirmez. 15 Ocak 2027'den sonra istek atmaz; teslimden sonra bu dosya silinebilir.
+name: Sunucuyu uyanık tut
+
+on:
+  schedule:
+    # Saatler UTC: 03.07 - 18.57, Türkiye saatiyle 06.07 - 21.57. 31 Aralık ve 1 - 15 Ocak.
+    - cron: "7,17,27,37,47,57 3-18 31 12 *"
+    - cron: "7,17,27,37,47,57 3-18 1-15 1 *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Canlılık isteği
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: GET /api/health/live
+        run: |
+          # Cron yıl yazmaya izin vermez; gelecek yıl aynı günlerde istek atılmasın.
+          if [ "$(date -u +%Y%m%d)" -gt 20270115 ]; then
+            echo "Süre doldu, istek atılmadı."
+            exit 0
+          fi
+          # Hata uyarı olarak yazılır, çalışma kırmızı bitmez: Render deploy için CI sonucuna bakar.
+          for attempt in 1 2; do
+            result=$(curl -s -o /dev/null -m 110 -w '%{http_code} %{time_total}s' https://mobil-itops-manager.onrender.com/api/health/live) || true
+            echo "$attempt. deneme: $result"
+            case "$result" in 200*) exit 0 ;; esac
+          done
+          echo "::warning::Sunucu cevap vermedi: $result"

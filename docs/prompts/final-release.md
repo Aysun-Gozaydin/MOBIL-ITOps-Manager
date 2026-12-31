@@ -143,7 +143,7 @@ Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştiriler
 
 ### Sunucu kesintisi ve uyanık tutma (Parça 9, madde 4)
 
-Neden araştırıldı (2026-12-31, aşağıda). Zamanlanmış iş henüz eklenmedi; karar kullanıcıda.
+Neden araştırıldı (2026-12-31, aşağıda). Zamanlanmış iş 2026-12-31'de eklendi (karar: 15 Ocak'a kadar, Türkiye saatiyle 06.00 - 22.00); güncel saatler ve kota hesabı `docs/03` "Uyanık tutma"dadır, aşağıdaki öneri ilk plandır.
 
 **Olay:** 29 Aralık 2026, yaklaşık 13.44 - 13.57 (UTC 10.44 - 10.57). `/api/health` 13 dakika boyunca cevap vermedi, sonra kendiliğinden 200 döndü. O sırada deploy yoktu.
 
@@ -481,7 +481,8 @@ Görüntüler: `docs/screenshots/final-cevrimdisi-*.png`, `final-tablet-kullanic
   parolaları, `JWT_SECRET`, Neon adresi) üç APK'nın açılmış içeriğinde arandı: 0.
 - **E5:** arm64 APK temiz kuruldu, tanıtım açıldı; Ahmet, Deniz ve Kerem girdi, menüleri rollerine göreydi, çıkış yaptılar. Görüntüler: `docs/screenshots/readme-*.png`. Diğer iki APK kurulmadı.
 - **README** tamamlandı. **Release:** `v1.0.0`.
-- **Kalan:** uyanık tutma kararı ve `docs/demo-video.md`.
+- **Uyanık tutma:** `keep-awake.yml` eklendi; doğrulaması `docs/07` 14b'de.
+- **Kalan:** videolar (kullanıcı 2026-12-31'de üç ayrı videonun emülatörden otomatik çekilmesini istedi) ve gösterim günü kontrol listesi.
 
 **Parça 8.** Yapılmadı; FR-64 kapsam dışı (kullanıcı kararı, 2026-12-31).
 

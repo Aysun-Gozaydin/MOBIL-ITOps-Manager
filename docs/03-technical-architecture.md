@@ -201,6 +201,17 @@ gerçek telefonda denenmedi.
 
 İkisi de tokensız çağrılır ve kullanıcı verisi döndürmez (`06`).
 
+**Uyanık tutma (karar 2026-12-31):** `.github/workflows/keep-awake.yml`, 15 Ocak 2027'ye kadar her gün Türkiye saatiyle 06.07 - 21.57 arasında 10 dakikada bir `GET /api/health/live` çağırır. Sunucu yaklaşık
+**22.10 - 06.00 arasında uyur**; o saatlerde ilk açılış 1 - 2 dakika sürebilir. Cron yıl yazmaya izin vermediği için bitiş tarihi betikte de denetlenir. Gizli bilgi yoktur; hata uyarı olarak yazılır, çalışma kırmızı bitmez.
+
+| Kota (ücretsiz plan) | Sınır | Bugüne kadar | Ocak hesabı |
+|---|---|---|---|
+| Render | Ayda 750 saat | Aralık'ta yaklaşık 16 saat (bellek ölçümünden) | 15 gün × 16,25 saat ≈ 244 saat |
+| Neon | Ayda 100 CU-saat | 18 - 31 Aralık'ta 4,92 CU-saat (panel) | 15 gün × 16,25 saat × 0,25 CU ≈ **61 CU-saat** |
+
+Neon hesabı, uyanık backend'in veritabanını da uyutmadığı ve boyutun en düşükte (0,25 CU) kaldığı varsayımıyladır. Proje 0,25 - 2 CU arasında kendiliğinden büyür; o 15 günde ortalama 0,41 CU'yu aşarsa sınır dolar. Bu yüzden kullanım
+5 Ocak'ta panelden yeniden bakılır (beklenen en çok 20 CU-saat). GitHub zamanlanmış işleri geciktirebilir veya atlayabilir; sunucunun açık kalması garanti değildir.
+
 ### Hataların ele alınması
 
 `ApiClient` her hatayı tek bir sınıfa çevirir: `AppException` (`type`, `message`, `fieldErrors`). Ekranlar Dio'yu
