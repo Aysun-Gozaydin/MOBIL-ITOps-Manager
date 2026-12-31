@@ -57,7 +57,9 @@ class PagedListView<T> extends StatelessWidget {
   final Widget? filterBar;
   final String? totalText;
 
-  /// Son satır yüzen düğmenin altında kalmasın.
+  /// Satırlar yüzen düğmenin altında kalmasın. Tablette liste düğmenin üstünde biter: satırın sağındaki
+  /// etiket düğmeyle aynı hizadadır, kaydırırken de örtülürdü. Telefonda (yatay dahil) yükseklik azdır,
+  /// yalnızca listenin sonuna boşluk eklenir.
   final bool hasFab;
 
   /// Verilirse liste bölünür: bölümü değişen satırdan önce başlık, aynı bölümdeki satırlar arasında
@@ -80,6 +82,10 @@ class PagedListView<T> extends StatelessWidget {
       ? '${list.items.length} / ${list.total} kayıt gösteriliyor'
       : totalText;
 
+  bool _endsAboveFab(BuildContext context) =>
+      hasFab &&
+      MediaQuery.sizeOf(context).shortestSide >= AppSizes.tabletBreakpoint;
+
   @override
   Widget build(BuildContext context) => Column(
     children: [
@@ -88,7 +94,19 @@ class PagedListView<T> extends StatelessWidget {
           updatedAt: list.updatedAt!,
           onRetry: () => _refresh(context),
         ),
-      Expanded(child: _scroll(context)),
+      Expanded(
+        child: _endsAboveFab(context)
+            ? SafeArea(
+                top: false,
+                left: false,
+                right: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: AppSizes.fabClearance),
+                  child: _scroll(context),
+                ),
+              )
+            : _scroll(context),
+      ),
     ],
   );
 
@@ -178,7 +196,9 @@ class PagedListView<T> extends StatelessWidget {
       top: false,
       // Düğme telefonun gezinme çubuğunun üstüne çıkar: pay o boşluğa eklenir, yerine geçmez.
       sliver: SliverPadding(
-        padding: EdgeInsets.only(bottom: hasFab ? AppSizes.fabClearance : 0),
+        padding: EdgeInsets.only(
+          bottom: hasFab && !_endsAboveFab(context) ? AppSizes.fabClearance : 0,
+        ),
         sliver: SliverList.builder(
           itemCount: list.items.length + (list.hasMore ? 1 : 0),
           itemBuilder: (context, index) => CenteredContent(

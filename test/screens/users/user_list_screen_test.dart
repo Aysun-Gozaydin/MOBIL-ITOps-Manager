@@ -104,6 +104,43 @@ void main() {
     expect(find.byType(ModuleFab), findsNothing);
   });
 
+  for (final (label, size) in const [
+    ('tablet', Size(800, 1280)),
+    ('yatay tablet', Size(1280, 800)),
+  ]) {
+    testWidgets('T05 $label: "Hesap aç" kaydırmadan da hiçbir satırı örtmez '
+        '(FR-48, NFR-05)', (tester) async {
+      await openAt(
+        tester,
+        'ADMIN',
+        '/users',
+        size: size,
+        responses: {
+          _path: ok([for (var id = 100; id < 140; id++) accountJson(id: id)]),
+        },
+      );
+      final fab = tester.getRect(find.byType(ModuleFab));
+      void expectClear() {
+        final viewport = tester.getRect(find.byType(CustomScrollView));
+        final rows = tester.renderObjectList<RenderBox>(
+          find.byType(StatusChip),
+        );
+        for (final row in rows) {
+          final visible = (row.localToGlobal(Offset.zero) & row.size).intersect(
+            viewport,
+          );
+          if (visible.height <= 0) continue;
+          expect(visible.overlaps(fab), isFalse, reason: '$visible, $fab');
+        }
+      }
+
+      expectClear();
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expectClear();
+    });
+  }
+
   testWidgets('T05 yükleniyor, hata, tekrar dene (NFR-01)', (tester) async {
     final app = await openAt(
       tester,
