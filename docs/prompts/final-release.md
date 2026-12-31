@@ -19,8 +19,8 @@ Kıdemli bir Flutter geliştiricisi ve teslimden sorumlu proje lideri olarak ça
 
 Duyurudaki her isterin kanıtıyla kapanması ve hocanın README'den başlayıp APK'yı kurarak projeyi deneyebilmesi.
 
-- **FR:** FR-63, FR-64; FR-41 ve FR-45 (hatırlatmalar). FR-65 ve FR-66 kapsam dışıdır (S2). NFR-01, NFR-05 - NFR-07, NFR-10 - NFR-12
-- **AC:** AC-01 - AC-31'in son kontrolü (`docs/02`: "Adım 14'teki son testte hepsi gerçek backend ile denenir"); yeni olanlar AC-20, AC-21. AC-23 kapsam dışıdır
+- **FR:** FR-63 (FR-64 2026-12-31'de kapsam dışı bırakıldı); FR-41 ve FR-45 (hatırlatmalar). FR-65 ve FR-66 kapsam dışıdır (S2). NFR-01, NFR-05 - NFR-07, NFR-10 - NFR-12
+- **AC:** AC-01 - AC-31'in son kontrolü (`docs/02`: "Adım 14'teki son testte hepsi gerçek backend ile denenir"); yeni olan AC-20. AC-21 (2026-12-31) ve AC-23 kapsam dışıdır
 - **R:** R01, R02, R08, R09, R10, R12, R13, R15, R18, R19, R21 - R24, R27, R29 - R33
 
 ## 3. Girdiler
@@ -31,7 +31,7 @@ Duyurudaki her isterin kanıtıyla kapanması ve hocanın README'den başlayıp 
 | `docs/00-hoca-duyurusu.md` | Tamamı; son kontrolün ölçütü |
 | `docs/07-requirements-checklist.md` | İster tablosu, takvim, risk kuralı |
 | `docs/02-functional-requirements.md` | Yukarıdaki FR ve NFR'ler, AC-01 - AC-31 |
-| `docs/03-technical-architecture.md` | "Telefonda saklanan veriler (FR-63, FR-64)", "Sürekli entegrasyon", "Kodlama standartları" |
+| `docs/03-technical-architecture.md` | "Telefonda saklanan veriler (FR-63)", "Sürekli entegrasyon", "Kodlama standartları" |
 | `docs/05-ui-ux-guidelines.md` | Çevrimdışı şeridi, responsive kurallar, ekran listesi |
 | `docs/06-authentication-authorization.md` | Yetki tabloları (R13, R15 denemesi) |
 | `docs/modules/design-system.md` | K1 - K34, golden kuralları |
@@ -107,7 +107,7 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
    2. Kullanıcı sonucu bu oturuma yapıştırır. Her bulgu kaynağından doğrulanır: **düzelt**, **belgele** veya **geçersiz (kanıtıyla)**.
    3. **DUR 4:** Sınıflandırılmış listeyi göster. Düzeltmeler 31 Aralık sabahı yapılır; önce "kritik" olanlar.
 9. **Parça 7: Çevrimdışı okuma (FR-63)** · 29 Aralık'a alındı (kullanıcı, 2026-12-29; bakım listesi de kapsamda), yalnızca kod ve otomatik test; emülatör denemesi 31 Aralık. Kurallar `docs/03`'te. Test: T07 - T10; E3.
-10. **Parça 8: Form taslağı (FR-64)** · 31 Aralık sabahı. Kurallar `docs/03`'te. Test: T11 - T13; E4. 12.00'ye kadar bitmezse kod geri alınır, FR-64 kapsam dışı yazılır.
+10. **Parça 8: Form taslağı (FR-64)** · **Kapsam dışı (karar 2026-12-31), yapılmadı**; T11 - T13 ve E4 de düştü. Gerekçe: `docs/02`. Asıl plan: 31 Aralık sabahı. Kurallar `docs/03`'te. Test: T11 - T13; E4. 12.00'ye kadar bitmezse kod geri alınır, FR-64 kapsam dışı yazılır.
 11. **DUR 5 (kod dondurma):** Test sayısı, CI, denetim düzeltmeleri, E3 ve E4 sonuçları. Onaydan sonra Parça 9 başlar.
 12. **Parça 9: Teslim paketi (R01, R10, R18)** · 31 Aralık öğleden sonra
     1. **APK:** S3 kararındaki imzayla `flutter clean` sonrası `flutter build apk --release --split-per-abi` ve bulut ayarı. Anahtar deposu repo dışındadır; parolasını kullanıcı girer.
@@ -121,8 +121,19 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
     5. **DUR 6:** README'yi, APK boyutunu ve SHA-256 değerini, Release metnini göster. Onaydan sonra `v1.0.0` etiketi ve GitHub Release yayımlanır; indirilen dosyanın SHA-256'sı karşılaştırılır.
 13. **Parça 10: Demo parolaları (R10, R12; karar S6)** · 31 Aralık, APK denemesinden sonra, videodan önce
     1. Kullanıcı kendi terminalinde yeni parolayı `read -s` ile `~/.itops-env`'e yazar, özeti `PasswordHashTool` ile üretir. Sen parolayı ve özeti görmezsin.
-    2. **DUR 7:** Çalışacak SQL'i (özet yerine değişken adıyla) ve etkilenecek hesap sayısını göster; onaydan sonra tek işlem (`BEGIN` / `COMMIT`) olarak çalışır, sayı farklıysa `ROLLBACK`.
-    3. Üç rolde yeni parola 200, eski parola 401 döner; eski parola hesap başına bir kez denenir (kilitlenmeyi önler). Eski token'lar en çok 8 saat daha geçerlidir.
+    2. **Kapsam: bütün örnek hesaplar** (karar 2026-12-31, denetim Bulgu 3). Bulutta 60 hesap ve üç farklı özet vardır (yalnızca okunarak sayıldı, 2026-12-31):
+
+       | Grup | Hesap | Not |
+       |---|---|---|
+       | Ortak demo parolası | 51 | Ahmet ve 50 `@demo.itops.local` |
+       | `06_sample_data.sql`'deki yaygın örnek özet | 8 | Elif, Mehmet, Ayşe, Can, Zeynep, Hasan, Selin (kapalı), Burak ("Onay bekliyor"). Repoda bu özeti dokuz hesap paylaşır; dokuzuncusu olan Ahmet'inki bulutta zaten değişmişti |
+       | Kayıtla açılan | 1 | Fatma Şahin |
+
+       Burak'ın yalnızca parola özeti değişir, hesap durumu "Onay bekliyor" kalır. `kayit.demo1` - `3@itops.local` ile sonradan açılan hesapların parolasını başvuran seçer; onlara dokunulmaz.
+       Seçim adrese göredir: `@demo.itops.local` ile bitenler ve `06`'daki on kişi. Beklenen sayı 60'tır.
+    3. **DUR 7:** Çalışacak SQL'i (özet yerine değişken adıyla) ve etkilenecek hesap sayısını göster; onaydan sonra tek işlem (`BEGIN` / `COMMIT`) olarak çalışır, sayı farklıysa `ROLLBACK`.
+       Aynı işlemin sonunda örnek özetin hiçbir hesapta kalmadığı sayılır (beklenen 0).
+    4. Üç rolde yeni parola 200, eski parola 401 döner; eski parola hesap başına bir kez denenir (kilitlenmeyi önler). Eski token'lar da hemen geçersiz olur (Bulgu 5, `docs/06`).
 14. **Parça 11: Kapanış** · 31 Aralık akşamı ve 1 Ocak sabahı
     1. `PROMPT_JOURNAL.md`'ye projenin genel özeti önerilir (DUR 8), onaylanırsa eklenir. `PROMPT_LOG.md`, `docs/07`, `CLAUDE.md` ve bölüm 10 güncellenir.
     2. 1 Ocak sabahı temiz bir klasöre `git clone` → README adımları → APK'yı Release'ten indirip kurma → üç rolle giriş (E6). README'deki her bağlantı açılır.
@@ -190,7 +201,7 @@ Kaynaklar: [Render ücretsiz plan](https://render.com/docs/free), [GitHub zamanl
 | 5 | `android/app/src/main/res/`, `AndroidManifest.xml`; C2 - C6'nın ekran ve bileşenleri; `test/golden/images/` |
 | 6 | Bulgu tablosu bölüm 10'a |
 | 7 | `lib/services/list_cache.dart`, `lib/providers/paged_list_provider.dart`, `lib/widgets/paged_list_view.dart`, beş liste ekranı ve modeli, `lib/main.dart`, `AndroidManifest.xml` |
-| 8 | `lib/services/draft_storage.dart`; cihaz, talep ve bakım formu |
+| 8 | Kapsam dışı, dosya yok |
 | 9 | `README.md`, `docs/demo-video.md`, `android/app/build.gradle.kts`, `.github/workflows/keep-awake.yml` (onaylanırsa); GitHub Release (repo dışı) |
 | 10 | Repoda dosya değişmez |
 | 11 | `docs/prompts/PROMPT_JOURNAL.md`, `PROMPT_LOG.md`, `docs/07-requirements-checklist.md`, `CLAUDE.md` |
@@ -230,9 +241,9 @@ Kaynaklar: [Render ücretsiz plan](https://render.com/docs/free), [GitHub zamanl
 | T08 | Birim | Kopya yalnızca ağ hatasında kullanılır; 401, 403 ve 5xx'te kullanılmaz | FR-63 |
 | T09 | Ekran | Beş listede şerit ve zaman, kapalı ekleme düğmesi; kopya yoksa eski hata ekranı | AC-20, AC-14 |
 | T10 | Birim | Çıkışta ve oturum bitince kopyalar ve taslaklar silinir; başka kullanıcı görmez | FR-63, FR-64 |
-| T11 | Ekran | Üç formda taslak: arka plana geçince yazılır, yeniden açınca gelir | AC-21 |
-| T12 | Ekran | Kaydedince ve "Değişiklikler kaybolacak" onayında silinir; "Taslağı sil" formu boşaltır | FR-64 |
-| T13 | Birim | Parola alanı olan formda taslak yoktur | FR-64, NFR-06 |
+| T11 | Kapsam dışı | Üç formda taslak: arka plana geçince yazılır, yeniden açınca gelir | AC-21 |
+| T12 | Kapsam dışı | Kaydedince ve "Değişiklikler kaybolacak" onayında silinir; "Taslağı sil" formu boşaltır | FR-64 |
+| T13 | Kapsam dışı | Parola alanı olan formda taslak yoktur | FR-64, NFR-06 |
 
 **`integration_test`** (emülatör, bulut, profile sürümü)
 
@@ -251,7 +262,7 @@ Kaynaklar: [Render ücretsiz plan](https://render.com/docs/free), [GitHub zamanl
 | E1 | TalkBack: giriş, ana sayfa, cihaz listesi ve detayı, bir form; her düğmenin adı ve sırası |
 | E2 | İkon, açılış ve uygulama adı; C3, C4, C7; açık ve koyu |
 | E3 | Beş listeyi aç → interneti kes → listeyi yeniden aç → şerit ve kapalı düğme → interneti aç → şerit kalkar |
-| E4 | Yeni talebi yarıda bırak → uygulamayı kapat → aç → taslak gelir → sil. Gönderilmez |
+| E4 | (Kapsam dışı) Yeni talebi yarıda bırak → uygulamayı kapat → aç → taslak gelir → sil. Gönderilmez |
 | E5 | Release APK: kurulum, üç rolle giriş, cihaz, talep, rapor, kamera izni |
 | E6 | Release'ten indirilen APK ve yeni parolayla son deneme |
 | E7 | AC-15 (Parça 3): `docs/01`'deki altı adım, üç rolle tek akış; çalışanın kendi cihazı "Zimmetli" → "Bakımda" → "Zimmetli" |
@@ -314,7 +325,7 @@ _Parça bittikçe doldurulur._
 | `design-system.md` K14: 32 golden | 106 yapıldı |
 | `01`: backend'in kopyalanması gelecek zamandaydı | Güncellendi |
 | `pubspec.yaml`: `cupertino_icons` kullanılmıyor, `03`'te de yazmıyordu | Kaldırıldı (Parça 3a) |
-| README: "Geliştirme aşamasında" ve bulut ayarı olmayan `flutter run` | Parça 9'da |
+| README: "Geliştirme aşamasında" ve bulut ayarı olmayan `flutter run` | Komut 2026-12-31'de düzeltildi; gerisi Parça 9'da |
 
 Karşılaştırılıp fark bulunmayanlar: 22 tablonun kolonları, 32 ekranın rotaları, yetki tablosu, mobilin çağırdığı 64 uç, modül dokümanlarının 11 başlığı, doküman ve prompt'un
 koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül dokümanlarındaki alan ve mesajlar yeniden tek tek okunmadı; onlar kendi adımlarında denetlenmişti.
@@ -418,11 +429,43 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 - **Bilinen kısıt:** sunucu uyurken gelen zaman aşımı da "Çevrimdışı" görünür; telefon bu ikisini ayıramaz. Kopya şifreli değildir, uygulamanın özel alanındadır.
 - **Güncellenen dokümanlar:** `02`, `03`, `05`, `07`, `testing.md`, `design-system.md`, `notifications.md`.
 
+**Parça 6 (2026-12-30 ve 31).** Denetimi ayrı bir oturum yaptı; rapor ve kapanış tablosu: [`docs/reviews/2026-12-30-bagimsiz-denetim.md`](../reviews/2026-12-30-bagimsiz-denetim.md). Kararları kullanıcı verdi.
+
+| Konu | Sonuç |
+|---|---|
+| Kapanan bulgular | 1, 2, 4, 5, 9, 10, 11 ve 8 (E3) |
+| Teslim paketine kalanlar | 3 (parola değişimi, Parça 10), 6 ve 7 (Parça 9), 12 (uyanık tutma, Parça 9) |
+| Teslimden sonraya | 13 (parola, departman ve çalışan değişikliklerinin denetim kaydı) |
+| Backend | Parola değişince eski token'lar 401 alır. 252 test (6 yeni); üç senaryo önce kırmızı görüldü. CI yeşil. Yeni sürüm 08.54 UTC'de canlıda: parmak izi olmayan eski token 401, yeni token 200, `/api/health` 200. Parola değişiminin kendisi bulutta Parça 10'da görülecek |
+| Mobil | Yeni token saklanır; tablette liste düğmenin üstünde biter. 1805 test (5 yeni), analiz 0, golden değişmedi |
+| Buluta yazılan | Üç demo çalışan (111 - 113 numaralı, kalıcı) |
+
+- **Beklentisi bilerek değişen testler:** parola değiştirme ucu 204 yerine 200 ve yeni token döner (`AuthIntegrationTest`, `SecurityWebMvcTest`, `AuthServiceTest`, `auth_repository_test`). `AuthIntegrationTest`'te
+  geçici parolayla alınan token artık çalışmaya devam etmez, 401 alır.
+- **Deploy ayrıntısı:** backend değişikliği ilk push'taydı (son commit'i `b85b0af`, `backend/`'e dokunmuyordu); CI yeşil olduktan 11 dakika sonra bile eski sürüm çalışıyordu. Son commit'i `backend/`'e dokunan ikinci push
+  (`0c8b74a`) yaklaşık 2 dakikada canlıya geçti. Render'ın yalnızca son commit'e baktığı bir tahmindir, panelden doğrulanmadı.
+- **Denenmeyen:** parolanın uygulamadan değiştirilmesi bulutta (testli); üç demo çalışanla kayıt (adresler tek kullanımlık, hocaya bırakıldı). Tablet düzeltmesi emülatörde 800 dp'de görüldü, gerçek tablette denenmedi.
+
+**Parça 7, emülatör denemesi (E3, 2026-12-31).** Pixel 8 emülatörü, release sürümü (`b85b0af`, debug imzası), bulut, Ahmet.
+
+| Kontrol | Sonuç |
+|---|---|
+| Beş liste, uçak modunda | Zimmet 20 / 65, bakım 20 / 26, cihaz 20 / 151, talep 20 / 160, bildirim 20 / 29 kayıt; şerit ve son güncelleme zamanı var |
+| Yazma | Zimmetle, Bakım planla, Cihaz ekle, Talep aç ve "Tümünü okundu yap" pasif |
+| Arama, filtre, QR | Pasif, nedeni yazıyor; QR'a dokununca "QR okutma internet gelince açılır." |
+| Uygulama çevrimdışı kapatılıp açıldı | Saklı veri görünmedi; "Sunucuya ulaşılamadı" ve "Tekrar dene". İnternet gelince oturum sürdü |
+| İnternet geldi | Şerit kalktı, toplam ve ekleme düğmesi geri geldi |
+| Bulut | Cihaz, talep, zimmet, bakım ve bildirim sayıları aynı; yalnızca giriş kayıtları eklendi |
+
+Görüntüler: `docs/screenshots/final-cevrimdisi-*.png`, `final-tablet-kullanicilar.png`. **Denenmeyen:** `IT_STAFF` ve `EMPLOYEE` ile çevrimdışı okuma, çıkıştan sonra kopyanın silinmesi (testli).
+
+**Parça 8.** Yapılmadı; FR-64 kapsam dışı (kullanıcı kararı, 2026-12-31).
+
 - **Tarih ve commit'ler:**
 - **Test sonucu:**
 - **Sapmalar (ne değişti, neden):** Bölüm 7, R19, R30, R31, R32 ve R33'ün Parça 1'de kapanacağını yazıyordu. Kapanmadılar: ilk üçü `testing.md`'nin onayını, R32 uzun
   dosyaların bölünmesini (Parça 5), R33 kalan parçaları bekliyor.
-- **Bağımsız denetimin bulguları ve sonuçları:**
+- **Bağımsız denetimin bulguları ve sonuçları:** yukarıda, Parça 6.
 - **Bulunan ve düzeltilen hatalar:**
 - **Öz denetim cevapları:**
 - **Denenmeyenler:**
@@ -435,6 +478,6 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 | S1 | Buluttaki hatırlatmalar | Sunucu açılınca günde bir kez üretilir; testleri yazılır, CI ve Render kapısından geçer |
 | S2 | Arıza kaydı (FR-65, FR-66) | Kapsam dışı; gerekçesi `docs/01` ve `docs/02`'de |
 | S3 | APK imzası | Kendi anahtarımızla; anahtar repo dışında, parolasını kullanıcı girer |
-| S4 | Form taslağı | Yalnızca yeni kayıt formlarında: eski taslak, bu sırada başkasının yaptığı değişikliği ezebilir |
+| S4 | Form taslağı | **Yapılmadı, kapsam dışı (2026-12-31).** İlk karar: yalnızca yeni kayıt formlarında: eski taslak, bu sırada başkasının yaptığı değişikliği ezebilir |
 | S5 | `integration_test`'in buluta yazması | Yalnızca `MOB-TEST-002`: "Arızalı" → "Müsait"; her çalıştırma kalıcı denetim satırları bırakır. **Ek (2026-12-28):** AC-15 bulutta denenir; en fazla 2 kalıcı kayıt (1 talep, 1 bakım), başlıkları `MOB-TEST` ile başlar, talep kapalı, bakım tamamlanmış veya iptal bırakılır; fazlası oluşursa durulur. Çalışanın kendi cihazı kullanılır: deneme sırasında "Bakımda", sonunda "Zimmetli" |
-| S6 | Demo parolaları | Ortak parolalı bütün hesaplar (Burak Arslan hariç) tek işlemle; yeni parolayı yalnızca kullanıcı `read -s` ile girer |
+| S6 | Demo parolaları | Bütün örnek hesaplar tek işlemle, yaygın örnek özeti paylaşanlar ve Burak Arslan dahil (**2026-12-31'de genişledi**; ilk karar Burak'ı ve örnek özetli hesapları dışarıda bırakıyordu); yeni parolayı yalnızca kullanıcı `read -s` ile girer |

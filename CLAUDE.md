@@ -59,10 +59,10 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   `ComingSoonScreen` gösterir; her modül kendi ekranını `app_router.dart` içindeki `_sectionRoute`'a bağlar.
 - `flutter test` aynı anda iki süreçte çalıştırılmaz (`build/` içinde çakışır); tek süreçte `-j` kullanılır.
 - **Teslim 2027-01-01.** Kapsam üç katman: **A** zorunlu (bütün modüller, kategori / departman yönetimi, denetim kaydı),
-  **B** fark yaratan (QR, yenileme ve sonsuz kaydırma, kalıcı tema, form taslağı, çevrimdışı okuma), **C** kalite (CI,
+  **B** fark yaratan (QR, yenileme ve sonsuz kaydırma, kalıcı tema, çevrimdışı okuma), **C** kalite (CI,
   `integration_test`, erişilebilirlik, APK, video, README, bağımsız denetim). Günlük takvim: `docs/07` bölüm 4.
-- **Risk kuralı:** arıza kaydı (FR-65, FR-66) kapsam dışıdır (karar 2026-12-28). Gün kayarsa önce form taslağı, sonra
-  çevrimdışı okuma ertelenir; A katmanı ve teslim paketi ertelenmez.
+- **Risk kuralı:** arıza kaydı (FR-65, FR-66) kapsam dışıdır (karar 2026-12-28). Form taslağı (FR-64) da
+  kapsam dışıdır (karar 2026-12-31). A katmanı ve teslim paketi ertelenmez.
 - Her modül `docs/07`'deki "Modül bitiş kontrolü" tamamlanmadan bitmiş sayılmaz.
 - Adım 8 (cihazlar, QR) tamam: 341 test, emülatörde bulutla üç rolle denendi. Bulutta `MOB-TEST-001` test cihazı "Emekli"
   olarak kalıcıdır.
@@ -112,9 +112,14 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   `UnsavedChangesScope` kullanır; yüzen düğmesi olan yeni sekme `app_scaffold.dart`'taki listeye eklenir. Yönetici hesabının adresi `ahmet.yilmaz@itops.local`'dır (`demo` yok).
 - Uyanık tutma işi 31 Aralık'ta, Parça 9'da eklenir ve bir kez çalıştığı doğrulanır (karar 2026-12-29).
 - Parça 5 onaylandı (ikon, açılış, avatar renkleri, 6 golden; 2026-12-29).
-- Adım 14, Parça 7 (çevrimdışı okuma, FR-63) kodu ve testleri yapıldı (2026-12-29, bir gün öne alındı): beş liste (bakım dahil), 1800 mobil test (110 golden), release APK derlendi. **Emülatörde
-  denenmedi**: E3, 31 Aralık; AC-20 o zamana kadar yalnızca testli. Kopya `ListCache` ile kullanıcı ve role bağlıdır; modele alan eklenirse `toCacheJson`'a yalnızca satırda görünen ve hassas olmayan alan yazılır. Çevrimdışıyken arama ve
+- Adım 14, Parça 7 (çevrimdışı okuma, FR-63) kodu ve testleri yapıldı (2026-12-29, bir gün öne alındı): beş liste (bakım dahil), 1800 mobil test (110 golden), release APK derlendi. Kopya `ListCache` ile kullanıcı ve role bağlıdır; modele alan eklenirse `toCacheJson`'a yalnızca satırda görünen ve hassas olmayan alan yazılır. Çevrimdışıyken arama ve
   filtreler kapalıdır (`OfflineFilterNote`), QR simgesi nedenini söyler. Onaylandı.
-- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.4 yazıldı); 18.5 Parça 6'dan, 18.6 Parça 8 - 11'den sonra eklenir.
-- Sıradaki iş, 30 Aralık: Parça 6 (bağımsız denetim; kullanıcı yeni oturumda başlatır, o sırada bu oturumda test ve derleme çalıştırılmaz). 31 Aralık: denetim düzeltmeleri, E3, Parça 8. Ayrıntı her zaman
+- Bağımsız denetim (Parça 6) kapatıldı (2026-12-31): rapor ve "Kapanış" `docs/reviews/`'dedir. 1805 mobil (110 golden), 252 backend testi. E3 release sürümüyle geçti, AC-20 tamam.
+- **Form taslağı (FR-64, AC-21) kapsam dışı** (karar 2026-12-31); yeniden önerilmez.
+- Token, parola özetinin parmak izini taşır (`pwf`, `JwtService`): parola nasıl değişirse değişsin eski token'lar 401 alır. `POST /auth/change-password` 200 ve yeni token döner.
+- Bulutta `kayit.demo1` - `3@itops.local` (çalışan #111 - #113, hesapsız) hocanın kayıt denemesi içindir; **kullanılmaz**. Toplam 63 çalışan, 60 hesap.
+- Parola değişimi (Parça 10) 60 örnek hesabın hepsini kapsar, Burak dahil (durumu değişmez).
+- Backend değişikliği push edilirken **son commit `backend/`'e dokunmalıdır**, yoksa deploy başlamayabilir (2026-12-31, `docs/03` "Render"). Canlı sürüm davranıştan doğrulanır, yalnızca `/api/health`'ten değil.
+- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.4 yazıldı); 18.5 (denetim) onay bekliyor, 18.6 Parça 9 - 11'den sonra eklenir.
+- Sıradaki iş: 31 Aralık öğleden sonra Parça 9 (teslim paketi, uyanık tutma) ve Parça 10 (parolalar); 1 Ocak sabahı Parça 11. Kod dondurma 31 Aralık 14.00. Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

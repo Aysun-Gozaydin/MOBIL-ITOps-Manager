@@ -16,7 +16,7 @@ anlatacak: her testin neyi koruduğu adından anlaşılmalıdır.
 
 Her gereksinimin en az bir testle korunması ve neyin **gerçekten denendiğinin**, neyin yalnızca otomatik testle doğrulandığının açıkça bilinmesi.
 
-- **FR:** FR-01 - FR-64, FR-67 - FR-76 (FR-65 ve FR-66 kapsam dışı) · **NFR:** NFR-01 - NFR-13 · **AC:** bölüm 7'deki tablo · **R:** R07, R15, R18, R22, R23
+- **FR:** FR-01 - FR-63, FR-67 - FR-76 (FR-64, FR-65 ve FR-66 kapsam dışı) · **NFR:** NFR-01 - NFR-13 · **AC:** bölüm 7'deki tablo · **R:** R07, R15, R18, R22, R23
 
 ## 3. Girdiler
 
@@ -82,21 +82,21 @@ Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 
 ### Test türleri ve sayıları
 
-2026-12-29'da komut çıktısından alındı.
+2026-12-31'de komut çıktısından alındı.
 
 | Tür | Neyi yakalar? | Nerede | Sayı | Ne zaman |
 |---|---|---|---|---|
-| Birim | Kurallar, yetki tablosu, JSON okuma, istek adresi ve gövdesi, provider durumları, hata çevirme | `test/core` 189, `models` 72, `repositories` 80, `providers` 88, `services` 34 | 463 | Her commit'ten önce; her push'ta CI |
+| Birim | Kurallar, yetki tablosu, JSON okuma, istek adresi ve gövdesi, provider durumları, hata çevirme | `test/core` 189, `models` 72, `repositories` 80, `providers` 91, `services` 34 | 466 | Her commit'ten önce; her push'ta CI |
 | Bileşen | Ortak widget'lar: dört durum, sayfalı liste, etiketler, grafikler | `test/widgets` | 58 | Aynı |
-| Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 749 | Aynı |
+| Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 751 | Aynı |
 | Erişilebilirlik | Dokunma alanı, etiket, kontrast, öğe türü, çift okuma (T01); %130 ve %200 yazıda taşma (T02) | `test/accessibility` | 414 | Her commit'ten önce; her push'ta CI (82 piksel kontrastı testi yalnızca bu Mac'te) |
 | Golden | Görünümün istenmeden değişmesi | `test/golden` | 110 görüntü, 33 sahne | Yalnızca bu Mac'te, push'tan önce |
 | Uçtan uca testin yazma bekçisi | İzinsiz veya fazla yazma isteğinin buluta gitmesi | `test/integration_support` | 6 | Aynı |
-| **Mobil toplam** | | 114 dosya | **1800** | CI'da `golden` etiketi hariç 1608 |
-| Backend birim | Servis kuralları, JWT, hata çevirme, açılışta üretim | `service`, `security`, `exception`, `config` | 77 | Her push'ta CI |
+| **Mobil toplam** | | 114 dosya | **1805** | CI'da `golden` etiketi hariç 1613 |
+| Backend birim | Servis kuralları, JWT, hata çevirme, açılışta üretim | `service`, `security`, `exception`, `config` | 80 | Her push'ta CI |
 | Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
-| Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 136 | Aynı |
-| **Backend toplam** | | | **246** | |
+| Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 139 | Aynı |
+| **Backend toplam** | | | **252** | |
 | Uçtan uca (`integration_test`) | Gerçek uygulama ve gerçek backend, üç rol | `integration_test/` | 4 senaryo: üç rol (I1 - I5) ve AC-15 | Emülatörde bulutla geçti (2026-12-29): üç rol arka arkaya iki kez, AC-15 bir kez. Elle başlatılır, CI'da çalışmaz |
 | Emülatör senaryosu | Bulut, kamera, klavye, çentik, gerçek veri | Adım 6-13, E numaraları | Prompt'ların 10. bölümünde | Her modülün sonunda |
 
@@ -142,14 +142,13 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | Ne? | Neden emülatörde denenmedi? | Kapanacağı yer |
 |---|---|---|
 | Parolanın başarıyla değişmesi (FR-05) | Ortak demo parolası bozulurdu | Yalnızca testli kalır; Parça 10'da parola uygulamadan değil veritabanından değişir |
-| Zorunlu parola değişimi (FR-04), hesap açma (FR-52) | Hesabı olmayan aktif çalışan yok; açılan hesap silinemez | Yalnızca testli kalır |
+| Zorunlu parola değişimi (FR-04), hesap açma (FR-52) | Açılan hesap silinemez. 31 Aralık'ta eklenen üç demo çalışan hocanın kayıt denemesi için ayrıldı | Yalnızca testli kalır |
 | Başvuruyu reddetme (FR-49) | Kalan tek başvuruya (Burak Arslan) dokunulmaz | Yalnızca testli kalır |
 | Son aktif yöneticinin korunması (AC-13) | Kontrol bozuk olsaydı bulutta yönetici kalmazdı. Kural backend'de üç test sınıfında denenir | Yalnızca testli kalır |
 | Aynı anda iki kişinin işlem yapması (409) | İkinci telefon yok. Zimmette ikinci istek betikten gönderilerek denendi (AC-08) | Yalnızca testli kalır |
 | Kullanım sırasında 401 (AC-04) | 8 saat beklemek gerekir. Ertesi gün açılışta "süre doldu" mesajı görüldü | Yalnızca testli kalır |
 | Bakımdaki ve arızalı cihazın zimmeti | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Yalnızca testli kalır |
 | İnternetsiz yorum ve bakım durumu değiştirme | O sırada açık test kaydı yoktu. Formun internetsiz gönderimi denendi | Yalnızca testli kalır |
-| Çevrimdışı okuma (FR-63, AC-20) | Kod 29 Aralık'ta yazıldı, o gün emülatör açılmadı | E3, 31 Aralık. Telefonun gerçek deposu (`shared_preferences`) da ilk kez orada denenir |
 | %200 yazı | Emülatörde ana sayfa ve cihaz listesi görüldü (satırın alt yazısı kesilmiyor, 2026-12-29); diğer ekranlar görülmedi | Testli |
 
 **Hiç denenmeyenler:** ekran okuyucu (Parça 4), release sürümü (Parça 9), gerçek telefon ve gerçek tablet, titreşimin hissi, CI kırmızıyken Render'ın durması, gece
@@ -174,14 +173,14 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | AC-11 | Bulut, kısmen | Kendi yorumu E1, yöneticinin başkasınınkini silmesi E4. `EMPLOYEE`'nin başkasınınkini silememesi: Test |
 | AC-12 | Bulut | `maintenance-reports.md` E3, E5 |
 | AC-13 | Test | `UserServiceTest`, `AuthIntegrationTest`, `user_detail_screen_test.dart` |
-| AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma geldi (Parça 7): kopya yoksa aynı hata ekranı, kopya varsa liste ve şerit: Test (`offline_lists_test.dart`). Bulutta E3'te, 31 Aralık |
+| AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma geldi (Parça 7): kopya yoksa aynı hata ekranı, kopya varsa liste ve şerit (E3, 2026-12-31) |
 | AC-15 | Bulut | `scenario_test.dart`, tek akış, tek deneme (2026-12-29): talep #311, bakım #202, cihaz `LT-0126` |
 | AC-16 | Bulut | `assets.md` E9 (sanal kamera) |
 | AC-17 | Bulut | `administration-and-search.md` E5 |
 | AC-18 | Bulut | `administration-and-search.md` E6 |
 | AC-19 | Bulut | `administration-and-search.md` E7 |
-| AC-20 | **Test** (2026-12-29) | `offline_lists_test.dart` (beş liste), `offline_list_provider_test.dart`, `list_cache_test.dart`. Emülatörde ve bulutta **henüz denenmedi**: E3, 31 Aralık |
-| AC-21 | **Eksik** | Özellik yok; Parça 8 |
+| AC-20 | Bulut (2026-12-31) | E3, release sürümü: beş liste, şerit, kapalı düğmeler, geri dönüş (`docs/screenshots/final-cevrimdisi-*.png`). Ayrıca `offline_lists_test.dart`, `offline_list_provider_test.dart`, `list_cache_test.dart` |
+| AC-21 | Kapsam dışı | Form taslağı (FR-64) yapılmadı, karar 2026-12-31; gerekçe `02` |
 | AC-22 | Bulut | `notifications-profile-settings.md` E8 |
 | AC-23 | Kapsam dışı | Karar 2026-12-28 |
 | AC-24 | Bulut | `design-system.md` E1 |
@@ -289,7 +288,7 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
 - **Tarih:** 2026-12-28 (Adım 14, Parça 1). Commit numarası `final-release.md` bölüm 10'da.
 - **Test sonucu:** 1229 mobil test geçti, 0 hata; analiz 0 sorun; biçim farkı 0. Backend 241 test CI'da geçti (`adfa813`). Parça 2'den sonra 246 (`5aaca16`, yerelde ve CI'da). Parça 3a'dan sonra mobil 1235.
 - **Sapmalar:** Golden dışındaki 1123 testin 933'ünün adında FR veya NFR numarası var; 190'ında yok (çoğu ortak bileşen, tasarım değişkeni ve modül T numaralı test).
-  FR-67'nin testleri `startup_screen_test.dart` içindedir ama adlarında numara yazmaz.
+  FR-67'nin numarası 2026-12-31'de `startup_screen_test.dart` ve `startup_provider_test.dart`'taki 9 test tanımına eklendi (denetim Bulgu 10).
 - **Denenmeyenler:** bölüm 7'deki iki liste.
 - **Parça 3b (2026-12-29):** uçtan uca senaryolar emülatörde ve bulutta geçti; AC-06, AC-07, AC-15 ve AC-28 "Bulut" oldu. Kapsamdaki 30 kriterin 27'si bulutta denendi (5'i
   kısmen), 1'i testli (AC-13), 2'si eksik (AC-20, AC-21).
@@ -297,4 +296,6 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
 - **Parça 5 (2026-12-29):** 71 test eklendi (T03 - T06, ikon dosyaları, C7), mobil toplam 1710. Var olan testlerden yalnızca `design_tokens_test.dart` değişti: istisnadaki dosya adı.
 - **Parça 7 (2026-12-29):** 90 test eklendi (T07 - T10, kapalı arama, filtreler ve QR, çevrimdışı sahnenin golden ve erişilebilirlik denetimi), mobil toplam 1800. AC-20 "Test" oldu. Kapsamdaki 30 kriterin 27'si bulutta
   (5'i kısmen), 2'si testli (AC-13, AC-20), 1'i eksik (AC-21). Beklentisi değişen bir test var: `final-release.md` bölüm 10, Parça 7.
-- **Güncellenecek:** Parça 8 ve 9 ile E3 bitince sayılar ve AC tablosu.
+- **31 Aralık 2026:** denetim düzeltmeleriyle 5 mobil test (yeni token'ın saklanması 3, tablet düğmesi 2) ve 6 backend testi (eski token'lar) eklendi: mobil 1805, backend 252. E3 geçti, AC-20 "Bulut" oldu;
+  AC-21 kapsam dışı. Kapsamdaki 29 kriterin 28'i bulutta (5'i kısmen), 1'i testli (AC-13).
+- **Güncellenecek:** Parça 9 (E5) ve Parça 11 (E6) bitince.
