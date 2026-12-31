@@ -137,7 +137,7 @@ Sonuç mesajları: "Başvuru onaylandı", "Başvuru reddedildi", "Rol değiştir
 | Geçici parola | Zorunlu; en az 8 karakter, en fazla 72 bayt; göster / gizle düğmesi |
 
 Altında: "Bu parolayı kişiye siz iletin. İlk girişte değiştirmesi istenir." Kayıttan sonra yeni kullanıcının detayı açılır. Aday yoksa panelde "Hesabı olmayan aktif
-çalışan yok" yazar. Canlıda 2026-12-31'den beri hesabı olmayan iki demo çalışan vardır (`kayit.demo2` ve `kayit.demo3@itops.local`; kayıt akışı için, README). `/users/new`, `/users/:id` ile birlikte 19 numaralı ekrandır; ayrı ekran sayılmaz.
+çalışan yok" yazar. Canlıda 2026-12-31'den beri hesabı olmayan iki çalışan vardır (`elcin.tuna` ve `ceren.aktas@itops.local`; kayıt akışı için, README). `/users/new`, `/users/:id` ile birlikte 19 numaralı ekrandır; ayrı ekran sayılmaz.
 
 ### Diğer ekranlardaki bağlantılar
 
@@ -298,8 +298,8 @@ Numaralar üç dokümanda ortaktır: K1 - K6 burada, K7 - K12 `administration.md
 | Kayıt | Son durum | Denetim satırı |
 |---|---|---|
 | Fatma Şahin (#110) | **Aktif, Çalışan.** Onay geri alınamaz | 5 (onay, iki rol, kapatma, açma) |
-| 1 kategori (#21), "MOB-TEST Kategori" | Kalıcı. Pasife alma da yoktur | 2 (ekleme, güncelleme) |
-| 1 departman (#26), "MOB-TEST Departman" | Pasif; seçim listelerinde çıkmaz | 0 (backend yazmaz) |
+| 1 kategori (#21), "MOB-TEST Kategori" (şimdi "Tablet") | Kalıcı. Pasife alma da yoktur | 2 (ekleme, güncelleme) |
+| 1 departman (#26), "MOB-TEST Departman" (şimdi "Kalite Güvence") | Pasif; seçim listelerinde çıkmaz | 0 (backend yazmaz) |
 
 - Girişler de denetim kaydına satır ekler (başarılı ve reddedilen).
 - **Başka kullanıcıya dokunulmaz.** Diğer 59 hesabın rolü ve durumu E0 ile birebir aynı kalır. Burak Arslan (#9) "Onay bekliyor" kalır. Demo hesaplarının rolü değiştirilmez.
@@ -307,7 +307,7 @@ Numaralar üç dokümanda ortaktır: K1 - K6 burada, K7 - K12 `administration.md
 
 **Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/administration-and-search.md` bölüm 10'da.
 
-**Gerçek ortamda denenemeyecekler** (yalnızca testli): reddetme (denemeye açık tek başvuru onaylanacak), hesap açma (kalan iki demo çalışan kayıt akışı için ayrıldı), son yönetici hatası,
+**Gerçek ortamda denenemeyecekler** (yalnızca testli): reddetme (denemeye açık tek başvuru onaylanacak), hesap açma (kalan iki hesapsız çalışan kayıt akışı için ayrıldı), son yönetici hatası,
 gerçek telefon.
 
 ## Kodlama standartları ve mimari kurallar

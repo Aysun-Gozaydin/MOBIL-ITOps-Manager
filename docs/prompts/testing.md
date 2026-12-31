@@ -57,7 +57,7 @@ Her gereksinimin en az bir testle korunması ve neyin **gerçekten denendiğinin
 | Ortam | Pixel 8, Android API 36; `-gpu host`, sabit DNS; **profile** sürümü (debug sürümü bu Mac'te emülatörü takıyor); buluttaki gerçek backend |
 | Kim? | Üç rol: `ADMIN`, `IT_STAFF`, `EMPLOYEE` |
 | Başlangıç ve bitiş | E0'da kayıt sayıları API'den okunur, son senaryoda yeniden okunup karşılaştırılır |
-| Yazma | Yalnızca planlanan `MOB-TEST` kayıtlarıyla; başka kayda dokunulmaz |
+| Yazma | Yalnızca planlanan kayıtlarla (o günkü adları `MOB-TEST` ile başlıyordu, bölüm 10'daki ad tablosu); başka kayda dokunulmaz |
 | Doğruluk | Ekrandaki sayı ve değerler API cevabıyla karşılaştırılır |
 | Koşullar | İnternetsiz, koyu tema, 800 dp, yatay, animasyonlar kapalı |
 | Parola | Yalnızca giriş ekranı görüldükten sonra yazılır; çıktıya ve görüntüye girmez |
@@ -91,8 +91,8 @@ Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 | Ekran | Kullanıcının gördüğü ve yaptığı: rol, düğme, form hatası, onay, internetsizlik, 360 / 800 dp, %130 yazı | `test/screens` | 751 | Aynı |
 | Erişilebilirlik | Dokunma alanı, etiket, kontrast, öğe türü, çift okuma (T01); %130 ve %200 yazıda taşma (T02) | `test/accessibility` | 414 | Her commit'ten önce; her push'ta CI (82 piksel kontrastı testi yalnızca bu Mac'te) |
 | Golden | Görünümün istenmeden değişmesi | `test/golden` | 110 görüntü, 33 sahne | Yalnızca bu Mac'te, push'tan önce |
-| Uçtan uca testin yazma bekçisi | İzinsiz veya fazla yazma isteğinin buluta gitmesi | `test/integration_support` | 6 | Aynı |
-| **Mobil toplam** | | 114 dosya | **1805** | CI'da `golden` etiketi hariç 1613 |
+| Uçtan uca testin yazma bekçisi | İzinsiz veya fazla yazma isteğinin buluta gitmesi | `test/integration_support` | 12 | Aynı |
+| **Mobil toplam** | | 115 dosya | **1811** | CI'da `golden` etiketi hariç 1619 |
 | Backend birim | Servis kuralları, JWT, hata çevirme, açılışta üretim | `service`, `security`, `exception`, `config` | 80 | Her push'ta CI |
 | Backend web katmanı | Token, rol ve doğrulama cevapları | `controller` | 33 | Aynı |
 | Backend entegrasyon | Gerçek PostgreSQL ile bütün akış, trigger ve kısıtlar | `integration` ve açılış testi | 139 | Aynı |
@@ -142,12 +142,12 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | Ne? | Neden emülatörde denenmedi? | Kapanacağı yer |
 |---|---|---|
 | Parolanın başarıyla değişmesi (FR-05) | Ortak demo parolası bozulurdu | Yalnızca testli kalır; Parça 10'da parola uygulamadan değil veritabanından değişir |
-| Zorunlu parola değişimi (FR-04), hesap açma (FR-52) | Açılan hesap silinemez. `kayit.demo2` ve `kayit.demo3` hocanın kayıt denemesi için ayrıldı | Yalnızca testli kalır |
+| Zorunlu parola değişimi (FR-04), hesap açma (FR-52) | Açılan hesap silinemez. `elcin.tuna` ve `ceren.aktas` hocanın kayıt denemesi için ayrıldı | Yalnızca testli kalır |
 | Başvuruyu reddetme (FR-49) | Kalan tek başvuruya (Burak Arslan) dokunulmaz | Yalnızca testli kalır |
 | Son aktif yöneticinin korunması (AC-13) | Kontrol bozuk olsaydı bulutta yönetici kalmazdı. Kural backend'de üç test sınıfında denenir | Yalnızca testli kalır |
 | Aynı anda iki kişinin işlem yapması (409) | İkinci telefon yok. Zimmette ikinci istek betikten gönderilerek denendi (AC-08) | Yalnızca testli kalır |
 | Kullanım sırasında 401 (AC-04) | 8 saat beklemek gerekir. Ertesi gün açılışta "süre doldu" mesajı görüldü | Yalnızca testli kalır |
-| Bakımdaki ve arızalı cihazın zimmeti | Yalnızca `MOB-TEST-002` kullanılabildi; ek kalıcı kayıt gerekirdi | Yalnızca testli kalır |
+| Bakımdaki ve arızalı cihazın zimmeti | Yalnızca `LT-0136` (o günkü adı `MOB-TEST-002`) kullanılabildi; ek kalıcı kayıt gerekirdi | Yalnızca testli kalır |
 | İnternetsiz yorum ve bakım durumu değiştirme | O sırada açık test kaydı yoktu. Formun internetsiz gönderimi denendi | Yalnızca testli kalır |
 | %200 yazı | Emülatörde ana sayfa ve cihaz listesi görüldü (satırın alt yazısı kesilmiyor, 2026-12-29); diğer ekranlar görülmedi | Testli |
 
@@ -198,9 +198,9 @@ Senaryolar yalnızca `tool/integration_test.sh` ile başlatılır; plan verilmed
 
 | Katman | Ne yapar? | Nerede |
 |---|---|---|
-| 1. Ön denetim | Üç hesapla birer kez giriş yapar, sayıları ve cihazın halini yazar. `roles`: `MOB-TEST-002` "Müsait" ve "İyi" değilse; `ac15`: aynı başlıklı talep varsa veya çalışanın uygun cihazı yoksa **test başlamadan** durur | `tool/integration_run.py` |
-| 2. Yazma bekçisi | Uygulama ile ağ arasındadır. Yazma isteği yalnızca izin listesindeyse (yol, gövde, en fazla kaç kez) gider; değilse **ağa çıkmadan** senaryo durur. Cevabı gelmeyen istek de sayılır, yeniden denenmez | `integration_test/support/write_guard.dart` |
-| 3. Kapatma | Test yarıda kalırsa uygulama durdurulur, açık bakım iptal edilir (cihaz sahibinde "Zimmetli" olur), sonra talep kapatılır; `MOB-TEST-002` "Arızalı" kaldıysa "Müsait" yapılır | `recover_ac15`, `recover_roles` |
+| 1. Ön denetim | Üç hesapla birer kez giriş yapar, sayıları ve cihazın halini yazar. Buluttaki cihaz **numarayla** seçilir, etiketi de tutmalıdır: `roles` 285 (`LT-0136`), `ac15` 275 (`LT-0126`). `roles`: cihaz "Müsait" ve "İyi" değilse; `ac15`: bulutta her zaman (talep #311 kilittir), yerelde aynı cihazda başlığı ve açıklaması aynı talep varsa veya uygun cihaz yoksa **test başlamadan** durur | `tool/integration_run.py` |
+| 2. Yazma bekçisi | Uygulama ile ağ arasındadır. Yazma isteği yalnızca izin listesindeyse (yol, gövde, en fazla kaç kez) gider; değilse **ağa çıkmadan** senaryo durur. Cevabı gelmeyen istek de sayılır, yeniden denenmez | `integration_test/support/write_guard.dart`, izin listesi `write_rules.dart` |
+| 3. Kapatma | Test yarıda kalırsa uygulama durdurulur, açık bakım iptal edilir (cihaz sahibinde "Zimmetli" olur), sonra talep kapatılır. Yalnızca o çalışmanın açtığı numaralara yazılır; `LT-0136` "Arızalı" kaldıysa "Müsait" yapılır | `recover_ac15`, `recover_roles` |
 | 4. Son denetim | Bütün sayılar, cihazın durumu, fiziksel durumu, sahibi ve zimmeti başlangıçla karşılaştırılır. Fark varsa "DUR" yazar, çıkış kodu 2 | `main` |
 
 **İzin listesi**
@@ -208,14 +208,15 @@ Senaryolar yalnızca `tool/integration_test.sh` ile başlatılır; plan verilmed
 | Senaryo | Yazma | Sınır |
 |---|---|---|
 | Hepsi | Giriş, çıkış | Her oturum için 1 |
-| `roles` | `MOB-TEST-002`'nin durumu (`FAULTY`, `AVAILABLE`) | 2 |
+| `roles` | Plandaki cihaz numarasının durumu: `FAULTY`, `AVAILABLE` | Her biri 1 |
 | `roles` | 403 beklenen istekler: boş gövdeyle ve 0 numaralı kayda. Yetki bozuk olsaydı da kayıt oluşmazdı. `POST /notifications/generate` çağrılmaz | Her biri 1 |
-| `ac15` | Talep: başlık ve cihaz plandakiyle aynı | 1 |
-| `ac15` | Bakım: aynı cihaz, aynı talep, açıklama `MOB-TEST` ile başlar (bakımın başlık alanı yoktur) | 1 |
-| `ac15` | Bu talebin önceliği 1, durumu 3; bu bakımın durumu 2; bildirimi okundu yapma 1 | Yazan kadar |
+| `ac15` | Talep: plandaki cihaz numarası; başlık ve açıklama birebir aynı, öncelik yok | 1 |
+| `ac15` | Bakım: aynı cihaz, sunucudan dönen talep numarası, açıklama birebir aynı | 1 |
+| `ac15` | O talebin önceliği (`HIGH`) ve üç durumu, notları birebir aynı; o bakımın "İşlemde" ve "Tamamlandı" durumu; bir bildirimi okundu yapma | Her biri 1 |
 
-- **Betik de ölürse** (Mac kapanırsa): `tool/integration_test.sh recover cloud` açık kayıtları bulup kapatır; test çalıştırmaz.
-- **AC-15 bulutta bir kez:** başlık bulutta varsa ikinci deneme reddedilir. Yarıda kalan deneme hakkı bitirir; yeniden denemek için kullanıcı kararı gerekir.
+- **Betik de ölürse** (Mac kapanırsa): `tool/integration_test.sh recover cloud` açık kayıtları bulup kapatır; test çalıştırmaz. Hangi talebin o çalışmaya ait olduğunu `~/.itops-integration-run.json`'dan (hedef, cihaz, başlangıçtaki son talep numarası; parola yok) ve
+  cihaz ile başlıktan anlar. Dosya yoksa talep ve bakıma yazmaz.
+- **AC-15 bulutta bir kez:** talep #311 bu denemenin kaydıdır; betik bulutta ikinci denemeyi reddeder. Yarıda kalan deneme hakkı bitirir; yeniden denemek için kullanıcı kararı gerekir.
 - **Yan etkiler:** durum geçmişi, bildirim, giriş ve denetim satırları oluşur; bunlar silinemez.
 - **Parola:** `~/.itops-env`'den okunur, standart girdiden betiğe, `127.0.0.1` üzerinden teste geçer. Komut satırında, APK'da ve dosyada yer almaz; çıktıda geçerse `***` yazılır. Yanlış
   parola yeniden denenmez, çünkü hesap kilitlenir.
@@ -245,7 +246,7 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
   klavyesi açılmaz. Gerçek klavye, modüllerin elle yapılan E denemelerinde kullanıldı.
 - **Hesaplar:** ilk bulut denemesi Elif ve Ayşe ile yazılmıştı; Elif'in girişi 401 aldı, betik kayıt açmadan durdu. Bu iki hesap bulutta hiç giriş yapmamış.
   Ortak demo parolasını kullandığı bilinen hesaplara geçildi. Betik artık giremeyen hesabın adını yazar.
-- **Cihaz:** bulutta AC-15 yalnızca `LT-0126` ile başlar (`CLOUD_ASSET`); uygun değilse durur.
+- **Cihaz:** bulutta AC-15 yalnızca `LT-0126` ile başlar (275 numara); uygun değilse durur.
 - **Yerel prova için:** Kerem'in yerel cihazında (`LT-0092`) açık talep (#25) vardır; geçici kopyada kapatılır, üç hesabın parolası da orada ayarlanır.
 - **Sunucunun uyanması:** bir denemede sunucu yaklaşık 13 dakika (13.44 - 13.57) cevap vermedi, sonra kendiliğinden açıldı; betik giriş yapmadan durdu. Nedeni bilinmiyor.
 
@@ -260,6 +261,7 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
 | `tool/integration_test.sh roles\|ac15 rehearsal` | Aynısı, emülatörde ve yerel sunucuyla |
 | `tool/integration_test.sh roles\|ac15 cloud` | Emülatörde ve bulutta; `ac15` yalnızca bir kez |
 | `tool/integration_test.sh recover cloud` | Yarıda kalan denemenin kayıtlarını kapatır |
+| `python3 -m unittest tool/integration_run_test.py` | Betiğin seçme ve kapatma kuralları, ağsız |
 | `cd backend && mvn test` | Backend; `DB_PASSWORD` ve `JWT_SECRET` ister |
 
 ## 8. Öz denetim listesi
@@ -302,4 +304,22 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
   demo1 çalışan menüsüyle girdi. Görüntüler: `docs/screenshots/final-kayit-*.png`. Emülatör eski bir anlık görüntüyle açıldığı için başvuru ve ret adımı 28 Aralık sürümüyle, onay ve ilk giriş güncel
   release sürümüyle yapıldı; kayıt ekranının kodu bu arada değişmedi. Bulutta 61 hesap oldu (#111 aktif Çalışan); Burak "Onay bekliyor" kaldı.
 - **31 Aralık 2026, E5:** imzalı arm64 release APK temiz kuruldu, üç rolle giriş ve çıkış yapıldı, geçti (`docs/screenshots/readme-*.png`). armeabi-v7a ve x86_64 APK'ları kurulmadı.
+- **31 Aralık 2026, kayıt adları:** uygulamada görünen test adları gerçekçi adlarla değiştirildi (kullanıcı kararı). Eski deneme sonuçları, prompt günlüğü ve o günün görüntüleri olduğu gibi bırakıldı; okurken bu tablo kullanılır.
+
+| Kayıt | Eski ad | Yeni ad | Yöntem |
+|---|---|---|---|
+| Cihaz 284 | `MOB-TEST-001`, Test Mobil Deneme2 | `LT-0135`, HP ProBook 450 G10 (emekli) | API |
+| Cihaz 285 | `MOB-TEST-002`, Test Zimmet Bakim 2 | `LT-0136`, Lenovo ThinkPad E14 Gen 5 | API |
+| Kategori 21 | MOB-TEST Kategori | Tablet | API |
+| Departman 26 (pasif) | MOB-TEST Departman | Kalite Güvence | API |
+| Çalışan 111, 113, 112 | Kayıt Demo Bir, İki, Üç (`kayit.demo1`, `2`, `3`) | Selim Aydoğan, Elçin Tuna, Ceren Aktaş | API; e-posta SQL |
+| Talep #309 | MOB-TEST Talep 1 | Yazıcı kurulumu isteği | SQL |
+| Talep #310 | MOB-TEST Talep 2 | Klavyede tuş takılması | SQL |
+| Talep #311 | MOB-TEST AC-15 Bilgisayar açılmıyor | Bilgisayar açılmıyor | SQL |
+| Bakım #200, #201, #202 | MOB-TEST Bakim 1, Bakim 2, AC-15: güç kablosu kontrolü | Klavye temizliği, Periyodik bakım, Güç kablosu kontrolü | SQL |
+| 50 giriş adresi | `@demo.itops.local` | `@itops.local` | SQL |
+
+  - **SQL:** kapalı talep ve bakımı koruyan iki tetikleyici yalnızca o işlem içinde kapatıldı, sonra açıldı ve açık olduğu doğrulandı. Önce geçici bir yerel kopyada denendi. 8 denetim satırı eklendi, uygulamada "Sistem" olarak görünür.
+  - **Değişmeyenler:** denetim kaydındaki eski adlar (değiştirilemez) ve 284'ün konum geçmişindeki "Test Odasi" (geçmiş satır değiştirilemez, emekli cihaza yeni konum girilemez). Eski adlı 6 bildirim alıcılarının hesabından silindi.
+  - **Test betikleri** artık ada değil numaraya bakar: 6 yeni bekçi testi (mobil 1811), 10 betik testi. Geçici yerel veritabanında `roles` ve `ac15` geçti, ikinci `ac15` reddedildi. **Yeni betik bulutta çalıştırılmadı.**
 - **Güncellenecek:** Parça 11 (E6) bitince.

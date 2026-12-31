@@ -151,10 +151,12 @@ R12 iki tarafta da kısmen, ama `docs/07` yalnızca demo parolalarını yazıyor
 | 9 | Kapandı | `AuthService` ve `UserService` yorumları bugünkü davranışı anlatıyor: neyin denetim kaydına yazıldığı ve neyin yazılmadığı | `ea1796f` |
 | 10 | Kapandı | FR-67, açılış ekranının 9 test tanımına yazıldı | `ea26e66` |
 | 11 | Kapandı | Tablette liste, yüzen düğmenin üstünde bitiyor; etiket kaydırırken de örtülmüyor. Düzeltme ortak listede olduğu için düğmesi olan bütün listeleri kapsıyor. Test önce kırmızı görüldü (dikey tablet); emülatörde 800 dp'de bulut verisiyle de görüldü | `b85b0af` |
-| 12 | Açık, planlı | Uyanık tutma işi Parça 9'da eklenip bir kez çalıştığı doğrulanacak. Bugün sunucu 84,5 sn'de uyandı | - |
+| 12 | Kapandı | Zamanlanmış iş eklendi: 15 Ocak'a kadar her gün 06.00 - 22.00. Elle başlatıldı, uyuyan sunucu 99,8 sn'de 200 döndü. Zamanlanmış ilk çalışma henüz görülmedi | `keep-awake.yml` |
 | 13 | Yapılmadı | Rapor teslimden sonrası için önerdi; ayrıca karar verilmedi. Neyin yazılmadığı `docs/06` "Bilinen eksik"te ve ekranda yazıyor | - |
 
 **Bölüm 5'teki farklar:** R11, R12, R21, R22 ve R23 satırları `docs/07`'de güncellendi. R10 release sürümü `https` ile bulutta çalıştığı için ✅ oldu.
+
+**Kayıt adları:** 2026-12-31'de gerçekçi adlarla değişti; raporda ve bu bölümdeki eski adların karşılığı `docs/prompts/testing.md` bölüm 10'dadır.
 
 **Rapordaki bir ayrıntı:** Bulgu 3 dokuz hesaptan söz ediyor; bu, repodaki örnek veridir. Bulutta Ahmet'in parolası önceden değiştirildiği için örnek özet sekiz hesaptadır.
 Özetin düz metni aranmadı.

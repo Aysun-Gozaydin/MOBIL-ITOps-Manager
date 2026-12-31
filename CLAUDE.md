@@ -64,25 +64,25 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - **Risk kuralı:** arıza kaydı (FR-65, FR-66) kapsam dışıdır (karar 2026-12-28). Form taslağı (FR-64) da
   kapsam dışıdır (karar 2026-12-31). A katmanı ve teslim paketi ertelenmez.
 - Her modül `docs/07`'deki "Modül bitiş kontrolü" tamamlanmadan bitmiş sayılmaz.
-- Adım 8 (cihazlar, QR) tamam: 341 test, emülatörde bulutla üç rolle denendi. Bulutta `MOB-TEST-001` test cihazı "Emekli"
+- Adım 8 (cihazlar, QR) tamam: 341 test, emülatörde bulutla üç rolle denendi. Bulutta `LT-0135` (eski adı `MOB-TEST-001`) "Emekli"
   olarak kalıcıdır.
 - Emülatör denemesi profile sürümüyle yapılır (`flutter build apk --profile`, bulut ayarıyla); debug sürümü bu Mac'te
   emülatörü takıyor.
-- Bulutta `MOB-TEST-002` ("Test Zimmet Bakim 2") test cihazı "Müsait" durumundadır; Adım 10 (zimmet) ve Adım 12 (bakım) denemelerinde
+- Bulutta `LT-0136` (285 numara, eski adı `MOB-TEST-002`) cihazı "Müsait" durumundadır; Adım 10 (zimmet) ve Adım 12 (bakım) denemelerinde
   kullanılacak, **emekliye ayrılmaz**. Her deneme sonunda "Müsait" bırakılır.
 - Adım 8.5 (tasarım sistemi, açılış, tanıtım, yardım, hakkında) tamam: 498 test (24 golden), emülatörde bulutla üç rolle denendi.
   Yeni ekranlar `lib/widgets/` bileşenleriyle kurulur; ikon eklemek için `tool/icon_names.txt` ve `tool/build_icon_font.sh`.
   Golden yenileme: `flutter test --update-goldens test/golden`, yenilenen görüntüye bakılır.
 - GitHub Actions (`.github/workflows/ci.yml`) her push'ta mobil ve backend testlerini çalıştırır. Push'tan sonra sonucu `gh run watch` ile
   izlenir; Maven Central 429 verirse `gh run rerun <no> --failed`. Golden testleri yalnızca bu Mac'te.
-- Adım 9 (talepler, yorum, GitHub Actions) tamam: 608 test (32 golden), 15 ekran, emülatörde bulutla üç rolle denendi. Bulutta "MOB-TEST Talep 1" (#309) ve
-  "MOB-TEST Talep 2" (#310) Kapalı olarak kalıcıdır. Sayfalı listeler `PagedListProvider` ve `PagedListView` ile kurulur.
+- Adım 9 (talepler, yorum, GitHub Actions) tamam: 608 test (32 golden), 15 ekran, emülatörde bulutla üç rolle denendi. Bulutta talep #309 ve
+  #310 Kapalı olarak kalıcıdır. Sayfalı listeler `PagedListProvider` ve `PagedListView` ile kurulur.
 - Emülatörde parola yalnızca giriş ekranı görüldükten sonra yazılır; betik bunu denetler.
 - Bütün demo hesaplarının parolası Adım 14b'de, teslimden önce değiştirilecek (karar 2026-12-26).
 - Ana sayfa sayıları, kayıt değişince ve ana sayfaya dönülünce kendiliğinden yenilenir (2026-12-27, emülatörde bulutla denendi).
   Yeni modül repository'sinin `changes` bildirimini `home_screen.dart`'ta bağlar.
 - Adım 10 (zimmet) tamam: 727 test, 18 ekran, emülatörde bulutla üç rolle denendi (2026-12-27). Bulutta #394, #395 ve #396 numaralı test
-  zimmetleri kapalı olarak kalıcıdır; `MOB-TEST-002` "Müsait" ve "İyi".
+  zimmetleri kapalı olarak kalıcıdır; `LT-0136` "Müsait" ve "İyi".
 - Emülatör `-gpu host -dns-server 8.8.8.8` ile açılır; yoksa bellek azken yavaşlar, yazılan metin bozulur. Derlemeden kalan Gradle süreci
   denemeden önce kapatılır.
 - Android geri tuşu sekmeden Ana sayfaya döner, Ana sayfada çıkar (2026-12-27; 741 test, emülatörde denendi).
@@ -94,10 +94,10 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   denemelerinde her yeni günün ilk açılışında bildirim ve denetim sayısı artabilir. `POST /notifications/generate` çağrılmaz. `itops_mobile_test` ile sunucu açılmaz: kalıcı
   denetim satırı günlük üretim testlerini bozar.
 - Adım 12 (bakım ve raporlar) tamam: 1024 test (76 golden), 24 ekran, emülatörde bulutla üç rolle denendi (E0-E9, 2026-12-28). Bulutta bakım #200
-  (Tamamlandı) ve #201 (İptal edildi) kalıcıdır; `MOB-TEST-002` "Müsait" ve "İyi". Grafikler `lib/widgets/charts/` ile çizilir, `fl_chart` yalnızca orada.
+  (Tamamlandı) ve #201 (İptal edildi) kalıcıdır; `LT-0136` "Müsait" ve "İyi". Grafikler `lib/widgets/charts/` ile çizilir, `fl_chart` yalnızca orada.
 - Emülatörde klavye açıkken kaydırma harf yazar: betik önce klavyeyi kapatır, göndermeden önce metni ekrandan doğrular.
 - Adım 13 (kullanıcı ve rol yönetimi, kategori, departman, denetim kaydı, genel arama) tamam: 1229 test (106 golden), 32 ekran, emülatörde bulutla üç rolle
-  denendi (E0-E9, 2026-12-28). Bulutta kategori #21 "MOB-TEST Kategori" ve pasif departman #26 "MOB-TEST Departman" kalıcıdır; Fatma Şahin (#110) aktif Çalışan,
+  denendi (E0-E9, 2026-12-28). Bulutta kategori #21 "Tablet" ve pasif departman #26 "Kalite Güvence" kalıcıdır; Fatma Şahin (#110) aktif Çalışan,
   Burak Arslan (#9) "Onay bekliyor" (dokunulmaz).
 - Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
 - Adım 14, Parça 1 (zorunlu kapanış) yapıldı (2026-12-28): doküman ile kod karşılaştırıldı, farklar düzeltildi, `docs/prompts/testing.md` dolduruldu. Test türleri,
@@ -117,11 +117,14 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Bağımsız denetim (Parça 6) kapatıldı (2026-12-31): rapor ve "Kapanış" `docs/reviews/`'dedir. 1805 mobil (110 golden), 252 backend testi. E3 release sürümüyle geçti, AC-20 tamam.
 - **Form taslağı (FR-64, AC-21) kapsam dışı** (karar 2026-12-31); yeniden önerilmez.
 - Token, parola özetinin parmak izini taşır (`pwf`, `JwtService`): parola nasıl değişirse değişsin eski token'lar 401 alır. `POST /auth/change-password` 200 ve yeni token döner.
-- Bulutta `kayit.demo2` ve `kayit.demo3@itops.local` (hesapsız çalışan) hocanın kayıt denemesi içindir; **kullanılmaz**. `kayit.demo1` ile akış denendi (2026-12-31), artık aktif hesaptır (#111). Toplam 63 çalışan, 61 hesap.
-- Parola değişimi (Parça 10) 61 hesabı kapsar: `kayit.demo1` ve Burak dahil (Burak'ın durumu değişmez).
+- Bulutta `elcin.tuna` ve `ceren.aktas@itops.local` (#113 ve #112, hesapsız çalışan) hocanın kayıt denemesi içindir; **kullanılmaz**. `selim.aydogan` ile akış denendi (2026-12-31), artık aktif hesaptır (#111). Toplam 63 çalışan, 61 hesap.
+- Parola değişimi (Parça 10) 61 hesabı kapsar ve `user_id` ile seçer: `selim.aydogan` ve Burak dahil (Burak'ın durumu değişmez).
 - Emülatör `-no-snapshot-load` ile açılır; yoksa eski anlık görüntü eski APK'yı geri getirir (2026-12-31). Denemeden önce kurulu APK'nın özeti karşılaştırılır.
+- **Kayıt adları (2026-12-31):** uygulamada, README'de ve videoda görünen adlar gerçekçidir; yeni kayda "test", "demo", "deneme" adı verilmez. Eski ve yeni adlar: `docs/prompts/testing.md` bölüm 10. Bütün adresler `@itops.local`'dır.
+  Test betikleri kayıtları numarayla seçer (`tool/integration_run.py`, `write_rules.dart`). Videoda `LT-0135`'in konum geçmişi açılmaz ("Test Odasi").
 - Release imza anahtarı repo dışında `~/.itops-keys/`'dedir (`tool/create_release_key.sh`); yoksa derleme debug anahtarına düşer.
 - Backend değişikliği push edilirken **son commit `backend/`'e dokunmalıdır**, yoksa deploy başlamayabilir (2026-12-31, `docs/03` "Render"). Canlı sürüm davranıştan doğrulanır, yalnızca `/api/health`'ten değil.
 - Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.5 yazıldı); 18.6 Parça 9 - 11'den sonra eklenir.
-- Sıradaki iş: 31 Aralık öğleden sonra Parça 9 (teslim paketi, uyanık tutma) ve Parça 10 (parolalar); 1 Ocak sabahı Parça 11. Kod dondurma 31 Aralık 14.00. Ayrıntı her zaman
+- Parça 9 (2026-12-31): imzalı APK, README, Release `v1.0.0`, `tool/demo.sh`, uyanık tutma (`keep-awake.yml`, 06.00 - 22.00, 15 Ocak'a kadar; Neon kullanımı 5 Ocak'ta bakılır) yapıldı. 1811 mobil test.
+- Sıradaki iş: üç rol videosu (önce Çalışan, onaydan sonra diğerleri; repoya konmaz, Release'e yüklenir), sonra Parça 10 (parolalar; videolar bitmeden geçilmez), 1 Ocak sabahı Parça 11. Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.
