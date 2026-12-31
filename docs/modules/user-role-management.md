@@ -137,7 +137,7 @@ Sonuç mesajları: "Başvuru onaylandı", "Başvuru reddedildi", "Rol değiştir
 | Geçici parola | Zorunlu; en az 8 karakter, en fazla 72 bayt; göster / gizle düğmesi |
 
 Altında: "Bu parolayı kişiye siz iletin. İlk girişte değiştirmesi istenir." Kayıttan sonra yeni kullanıcının detayı açılır. Aday yoksa panelde "Hesabı olmayan aktif
-çalışan yok" yazar (canlıda durum budur). `/users/new`, `/users/:id` ile birlikte 19 numaralı ekrandır; ayrı ekran sayılmaz.
+çalışan yok" yazar. Canlıda 2026-12-31'den beri hesabı olmayan üç demo çalışan vardır (`kayit.demo1` - `3@itops.local`; kayıt akışı için, README). `/users/new`, `/users/:id` ile birlikte 19 numaralı ekrandır; ayrı ekran sayılmaz.
 
 ### Diğer ekranlardaki bağlantılar
 
@@ -307,7 +307,7 @@ Numaralar üç dokümanda ortaktır: K1 - K6 burada, K7 - K12 `administration.md
 
 **Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/administration-and-search.md` bölüm 10'da.
 
-**Gerçek ortamda denenemeyecekler** (yalnızca testli): reddetme (denemeye açık tek başvuru onaylanacak), hesap açma (hesabı olmayan aktif çalışan yok), son yönetici hatası,
+**Gerçek ortamda denenemeyecekler** (yalnızca testli): reddetme (denemeye açık tek başvuru onaylanacak), hesap açma (üç demo çalışan kayıt akışı için ayrıldı), son yönetici hatası,
 gerçek telefon.
 
 ## Kodlama standartları ve mimari kurallar

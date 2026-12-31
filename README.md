@@ -74,15 +74,14 @@ cd ..
 read -s "DEMO_HASH?Yukarıda çıkan özeti yapıştır: "; echo
 psql -v ON_ERROR_STOP=1 -d itops_mobile -f database/06_sample_data.sql
 psql -v ON_ERROR_STOP=1 -v demo_hash="$DEMO_HASH" -d itops_mobile <<'SQL'
-UPDATE users u SET password_hash = :'demo_hash'
-  FROM employees e
- WHERE e.employee_id = u.employee_id AND e.email = 'ahmet.yilmaz@itops.local';
+UPDATE users SET password_hash = :'demo_hash';
 SQL
 psql -v demo_hash="$DEMO_HASH" -d itops_mobile -f database/07_demo_data.sql
 unset DEMO_HASH
 ```
 
-`UPDATE` adımı gereklidir: `06_sample_data.sql` içindeki özetler yer tutucudur ve `07_demo_data.sql` `ADMIN` hesabı açmaz.
+`UPDATE` adımı gereklidir ve `07`'den **önce** çalışır: `06_sample_data.sql` içindeki dokuz hesap internette yaygın bir örnek özeti paylaşır,
+hepsinin parolası değişir. `07_demo_data.sql` ise `ADMIN` hesabı açmaz.
 Seçilen parolayla `ADMIN` olarak `ahmet.yilmaz@itops.local`, diğer roller için `@demo.itops.local` uzantılı hesaplar kullanılır.
 
 **4. Çalıştırma ve testler**
@@ -119,10 +118,32 @@ olduğu için yalnızca bu klasör değişince deploy başlar.
 
 ## Mobil uygulamayı çalıştırma
 
+Gereksinim: Flutter 3.47 ve açık bir Android emülatörü ya da bağlı bir telefon.
+
 ```bash
 flutter pub get
-flutter run
+flutter run --dart-define-from-file=config/cloud.json
 ```
+
+Sunucu adresi `config/cloud.json` dosyasındadır; bu ayar verilmezse uygulama "Sunucu adresi ayarlanmamış" der. Sunucu ücretsiz planda uyur:
+ilk açılışta uyanması bir dakikayı aşabilir, uygulama bu sırada bekler ve geçen süreyi gösterir.
+
+### Kayıt akışını deneme
+
+Kayıt herkese açık değildir: yalnızca kurumda kayıtlı olup henüz hesabı olmayan bir çalışan başvurabilir. Bunu denemek için buluta üç demo çalışan eklendi:
+
+- `kayit.demo1@itops.local`
+- `kayit.demo2@itops.local`
+- `kayit.demo3@itops.local`
+
+1. Giriş ekranından kayıt ekranını açın, bu adreslerden birini ve kendi seçtiğiniz bir parolayı (en az 8 karakter) yazın.
+2. Uygulama "E-postanız kurumda kayıtlıysa yönetici onayından sonra giriş yapabilirsiniz." der. Bu cümle her adreste aynıdır; hangi e-postanın kayıtlı olduğu belli edilmez.
+3. Onaydan önce giriş yapmayı deneyin: reddedilir.
+4. Yönetici hesabıyla (`ahmet.yilmaz@itops.local`) girin: **Diğer → Kullanıcılar** listesinde başvuru "Onay bekliyor" olarak en üsttedir. Açıp onaylayın.
+5. Çıkış yapıp 1. adımdaki adres ve parolayla girin: çalışan menüsü açılır.
+
+Her adres **bir kez** kullanılabilir, çünkü hesaplar silinmez. Başvuru "Onay bekliyor" olarak çıkmıyorsa o adres daha önce kullanılmıştır, sıradakini deneyin.
+Yönetici parolası repoda yoktur, teslimle birlikte ayrıca iletilir.
 
 ## Otomatik denetim (CI)
 
