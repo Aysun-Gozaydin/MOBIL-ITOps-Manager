@@ -130,9 +130,8 @@ ilk açılışta uyanması bir dakikayı aşabilir, uygulama bu sırada bekler v
 
 ### Kayıt akışını deneme
 
-Kayıt herkese açık değildir: yalnızca kurumda kayıtlı olup henüz hesabı olmayan bir çalışan başvurabilir. Bunu denemek için buluta üç demo çalışan eklendi:
+Kayıt herkese açık değildir: yalnızca kurumda kayıtlı olup henüz hesabı olmayan bir çalışan başvurabilir. Bunu denemek için bulutta iki demo çalışan hazırdır:
 
-- `kayit.demo1@itops.local`
 - `kayit.demo2@itops.local`
 - `kayit.demo3@itops.local`
 
@@ -143,6 +142,7 @@ Kayıt herkese açık değildir: yalnızca kurumda kayıtlı olup henüz hesabı
 5. Çıkış yapıp 1. adımdaki adres ve parolayla girin: çalışan menüsü açılır.
 
 Her adres **bir kez** kullanılabilir, çünkü hesaplar silinmez. Başvuru "Onay bekliyor" olarak çıkmıyorsa o adres daha önce kullanılmıştır, sıradakini deneyin.
+Aynı akış 2026-12-31'de üçüncü bir demo çalışanla (`kayit.demo1@itops.local`) bulutta baştan sona denendi; o adres artık kullanılmıştır.
 Yönetici parolası repoda yoktur, teslimle birlikte ayrıca iletilir.
 
 ## Otomatik denetim (CI)

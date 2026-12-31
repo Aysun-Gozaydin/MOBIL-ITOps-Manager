@@ -121,7 +121,7 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
     5. **DUR 6:** README'yi, APK boyutunu ve SHA-256 değerini, Release metnini göster. Onaydan sonra `v1.0.0` etiketi ve GitHub Release yayımlanır; indirilen dosyanın SHA-256'sı karşılaştırılır.
 13. **Parça 10: Demo parolaları (R10, R12; karar S6)** · 31 Aralık, APK denemesinden sonra, videodan önce
     1. Kullanıcı kendi terminalinde yeni parolayı `read -s` ile `~/.itops-env`'e yazar, özeti `PasswordHashTool` ile üretir. Sen parolayı ve özeti görmezsin.
-    2. **Kapsam: bütün örnek hesaplar** (karar 2026-12-31, denetim Bulgu 3). Bulutta 60 hesap ve üç farklı özet vardır (yalnızca okunarak sayıldı, 2026-12-31):
+    2. **Kapsam: bütün örnek hesaplar** (karar 2026-12-31, denetim Bulgu 3). Bulutta 61 hesap vardır; tablo kayıt denemesinden önceki 60 hesabı gösterir (yalnızca okunarak sayıldı, 2026-12-31), `kayit.demo1` sonra eklendi:
 
        | Grup | Hesap | Not |
        |---|---|---|
@@ -129,8 +129,8 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
        | `06_sample_data.sql`'deki yaygın örnek özet | 8 | Elif, Mehmet, Ayşe, Can, Zeynep, Hasan, Selin (kapalı), Burak ("Onay bekliyor"). Repoda bu özeti dokuz hesap paylaşır; dokuzuncusu olan Ahmet'inki bulutta zaten değişmişti |
        | Kayıtla açılan | 1 | Fatma Şahin |
 
-       Burak'ın yalnızca parola özeti değişir, hesap durumu "Onay bekliyor" kalır. `kayit.demo1` - `3@itops.local` ile sonradan açılan hesapların parolasını başvuran seçer; onlara dokunulmaz.
-       Seçim adrese göredir: `@demo.itops.local` ile bitenler ve `06`'daki on kişi. Beklenen sayı 60'tır.
+       Burak'ın yalnızca parola özeti değişir, hesap durumu "Onay bekliyor" kalır. `kayit.demo1@itops.local` da kapsamdadır (karar 2026-12-31; kayıt denemesinde geçici parola aldı). `kayit.demo2` ve `kayit.demo3`'ün
+       parolasını başvuran (hoca) seçer; onlara dokunulmaz. Seçim adrese göredir: `@demo.itops.local` ile bitenler, `06`'daki on kişi ve `kayit.demo1`. Beklenen sayı 61'dir.
     3. **DUR 7:** Çalışacak SQL'i (özet yerine değişken adıyla) ve etkilenecek hesap sayısını göster; onaydan sonra tek işlem (`BEGIN` / `COMMIT`) olarak çalışır, sayı farklıysa `ROLLBACK`.
        Aynı işlemin sonunda örnek özetin hiçbir hesapta kalmadığı sayılır (beklenen 0).
     4. Üç rolde yeni parola 200, eski parola 401 döner; eski parola hesap başına bir kez denenir (kilitlenmeyi önler). Eski token'lar da hemen geçersiz olur (Bulgu 5, `docs/06`).

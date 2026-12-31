@@ -142,7 +142,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | Ne? | Neden emülatörde denenmedi? | Kapanacağı yer |
 |---|---|---|
 | Parolanın başarıyla değişmesi (FR-05) | Ortak demo parolası bozulurdu | Yalnızca testli kalır; Parça 10'da parola uygulamadan değil veritabanından değişir |
-| Zorunlu parola değişimi (FR-04), hesap açma (FR-52) | Açılan hesap silinemez. 31 Aralık'ta eklenen üç demo çalışan hocanın kayıt denemesi için ayrıldı | Yalnızca testli kalır |
+| Zorunlu parola değişimi (FR-04), hesap açma (FR-52) | Açılan hesap silinemez. `kayit.demo2` ve `kayit.demo3` hocanın kayıt denemesi için ayrıldı | Yalnızca testli kalır |
 | Başvuruyu reddetme (FR-49) | Kalan tek başvuruya (Burak Arslan) dokunulmaz | Yalnızca testli kalır |
 | Son aktif yöneticinin korunması (AC-13) | Kontrol bozuk olsaydı bulutta yönetici kalmazdı. Kural backend'de üç test sınıfında denenir | Yalnızca testli kalır |
 | Aynı anda iki kişinin işlem yapması (409) | İkinci telefon yok. Zimmette ikinci istek betikten gönderilerek denendi (AC-08) | Yalnızca testli kalır |
@@ -298,4 +298,7 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
   (5'i kısmen), 2'si testli (AC-13, AC-20), 1'i eksik (AC-21). Beklentisi değişen bir test var: `final-release.md` bölüm 10, Parça 7.
 - **31 Aralık 2026:** denetim düzeltmeleriyle 5 mobil test (yeni token'ın saklanması 3, tablet düğmesi 2) ve 6 backend testi (eski token'lar) eklendi: mobil 1805, backend 252. E3 geçti, AC-20 "Bulut" oldu;
   AC-21 kapsam dışı. Kapsamdaki 29 kriterin 28'i bulutta (5'i kısmen), 1'i testli (AC-13).
+- **31 Aralık 2026, kayıt akışı (FR-02, FR-03, FR-49):** emülatörde ve bulutta `kayit.demo1@itops.local` ile baştan sona denendi, geçti: başvuru → onaydan önce giriş reddedildi → Ahmet onayladı →
+  demo1 çalışan menüsüyle girdi. Görüntüler: `docs/screenshots/final-kayit-*.png`. Emülatör eski bir anlık görüntüyle açıldığı için başvuru ve ret adımı 28 Aralık sürümüyle, onay ve ilk giriş güncel
+  release sürümüyle yapıldı; kayıt ekranının kodu bu arada değişmedi. Bulutta 61 hesap oldu (#111 aktif Çalışan); Burak "Onay bekliyor" kaldı.
 - **Güncellenecek:** Parça 9 (E5) ve Parça 11 (E6) bitince.
