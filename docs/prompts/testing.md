@@ -151,7 +151,7 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 | İnternetsiz yorum ve bakım durumu değiştirme | O sırada açık test kaydı yoktu. Formun internetsiz gönderimi denendi | Yalnızca testli kalır |
 | %200 yazı | Emülatörde ana sayfa ve cihaz listesi görüldü (satırın alt yazısı kesilmiyor, 2026-12-29); diğer ekranlar görülmedi | Testli |
 
-**Hiç denenmeyenler:** ekran okuyucu (Parça 4), release sürümü (Parça 9), gerçek telefon ve gerçek tablet, titreşimin hissi, CI kırmızıyken Render'ın durması, gece
+**Hiç denenmeyenler:** ekran okuyucu (Parça 4), gerçek telefon ve gerçek tablet, titreşimin hissi, CI kırmızıyken Render'ın durması, gece
 00.00 - 03.00 arasındaki denetim kaydının tarih süzgeci.
 
 ### Kabul kriterlerinin durumu
@@ -301,4 +301,5 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
 - **31 Aralık 2026, kayıt akışı (FR-02, FR-03, FR-49):** emülatörde ve bulutta `kayit.demo1@itops.local` ile baştan sona denendi, geçti: başvuru → onaydan önce giriş reddedildi → Ahmet onayladı →
   demo1 çalışan menüsüyle girdi. Görüntüler: `docs/screenshots/final-kayit-*.png`. Emülatör eski bir anlık görüntüyle açıldığı için başvuru ve ret adımı 28 Aralık sürümüyle, onay ve ilk giriş güncel
   release sürümüyle yapıldı; kayıt ekranının kodu bu arada değişmedi. Bulutta 61 hesap oldu (#111 aktif Çalışan); Burak "Onay bekliyor" kaldı.
-- **Güncellenecek:** Parça 9 (E5) ve Parça 11 (E6) bitince.
+- **31 Aralık 2026, E5:** imzalı arm64 release APK temiz kuruldu, üç rolle giriş ve çıkış yapıldı, geçti (`docs/screenshots/readme-*.png`). armeabi-v7a ve x86_64 APK'ları kurulmadı.
+- **Güncellenecek:** Parça 11 (E6) bitince.

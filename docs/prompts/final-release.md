@@ -143,7 +143,7 @@ Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştiriler
 
 ### Sunucu kesintisi ve uyanık tutma (Parça 9, madde 4)
 
-Plan; henüz yapılmadı.
+Neden araştırıldı (2026-12-31, aşağıda). Zamanlanmış iş henüz eklenmedi; karar kullanıcıda.
 
 **Olay:** 29 Aralık 2026, yaklaşık 13.44 - 13.57 (UTC 10.44 - 10.57). `/api/health` 13 dakika boyunca cevap vermedi, sonra kendiliğinden 200 döndü. O sırada deploy yoktu.
 
@@ -157,6 +157,21 @@ Plan; henüz yapılmadı.
 5. **Workspace → Billing:** ücretsiz çalışma saatinin ne kadarı kullanıldı, çalışma alanında başka ücretsiz servis var mı?
 6. `status.render.com` ve `neonstatus.com`: o saatte duyurulmuş kesinti var mı?
 7. `console.neon.tech` → proje → **Monitoring**: bilgi işlem (compute) o saatte açılmış mı; **Usage**: CU-saat kullanımı.
+
+**Sonuç (2026-12-31, Render API'si, yalnızca okundu; saatler UTC):**
+
+| Saat | Ne oldu? | Kaynak |
+|---|---|---|
+| 10.44 | İlk cevapsız istek | O günkü deneme |
+| 10.51.34 | Uygulama süreci başladı; öncesinde o saat için log yok | Log |
+| 10.52.40 | Uygulama hazır (açılış 60,9 sn), veritabanına 4 sn'de bağlandı | Log |
+| 10.57.07 | Uygulamaya ilk istek ulaştı | Log |
+
+- Gecikmenin yaklaşık 7 dakikası süreç başlamadan önce, 4,5 dakikası uygulama hazırken ama istek gelmeden geçti. İkisi de uygulamanın dışındadır.
+- Bellek en çok 278 MB (sınır 512 MB); `OutOfMemory`, hata veya uyarı satırı yok; o aralıkta servis olayı (deploy, çökme) yok.
+- **Render'ın neden beklettiği bulunamadı.** API bunu vermiyor. Kodda düzeltilecek bir şey görülmedi; yeniden olabilir.
+- Hesapta tek servis var. Ay boyunca açık kalınan süre bellek ölçümünden yaklaşık 16 saat; Render'ın resmî ücretsiz saat sayacı API'de yok.
+- Neon: `max_connections` 901, dokümandaki tabloya göre üst sınır 2 CU. Alt sınır ve CU-saat SQL ile görülemiyor.
 
 Loglar sınırlı süre saklanır, bu yüzden inceleme ertelenmez. Neden bulunamazsa "bulunamadı" yazılır, tahmin neden gibi yazılmaz.
 
@@ -443,7 +458,8 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 - **Beklentisi bilerek değişen testler:** parola değiştirme ucu 204 yerine 200 ve yeni token döner (`AuthIntegrationTest`, `SecurityWebMvcTest`, `AuthServiceTest`, `auth_repository_test`). `AuthIntegrationTest`'te
   geçici parolayla alınan token artık çalışmaya devam etmez, 401 alır.
 - **Deploy ayrıntısı:** backend değişikliği ilk push'taydı (son commit'i `b85b0af`, `backend/`'e dokunmuyordu); CI yeşil olduktan 11 dakika sonra bile eski sürüm çalışıyordu. Son commit'i `backend/`'e dokunan ikinci push
-  (`0c8b74a`) yaklaşık 2 dakikada canlıya geçti. Render'ın yalnızca son commit'e baktığı bir tahmindir, panelden doğrulanmadı.
+  (`0c8b74a`) yaklaşık 2 dakikada canlıya geçti. Render API'sinde (yalnızca okundu) `b85b0af` için hiç deploy olayı yok, "atlandı" kaydı da yok. 28 - 31 Aralık'ta `backend/`'i değiştiren dört push'tan yalnızca bunun son commit'i `backend/`'e dokunmuyordu ve
+  yalnızca bu deploy olmadı. Render'ın son commit'e baktığı açıklamasıyla uyumludur, ama Render bunu bir kayıtta söylemiyor.
 - **Denenmeyen:** parolanın uygulamadan değiştirilmesi bulutta (testli); üç demo çalışanla kayıt (adresler tek kullanımlık, hocaya bırakıldı). Tablet düzeltmesi emülatörde 800 dp'de görüldü, gerçek tablette denenmedi.
 
 **Parça 7, emülatör denemesi (E3, 2026-12-31).** Pixel 8 emülatörü, release sürümü (`b85b0af`, debug imzası), bulut, Ahmet.
@@ -458,6 +474,14 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 | Bulut | Cihaz, talep, zimmet, bakım ve bildirim sayıları aynı; yalnızca giriş kayıtları eklendi |
 
 Görüntüler: `docs/screenshots/final-cevrimdisi-*.png`, `final-tablet-kullanicilar.png`. **Denenmeyen:** `IT_STAFF` ve `EMPLOYEE` ile çevrimdışı okuma, çıkıştan sonra kopyanın silinmesi (testli).
+
+**Parça 9 (2026-12-31).**
+
+- **İmzalı APK:** anahtar repo dışında, RSA 4096, imza sahibi `CN=ITOps Mobile`; sertifika SHA-256 `c20d69b0…ba9574`. Üç mimari: arm64 29,1 MB, armeabi-v7a 25,1 MB, x86_64 31,6 MB. Altı gizli değer (demo, veritabanı ve anahtar
+  parolaları, `JWT_SECRET`, Neon adresi) üç APK'nın açılmış içeriğinde arandı: 0.
+- **E5:** arm64 APK temiz kuruldu, tanıtım açıldı; Ahmet, Deniz ve Kerem girdi, menüleri rollerine göreydi, çıkış yaptılar. Görüntüler: `docs/screenshots/readme-*.png`. Diğer iki APK kurulmadı.
+- **README** tamamlandı. **Release:** `v1.0.0`.
+- **Kalan:** uyanık tutma kararı ve `docs/demo-video.md`.
 
 **Parça 8.** Yapılmadı; FR-64 kapsam dışı (kullanıcı kararı, 2026-12-31).
 

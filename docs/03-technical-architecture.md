@@ -388,7 +388,7 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
   ayarı açıktır. `3baca88` ile doğrulandı (2026-12-28): CI sürerken ve backend işi bittiğinde (13.42.16) deploy yoktu; mobil iş 13.44.32'de bitti,
   Render "Deploy started" için 13.44, "Deploy live" için 13.46 gösterdi. Render saniyeyi göstermediği için sıra dakika hassasiyetiyle bilinir.
   Sonra `GET /api/health` 200 döndü. CI kırmızıyken deploy'un durduğu denenmedi. **Birden çok commit'li push'ta son commit `backend/`'e dokunmalıdır:** 2026-12-31'de backend değişikliği
-  ortadaki commit'te kalan push deploy başlatmadı, son commit'i `backend/`'e dokunan push başlattı (gözlem; nedeni panelden doğrulanmadı). Ayarın adımları `README.md` "Bulut kurulumu"ndadır. Testler push'tan önce yerelde de çalıştırılır.
+  ortadaki commit'te kalan push deploy başlatmadı, son commit'i `backend/`'e dokunan push başlattı (gözlem; Render API'sinde atlanan push için kayıt yok). Ayarın adımları `README.md` "Bulut kurulumu"ndadır. Testler push'tan önce yerelde de çalıştırılır.
 - **Paket deposu sınırı:** Maven Central, GitHub makinelerinin ortak adresini bazen geçici olarak engeller (HTTP 429). Bu durumda
   testler hiç başlamaz; kalan iş yeniden çalıştırılır (`gh run rerun <no> --failed`). Paketler önbelleğe alındığı için seyrektir.
 

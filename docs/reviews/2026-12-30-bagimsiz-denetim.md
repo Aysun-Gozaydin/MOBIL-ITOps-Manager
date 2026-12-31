@@ -141,12 +141,12 @@ R12 iki tarafta da kısmen, ama `docs/07` yalnızca demo parolalarını yazıyor
 | No | Sonuç | Ne yapıldı? | Commit |
 |---|---|---|---|
 | 1 | Kapandı | README'deki komut `flutter run --dart-define-from-file=config/cloud.json` oldu. Yerel veritabanı adımları da geçici bir veritabanında denendi | `a526939` |
-| 2 | Kapandı | Buluta hesabı olmayan üç aktif demo çalışan eklendi: `kayit.demo1`, `kayit.demo2`, `kayit.demo3@itops.local`. README kayıt akışını adım adım anlatıyor. Her adres bir kez kullanılabildiği için akış bu adreslerle denenmedi; aynı akış 2026-12-28'de Fatma Şahin'in başvurusuyla bulutta denenmişti | `a526939` (README), `65e35a4` (R11); veri yalnızca bulutta |
-| 3 | Plan düzeltildi, uygulaması açık | Bulutta sayıldı: 60 hesapta üç farklı özet var; 8 hesap yaygın örnek özeti hâlâ taşıyor. Parola değişimi artık 60 örnek hesabın hepsini kapsıyor. **Değişimin kendisi bugün öğleden sonra (Parça 10)**. README'deki yerel kurulum da dokuz örnek hesabın hepsini değiştiriyor | `a526939`, `65e35a4` |
+| 2 | Kapandı | Buluta hesabı olmayan üç aktif demo çalışan eklendi: `kayit.demo1`, `kayit.demo2`, `kayit.demo3@itops.local`. README kayıt akışını adım adım anlatıyor. Akış aynı gün `kayit.demo1` ile bulutta baştan sona denendi; diğer ikisi hocaya bırakıldı | `a526939` (README), `65e35a4` (R11); veri yalnızca bulutta |
+| 3 | Plan düzeltildi, uygulaması açık | Bulutta sayıldı: 60 hesapta üç farklı özet var; 8 hesap yaygın örnek özeti hâlâ taşıyor. Parola değişimi bu 60 hesabı ve sonradan açılan `kayit.demo1`'i kapsıyor (61). **Değişimin kendisi bugün öğleden sonra (Parça 10)**. README'deki yerel kurulum da dokuz örnek hesabın hepsini değiştiriyor | `a526939`, `65e35a4` |
 | 4 | Kapandı, kapsam dışı | Form taslağı (FR-64) ve AC-21 `02`, `03`, `05`, `07`, `final-release.md`, `testing.md` ve modül dokümanlarında gerekçesiyle kapsam dışı işaretlendi | `c67cbef`, `65e35a4` |
 | 5 | Kapandı | Parola değişince önceki bütün token'lar 401 alıyor; uygulama cevapla gelen yeni token'la oturumu sürdürüyor. Önce test yazıldı ve kırmızı görüldü. Parola SQL ile değişirse de geçerli | `922f5e2` (doküman), `ea1796f` ve `0c8b74a` (backend), `8d13ce3` (mobil) |
-| 6 | Açık, planlı | İmzalı APK ve GitHub Release: Parça 9, bugün öğleden sonra. Release APK bugün derlendi (şimdilik debug imzasıyla) ve emülatörde yönetici hesabıyla açıldı; üç rolle deneme (E5) Parça 9'da | - |
-| 7 | Kısmen, planlı | Çalıştırma ve kayıt akışı yazıldı. Durum satırı, ekran görüntüleri ve mimari özeti Parça 9'da | `a526939` |
+| 6 | Kapandı | İmzalı release APK derlendi, emülatörde üç rolle açıldı (E5) ve GitHub Release `v1.0.0` olarak yayımlandı. Release'ten indirip kurma (E6) Parça 11'de | `b83c016`, `v1.0.0` |
+| 7 | Kapandı | README tamamlandı: özet, mimari şeması, kurulum, demo hesapları, rol başına görüntüler, PDD izi, testler, kısıtlar | `a526939`, `93cb302` |
 | 8 | Kapandı | Pixel 8 emülatöründe, buluta bağlı release sürümüyle denendi (E3): beş liste internetsiz okundu, yazma düğmeleri kapalıydı, internet gelince normale döndü. AC-20 artık "Bulut" | `e1fd45b` (görüntüler), `65e35a4` |
 | 9 | Kapandı | `AuthService` ve `UserService` yorumları bugünkü davranışı anlatıyor: neyin denetim kaydına yazıldığı ve neyin yazılmadığı | `ea1796f` |
 | 10 | Kapandı | FR-67, açılış ekranının 9 test tanımına yazıldı | `ea26e66` |
