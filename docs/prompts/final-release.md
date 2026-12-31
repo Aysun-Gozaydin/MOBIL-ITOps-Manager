@@ -435,7 +435,7 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 |---|---|
 | Kapanan bulgular | 1, 2, 4, 5, 9, 10, 11 ve 8 (E3) |
 | Teslim paketine kalanlar | 3 (parola değişimi, Parça 10), 6 ve 7 (Parça 9), 12 (uyanık tutma, Parça 9) |
-| Teslimden sonraya | 13 (parola, departman ve çalışan değişikliklerinin denetim kaydı) |
+| Yapılmadı; rapor teslimden sonrası için öneriyor | 13 (parola, departman ve çalışan değişikliklerinin denetim kaydı) |
 | Backend | Parola değişince eski token'lar 401 alır. 252 test (6 yeni); üç senaryo önce kırmızı görüldü. CI yeşil. Yeni sürüm 08.54 UTC'de canlıda: parmak izi olmayan eski token 401, yeni token 200, `/api/health` 200. Parola değişiminin kendisi bulutta Parça 10'da görülecek |
 | Mobil | Yeni token saklanır; tablette liste düğmenin üstünde biter. 1805 test (5 yeni), analiz 0, golden değişmedi |
 | Buluta yazılan | Üç demo çalışan (111 - 113 numaralı, kalıcı) |
