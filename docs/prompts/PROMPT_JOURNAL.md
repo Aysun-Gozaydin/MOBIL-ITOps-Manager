@@ -598,3 +598,33 @@ Sonuç görülünce eklenen istek:
 - Başka kullanıcının verisi görünebilir mi? Testlere göre hayır: çıkış, 401, 403, rol ve kullanıcı değişimi ayrı ayrı denendi.
 - Var olan bir testin beklentisi değişti mi? Evet, bir tane; ağ hatasından sonra bildirim menüsü artık kapanıyor. Gerekçesi `final-release.md`'de.
 - Her şey denendi mi? Hayır; emülatör denemesi 31 Aralık'ta, AC-20 o zamana kadar yalnızca testli.
+
+### 18.5 Bağımsız denetim (Parça 6)
+
+**Tarih:** 2026-12-30 (denetim), 2026-12-31 (kapanış)
+
+**Durum:** Modüller ve testler bitmişti, ama projeyi yalnızca onu yazan oturum kontrol etmişti.
+
+**Neden verildi:** Kendi işini denetleyen, kendi varsayımlarını göremez. Hocanın gözüyle bakan ayrı bir oturum istendi.
+
+**Prompt (düzenlenmiş):**
+
+> Projeyi ilk kez gören bir denetçi gibi incele. Beklentileri duyurudan çıkar, her birini dosya kanıtıyla değerlendir, kod değiştirme. Raporu yaz.
+
+Rapor gelince verilen istek:
+
+> Bulguları şu kararlarla kapat. Buluta eklemeden önce ne ekleyeceğini göster. Token için önce testi yaz. Yetişmeyecek işi önceden söyle.
+
+**Sonuç:**
+
+- Kritik bulgu çıkmadı; 7 önemli, 4 küçük bulgu ve 2 öneri vardı. 8'i kapandı, 4'ü teslim paketine kaldı, 1 öneri yapılmadı.
+- Parola değişince eski oturumlar artık kapanıyor. Form taslağı kapsam dışı bırakıldı.
+- Çevrimdışı okuma emülatörde release sürümüyle denendi. 1805 mobil, 252 backend testi.
+- Ders: 1800 test geçerken README'deki komut uygulamayı açmıyordu. Testler, projeyi ilk kez açan kişinin yolunu denemez.
+- Ders: `/api/health` 200 dönerken eski sürüm çalışıyordu. Deploy, yeni davranış görülerek doğrulanır.
+
+**Öz denetim:**
+
+- Planlanandan fazla kayıt oluştu mu? Hayır; üç demo çalışan ve giriş kayıtları.
+- Var olan testlerin beklentisi değişti mi? Evet; parola ucu 204 yerine 200 ve yeni token döner, eski token 401 alır.
+- Her şey denendi mi? Hayır; parolanın bulutta değişmesi, demo çalışanlarla kayıt ve diğer iki rolle çevrimdışı okuma denenmedi.

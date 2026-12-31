@@ -120,6 +120,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Bulutta `kayit.demo1` - `3@itops.local` (çalışan #111 - #113, hesapsız) hocanın kayıt denemesi içindir; **kullanılmaz**. Toplam 63 çalışan, 60 hesap.
 - Parola değişimi (Parça 10) 60 örnek hesabın hepsini kapsar, Burak dahil (durumu değişmez).
 - Backend değişikliği push edilirken **son commit `backend/`'e dokunmalıdır**, yoksa deploy başlamayabilir (2026-12-31, `docs/03` "Render"). Canlı sürüm davranıştan doğrulanır, yalnızca `/api/health`'ten değil.
-- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.4 yazıldı); 18.5 (denetim) onay bekliyor, 18.6 Parça 9 - 11'den sonra eklenir.
+- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.5 yazıldı); 18.6 Parça 9 - 11'den sonra eklenir.
 - Sıradaki iş: 31 Aralık öğleden sonra Parça 9 (teslim paketi, uyanık tutma) ve Parça 10 (parolalar); 1 Ocak sabahı Parça 11. Kod dondurma 31 Aralık 14.00. Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.
