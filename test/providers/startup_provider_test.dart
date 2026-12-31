@@ -21,14 +21,14 @@ void main() {
 
   setUp(() => repository = FakeHealthRepository());
 
-  test('adres ayarlı değilse istek atılmaz: notConfigured', () async {
+  test('adres ayarlı değilse istek atılmaz: notConfigured (FR-67)', () async {
     final p = provider(configured: false);
     await p.check();
     expect(p.status, StartupStatus.notConfigured);
     expect(repository.calls, 0);
   });
 
-  test('checking → waking → ready', () async {
+  test('checking → waking → ready (FR-67)', () async {
     final p = provider();
     final done = p.check();
     expect(p.status, StartupStatus.checking);
@@ -42,17 +42,20 @@ void main() {
     p.dispose();
   });
 
-  test('hızlı cevapta uyanma mesajı hiç çıkmaz', () async {
-    final p = provider();
-    final done = p.check();
-    repository.completer.complete(sampleHealth);
-    await done;
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(p.status, StartupStatus.ready);
-    p.dispose();
-  });
+  test(
+    'hızlı cevapta beklemeden geçer, uyanma mesajı çıkmaz (FR-67)',
+    () async {
+      final p = provider();
+      final done = p.check();
+      repository.completer.complete(sampleHealth);
+      await done;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(p.status, StartupStatus.ready);
+      p.dispose();
+    },
+  );
 
-  test('süre dolunca network hatası', () async {
+  test('süre dolunca network hatası (FR-67)', () async {
     final p = provider();
     await p.check(); // cevap hiç gelmez
     expect(p.status, StartupStatus.error);
@@ -61,7 +64,7 @@ void main() {
   });
 
   test(
-    'sunucu hatası error durumuna geçer; Tekrar dene yeni istek atar',
+    'sunucu hatası error durumuna geçer; Tekrar dene yeni istek atar (FR-67)',
     () async {
       final p = provider();
       final first = p.check();

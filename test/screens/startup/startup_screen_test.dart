@@ -34,7 +34,8 @@ void main() {
   }
 
   testWidgets(
-    'ilk 5 sn "bağlanılıyor", sonra "Sunucu uyanıyor" ve geçen saniye',
+    'ilk 5 sn "bağlanılıyor", sonra "Sunucu uyanıyor" ve geçen saniye '
+    '(FR-67)',
     (tester) async {
       await pumpView(tester);
       expect(find.text('Sunucuya bağlanılıyor...'), findsOneWidget);
@@ -57,7 +58,9 @@ void main() {
     },
   );
 
-  testWidgets('120 sn\'de cevap yoksa hata ve "Tekrar dene"', (tester) async {
+  testWidgets('120 sn\'de cevap yoksa hata ve "Tekrar dene" (FR-67)', (
+    tester,
+  ) async {
     await pumpView(tester);
     await tester.pump(const Duration(seconds: 121));
     await tester.pump();
@@ -66,7 +69,7 @@ void main() {
 
   for (final size in const [Size(360, 640), Size(640, 360), Size(800, 1000)]) {
     testWidgets('T16 ${size.width.toInt()} dp, %130 yazı: dört durumda taşma '
-        'yok (NFR-05)', (tester) async {
+        'yok (FR-67, NFR-05)', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -84,7 +87,9 @@ void main() {
     });
   }
 
-  testWidgets('adres yoksa nasıl çalıştırılacağı anlatılır', (tester) async {
+  testWidgets('adres yoksa nasıl çalıştırılacağı anlatılır (FR-67)', (
+    tester,
+  ) async {
     await pumpView(tester, configured: false);
     expect(find.text('Sunucu adresi ayarlanmamış'), findsOneWidget);
     expect(repository.calls, 0);
