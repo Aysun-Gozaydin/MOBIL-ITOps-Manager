@@ -56,4 +56,9 @@ app.*.map.json
 # Ortam değişkenleri ve gizli bilgiler
 .env
 .env.*
+.itops-keys/
+key.properties
+*.jks
+*.keystore
+*.p12
 test/golden/failures/
