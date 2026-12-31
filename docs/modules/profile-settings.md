@@ -129,7 +129,7 @@ Yardım ve Hakkında burada da kalır. Zorunlu parola değişimindeki "Çıkış
 | `GET /api/v1/auth/me` | yok | 200, kullanıcı | 401 |
 | `PUT /api/v1/auth/me` | `phone` | 200, güncel kullanıcı | 400, 401 |
 | `GET /api/v1/employees/{id}` | yok | 200, çalışan | 401, 403 (`EMPLOYEE`, başkası), 404 |
-| `POST /api/v1/auth/change-password`, `POST /api/v1/auth/logout` | `auth.md` | 204 | `auth.md` |
+| `POST /api/v1/auth/change-password`, `POST /api/v1/auth/logout` | `auth.md` | 200 (yeni token), 204 | `auth.md` |
 
 Tema, Yardım, Tanıtım ve Hakkında istek göndermez.
 

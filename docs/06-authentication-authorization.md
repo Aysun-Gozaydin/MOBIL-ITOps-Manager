@@ -35,7 +35,7 @@ flowchart TD
 | Giriş | `POST /api/v1/auth/login` | E-posta ve parola. Hata mesajı hangisinin yanlış olduğunu söylemez. 5 hatalı denemede hesap 15 dakika kilitlenir |
 | Kayıt | `POST /api/v1/auth/register` | E-posta kayıtlı ve aktif bir çalışana ait olmalı. Hesap `EMPLOYEE` rolünde ve `PENDING` açılır. Cevap her durumda aynıdır |
 | Oturumdaki kullanıcı | `GET /api/v1/auth/me` | Ad, rol ve hesap durumu buradan alınır |
-| Parola değiştirme | `POST /api/v1/auth/change-password` | Mevcut parola istenir. Yeni parola en az 8 karakter ve eskisinden farklı olmalı |
+| Parola değiştirme | `POST /api/v1/auth/change-password` | Mevcut parola istenir. Yeni parola en az 8 karakter ve eskisinden farklı olmalı. Önceki bütün token'lar geçersiz olur; cevapta yeni token döner |
 | Çıkış | `POST /api/v1/auth/logout` | Telefondaki token silinir |
 
 **Kayıt neden her zaman aynı cevabı verir?** Farklı cevap verseydi, biri deneme yaparak kurumda hangi e-postaların kayıtlı
@@ -62,13 +62,22 @@ hata cevaplarını yazan iç `/error` yolu). Sağlık uçları kullanıcı veris
 | Süre dolunca | Backend 401 döner; uygulama token'ı siler ve açıklamayla giriş ekranına yönlendirir |
 | Saklama | Telefonun güvenli deposunda (Android Keystore / iOS Keychain). Parola hiçbir zaman saklanmaz |
 | Uygulama yeniden açılınca | Token varsa `GET /auth/me` ile doğrulanır; geçerliyse ana sayfa açılır |
+| Parola değişince | Değişimden önce verilmiş **bütün** token'lar 401 alır (2026-12-31). Parolayı değiştiren telefon cevapla gelen yeni token'ı saklar ve oturumu sürer; diğer telefonlar giriş ekranına döner |
 | İnternet yoksa | Token silinmez; hata ekranı ve "Tekrar dene" gösterilir |
 
 **Neden yenileme anahtarı (refresh token) yok?** Yeni bir tablo, yeni uçlar ve iptal kuralları gerektirir. Bu projede 8 saatlik
 oturum yeterli.
 
+**Parola değişimi eski token'ı nasıl geçersiz kılar?** (bağımsız denetim, Bulgu 5) Token, giriş anındaki parola özetinin parmak izini taşır (`pwf`). Parmak izi, veritabanındaki
+BCrypt özetinin JWT anahtarıyla alınmış HMAC-SHA256 değeridir; özetin kendisi token'a yazılmaz. Backend her istekte kullanıcıyı veritabanından okurken parmak izini de karşılaştırır.
+
+- Veritabanına yeni kolon gerekmez. Parola SQL ile değiştirilirse de (demo parolalarının değişimi) eski token'lar geçersiz olur.
+- Parmak izi olmayan token kabul edilmez: bu kural canlıya alındığında açık olan oturumlar bir kez kapanır.
+- Cevap yolda kaybolursa parola değişmiş ama telefon eski token'da kalmış olur; sonraki istek 401 alır ve kullanıcı yeni parolasıyla girer.
+
 **Bilinen sınır:** Çıkışta sunucu token'ı iptal etmez, yalnızca telefondan silinir. Riski azaltan önlem: backend kullanıcıyı
 **her istekte** veritabanından okur. Admin bir hesabı kapatırsa eski token hemen geçersiz olur; rol değişikliği de hemen uygulanır.
+Token'ının çalındığından şüphelenen kullanıcı parolasını değiştirerek bütün eski oturumları kapatır.
 
 ## Roller
 
@@ -216,7 +225,7 @@ Asıl güvenlik buradadır. Mobil uygulama atlanıp istek elle gönderilse bile 
 
 | Katman | Ne kontrol eder? | Örnek |
 |---|---|---|
-| 1. JWT filtresi | Token geçerli mi, hesap açık mı? | Süresi dolmuş token → 401 |
+| 1. JWT filtresi | Token geçerli mi, parola o günden beri aynı mı, hesap açık mı? | Süresi dolmuş veya parola değişiminden önceki token → 401 |
 | 2. `SecurityConfig` | Rol bu API'yi çağırabilir mi? | `EMPLOYEE`, `GET /users` → 403 |
 | 3. Service | Kayıt bu kullanıcıya ait mi? | `EMPLOYEE` başkasının talebini ister → 403 |
 | 4. Veritabanı | İş kuralı bozuluyor mu? | Zimmetli cihazı tekrar zimmetleme → reddedilir |

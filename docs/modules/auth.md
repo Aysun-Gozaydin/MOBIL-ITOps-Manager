@@ -125,7 +125,8 @@ Bütün ekranlar 360 ve 800 dp'de taşmadan çalışır, form genişliği en faz
    yazılmaz ama aynı 202 cevabı döner.
 5. Parola en az 8 karakter, en fazla 72 bayttır (Türkçe harfler 2 bayt sayılır) ve yalnızca boşluk olamaz.
 6. Yeni parola mevcut paroladan farklı olmalıdır.
-7. Parola değişince eldeki token geçerli kalır; yeniden giriş gerekmez.
+7. Parola değişince önceki bütün token'lar geçersiz olur (2026-12-31, denetim Bulgu 5). Cevap yeni bir token taşır; mobil onu saklar, yeniden giriş
+   gerekmez. Bu sırada çıkış yapıldıysa gelen token saklanmaz; saklanamazsa giriş ekranına dönülür. Ayrıntı: `06` "Oturum yönetimi".
 
 **Mobilin uyguladıkları**
 
@@ -147,7 +148,7 @@ kayıt isteklerinde sınır **120 sn**'dir; 5 sn'yi geçerse düğmenin altında
 | `POST /api/v1/auth/login` | Hayır | `email`, `password` | 200 `LoginResponse` | 400, 401 |
 | `POST /api/v1/auth/register` | Hayır | `email`, `password` | 202 `{ "message": "..." }` | 400 |
 | `GET /api/v1/auth/me` | Evet | yok | 200 `UserResponse` | 401 |
-| `POST /api/v1/auth/change-password` | Evet | `currentPassword`, `newPassword` | 204, gövde yok | 400, 401 |
+| `POST /api/v1/auth/change-password` | Evet | `currentPassword`, `newPassword` | 200 `LoginResponse` (yeni token) | 400, 401 |
 | `POST /api/v1/auth/logout` | Evet | yok | 204, gövde yok | 401 |
 | `GET /api/health` | Hayır | yok | 200 `HealthResponse` | ağ hatası |
 
