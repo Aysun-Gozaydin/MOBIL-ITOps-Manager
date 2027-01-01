@@ -6,7 +6,7 @@ Uygulama Mac'teki Android emülatöründen gösterilir. Kısa liste: `README.md`
 
 | Ne zaman | Ne yapılır? |
 |---|---|
-| Bir gün önce | Mac'i şarja takıp `zsh tool/demo.sh` bir kez çalıştırılır; APK iner. Üç hesapla giriş denenir. Videolar Mac'e indirilir (hazırlanıyor) |
+| Bir gün önce | Mac'i şarja takıp `zsh tool/demo.sh` bir kez çalıştırılır; APK iner. Üç hesapla giriş denenir. `videolar/` klasöründeki üç video birer kez açılır |
 | 15 dakika önce | Docker Desktop ve gereksiz uygulamalar kapatılır. Bildirimler sessize alınır |
 | 5 dakika önce | `zsh tool/demo.sh`: sunucuyu uyandırır, emülatörü açar, imzalı APK'yı kurar, uygulamayı başlatır. 2026-12-31'de denendi, sunucu uyanıkken 49 saniye sürdü |
 | Hemen önce | Yönetici hesabıyla girilir; ana sayfadaki sayıların geldiği görülür |
@@ -31,5 +31,5 @@ Bu akış kalıcı kayıt oluşturmaz; yalnızca giriş kayıtları eklenir.
 |---|---|
 | "Sunucu uyanıyor" uzun sürüyor | Beklenir; 2 dakikayı geçerse "Tekrar dene" |
 | Emülatör açılmıyor veya takılıyor | Emülatör kapatılıp `zsh tool/demo.sh` yeniden çalıştırılır |
-| İnternet yok | Videolar gösterilir |
+| İnternet yok | `videolar/` klasöründeki üç video gösterilir: `1-yonetici.mp4`, `2-bt-personeli.mp4`, `3-calisan.mp4` |
 | Oturum süresi doldu | Yeniden girilir (oturum 8 saat sürer) |

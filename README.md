@@ -80,7 +80,7 @@ Gösterim Mac'teki Android emülatöründen yapılır. Ayrıntılı senaryo: [do
 - [ ] **5 dakika önce:** `zsh tool/demo.sh`. Sunucuyu uyandırır, emülatörü açar, imzalı APK'yı indirip kurar ve uygulamayı başlatır.
 - [ ] Sonunda "Sunucu: hazır" ve "Hazır" yazdığını görün. Sunucu 22.00 - 06.00 arasında uyur; o saatlerde ilk açılış 1 - 2 dakika sürebilir.
 - [ ] Üç hesabın parolasını yanınızda bulundurun; ekranda veya repoda göstermeyin.
-- [ ] İnternet yoksa videoları gösterin (videolar hazırlanıyor, bağlantıları buraya eklenecek).
+- [ ] İnternet yoksa videoları gösterin (bu bilgisayarda `videolar/`: `1-yonetici.mp4`, `2-bt-personeli.mp4`, `3-calisan.mp4`; klasör GitHub'da yoktur).
 
 ## Ekran görüntüleri
 

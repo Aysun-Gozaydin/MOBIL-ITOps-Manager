@@ -126,12 +126,13 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   Test betikleri kayıtları numarayla seçer (`tool/integration_run.py`, `write_rules.dart`). Videoda `LT-0135`'in konum geçmişi açılmaz ("Test Odasi").
 - Release imza anahtarı repo dışında `~/.itops-keys/`'dedir (`tool/create_release_key.sh`); yoksa derleme debug anahtarına düşer.
 - Backend değişikliği push edilirken **son commit `backend/`'e dokunmalıdır**, yoksa deploy başlamayabilir (2026-12-31, `docs/03` "Render"). Canlı sürüm davranıştan doğrulanır, yalnızca `/api/health`'ten değil.
-- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.5 yazıldı); 18.6 Parça 9 - 11'den sonra eklenir. 18.7 (videolar, Video 3) yazıldı.
+- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.5 yazıldı); 18.6 Parça 9 - 11'den sonra eklenir. 18.7 - 18.9 (videolar, görünüm) yazıldı.
 - Parça 9 (2026-12-31): imzalı APK, README, Release `v1.0.0`, `tool/demo.sh`, uyanık tutma (`keep-awake.yml`, 06.00 - 22.00, 15 Ocak'a kadar; Neon kullanımı 5 Ocak'ta bakılır) yapıldı. 1811 mobil test.
 - **Görsel güzelleştirme (2027-01-01):** yalnızca tema ve ortak bileşenler değişti (`docs/modules/design-system.md` aynı adlı bölüm); 1811 mobil test, emülatörde Çalışan rolüyle görüldü; ikinci turda ana sayfa kartları ve cihaz satırı dolgulu oldu. Release'teki APK ve README görüntüleri eski görünümdedir; üç video bitince birlikte yenilenir.
   `AppListRow`'a `MergeSemantics` geri konmaz (tema değişince Flutter hata veriyor). Release APK `--no-pub` ile derlenmez: testlerden sonra `integration_test` kaydı kalır ve derleme durur.
 - Uygulama kodu (`lib/`, backend) dondurulmuştur (tek istisna yukarıdaki görünüm işi). `keep-awake.yml` güvenilmez (ilk günde iki kez başladı); dış izleme servisini kullanıcı kuracak.
 - **Videolar (2027-01-01):** plan `docs/videos/video-plani.md`; `tool/record_video.py` aşamaları `tool/videos/video*.json`'dan, yerleşim ve süreleri `tool/videos/ayarlar.json`'dan okur, çıktı `~/itops-videos/`. biçim telefonun kendi
-  ekran kaydıdır: 1080x2400, kenar boşluğu, çerçeve ve arka plan yok, cümle yarı saydam kutuda. **Emülatörün boyutuna, yoğunluğuna, penceresine ve AVD ayarlarına dokunulmaz.** Cümle veya süre değişince `build` yeter. Video 3 çekildi, onay bekliyor.
-- Sıradaki iş: Video 3'ün onayı, Video 1 ve 2 (Video 2'de bakım başlatma önce sorulur), ardından Release (yeni APK ve üç video) ile README görüntüleri tek seferde, dış izleme, sonra Parça 10 (parolalar; videolar bitmeden geçilmez), en son Parça 11 (teslim 3 Ocak). Ayrıntı her zaman
+  ekran kaydıdır: 1080x2400, kenar boşluğu, çerçeve ve arka plan yok, cümle yarı saydam kutuda. **Emülatörün boyutuna, yoğunluğuna, penceresine ve AVD ayarlarına dokunulmaz.** Cümle veya süre değişince `build` yeter.
+  Üçü de çekildi: Video 3 onaylandı (yeniden kurgulanmaz), 1 ve 2 onay bekliyor. Bitmiş videolar yalnızca `videolar/` klasöründedir (git dışı); ham parçalar `~/itops-videos/`'da kalır.
+- Sıradaki iş: Video 1 ve 2'nin onayı, ardından Release (yeni APK ve üç video) ile README görüntüleri tek seferde, dış izleme, sonra Parça 10 (parolalar; videolar bitmeden geçilmez), en son Parça 11 (teslim 3 Ocak). Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

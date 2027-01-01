@@ -1,6 +1,6 @@
 # Video planı
 
-**Durum:** Video 3 üçüncü biçimle (telefonun kendi ekran kaydı) çekildi, onay bekliyor; Video 1 ve 2 taslak · **Tarih:** 2027-01-01 · **İsterler:** R18, R23 (kanıt), gösterilen modüllerin isterleri aşağıdadır
+**Durum:** Video 3 onaylandı; Video 1 ve 2 aynı biçimle çekildi, onay bekliyor · **Tarih:** 2027-01-01 · **İsterler:** R18, R23 (kanıt), gösterilen modüllerin isterleri aşağıdadır
 
 Üç kısa video, uygulamayı üç rolün gözünden gösterir. Çekim ve kurgu betikle yapılır; aynı plan yeniden çalıştırılınca aynı video çıkar.
 
@@ -20,8 +20,8 @@ Bütün ölçüler, renkler ve süreler tek dosyadadır: `tool/videos/ayarlar.js
 
 - **Telefonun kendi ekran kaydı:** `adb screenrecord` ile, cihazın özgün çözünürlüğünde (1080 x 2400). Ölçekleme, kırpma, kenar boşluğu, arka plan ve telefon çerçevesi yoktur; durum çubuğundan hareket çubuğuna kadar her piksel uygulamadır.
 - **Emülatörün boyutuna, yoğunluğuna, penceresine ve AVD ayarlarına dokunulmaz.** Betik boyutu yalnızca okur; özgün değilse durur.
-- H.264 (`-preset veryfast`, CRF 20), 30 kare/sn, ses yok. Yazı tipi repodaki Inter. Video 3'ün hedefi 3 - 4 dakika.
-- **Yazı kutusu:** yarı saydam koyu, yuvarlak; kısa cümle (en fazla 10 kelime) ve altında "3/9 · Cihazlarım". Yeri durum çubuğunun hemen altı, ortadır. Orada başlık veya düğme varsa o adımda menünün hemen üstüne iner; orası da doluysa yukarı doğru en boş yere. Yer, ekrandaki düğme ve başlıklardan ve karedeki yazılardan hesaplanır.
+- H.264 (`-preset veryfast`, CRF 20), 30 kare/sn, ses yok. Yazı tipi repodaki Inter. Her videonun hedefi 3 - 4 dakika.
+- **Yazı kutusu:** yarı saydam koyu, yuvarlak; kısa cümle (en fazla 10 kelime) ve altında "3/9 · Cihazlarım". Yeri durum çubuğunun hemen altı, ortadır. Orada başlık veya düğme varsa o adımda menünün hemen üstüne iner; orası da doluysa yukarı doğru en boş yere. Video 1 ve 2'de ortada boş yer yoksa yana yaslanır ve açık klavye de kapatılmayacak yer sayılır. Yer, her işlemden sonra ekrandaki düğme, alan ve başlıklardan ve karedeki yazılardan hesaplanır.
 - **Dokunma işareti:** dokunulan yer kısa süre halkayla gösterilir (kurguda çizilir).
 - **Tempo:** yeni ekran 1,5 sn, küçük değişiklik 1 sn durur. 1 saniyeden uzun yüklemenin ilk tepkisi ve sonucu kalır, arası kesilir. Uzun yazı hızlandırılır.
 - **Kartlar:** açılış 2,5 sn, kapanış 3,5 sn; aynı çözünürlükte, düz indigo; yalnızca başlık ve bir iki satır.
@@ -45,33 +45,38 @@ Bir aşamanın verisi yoksa atlanır, yazı kutusunda ve raporda yazılır; veri
 
 **Çekimden önceki durum (2027-01-01, yalnızca okunarak):** 1 aktif cihaz (`LT-0126`), 3 kapalı talep, 2 okunmamış bildirim. **Bekleyen zimmet yok:** "Teslim aldım" penceresi gösterilemez; filtre "Onay bekleyen"e alınır, boş liste görünür.
 
-## 4. Video 1 ve 2 (taslak, çekimden önce onaylanır)
+## 4. Video 1 ve 2
 
-| No | Video 1: Yönetici | Gereksinimler |
-|---|---|---|
-| 1 | Giriş ve yönetici menüsü | FR-01, FR-09 |
-| 2 | Ana sayfa, kurum özeti, genel arama | FR-11, FR-71, FR-76 |
-| 3 | Cihazlar: arama, filtre, detay (fiyat görünür), ekleme formu (kaydedilmez) | FR-13, FR-15 - FR-17, FR-21 |
-| 4 | Zimmetleme formu (kaydedilmez), talep atama paneli (kaydedilmez) | FR-22, FR-24, FR-35 |
-| 5 | Bakım listesi ve planlama formu (kaydedilmez) | FR-37, FR-38 |
-| 6 | Kullanıcılar: onay bekleyen, rol, hesap kapatma pencereleri (Vazgeç) | FR-48 - FR-51 |
-| 7 | Kategoriler ve departmanlar | FR-55 - FR-59 |
-| 8 | Raporlar ve Maliyet; denetim kaydı | FR-46, FR-47, FR-60, FR-61 |
-| 9 | Bildirimler, ayarlar, çıkış | FR-41, FR-54, FR-08 |
+Kaynak: `docs/prompts/roles/admin.md` ve `docs/prompts/roles/it-staff.md`. Ayrıntılı adımlar `tool/videos/video1.json` ve `video2.json` dosyalarındadır.
 
-| No | Video 2: BT personeli | Gereksinimler |
-|---|---|---|
-| 1 | Giriş ve BT menüsü | FR-01, FR-09 |
-| 2 | Ana sayfa ve hızlı işlemler | FR-11, FR-74 |
-| 3 | Talepler: "Bana atanan", detay, durum işlemleri (Vazgeç) | FR-28, FR-29, FR-31, FR-36 |
-| 4 | Bakım: süzgeç, detay, başlatma ve tamamlama | FR-37, FR-39, FR-40 |
-| 5 | Zimmet: iade ve devir formu (kaydedilmez) | FR-22, FR-26, FR-27 |
-| 6 | Cihazlar ve QR | FR-13, FR-15, FR-62 |
-| 7 | Raporlar: "Maliyet" yok | FR-46, FR-47 |
-| 8 | Yetki sınırları: kullanıcılar salt okunur; `/audit-logs` ana sayfaya döner | FR-48, FR-60 · AC-19 |
-| 9 | Çıkış | FR-08 |
+| No | Video 1: Yönetici (Ahmet) | Onaylanmadan kapatılan | Gereksinimler |
+|---|---|---|---|
+| 1 | Giriş | | FR-01, FR-09 |
+| 2 | Ana sayfa: cihaz, talep ve bakım özeti, yönetim menüsü | | FR-09, FR-11 |
+| 3 | Kullanıcılar ve roller: filtre, arama, hesap detayı, hesap açma formu (gönderilmez) | Rol değiştirme, hesap kapatma | FR-48 - FR-52 |
+| 4 | Kategori ve departman: liste, ekleme ve düzenleme formları (gönderilmez), pasife alma kuralı | | FR-55 - FR-59 |
+| 5 | Cihaz yönetimi: arızalı filtresi, arama, detay, fiyat, yaşam döngüsü | Konum değiştirme | FR-13, FR-15, FR-16, FR-20, FR-21 |
+| 6 | Zimmet yönetimi: liste, yeni zimmet formu | Yeni zimmet | FR-22, FR-24 |
+| 7 | Raporlar: cihaz, talep, bakım, maliyet grafikleri | | FR-46, FR-47 |
+| 8 | Denetim kaydı: filtre, eski ve yeni değer | | FR-60, FR-61 |
+| 9 | Yetki sınırları: kendi rolünü değiştiremez, talebi üstlenemez, yalnızca BT personeline atar | Talep atama | FR-35, FR-50, FR-51 |
+| 10 | Çıkış | | FR-08 |
 
-Video 2'de bakım başlatma ve tamamlama kalıcı yazma gerektirir; yapılıp yapılmayacağı o videodan önce sorulur.
+| No | Video 2: BT personeli (Deniz) | Onaylanmadan kapatılan | Gereksinimler |
+|---|---|---|---|
+| 1 | Giriş, ana sayfa özeti | | FR-01, FR-09, FR-11 |
+| 2 | Genel arama | | FR-71 |
+| 3 | Talep kuyruğu: yeni talep formu (gönderilmez), öncelik ve atama filtreleri | | FR-28, FR-29 |
+| 4 | Atama ve durum akışı, durum geçmişi | Talep atama, çözme | FR-31, FR-35, FR-36 |
+| 5 | Bakım: bana atananlar, planlama formu (gönderilmez), planlı ve süren bakım | Başlatma, tamamlama | FR-37, FR-39 |
+| 6 | Zimmet, iade ve devir | İade, devir | FR-22, FR-26, FR-27 |
+| 7 | Cihazlar ve QR: arızalı filtresi, kodla cihaz bulma, oradan zimmet verme | Yeni zimmet | FR-24, FR-62 |
+| 8 | Yetki sınırları: menüde departman ve denetim kaydı yok; kullanıcılar salt okunur; maliyet sekmesi yok; `/audit-logs` ve `/departments` ana sayfaya döner | | FR-47, FR-48, FR-60 · AC-19 |
+| 9 | Çıkış | | FR-08 |
+
+- Onay penceresi açılır, "Vazgeç"e basılır, kutuda "Canlı veri değişmesin diye onaylanmadı" yazar. "Vazgeç" düğmesi olmayan panel (talep atama, çözme) ve form geri tuşuyla kapatılır.
+- **Onay penceresi olmadan hemen kaydeden işlemler gösterilmez:** "İşleme al", "Beklemeye al", öncelik değiştirme. Bakım gerçekten başlatılmaz ve tamamlanmaz (karar 2027-01-01).
+- Onay bekleyen Burak Arslan yalnızca listede görünür, hesabı açılmaz. Örnek hesap Selim Aydoğan'dır, çünkü kayıtlı telefonu yoktur.
 
 ## 5. Araçlar ve çekim yöntemi
 
@@ -80,8 +85,8 @@ Video 2'de bakım başlatma ve tamamlama kalıcı yazma gerektirir; yapılıp ya
 | `tool/demo.sh` | Sunucuyu uyandırır, emülatörü (Pixel 8, API 36) açar, imzalı `v1.0.0` APK'sını özetini doğrulayarak kurar |
 | `tool/record_video.py` | Çekim ve kurgu; üç videoda aynı betik |
 | `tool/videos/ayarlar.json` | Yerleşim, renk, bekleme süreleri (üç videoda ortak) |
-| `tool/videos/video3.json` | Aşamalar, cümleler, dokunuşlar, beklenen yazılar |
-| `tool/record_video_test.py` | Yasak düğmelerin reddi, aşama dosyası, tempo ve kesme kuralları (emülatörsüz) |
+| `tool/videos/video1.json`, `video2.json`, `video3.json` | Aşamalar, cümleler, dokunuşlar, beklenen yazılar |
+| `tool/record_video_test.py` | Yasak düğmelerin ve onay penceresinin reddi, kutunun yeri, aşama dosyası, tempo ve kesme kuralları (emülatörsüz) |
 | `adb`, `uiautomator`, `screenrecord` | Dokunma, kaydırma, koordinatın ekrandaki yazıdan bulunması, kayıt |
 | Pillow, numpy, `ffmpeg`, `ffprobe` | Yazılar ve yerleşim, ekranın durulduğu anın ölçülmesi, kurgu, doğrulama |
 
@@ -107,10 +112,10 @@ $py tool/record_video.py check   tool/videos/video3.json   # kareler ve ffprobe
 ## 6. Güvenlik kuralları
 
 - Parola `DEMO_PASSWORD` değişkeninden, giriş ekranı ve parola alanının odağı doğrulandıktan sonra yazılır. **O sırada kayıt durdurulur**; video, alan maskeli dolduktan sonra devam eder. "Göster" düğmesine basılmaz. Parola betiğin çıktısına, dosyaya ve videodaki yazılara girmez. İki başarısız girişte durulur.
-- **Buluta kalıcı kayıt yazılmaz.** Betik "Teslim aldım", "Yorumu gönder", "Sil" gibi düğmelere dokunmayı reddeder. Validasyon hatası için "Talebi gönder"e yalnızca başlık boşken ve **emülatörün interneti kapalıyken** basılır; istek çıksa bile sunucuya ulaşamaz. Bildirime dokunulmaz, çünkü okundu yapar.
-- Giriş ve çıkış denetim satırı üretir; bu kaçınılmazdır. Çekimden önce ve sonra kayıt sayıları karşılaştırılır.
-- Profildeki telefon numarası düz bir kutuyla kapatılır. Örnek kişi adları ve "Hakkında"daki geliştirici adı görünür, çünkü uygulamanın parçasıdır. Parola, token ve sır görünmez.
-- Videolar repoya girmez: `~/itops-videos/`. Üçü de onaylanınca GitHub Release'e yüklenir.
+- **Buluta kalıcı kayıt yazılmaz.** Betik "Teslim aldım", "Yorumu gönder", "Sil", "İşleme al" gibi düğmelere dokunmayı reddeder. Pencere veya form açan düğmeye ("İade al", "Hesabı kapat") yalnızca `open` işlemiyle ve o pencere kapalıyken basılır; onay penceresi açıkken "Vazgeç"ten, kaydedilmemiş form uyarısında "Çık"tan başka yere dokunulmaz. Satırına dokununca kaydeden panelde (talep atama) hiçbir yere dokunulmaz. Validasyon hatası için "Talebi gönder"e yalnızca başlık boşken ve **emülatörün interneti kapalıyken** basılır; istek çıksa bile sunucuya ulaşamaz. Bildirime dokunulmaz, çünkü okundu yapar.
+- Giriş ve çıkış denetim satırı üretir; bu kaçınılmazdır. Çekimden önce ve sonra bütün talep, bakım, zimmet, cihaz, hesap, kategori ve departman kayıtları alan alan karşılaştırılır.
+- Profildeki ve kullanıcı detayındaki telefon numarası düz bir kutuyla kapatılır. Kullanıcı listesinde telefon zaten yazmaz. Örnek kişi adları ve "Hakkında"daki geliştirici adı görünür, çünkü uygulamanın parçasıdır. Parola, token ve sır görünmez.
+- Bitmiş üç video repo klasöründeki `videolar/` altındadır: `1-yonetici.mp4`, `2-bt-personeli.mp4`, `3-calisan.mp4`. Klasör `.gitignore`'dadır, GitHub'a gitmez; videolar yalnızca bu bilgisayardadır. Ham parçalar, kareler ve eski videolar `~/itops-videos/` altında kalır.
 
 ## 7. Denetim
 
@@ -122,9 +127,18 @@ Her 5 saniyeden bir kare çıkarılır (`~/itops-videos/<video adı>-kareler/`) 
 |---|---|---|---|
 | 2027-01-01 | `itops-video-3-calisan-eski.mp4` | 11 dk 22 sn | **Beğenilmedi:** yavaş, boş ve kalabalık; saklanır |
 | 2027-01-01 | `ornek-yeni-bicim.mp4` | - | Yatay ve çerçeveli dikey denemeler; kullanılmaz |
-| 2027-01-01 | `itops-video-3-calisan.mp4` | 3 dk 3 sn | 1080 x 2400, dokuz aşama; 36 kareye bakıldı, onay bekliyor |
+| 2027-01-01 | `itops-video-3-calisan.mp4` | 3 dk 3 sn | **Onaylandı.** Dokuz aşama; kopyası `videolar/3-calisan.mp4` |
+| 2027-01-01 | `itops-video-1-yonetici.mp4` | 3 dk 11 sn | On aşama; kopyası `videolar/1-yonetici.mp4`, onay bekliyor |
+| 2027-01-01 | `itops-video-2-bt-personeli.mp4` | 3 dk 2 sn | Dokuz aşama; kopyası `videolar/2-bt-personeli.mp4`, onay bekliyor |
 
-- Aşama başlangıçları: Giriş 00:02, Ana sayfa 00:12, Cihazlarım 00:21, Zimmetlerim 00:48, Taleplerim 01:08, Yeni talep 01:36, Bildirimler ve hesap 02:08, Yetki sınırları 02:45, Çıkış 02:54.
-- Yoğun sayfalarda boş yer olmadığı için yazı kutusu kısa süre bir kart kenarına veya ikinci derecede bir yazıya değebilir.
+Üç video da 1080 x 2400, H.264, 30 kare/sn'dir.
+
+- **Video 1 aşamaları:** Giriş 00:02, Ana sayfa 00:13, Kullanıcılar ve roller 00:22, Kategori ve departman 00:51, Cihaz yönetimi 01:15, Zimmet yönetimi 01:44, Raporlar 02:08, Denetim kaydı 02:28, Yetki sınırları 02:41, Çıkış 03:00.
+- **Video 2 aşamaları:** Giriş 00:02, Genel arama 00:12, Talep kuyruğu 00:21, Atama ve durum akışı 00:40, Bakım 01:05, Zimmet, iade ve devir 01:34, Cihazlar ve QR 02:06, Yetki sınırları 02:24, Çıkış 02:52.
+- **Canlı veri:** Video 1 ve 2'nin çekiminden önce ve sonra 160 talep, 104 bakım, 204 zimmet, 151 cihaz, 61 hesap, 8 kategori ve 11 departman karşılaştırıldı; kayıtlar aynı (geçen süreyle artan `ageHours` dışında).
+- QR aşamasında emülatörün sanal kamerası görünür; gerçek etiket okutulmaz, kod elle yazılır.
+
+- **Video 3 aşamaları:** Giriş 00:02, Ana sayfa 00:12, Cihazlarım 00:21, Zimmetlerim 00:48, Taleplerim 01:08, Yeni talep 01:36, Bildirimler ve hesap 02:08, Yetki sınırları 02:45, Çıkış 02:54.
+- Yoğun sayfalarda boş yer olmadığı için yazı kutusu kısa süre bir kart kenarına, kart başlığına veya ikinci derecede bir yazıya değebilir. Panel veya klavye açılıp kapanırken kutu bir an eski yerinde kalabilir.
 - "Teslim aldım" penceresi gösterilemez: Kerem'in onay bekleyen zimmeti yok. Yazı kutusunda ve kapanış kartında yazar.
-- Ham parçalarda (`video3-eski/parcalar/`, çekimden sonra `video3/parcalar/`) telefon numarası açıktır; yalnızca kurgulanmış video paylaşılır.
+- Ham parçalarda (`~/itops-videos/video*/parcalar/`) telefon numarası açıktır; yalnızca kurgulanmış video paylaşılır.

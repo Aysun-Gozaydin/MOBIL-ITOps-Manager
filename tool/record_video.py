@@ -37,8 +37,23 @@ SERVER = "https://mobil-itops-manager.onrender.com"
 FORBIDDEN = (
     "Teslim aldım", "Yorumu gönder", "Yorumu sil", "Sil", "Kaydet", "Tümünü okundu yap", "Okundu yap",
     "Okunmamış |", "Talebiniz güncellendi", "Talebi gönder", "Parolayı göster", "Kayıt ol", "Zimmetle",
-    "İade al", "Devret", "Onayla",
+    "İade al", "Devret", "Onayla", "Reddet", "Değiştir", "Hesabı aç", "Yeniden aç", "Emekliye ayır", "Geri al",
+    # Onay sormadan hemen yazanlar
+    "İşleme al", "Beklemeye al", "Devam et", "Atamayı kaldır", "Önceliği değiştir", "Kategoriyi değiştir",
+    "Türü değiştir", "Talebi çöz", "Talebi kapat", "Bakımı planla", "Başlat", "Tamamla", "İptal et", "Kapat",
+    "Hesabı kapat", "Pasife al", "Çöz", "Ata", "Atananı değiştir", "Rolü değiştir",
 )
+# Yalnızca pencere veya form açan düğmeler: "open" işlemiyle, açılan ekranın adı bilinerek basılır.
+# Form veya pencere zaten açıksa aynı adlı düğme gönderme düğmesidir ve reddedilir.
+OPENERS = {
+    "Zimmetle": "Yeni zimmet", "İade al": "Cihaz iadesi", "Devret": "Cihaz devri",
+    "Başlat": "Bakım başlatılsın mı?", "Tamamla": "Bakım tamamlansın mı?", "İptal et": "Bakım iptal edilsin mi?",
+    "Çöz": "Çözüm açıklaması *", "Ata": "Talebi ata", "Atananı değiştir": "Talebi ata",
+    "Rolü değiştir": "Rol seçin", "Hesabı kapat": "Hesap kapatılsın mı?", "Pasife al": "Departman pasife alınsın mı?",
+}
+# Satırına dokununca hemen kaydeden paneller: yalnızca gösterilir, geri tuşuyla kapatılır.
+LOOK_ONLY = ("Talebi ata", "Yeni durum", "Çözüm açıklaması *")
+KEYBOARD_TOP = 1500
 STYLE = json.loads((REPO / "tool/videos/ayarlar.json").read_text(encoding="utf-8"))
 MAX_PART = 120  # screenrecord 180 sn'de durur; adım ortasında bölünmesin
 REST = 1.7  # çekimde adımdan sonra bekleme; videodaki süreyi bu değil ayarlar belirler
@@ -69,8 +84,10 @@ def validate(plan):
             for action in step.get("do", []):
                 if action[0] not in ACTIONS:
                     errors.append(f"{where}: bilinmeyen işlem {action[0]}")
-                elif action[0] in ("tap", "field") and is_forbidden(action[1]):
+                elif action[0] == "tap" and is_forbidden(action[1]):
                     errors.append(f"{where}: yasak düğme {action[1]}")
+                elif action[0] == "open" and action[1] not in OPENERS:
+                    errors.append(f"{where}: pencere açan düğme değil {action[1]}")
                 elif action[0] == "type" and not action[1].isascii():
                     errors.append(f"{where}: adb yalnızca ASCII yazar: {action[1]}")
     return errors
@@ -80,6 +97,20 @@ def is_forbidden(text):
     """Kısa adlar tam eşleşir ("Sil"), sonunda ayraç veya boşluk olanlar başlangıçtan."""
     first = text.split(" | ")[0].strip()
     return any(first == f or (len(f) > 8 and text.startswith(f)) for f in FORBIDDEN)
+
+
+def refusal(text, screen):
+    """Bu ekranda bu yazıya dokunmak kayıt değiştirebilir mi? Değiştirebilirse nedeni, yoksa None."""
+    shown = [n["text"] for n in screen]
+    if "Vazgeç" in shown:
+        leaving = text == "Çık" and any("Değişiklikler kaybolacak" in t for t in shown)
+        return None if text == "Vazgeç" or leaving else f"onay penceresi açık: {text}"
+    panel = next((p for p in LOOK_ONLY if any(t == p or t.startswith(p + " |") for t in shown)), None)
+    if panel:
+        return f"yalnızca gösterilen panel açık: {panel}"
+    if "Bildirimler" in shown and " | " in text and "Sekme" not in text:
+        return "bildirim satırı okundu yapar"
+    return None
 
 
 # ---------------------------------------------------------------- emülatör
@@ -125,11 +156,12 @@ def important(screens, expected=None):
     """Yazı kutusunun kapatmaması gereken yerler: düğme, giriş alanı, sayfa başlığı ve adımda beklenen yazı."""
     boxes = []
     for screen in screens:
+        dialog = any(n["text"] == "Vazgeç" for n in screen)  # onay penceresinin bütün yazıları açık kalır
         for n in screen:
             x1, y1, x2, y2 = n["box"]
             small = y2 - y1 <= 170  # daha yükseği kart veya satırdır, tamamı düğme sayılmaz
             title = n["text"] and 130 < y2 and y1 < 300
-            if small and (n["kind"] in ("Button", "EditText") or title or (expected and expected in n["text"])):
+            if n["kind"] == "EditText" or dialog and y2 - y1 <= 500 or small and (n["kind"] == "Button" or title or (expected and expected in n["text"])):
                 boxes.append([x1, y1, x2, y2])
     return [list(b) for b in sorted({tuple(b) for b in boxes})]
 
@@ -167,7 +199,7 @@ class Recorder:
     """screenrecord parçaları ve parçanın içindeki olayların zamanı."""
 
     def __init__(self, folder, stage):
-        self.folder, self.stage, self.number, self.process, self.part = folder, stage, 0, None, None
+        self.folder, self.stage, self.number, self.process, self.part, self.seen = folder, stage, 0, None, None, 0
 
     def start(self):
         self.number += 1
@@ -215,17 +247,30 @@ class Recorder:
             self.stop()
         if not self.process:
             self.start()
-        SEEN.clear()
+        self.look()
         self.part["steps"].append({"t": 0.0 if not self.part["steps"] else self.now(), "step": index})
+
+    def look(self, expected=None):
+        """Son işlemden sonraki ekranda yazı kutusunun kapatmayacağı yerleri o işleme yazar."""
+        if not self.part or not self.part["events"] or "keep" in self.part["events"][-1]:
+            return
+        if len(SEEN) == self.seen:
+            nodes()
+        keep = important(SEEN[-1:], expected)
+        if keyboard_open():
+            keep = [b for b in keep if b[1] < KEYBOARD_TOP] + [[0, KEYBOARD_TOP, STYLE["width"], STYLE["height"]]]
+        self.part["events"][-1]["keep"] = keep
 
     def event(self, kind, x=None, y=None):
         """Ekranı değiştiren işlem; kurgu beklemeleri bu anlara göre kısaltır."""
+        self.look()
         event = {"kind": kind, "t": self.now(), "step": self.part["steps"][-1]["step"], "x": x, "y": y}
         self.part["events"].append(event)
         return event
 
     def done(self, event):
         event["end"] = self.now()
+        self.seen = len(SEEN)
 
 
 class Actor:
@@ -251,9 +296,20 @@ class Actor:
 
     def tap(self, text):
         node = self.need(text)
-        if is_forbidden(node["text"]):
-            raise Stop(f'yasak düğme: {node["text"][:40]}')
+        reason = f'yasak düğme: {node["text"][:40]}' if is_forbidden(node["text"]) else refusal(node["text"], SEEN[-1])
+        if reason:
+            raise Stop(reason)
         self.press(node)
+
+    def open(self, text):
+        """Onay penceresi, panel veya form açan düğme. Açılan ekranda gönderme düğmesine dokunulmaz."""
+        opened = OPENERS[text]
+        node = self.need(text)
+        screen = SEEN[-1]
+        if node["text"] != text or find(opened, screen) or refusal(text, screen):
+            raise Stop(f'"{text}" bu ekranda gönderme düğmesi olabilir')
+        self.press(node)
+        wait_for(opened)
 
     def type(self, text):
         if not any(n["focused"] and n["kind"] == "EditText" and not n["password"] for n in nodes()):
@@ -371,7 +427,7 @@ class Actor:
         failures.unlink(missing_ok=True)
 
 
-ACTIONS = ("tap", "type", "clear", "hide_keyboard", "scroll", "back", "link", "absent", "mask", "wait", "submit_empty",
+ACTIONS = ("tap", "open", "type", "clear", "hide_keyboard", "scroll", "back", "link", "absent", "mask", "wait", "submit_empty",
            "password", "sign_in")
 
 
@@ -447,6 +503,7 @@ def shoot(plan, only):
                         wait_for(step["expect"])
                     else:
                         nodes()
+                    recorder.look(step.get("expect"))
                     recorder.part["steps"][-1]["keep"] = important(SEEN[-1:], step.get("expect"))
                     time.sleep(REST)
             except Stop as stop:
@@ -525,22 +582,28 @@ def caption(plan, stage, text):
 
 
 def place(size, keep, busy, current=None):
-    """Kutunun üst kenarı. Önce durum çubuğunun altı; orası doluysa menünün üstünden yukarı doğru en boş yer.
+    """Kutunun sol üst köşesi. Önce durum çubuğunun altı, orta; orası doluysa menünün üstünden yukarı doğru en boş yer.
 
-    keep: kapatılmayacak kutular. current: aynı cümlenin şimdiki yeri; boşsa kutu orada kalır. busy(y): kutunun altında kalacak ayrıntı oranı (0 - 1).
+    keep: kapatılmayacak kutular. current: aynı cümlenin şimdiki yeri; boşsa kutu orada kalır.
+    busy(x, y): kutunun altında kalacak ayrıntı oranı (0 - 1). Ortada boş yer yoksa kutu sağa veya sola yaslanır.
     """
     width, height = size
-    left = (STYLE["width"] - width) // 2
+    center = (STYLE["width"] - width) // 2
 
-    def covers(y):
-        return sum(x1 < left + width and x2 > left and y1 < y + height and y2 > y for x1, y1, x2, y2 in keep)
+    def covers(x, y):
+        return sum(x1 < x + width and x2 > x and y1 < y + height and y2 > y for x1, y1, x2, y2 in keep)
 
-    if current is not None and not covers(current) and busy(current) < 0.003:
+    def free(x, y, limit):
+        return not covers(x, y) and busy(x, y) < limit
+
+    if current is not None and free(*current, 0.003):
         return current
-    if not covers(STYLE["box_top"]) and busy(STYLE["box_top"]) < 0.02:
-        return STYLE["box_top"]
+    if free(center, STYLE["box_top"], 0.02):
+        return center, STYLE["box_top"]
     lowest = STYLE["box_bottom"] - height
-    return min(range(lowest, STYLE["box_top"], -8), key=lambda y: covers(y) * 20 + busy(y) * 300 + (lowest - y) / 700)
+    sides = {x: 0.3 + abs(x - center) / 600 for x in range(40, STYLE["width"] - width - 39, 40)} | {center: 0}
+    return min(((x, y) for y in range(lowest, STYLE["box_top"], -8) for x in sides),
+               key=lambda p: covers(*p) * 1000 + busy(*p) * 3000 + (lowest - p[1]) / 700 + sides[p[0]])
 
 
 def card(title, lines):
@@ -581,7 +644,7 @@ def sync(events, reactions):
                    for t in events)
 
     # Eşitlikte sıfıra yakın olan seçilir.
-    return max((n / 50 for n in range(-75, 226)), key=lambda offset: score(offset) - abs(offset) * 0.05)
+    return max((n / 50 for n in range(-75, 226)), key=lambda offset: score(offset) - abs(offset) * 0.5)
 
 
 def screen_reactions(path):
@@ -599,6 +662,14 @@ def screen_reactions(path):
     return found
 
 
+def ordered(part):
+    """Parçanın olayları, sırayla. Dokunuşsuz adım da bir olaydır: ekran aynı kalır, cümle değişir."""
+    acted = {e["step"] for e in part["events"]}
+    return sorted(part["events"] + [
+        {"kind": "look", "t": s["t"], "end": s["t"], "step": s["step"]} for s in part["steps"] if s["step"] not in acted
+    ], key=lambda e: e["t"])
+
+
 def plan_part(part, path):
     """Parçadan videoda kalacak dilimler: (başlangıç, bitiş, hız, adım, görüntü). Aynı görüntüde yazı kutusu yer değiştirmez."""
     import numpy as np
@@ -613,11 +684,7 @@ def plan_part(part, path):
     def share(a, b):
         return float((np.abs(gray[a] - gray[b]) > 20).mean())
 
-    # Dokunuşsuz adım da bir olaydır: ekran aynı kalır, cümle değişir.
-    acted = {e["step"] for e in part["events"]}
-    events = sorted(part["events"] + [
-        {"kind": "look", "t": s["t"], "end": s["t"], "step": s["step"]} for s in part["steps"] if s["step"] not in acted
-    ], key=lambda e: e["t"])
+    events = ordered(part)
     pieces = []
     first = events[0]
     if first["kind"] != "look":
@@ -675,7 +742,7 @@ def busy_rows(path, offset, pieces):
 
 
 def build(plan, only=()):
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageChops, ImageDraw, ImageStat
 
     source = OUT / plan["id"] / "parcalar"
     parts = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(source.glob("*.json"))]
@@ -725,27 +792,36 @@ def build(plan, only=()):
         rows = busy_rows(path, part["offset"], pieces)
         keeps = {s["step"]: s.get("keep", []) for s in part["steps"]}
         final = {index: view for *_, index, view in pieces}
-        boxes = {}
+        events = ordered(part)
+        boxes, waiting = {}, None
         for begin, end, speed, index, view in pieces:
             if index != step:
                 before, step, top = step, index, None
                 timeline[-1]["steps"].append({"at": round(written / fps, 2), "text": stage["steps"][index]["text"]})
             if (index, view) not in boxes:
                 box = caption(plan, stage, stage["steps"][index]["text"])
-                left = (width - box.width) // 2
 
-                def busy(y, edges=rows.get(view)):
-                    area = [] if edges is None else edges[y // 4:(y + box.height) // 4, left // 4:(left + box.width) // 4]
+                def busy(x, y, edges=rows.get(view)):
+                    area = [] if edges is None else edges[y // 4:(y + box.height) // 4, x // 4:(x + box.width) // 4]
                     return float(area.mean()) if len(area) else 0.0
 
                 # Düğme ve başlıkların yeri adımların son ekranında bilinir; cümle değişince ekran hâlâ önceki adımındır.
                 # Dokunulan yer her görüntüde açık kalır.
                 keep = list(keeps.get(index, [])) if view == final[index] else list(keeps.get(before, [])) if top is None else []
+                if view >= 0 and "keep" in events[view // 2]:
+                    keep = list(events[view // 2]["keep"])
+                elif view < 0 and number and parts[number - 1]["events"]:
+                    # Aşamanın ilk anında ekran hâlâ önceki aşamanın son ekranıdır.
+                    keep = list(parts[number - 1]["events"][-1].get("keep", []))
                 own = [(a, b) for a, b, _, i, v in pieces if (i, v) == (index, view)]
                 keep += [[t["x"] - 60, t["y"] - 60, t["x"] + 60, t["y"] + 60] for t in taps
                          if own[0][0] - 0.05 <= t["t"] <= own[-1][1] + 0.05]
+                previous = (box, *top) if top else None
                 top = place(box.size, keep, busy, top)
-                boxes[index, view] = (box, left, top)
+                boxes[index, view] = (box, *top)
+                # Dokunuştan sonra eski ekran kısa süre durur; kutu, ekran değişince yer değiştirir.
+                waiting = previous if previous and previous[1:] != top else None
+                still = None
             for shown in range(max(1, round((end - begin) / speed * fps))):
                 now = begin + shown / fps * speed
                 wanted = max(0, int((now + part["offset"]) * fps))
@@ -755,13 +831,18 @@ def build(plan, only=()):
                         break
                     raw, position = data, position + 1
                 image = Image.frombytes("RGB", (width, height), raw)
+                if waiting:
+                    small = image.resize((90, 200)).convert("L")
+                    still = still or small
+                    if ImageStat.Stat(ImageChops.difference(small, still)).mean[0] > 2:
+                        waiting = None
                 for opened, closed, box in masks:
                     if opened <= now <= closed:
                         ImageDraw.Draw(image).rectangle(box, fill="#C5CAE9")
                 for tap in taps:
                     if -STYLE["tap_lead"] <= now - tap["t"] <= 0.12:
                         image.paste(ring, (tap["x"] - 45, tap["y"] - 45), ring)
-                note, x, y = boxes[index, view]
+                note, x, y = waiting or boxes[index, view]
                 image.paste(note, (x, y), note)
                 put(image)
         frames.close()

@@ -70,10 +70,36 @@ class RecordVideoTest(unittest.TestCase):
     def test_caption_avoids_buttons_and_titles(self):
         style, size = tool.STYLE, (600, 108)
         lowest = style["box_bottom"] - size[1]
-        self.assertEqual(tool.place(size, [], lambda y: 0), style["box_top"])
+        center = (style["width"] - size[0]) // 2
+        self.assertEqual(tool.place(size, [], lambda x, y: 0), (center, style["box_top"]))
         title, button = [40, 150, 500, 220], [700, 1930, 1040, 2080]
-        self.assertEqual(tool.place(size, [title], lambda y: 0), lowest)
-        self.assertLessEqual(tool.place(size, [title, button], lambda y: 0) + size[1], button[1])
+        self.assertEqual(tool.place(size, [title], lambda x, y: 0), (center, lowest))
+        # Ortada boş yer kalmazsa kutu yana yaslanır; klavye ve alan kapanmaz.
+        x, y = tool.place(size, [title, button], lambda x, y: 0)
+        self.assertTrue(x + size[0] <= button[0] or y + size[1] <= button[1])
+        keyboard = [0, tool.KEYBOARD_TOP, style["width"], style["height"]]
+        self.assertLessEqual(tool.place(size, [title, keyboard], lambda x, y: 0)[1] + size[1], tool.KEYBOARD_TOP)
+
+    def test_open_is_only_for_buttons_that_open_a_window(self):
+        self.assertEqual(tool.validate(plan_with(do=[["open", "İade al"], ["open", "Hesabı kapat"]])), [])
+        for button in ("İşleme al", "Onayla", "Kaydet", "Atamayı kaldır", "Yeniden aç"):
+            self.assertTrue(tool.is_forbidden(button), button)
+            self.assertEqual(len(tool.validate(plan_with(do=[["open", button]]))), 1, button)
+        for button in tool.OPENERS:
+            self.assertTrue(tool.is_forbidden(button), button)
+
+    def test_open_window_allows_only_cancel(self):
+        def screen(*texts):
+            return [{"text": t, "kind": "View", "box": [0, 0, 2, 2]} for t in texts]
+
+        confirm = screen("Hesap kapatılsın mı?", "Vazgeç", "Hesabı kapat")
+        self.assertIsNone(tool.refusal("Vazgeç", confirm))
+        self.assertIsNotNone(tool.refusal("Hesabı kapat", confirm))
+        self.assertIsNotNone(tool.refusal("Çık", confirm))
+        self.assertIsNone(tool.refusal("Çık", screen("Değişiklikler kaybolacak", "Vazgeç", "Çık")))
+        self.assertIsNotNone(tool.refusal("Gizem Güneş | 2 işlemdeki talep", screen("Talebi ata", "Gizem Güneş")))
+        self.assertIsNotNone(tool.refusal("Talebiniz güncellendi | #1", screen("Bildirimler")))
+        self.assertIsNone(tool.refusal("Diğer | Sekme 5 / 5", screen("Bildirimler")))
 
     def test_important_keeps_small_buttons_titles_and_expected_text(self):
         def node(text, box, kind="View"):

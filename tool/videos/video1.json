@@ -1,0 +1,100 @@
+{
+ "id": "video1",
+ "file": "itops-video-1-yonetici.mp4",
+ "number": "1/3",
+ "role": "Yönetici",
+ "account": "ahmet.yilmaz@itops.local",
+ "intro": ["ITOps Mobile", ["Video 1/3 · Yönetici · Ahmet Yılmaz"]],
+ "outro": ["Yönetici", ["Hesaplar, tanımlar, maliyet ve denetim kaydı", "Onay pencereleri gösterildi, canlı veri değişmedi"]],
+ "stages": [
+  {"no": 1, "name": "Giriş", "steps": [
+   {"text": "Uygulamanın giriş ekranı", "expect": "Giriş yap"},
+   {"text": "Ahmet, yönetici hesabıyla giriş yapıyor", "do": [["tap", "E-posta *"], ["type", "ahmet.yilmaz@itops.local"], ["hide_keyboard"]]},
+   {"text": "Parola gizli yazıldı", "do": [["password"]], "expect": "Giriş yap"},
+   {"text": "Yönetici ana sayfası kurumun özetidir", "do": [["sign_in"]], "expect": "Toplam cihaz"}
+  ]},
+  {"no": 2, "name": "Ana sayfa", "steps": [
+   {"text": "Cihaz sayıları duruma göre", "do": [["scroll", 1000]], "expect": "Aktif zimmet"},
+   {"text": "Açık, acil ve atanmamış talepler", "do": [["scroll", 1000]], "expect": "Atanmamış talep"},
+   {"text": "Geciken ve yaklaşan bakımlar", "do": [["scroll", 1100]], "expect": "Yaklaşan bakım"},
+   {"text": "Yönetim menüsü", "do": [["tap", "Diğer | Sekme"]], "expect": "Denetim kaydı"}
+  ]},
+  {"no": 3, "name": "Kullanıcılar ve roller", "steps": [
+   {"text": "Onay bekleyen hesap en üstte", "do": [["tap", "Kullanıcılar"]], "expect": "61 kullanıcı"},
+   {"text": "Role göre filtre", "do": [["tap", "Rol"]], "expect": "BT Personeli"},
+   {"text": "BT ekibindeki hesaplar", "do": [["tap", "BT Personeli"]], "expect": "Rol: BT Personeli"},
+   {"text": "Ada göre arama", "do": [["tap", "Rol filtresini kaldır"], ["tap", "Kullanıcı ara…"], ["type", "Selim"], ["hide_keyboard"]], "expect": "1 kullanıcı"},
+   {"text": "Hesap ve kişi bilgileri", "do": [["tap", "Selim Aydoğan"]], "expect": "Rolü değiştir"},
+   {"text": "Üç rol ve ne yapabildikleri", "do": [["open", "Rolü değiştir"]], "expect": "Rol seçin"},
+   {"text": "BT personeli yapılırsa onay istenir", "do": [["tap", "BT Personeli"]], "expect": "Rol değiştirilsin mi?"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["tap", "Vazgeç"]], "expect": "Hesabı kapat"},
+   {"text": "Hesap kapatma da onay ister", "do": [["open", "Hesabı kapat"]], "expect": "Hesap kapatılsın mı?"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["tap", "Vazgeç"]], "expect": "Rolü değiştir"},
+   {"text": "Hesabı olmayan çalışana hesap açma formu", "do": [["back"], ["tap", "Hesap aç"]], "expect": "Geçici parola"},
+   {"text": "Form gönderilmedi, menüye dönüş", "do": [["back"], ["back"]], "expect": "Kategoriler"}
+  ]},
+  {"no": 4, "name": "Kategori ve departman", "steps": [
+   {"text": "Cihaz kategorileri ve bakım aralıkları", "do": [["tap", "Kategoriler"]], "expect": "8 kategori"},
+   {"text": "Kategorinin adı ve bakım aralığı düzenlenir", "do": [["tap", "Dizüstü Bilgisayar"]], "expect": "Kategoriyi düzenle"},
+   {"text": "Yeni kategori formu", "do": [["back"], ["tap", "Kategori ekle"]], "expect": "Teknik özellik türü"},
+   {"text": "Departmanlar ve çalışan sayıları", "do": [["back"], ["back"], ["tap", "Departmanlar"]], "expect": "11 departman"},
+   {"text": "Yeni departman formu", "do": [["tap", "Departman ekle"]], "expect": "Ad *"},
+   {"text": "Aktif çalışanı olan departman pasife alınamaz", "do": [["back"], ["tap", "Lojistik"]], "expect": "pasife alınamaz"},
+   {"text": "Kaydetmeden menüye dönüş", "do": [["back"], ["back"]], "expect": "Denetim kaydı"}
+  ]},
+  {"no": 5, "name": "Cihaz yönetimi", "steps": [
+   {"text": "Kurumun bütün cihazları", "do": [["tap", "Cihazlar | Sekme"]], "expect": "cihaz"},
+   {"text": "Duruma göre filtre", "do": [["tap", "Durum"]], "expect": "Arızalı"},
+   {"text": "Yalnızca arızalı cihazlar", "do": [["tap", "Arızalı"]], "expect": "9 cihaz"},
+   {"text": "Etiketle arama", "do": [["tap", "Durum filtresini kaldır"], ["tap", "Cihaz ara…"], ["type", "LT-0105"], ["hide_keyboard"]], "expect": "1 cihaz"},
+   {"text": "Cihazın detayı ve sahibi", "do": [["tap", "Asus ExpertBook B5"]], "expect": "Teknik özellik"},
+   {"text": "Konum: yalnızca yönetici değiştirir", "do": [["scroll", 1100]], "expect": "Konum değiştir"},
+   {"text": "Konum değiştirme formu", "do": [["tap", "Konum değiştir"]], "expect": "Vazgeç"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["tap", "Vazgeç"]], "expect": "Konum değiştir"},
+   {"text": "Fiyat ve garanti bilgisi", "do": [["scroll", 1000]], "expect": "Garanti"},
+   {"text": "Cihazın yaşam döngüsü", "do": [["scroll", 1000], ["scroll", 1000]], "expect": "Yaşam döngüsü"},
+   {"text": "Listeye dönüş", "do": [["back"]], "expect": "1 cihaz"}
+  ]},
+  {"no": 6, "name": "Zimmet yönetimi", "steps": [
+   {"text": "Bütün zimmetler", "do": [["tap", "Diğer | Sekme"], ["tap", "Zimmetler"]], "expect": "zimmet"},
+   {"text": "Yeni zimmet formu", "do": [["open", "Zimmetle"]], "expect": "Yeni zimmet"},
+   {"text": "Yalnızca müsait cihazlar seçilebilir", "do": [["tap", "Cihaz *"]], "expect": "Müsait cihaz seç"},
+   {"text": "Cihaz seçildi, sıra çalışanda", "do": [["tap", "Dell Latitude 5440"], ["tap", "Çalışan *"]], "expect": "Çalışan seç"},
+   {"text": "Çalışan ada göre aranıyor", "do": [["tap", "Çalışan ara"], ["type", "Ebru"], ["hide_keyboard"]], "expect": "Ebru Çetin"},
+   {"text": "Teslimdeki fiziksel durum işaretleniyor", "do": [["tap", "Ebru Çetin"], ["tap", "İyi"]], "expect": "Teslim durumu"},
+   {"text": "Göndermeden çıkınca uyarır", "do": [["back"]], "expect": "Değişiklikler kaybolacak"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["tap", "Çık"]], "expect": "Zimmetler"},
+   {"text": "Menüye dönüş", "do": [["back"]], "expect": "Raporlar"}
+  ]},
+  {"no": 7, "name": "Raporlar", "steps": [
+   {"text": "Cihazların dağılımı", "do": [["tap", "Raporlar"]], "expect": "Cihaz durumu"},
+   {"text": "Birimlere göre cihaz", "do": [["scroll", 1100]], "expect": "Birime göre cihaz"},
+   {"text": "Son altı ayın talepleri", "do": [["tap", "Talepler | Sekme"]], "expect": "Son 6 ayda talepler"},
+   {"text": "Aya dokununca değerler görünür", "do": [["tap", "Ekim 2026"]], "expect": "Son 6 ayda talepler"},
+   {"text": "Kategoriye göre talepler ve çözüm süresi", "do": [["scroll", 900]], "expect": "Kategoriye göre talepler"},
+   {"text": "Geciken ve yaklaşan bakımlar", "do": [["tap", "Bakım | Sekme"]], "expect": "Açık bakımlar"},
+   {"text": "Maliyet yalnızca yöneticide", "do": [["tap", "Maliyet | Sekme"]], "expect": "Satın alma değeri"},
+   {"text": "En çok bakım maliyeti olan cihazlar", "do": [["scroll", 900]], "expect": "En çok bakım maliyeti"},
+   {"text": "Menüye dönüş", "do": [["back"]], "expect": "Denetim kaydı"}
+  ]},
+  {"no": 8, "name": "Denetim kaydı", "steps": [
+   {"text": "Kim, neyi, ne zaman yaptı", "do": [["tap", "Denetim kaydı"]], "expect": "İşlem"},
+   {"text": "İşlem türüne göre filtre", "do": [["tap", "İşlem"]], "expect": "Rol değiştirildi"},
+   {"text": "Yalnızca rol değişiklikleri", "do": [["tap", "Rol değiştirildi"]], "expect": "İşlem: Rol değiştirildi"},
+   {"text": "Eski ve yeni değer birlikte görünür", "do": [["tap", "Rol değiştirildi · Kullanıcı"]], "expect": "İşlemi yapan"},
+   {"text": "Kayıtlar değiştirilemez ve silinemez", "do": [["back"], ["absent", "Sil", "Düzenle"]], "expect": "Denetim kaydı"},
+   {"text": "Menüye dönüş", "do": [["back"]], "expect": "Kullanıcılar"}
+  ]},
+  {"no": 9, "name": "Yetki sınırları", "steps": [
+   {"text": "Yönetici kendi hesabını arıyor", "do": [["tap", "Kullanıcılar"], ["tap", "Kullanıcı ara…"], ["type", "ahmet.yilmaz"], ["hide_keyboard"]], "expect": "1 kullanıcı"},
+   {"text": "Kendi rolünü ve hesabını değiştiremez", "do": [["tap", "Ahmet Yılmaz"], ["mask", "Telefon |"], ["absent", "Rolü değiştir", "Hesabı kapat"]], "expect": "Kendi rolünüzü"},
+   {"text": "Atanmamış, kritik bir talep", "do": [["back"], ["back"], ["tap", "Talepler | Sekme"], ["tap", "Atama"], ["tap", "Atanmamış"], ["tap", "Monitör görüntü vermiyor"]], "expect": "Henüz atanmadı"},
+   {"text": "Talebi üstlenemez, yalnızca BT personeline atar", "do": [["open", "Ata"], ["absent", "Ahmet Yılmaz"]], "expect": "işlemdeki talep"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["back"]], "expect": "Henüz atanmadı"}
+  ]},
+  {"no": 10, "name": "Çıkış", "steps": [
+   {"text": "Ayarlardan çıkış", "do": [["back"], ["tap", "Diğer | Sekme"], ["tap", "Ayarlar"]], "expect": "Çıkış yap"},
+   {"text": "Oturum kapandı, giriş ekranına döndü", "do": [["tap", "Çıkış yap"]], "expect": "Hoş geldiniz"}
+  ]}
+ ]
+}

@@ -33,6 +33,7 @@
 | 18.5 | [Bağımsız denetim](#185-bağımsız-denetim-parça-6) | Parça 6 |
 | 18.7 | [Üç rol videosu: plan ve Video 3](#187-üç-rol-videosu-plan-ve-video-3-parça-9) | Parça 9 |
 | 18.8 | [Görsel güzelleştirme ve dikey video](#188-görsel-güzelleştirme-ve-dikey-video-parça-9) | Parça 9 |
+| 18.9 | [Video 1 ve Video 2](#189-video-1-ve-video-2-parça-9) | Parça 9 |
 
 Eski prompt metinlerinde geçen dosya adlarının bugünkü yeri: [README.md, bölüm 9](README.md#9-eski-ve-yeni-dosya-adları).
 
@@ -702,3 +703,20 @@ Rapor gelince verilen istek:
 > Cihaz ikonu büyüsün, model adı kalınlaşsın, detay başlığı degrade kart olsun. Süre metni kesilmesin. Aynı denetimleri yap, sonra durmadan dikey videoya geç.
 
 **Video sonucu:** `docs/videos/video-plani.md` bölüm 8.
+
+### 18.9 Video 1 ve Video 2 (Parça 9)
+
+**Tarih:** 2027-01-01
+
+**Durum:** Video 3 (Çalışan) telefonun kendi ekran kaydı biçimiyle çekilmiş ve onaylanmıştı. Yönetici ve BT personelinin videoları yoktu. Bu iki rolün ekranlarında canlı veriyi değiştiren çok sayıda düğme vardır.
+
+**Neden verildi:** Üç rol aynı biçimde gösterilsin, ama çekim sırasında canlı kayıtlar değişmesin ve bitmiş videolar kolay bulunan tek bir klasörde dursun.
+
+**Prompt (düzenlenmiş):**
+
+> Video 3 onaylandı, olduğu gibi kalsın. Video 1 ve 2 birebir aynı biçimde olsun; `tool/videos/ayarlar.json`'daki ayarları değiştirme. Aşamaları `docs/prompts/roles/admin.md` ve `it-staff.md`'den çıkar; her video 3 - 4 dakika sürsün ve sonunda yetki sınırları aşaması olsun.
+> Yazı kutusu başlığın, form alanının veya klavyenin üstüne binmesin; her adımda ekranın boş bölgesine yerleştir.
+> Bulutta yeni kayıt yok: atama, durum değişikliği, iade, devir, rol değişikliği, silme ve form gönderme yapılmaz. Onay penceresini göster, Vazgeç'e bas, kutuda "Canlı veri değişmesin diye onaylanmadı" yaz. Telefon numaraları kapalı olsun; parola kuralları aynı.
+> Bitmiş videolar repo klasöründeki `videolar/` altında dursun ve git'e girmesin; ham parçalar `~/itops-videos/`'da kalsın. Dokümanlardaki yolları güncelle, commit'le, push'la, CI'ı izle; sonra yolları, süreleri ve aşama zamanlarını yazıp dur.
+
+**Sonuç:** Video 1 on aşamada 3 dk 11 sn, Video 2 dokuz aşamada 3 dk 2 sn sürüyor. Betik, onay penceresi açıkken "Vazgeç"ten başka düğmeye basmayı reddeder; onay sormadan kaydeden işlemler ("İşleme al" gibi) hiç gösterilmedi. Çekimden önceki ve sonraki canlı kayıtlar karşılaştırıldı, aynı çıktı. İlk kurgular 3 dakikanın altında kaldı, formlar ve filtreler eklenip ilgili aşamalar yeniden çekildi. Kare denetiminde kutunun bazı form alanlarına ve onay pencerelerine bindiği görüldü; yerleşim kuralı düzeltildi, uzun cümleler kısaltıldı. Yoğun sayfalarda kutu kısa süre bir kart başlığına veya ikincil yazıya değebiliyor. Ayrıntı: `docs/videos/video-plani.md` bölüm 8.

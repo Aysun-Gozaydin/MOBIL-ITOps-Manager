@@ -1,0 +1,89 @@
+{
+ "id": "video2",
+ "file": "itops-video-2-bt-personeli.mp4",
+ "number": "2/3",
+ "role": "BT Personeli",
+ "account": "deniz.kurt@itops.local",
+ "intro": ["ITOps Mobile", ["Video 2/3 · BT Personeli · Deniz Kurt"]],
+ "outro": ["BT Personeli", ["Talep, bakım, zimmet ve cihaz işlemleri", "Onay pencereleri gösterildi, canlı veri değişmedi"]],
+ "stages": [
+  {"no": 1, "name": "Giriş", "steps": [
+   {"text": "Uygulamanın giriş ekranı", "expect": "Giriş yap"},
+   {"text": "Deniz, BT personeli hesabıyla giriş yapıyor", "do": [["tap", "E-posta *"], ["type", "deniz.kurt@itops.local"], ["hide_keyboard"]]},
+   {"text": "Parola gizli yazıldı", "do": [["password"]], "expect": "Giriş yap"},
+   {"text": "Günlük işlerin özeti ve hızlı işlemler", "do": [["sign_in"]], "expect": "Toplam cihaz"}
+  ]},
+  {"no": 2, "name": "Genel arama", "steps": [
+   {"text": "Arama çubuğu bütün kayıtlarda arar", "do": [["tap", "Cihaz, talep, etiket ara…"]], "expect": "en az 2 karakter"},
+   {"text": "Sonuçlar türüne göre gruplanır", "do": [["tap", "Cihaz, talep, etiket ara…"], ["type", "LT-0044"], ["hide_keyboard"]], "expect": "Cihazlar ·"},
+   {"text": "Aynı aramada bakım kayıtları", "do": [["scroll", 1100]], "expect": "Bakımlar ·"},
+   {"text": "Ana sayfaya dönüş", "do": [["back"]], "expect": "Ana sayfa"}
+  ]},
+  {"no": 3, "name": "Talep kuyruğu", "steps": [
+   {"text": "Kurumun bütün talepleri", "do": [["tap", "Talepler | Sekme"]], "expect": "160 talep"},
+   {"text": "Formda öncelik de seçilir", "do": [["tap", "Talep aç"], ["scroll", 700]], "expect": "Öncelik"},
+   {"text": "Önceliğe göre filtre", "do": [["back"], ["tap", "Öncelik"]], "expect": "Kritik"},
+   {"text": "Yalnızca kritik talepler", "do": [["tap", "Kritik"]], "expect": "Öncelik: Kritik"},
+   {"text": "Atamaya göre filtre", "do": [["tap", "Öncelik filtresini kaldır"], ["tap", "Atama"]], "expect": "Bana atanan"},
+   {"text": "Atanmamış talepler", "do": [["tap", "Atanmamış"]], "expect": "Atama: Atanmamış"}
+  ]},
+  {"no": 4, "name": "Atama ve durum akışı", "steps": [
+   {"text": "Kritik talep henüz kimseye atanmamış", "do": [["tap", "Monitör görüntü vermiyor"]], "expect": "Henüz atanmadı"},
+   {"text": "Talepte yapılabilen işlemler", "do": [["tap", "İşlemler"]], "expect": "Önceliği değiştir"},
+   {"text": "İş yükü en az olan en üstte önerilir", "do": [["open", "Ata"]], "expect": "En uygun"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["back"]], "expect": "Henüz atanmadı"},
+   {"text": "Deniz'e atanan talep", "do": [["back"], ["tap", "Atama: Atanmamış"], ["tap", "Bana atanan"], ["tap", "Klavyede bazı tuşlar çalışmıyor"]], "expect": "Açıklama"},
+   {"text": "Çözüm için açıklama zorunludur", "do": [["open", "Çöz"], ["hide_keyboard"]], "expect": "Çözüm açıklaması *"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["back"]], "expect": "Açıklama"},
+   {"text": "Talebin durum geçmişi", "do": [["scroll", 1000], ["scroll", 1000]], "expect": "Durum geçmişi"}
+  ]},
+  {"no": 5, "name": "Bakım", "steps": [
+   {"text": "Gecikenler en üstte", "do": [["back"], ["tap", "Diğer | Sekme"], ["tap", "Bakımlar"]], "expect": "26 bakım"},
+   {"text": "Yalnızca Deniz'e atanan bakımlar", "do": [["tap", "Kişi"], ["tap", "Bana atanan"]], "expect": "Kişi: Bana atanan"},
+   {"text": "Yeni bakım planlama formu", "do": [["tap", "Bakım planla"]], "expect": "Planlanan tarih"},
+   {"text": "Planlanmış önleyici bakım", "do": [["back"], ["tap", "PC-0052"]], "expect": "Başlat"},
+   {"text": "Başlatınca cihaz Bakımda olur", "do": [["open", "Başlat"]], "expect": "Bakım başlatılsın mı?"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["tap", "Vazgeç"]], "expect": "Başlat"},
+   {"text": "Süren onarım: parça, servis ve maliyet", "do": [["back"], ["tap", "LT-0044"]], "expect": "Tamamla"},
+   {"text": "Tamamlamadan önce eksik bilgiyi söyler", "do": [["open", "Tamamla"]], "expect": "Bakım tamamlansın mı?"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["tap", "Vazgeç"]], "expect": "Tamamla"},
+   {"text": "Menüye dönüş", "do": [["back"], ["back"]], "expect": "Zimmetler"}
+  ]},
+  {"no": 6, "name": "Zimmet, iade ve devir", "steps": [
+   {"text": "Çalışan adıyla zimmet arama", "do": [["tap", "Zimmetler"], ["tap", "Zimmet ara…"], ["type", "Ebru"], ["hide_keyboard"]], "expect": "Ebru Çetin"},
+   {"text": "Zimmetin kişisi, teslimi ve akışı", "do": [["tap", "Asus ExpertBook B5"]], "expect": "İade al"},
+   {"text": "İade formu: cihazın fiziksel durumu", "do": [["open", "İade al"]], "expect": "Cihaz iadesi"},
+   {"text": "Hasarlı seçilince açıklama zorunlu olur", "do": [["tap", "Hasarlı"]], "expect": "Hasar açıklaması *"},
+   {"text": "Göndermeden çıkınca uyarır", "do": [["back"]], "expect": "Değişiklikler kaybolacak"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["tap", "Çık"]], "expect": "Devret"},
+   {"text": "Devir: cihaz başka çalışana geçer", "do": [["open", "Devret"]], "expect": "Cihaz devri"},
+   {"text": "Yeni sahibi çalışan listesinden seçilir", "do": [["tap", "Yeni çalışan *"]], "expect": "Çalışan seç"},
+   {"text": "Yeni sahibi seçildi, formdan çıkılıyor", "do": [["tap", "Emre Aksoy"], ["back"]], "expect": "Değişiklikler kaybolacak"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["tap", "Çık"]], "expect": "Devret"},
+   {"text": "Ana sayfaya dönüş", "do": [["back"], ["back"], ["tap", "Ana sayfa | Sekme"]], "expect": "QR okut"}
+  ]},
+  {"no": 7, "name": "Cihazlar ve QR", "steps": [
+   {"text": "Bütün cihazlar", "do": [["tap", "Cihazlar | Sekme"]], "expect": "151 cihaz"},
+   {"text": "Yalnızca arızalı cihazlar", "do": [["tap", "Durum"], ["tap", "Arızalı"]], "expect": "9 cihaz"},
+   {"text": "QR okutma ekranı", "do": [["tap", "QR / barkod okut"]], "expect": "Kodu elle yaz"},
+   {"text": "Kod elle de yazılabilir", "do": [["tap", "Kodu elle yaz"], ["type", "LT-0136"], ["hide_keyboard"]]},
+   {"text": "BT personeli her cihaza ulaşır", "do": [["tap", "Cihazı bul"]], "expect": "Müsait"},
+   {"text": "Müsait cihaz buradan zimmetlenir", "do": [["open", "Zimmetle"]], "expect": "LT-0136"},
+   {"text": "Canlı veri değişmesin diye onaylanmadı", "do": [["back"]], "expect": "Zimmetle"}
+  ]},
+  {"no": 8, "name": "Yetki sınırları", "steps": [
+   {"text": "Menüde departman ve denetim kaydı yok", "do": [["back"], ["tap", "Diğer | Sekme"], ["absent", "Departmanlar", "Denetim kaydı"]], "expect": "Kategoriler"},
+   {"text": "Kullanıcıları görür, hesap açamaz", "do": [["tap", "Kullanıcılar"], ["absent", "Hesap aç"]], "expect": "kullanıcı"},
+   {"text": "Rol ve hesap düğmeleri yok", "do": [["tap", "Kullanıcı ara…"], ["type", "Selim"], ["hide_keyboard"], ["tap", "Selim Aydoğan"], ["absent", "Rolü değiştir", "Hesabı kapat"]], "expect": "Son giriş"},
+   {"text": "Raporlarda maliyet sekmesi yok", "do": [["back"], ["back"], ["tap", "Raporlar"], ["absent", "Maliyet"]], "expect": "Cihaz durumu"},
+   {"text": "Bakım raporu ve periyodik ihtiyaç", "do": [["tap", "Bakım | Sekme"]], "expect": "Açık bakımlar"},
+   {"text": "Denetim kaydı adresi deneniyor: /audit-logs", "do": [["back"], ["link", "/audit-logs"]], "expect": "Ana sayfa"},
+   {"text": "Açılmadı, ana sayfaya döndü"},
+   {"text": "Departman adresi de kapalı: /departments", "do": [["tap", "Diğer | Sekme"], ["link", "/departments"]], "expect": "Ana sayfa"}
+  ]},
+  {"no": 9, "name": "Çıkış", "steps": [
+   {"text": "Ayarlardan çıkış", "do": [["tap", "Diğer | Sekme"], ["tap", "Ayarlar"]], "expect": "Çıkış yap"},
+   {"text": "Oturum kapandı, giriş ekranına döndü", "do": [["tap", "Çıkış yap"]], "expect": "Hoş geldiniz"}
+  ]}
+ ]
+}

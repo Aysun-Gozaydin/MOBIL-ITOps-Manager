@@ -62,3 +62,6 @@ key.properties
 *.keystore
 *.p12
 test/golden/failures/
+
+# Bitmiş gösterim videoları: yalnızca bu bilgisayarda, GitHub'a gitmez
+/videolar/
