@@ -40,6 +40,7 @@ class IconBox extends StatelessWidget {
     required this.icon,
     required this.colors,
     this.heroTag,
+    this.isLarge = false,
   });
 
   final IconData icon;
@@ -47,13 +48,15 @@ class IconBox extends StatelessWidget {
   /// (zemin, ikon)
   final (Color, Color) colors;
   final String? heroTag;
+  final bool isLarge;
 
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = colors;
+    final side = isLarge ? AppSizes.badgeLarge : AppSizes.badge;
     final box = Container(
-      width: AppSizes.badge,
-      height: AppSizes.badge,
+      width: side,
+      height: side,
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(AppSizes.sm),

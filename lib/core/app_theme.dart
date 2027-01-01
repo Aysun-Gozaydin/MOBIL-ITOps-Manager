@@ -47,6 +47,9 @@ abstract final class AppSizes {
   /// Modül rozeti ve avatarın kenarı.
   static const double badge = 40;
 
+  /// Dolgulu ikon kutusunun kenarı (sayı kartı ve cihaz satırı).
+  static const double badgeLarge = 48;
+
   /// Boş durumdaki dairenin çapı, içindeki ikon ve köşesindeki büyüteç.
   static const double emptyCircle = 120;
   static const double emptyIcon = 64;
@@ -64,7 +67,7 @@ abstract final class AppSizes {
   static const double quickAction = 56;
 
   /// İstatistik kartının iskeletteki yüksekliği.
-  static const double statCard = 176;
+  static const double statCard = 192;
 
   /// Tanıtım sayfasındaki çizim.
   static const double illustrationLarge = 200;
@@ -242,6 +245,11 @@ abstract final class AppTheme {
 
   /// docs/05 "Tipografi". Fontta yalnızca 400, 600 ve 700 vardır.
   static final TextTheme _textTheme = TextTheme(
+    headlineLarge: _style(
+      36,
+      44,
+      FontWeight.w700,
+    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
     headlineMedium: _style(28, 36, FontWeight.w700).copyWith(
       // Rakamlar aynı genişlikte: sayı artarken kart titremez.
       fontFeatures: const [FontFeature.tabularFigures()],

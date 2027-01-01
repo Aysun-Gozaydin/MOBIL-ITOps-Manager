@@ -77,6 +77,7 @@ void main() {
     final text = AppTheme.light.textTheme;
     (double, double, int) spec(TextStyle? s) =>
         (s!.fontSize!, s.fontSize! * s.height!, s.fontWeight!.value);
+    expect(spec(text.headlineLarge), (36, 44, 700));
     expect(spec(text.headlineMedium), (28, 36, 700));
     expect(spec(text.titleLarge), (22, 28, 700));
     expect(spec(text.titleMedium), (16, 24, 600));

@@ -351,6 +351,17 @@ Uygulama düz görünüyordu. Yalnızca görünüm değişir; ekran, gezinme, ye
 | Geçiş | Yüklenen içerik 200 ms'de belirir; düğmelerin renk değişimi 200 ms. Animasyonlar kapalıysa anında | `AsyncView`, tema |
 | Alt menü | Kart yüzeyinde | Tema |
 
+**İkinci tur (aynı gün):** ana sayfa ve Cihazlarım ilk turda neredeyse aynı kalmıştı.
+
+| Konu | Karar | Yeri |
+|---|---|---|
+| Sayı kartı | Zemin, modülün yumuşak renginin kart yüzeyine karışımı; sayı 36 / 44 kalın; ikon kutusu 48, koyu dolgulu, ikonu açık | `ModulePalette.tint`, `StatCard`, `headlineLarge` |
+| Dolgulu ikon | Modül kartında vurgu rengi ve üstündeki yazı rengi; durum sayan kartta durumun iki rengi yer değiştirir | `IconBox.isLarge`, `StatCard` |
+| Hızlı işlemler | Daire aynı kalır, zemini vurgu rengi, ikonu üstündeki yazı rengi | `QuickActions` |
+| Cihaz satırı | 48'lik dolgulu kutu, kalın model adı. Bilgisayar cihazlar modülünün rengindedir; diğer türler kendi renginde kalır (tür ayrımı, K18) | `AssetTile`, `SpecType.filledColors` |
+| Cihaz detayı | Başlık zaten degrade karttı; geçişi belirginleşir: `#1565C0` → `#0D47A1` | `ModuleColors` |
+| Talep satırı | Süre ayrı satırdadır ve sığmazsa alt satıra iner, üç noktayla kesilmez | `TicketTile` |
+
 Ölçüt: K1 - K34 geçerlidir. K2'ye yalnızca satır kartının içi için 12 eklenir; K21, `empty` ve `noResults` dışındaki çizimler için geçerlidir. Kontrast testleri iki temada yeşil kalır.
 
 ## İş kuralları

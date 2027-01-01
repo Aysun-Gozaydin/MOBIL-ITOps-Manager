@@ -35,7 +35,8 @@ class TicketTile extends StatelessWidget {
         heroId: ticket.id,
       ),
       title: ticket.title,
-      details: '#${ticket.id} · $person\n${ticket.ageText}',
+      details: '#${ticket.id} · $person',
+      note: ticket.ageText,
       trailing: StatusChip.ticket(ticket.status),
       // Hepsinde yazsa acil olan seçilemezdi.
       secondTrailing: ticket.priority.isUrgent

@@ -31,6 +31,7 @@ void main() {
       tester,
       'IT_STAFF',
       '/tickets',
+      size: const Size(400, 1000),
       responses: {
         _tickets: ok(
           pageJson([
@@ -45,8 +46,10 @@ void main() {
     expect(title('Talepler'), findsOneWidget);
     expect(find.text('4 talep'), findsOneWidget);
     expect(find.text('Laptop ekranı titriyor'), findsNWidgets(4));
-    expect(find.text('#1 · Ayşe Çelik\n1 gündür açık'), findsOneWidget);
-    expect(find.text('#3 · Ayşe Çelik\n1 günde çözüldü'), findsOneWidget);
+    expect(find.text('#1 · Ayşe Çelik'), findsOneWidget);
+    expect(find.text('1 gündür açık'), findsWidgets);
+    expect(find.text('#3 · Ayşe Çelik'), findsOneWidget);
+    expect(find.text('1 günde çözüldü'), findsOneWidget);
     for (final status in ['Beklemede', 'İşlemde', 'Çözüldü', 'Kapalı']) {
       expect(find.text(status), findsOneWidget);
     }
@@ -198,7 +201,8 @@ void main() {
       'yok; yönetim uçları çağrılmaz (FR-28, FR-29, R14)', (tester) async {
     final app = await openAt(tester, 'EMPLOYEE', '/tickets');
     expect(title('Taleplerim'), findsOneWidget);
-    expect(find.text('#12 · Atanmadı\n1 gündür açık'), findsOneWidget);
+    expect(find.text('#12 · Atanmadı'), findsOneWidget);
+    expect(find.text('1 gündür açık'), findsWidgets);
     expect(find.byType(InputChip), findsOneWidget);
     await choose(tester, 'Durum', 'Kapalı');
     await tester.enterText(find.byType(TextField), 'yazıcı');

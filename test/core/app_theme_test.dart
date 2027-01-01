@@ -46,6 +46,17 @@ void main() {
             modules.of(module).onContainer,
             modules.of(module).container,
           ),
+          for (final (name, text) in [
+            ('yazı', theme.colorScheme.onSurface),
+            ('açıklama', theme.colorScheme.onSurfaceVariant),
+            ('uyarı sayısı', theme.colorScheme.error),
+          ])
+            '${module.name} sayı kartı $name': (
+              text,
+              modules
+                  .of(module)
+                  .tint(AppSurfaces.card(theme.colorScheme), theme.brightness),
+            ),
           for (final color in modules.of(module).gradient)
             '${module.name} gradyan $color': (ModulePalette.onGradient, color),
         },

@@ -54,6 +54,7 @@ class AppListRow extends StatelessWidget {
     this.swipeAction,
     this.note,
     this.isUnread,
+    this.hasBoldTitle = false,
     this.menu,
   });
 
@@ -78,6 +79,8 @@ class AppListRow extends StatelessWidget {
   /// Okunma bilgisi olan listede verilir: okunmamış satır noktalı, kalın ve hafif renkli zeminlidir.
   final bool? isUnread;
 
+  final bool hasBoldTitle;
+
   /// Satırın sağındaki ayrı düğme; dokunması satırı açmaz.
   final Widget? menu;
 
@@ -89,7 +92,7 @@ class AppListRow extends StatelessWidget {
       fontWeight: switch (isUnread) {
         true => FontWeight.w700,
         false => FontWeight.w400,
-        null => null,
+        null => hasBoldTitle ? FontWeight.w700 : null,
       },
     ),
   );

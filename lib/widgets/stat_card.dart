@@ -54,14 +54,20 @@ class StatCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final palette = context.moduleColors(module);
     final highlighted = isAlert && count > 0;
-    final iconColors = tone != null
-        ? theme.extension<StatusColors>()!.of(tone!)
-        : highlighted
-        ? (colors.errorContainer, colors.onErrorContainer)
-        : (palette.container, palette.onContainer);
+    final (Color, Color) iconColors;
+    if (tone != null) {
+      // Durum etiketinin iki rengi yer değiştirir: koyu dolgu, açık ikon.
+      final (soft, strong) = theme.extension<StatusColors>()!.of(tone!);
+      iconColors = (strong, soft);
+    } else {
+      iconColors = highlighted
+          ? (colors.error, colors.onError)
+          : palette.filled;
+    }
 
     return MergeSemantics(
       child: AppCard(
+        color: palette.tint(AppSurfaces.card(colors), colors.brightness),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(AppSizes.lg),
@@ -73,11 +79,11 @@ class StatCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconBox(icon: icon, colors: iconColors),
+                  IconBox(icon: icon, colors: iconColors, isLarge: true),
                   const SizedBox(height: AppSizes.lg),
                   AnimatedCount(
                     value: count,
-                    style: theme.textTheme.headlineMedium?.copyWith(
+                    style: theme.textTheme.headlineLarge?.copyWith(
                       color: highlighted ? colors.error : null,
                     ),
                   ),

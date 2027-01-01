@@ -34,10 +34,12 @@ class AssetTile extends StatelessWidget {
       key: ValueKey(asset.id),
       leading: IconBox(
         icon: asset.specType.icon,
-        colors: asset.specType.colors(Theme.of(context).brightness),
+        colors: asset.specType.filledColors(context),
+        isLarge: true,
         heroTag: assetHeroTag(asset.id),
       ),
       title: asset.title,
+      hasBoldTitle: true,
       details:
           '${asset.assetTag} · ${asset.categoryName}'
           '${user == null ? '' : '\n$user'}',

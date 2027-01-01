@@ -45,11 +45,11 @@ class QuickActions extends StatelessWidget {
                       height: AppSizes.quickAction,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: context.moduleColors(action.module).container,
+                        color: context.moduleColors(action.module).accent,
                       ),
                       child: Icon(
                         action.icon,
-                        color: context.moduleColors(action.module).onContainer,
+                        color: context.moduleColors(action.module).onAccent,
                       ),
                     ),
                     Text(

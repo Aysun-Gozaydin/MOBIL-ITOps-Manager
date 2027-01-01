@@ -216,7 +216,7 @@ Kontrastlar WCAG 2 formülüyle, Flutter'ın gerçek tema renkleri üzerinden he
 | Modül | Başlangıç → bitiş | Beyazın kontrastı |
 |---|---|---|
 | Genel | `#283593` → `#3949AB` | 10,39 → 7,80 |
-| Cihazlar | `#0F56A8` → `#0D47A1` | 7,19 → 8,63 |
+| Cihazlar | `#1565C0` → `#0D47A1` | 5,75 → 8,63 |
 | Talepler | `#7B1FA2` → `#4A148C` | 8,20 → 11,86 |
 | Zimmet | `#00695C` → `#004D40` | 6,61 → 9,83 |
 | Bakım | `#8D4B00` → `#663600` | 6,69 → 10,03 |
@@ -254,7 +254,8 @@ harflerin ve `₺` işaretinin üç dosyada da bulunduğu denetlendi (2026-12-26
 
 | Rol | `textTheme` | Boyut / satır | Kalınlık | Kullanım |
 |---|---|---|---|---|
-| Büyük sayı | `headlineMedium` | 28 / 36 | 700, sabit genişlikli rakam | Ana sayfa kartı |
+| Büyük sayı | `headlineLarge` | 36 / 44 | 700, sabit genişlikli rakam | Ana sayfa kartı (2027-01-01'de büyüdü) |
+| Sayı | `headlineMedium` | 28 / 36 | 700, sabit genişlikli rakam | Diğer büyük sayılar |
 | Başlık | `titleLarge` | 22 / 28 | 700 | Ekran ve başlık kartı |
 | Alt başlık | `titleMedium` | 16 / 24 | 600 | Bölüm ve liste satırı |
 | Küçük başlık | `titleSmall` | 14 / 20 | 600 | Kart başlığı |

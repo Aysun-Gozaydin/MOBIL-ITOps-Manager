@@ -52,6 +52,15 @@ class ModulePalette {
   final Color container;
   final Color onContainer;
 
+  /// Dolgulu ikon: (zemin, ikon).
+  (Color, Color) get filled => (accent, onAccent);
+
+  /// Kart yüzeyinin modül rengine çalan tonu (ana sayfadaki sayı kartı).
+  Color tint(Color surface, Brightness brightness) => Color.alphaBlend(
+    container.withValues(alpha: brightness == Brightness.light ? 0.7 : 0.4),
+    surface,
+  );
+
   /// Başlık kartının geçişi; iki temada aynıdır.
   final List<Color> gradient;
 
@@ -71,7 +80,7 @@ class ModuleColors extends ThemeExtension<ModuleColors> {
   ModulePalette of(AppModule module) => _palettes[module]!;
 
   static const _generalGradient = [Color(0xFF283593), Color(0xFF3949AB)];
-  static const _assetsGradient = [Color(0xFF0F56A8), Color(0xFF0D47A1)];
+  static const _assetsGradient = [Color(0xFF1565C0), Color(0xFF0D47A1)];
   static const _ticketsGradient = [Color(0xFF7B1FA2), Color(0xFF4A148C)];
   static const _assignmentsGradient = [Color(0xFF00695C), Color(0xFF004D40)];
   static const _maintenanceGradient = [Color(0xFF8D4B00), Color(0xFF663600)];
@@ -257,6 +266,17 @@ extension SpecTypeStyle on SpecType {
             ? (const Color(0xFFE4E1E9), const Color(0xFF46464F))
             : (const Color(0xFF34343A), const Color(0xFFC7C5D0)),
     };
+  }
+}
+
+/// Cihaz listesindeki dolgulu ikon. Bilgisayar modülün rengindedir, diğer türler kendi renginde kalır.
+extension SpecTypeFilled on SpecType {
+  (Color, Color) filledColors(BuildContext context) {
+    if (this == SpecType.computer) {
+      return context.moduleColors(AppModule.assets).filled;
+    }
+    final (soft, strong) = colors(Theme.of(context).brightness);
+    return (strong, soft);
   }
 }
 
