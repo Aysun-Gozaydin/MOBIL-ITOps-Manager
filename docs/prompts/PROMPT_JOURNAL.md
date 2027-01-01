@@ -31,6 +31,7 @@
 | 18.3 | [Erişilebilirlik ve son cila](#183-erişilebilirlik-ve-son-cila-parça-4---5) | Parça 4 - 5 |
 | 18.4 | [Çevrimdışı okuma](#184-çevrimdışı-okuma-parça-7) | Parça 7 |
 | 18.5 | [Bağımsız denetim](#185-bağımsız-denetim-parça-6) | Parça 6 |
+| 18.7 | [Üç rol videosu: plan ve Video 3](#187-üç-rol-videosu-plan-ve-video-3-parça-9) | Parça 9 |
 
 Eski prompt metinlerinde geçen dosya adlarının bugünkü yeri: [README.md, bölüm 9](README.md#9-eski-ve-yeni-dosya-adları).
 
@@ -658,3 +659,23 @@ Rapor gelince verilen istek:
 - Planlanandan fazla kayıt oluştu mu? Hayır; üç demo çalışan ve giriş kayıtları.
 - Var olan testlerin beklentisi değişti mi? Evet; parola ucu 204 yerine 200 ve yeni token döner, eski token 401 alır.
 - Her şey denendi mi? Hayır; parolanın bulutta değişmesi, demo çalışanlarla kayıt ve diğer iki rolle çevrimdışı okuma denenmedi.
+
+### 18.7 Üç rol videosu: plan ve Video 3 (Parça 9)
+
+**Tarih:** 2027-01-01
+
+**Durum:** İmzalı APK, README ve Release hazırdı; kod dondurulmuştu. Uygulamanın çalıştığını emülatör kurmadan gösterecek bir kanıt yoktu. 18.6, Parça 9 - 11'in kapanışı için ayrılmıştır.
+
+**Neden verildi:** Üç rolün farkı ve yetki sınırları izlenerek anlaşılsın; internet veya emülatör sorununda da gösterilebilsin. Risk iki taneydi: parolanın görünmesi ve canlı veriye gereksiz kayıt düşmesi.
+
+**Prompt (düzenlenmiş):**
+
+> Üç ayrı video olacak; bugün yalnızca Video 3'ü (Çalışan) çek, sonra dur. Önce planı yaz: amaç, hesap, aşamalar, gereksinim numaraları, yöntem, güvenlik. Videonun üstünde hangi aşamada ne yapıldığını ve nedenini söyleyen bir bant olsun, uygulamayı kapatmasın.
+> Çekim betikle yapılsın; aşamalar ve cümleler ayrı dosyada dursun ki diğer iki videoda da kullanılsın. Parola görünmesin. Buluta kayıt yazma: form gönderme, onay verme, yorum ekleme. Verisi olmayan aşamayı uydurma, atla ve yaz. Bitince her aşamadan kare çıkarıp kendin kontrol et, raporla ve onay bekle.
+
+**Sonuç:** `docs/videos/video-plani.md`, `tool/record_video.py` (5 test) ve `tool/videos/video3.json` yazıldı; Video 3 çekildi: 11 dk 22 sn, 1920x1080, H.264, 11,6 MB. Kullanıcının video onayı bekleniyor.
+- Atlanan: "Teslim aldım" penceresi, çünkü Kerem'in onay bekleyen zimmeti yok; bantta ve kapanış kartında yazar.
+- Çekimden sonra veri aynıydı: 3 talep, 4 zimmet, 2 okunmamış bildirim. Giriş ve çıkışlar denetim kaydına satır ekledi.
+- Denetimde iki kusur bulundu ve kurguda düzeltildi: "uyarı kalkar" cümlesi ekranla uyuşmuyordu (uyarı, form yeniden gönderilene kadar durur); büyütülen bölüm gereksinim listesinin üstüne biniyordu.
+- Ders: cümle önceden yazılınca ekranda olanla karşılaştırılmalı; yalnızca aşama başına bir kare yetmedi, her adımın karesine bakıldı.
+
