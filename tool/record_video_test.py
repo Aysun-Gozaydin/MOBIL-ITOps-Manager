@@ -9,11 +9,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import record_video as tool  # noqa: E402
 
-PLANS = sorted((Path(__file__).parent / "videos").glob("*.json"))
+PLANS = sorted((Path(__file__).parent / "videos").glob("video*.json"))
 
 
 def plan_with(**step):
-    return {"stages": [{"no": 1, "steps": [{"band": "Kısa cümle.", **step}]}]}
+    return {"stages": [{"no": 1, "steps": [{"text": "Kısa cümle", **step}]}]}
 
 
 class RecordVideoTest(unittest.TestCase):
@@ -35,9 +35,8 @@ class RecordVideoTest(unittest.TestCase):
         for button in ("Okunmamış", "Zimmetlerim", "Silinenler", "Durum: Onay bekleyen", "Vazgeç", "2 okunmamış bildirim | Bildirimler"):
             self.assertFalse(tool.is_forbidden(button), button)
 
-    def test_rejects_long_band_short_hold_unknown_action_and_turkish_typing(self):
-        self.assertEqual(len(tool.validate(plan_with(band="a" * 200))), 1)
-        self.assertEqual(len(tool.validate(plan_with(hold=1))), 1)
+    def test_rejects_long_text_unknown_action_and_turkish_typing(self):
+        self.assertEqual(len(tool.validate(plan_with(text="kelime " * 11))), 1)
         self.assertEqual(len(tool.validate(plan_with(do=[["delete", "x"]]))), 1)
         self.assertEqual(len(tool.validate(plan_with(do=[["type", "ışık"]]))), 1)
 
@@ -50,6 +49,32 @@ class RecordVideoTest(unittest.TestCase):
         self.assertEqual(tool.find("Cihazlarım", screen)["kind"], "View")
         self.assertEqual(tool.find("Cihazlarım | Sekme", screen, buttons=True)["kind"], "Button")
         self.assertIsNone(tool.find("Raporlar", screen))
+
+    def test_style_keeps_the_agreed_pace(self):
+        style = tool.STYLE
+        self.assertLessEqual(style["intro_seconds"], 3)
+        self.assertLessEqual(style["outro_seconds"], 4)
+        self.assertLessEqual(style["hold_small_change"], 1)
+        self.assertTrue(1 <= style["hold_new_screen"] <= 1.5)
+
+    def test_cut_drops_loading_and_dead_time(self):
+        def seconds(pieces):
+            return sum((b - a) / speed for a, b, speed in pieces)
+
+        # 8 saniyelik yükleme ve 5 saniyelik boş bekleme: tepki, sonuç ve durma süresi kalır.
+        style = tool.STYLE
+        loading = tool.cut(10, 10.1, 18, 23, "tap", 0.9)
+        self.assertAlmostEqual(seconds(loading), style["wait_keep_start"] + style["wait_keep_end"] + style["hold_new_screen"])
+        self.assertEqual(loading[-1][1], 23)
+        # Küçük değişiklik daha kısa durur; kısa aralık olduğu gibi kalır.
+        self.assertAlmostEqual(seconds(tool.cut(0, 0.1, 0.3, 9, "tap", 0.01)), 0.3 + style["hold_small_change"])
+        self.assertAlmostEqual(seconds(tool.cut(0, 0.1, 0.3, 0.8, "tap", 0.9)), 0.8)
+        # Uzun yazı hızlanır.
+        self.assertAlmostEqual(seconds(tool.cut(0, 4, 4, 9, "type", 0.1)), style["max_typing"] + style["tap_lead"])
+
+    def test_settle_time_is_after_the_last_change(self):
+        self.assertAlmostEqual(tool.settle_time([0.9, 0.9, 0.5, 0.0, 0.001, 0.0], 10, 0, 0.6), 0.3)
+        self.assertAlmostEqual(tool.settle_time([0.0] * 6, 10, 0.2, 0.6), 0.2)
 
 
 if __name__ == "__main__":

@@ -129,7 +129,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.5 yazıldı); 18.6 Parça 9 - 11'den sonra eklenir. 18.7 (videolar, Video 3) yazıldı.
 - Parça 9 (2026-12-31): imzalı APK, README, Release `v1.0.0`, `tool/demo.sh`, uyanık tutma (`keep-awake.yml`, 06.00 - 22.00, 15 Ocak'a kadar; Neon kullanımı 5 Ocak'ta bakılır) yapıldı. 1811 mobil test.
 - Uygulama kodu (`lib/`, backend) dondurulmuştur. `keep-awake.yml` güvenilmez (ilk günde iki kez başladı); dış izleme servisini kullanıcı kuracak.
-- **Videolar (2027-01-01):** plan `docs/videos/video-plani.md`; `tool/record_video.py` aşamaları `tool/videos/*.json`'dan okur, çıktı `~/itops-videos/`. Video 3 (Çalışan) çekildi, kullanıcı onayı bekliyor.
-  Bant cümlesi değişince yeniden çekim gerekmez, `build` yeter. Her adımın karesine bakılır; cümle ekranla karşılaştırılır.
+- **Videolar (2027-01-01):** plan `docs/videos/video-plani.md`; `tool/record_video.py` aşamaları `tool/videos/video*.json`'dan, yerleşim ve süreleri `tool/videos/ayarlar.json`'dan okur, çıktı `~/itops-videos/`. İlk Video 3 beğenilmedi;
+  yeni biçim: büyük ekran, tek satır kısa cümle, hızlı tempo. Örneği onay bekliyor. Cümle veya süre değişince `build` yeter. Cümle ekranla karşılaştırılır.
 - Sıradaki iş: dış izleme, üç rol videosu (önce Çalışan, onaydan sonra diğerleri; repoya konmaz, Release'e yüklenir), sonra Parça 10 (parolalar; videolar bitmeden geçilmez), en son Parça 11 (teslim 3 Ocak). Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

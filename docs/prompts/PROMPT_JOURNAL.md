@@ -673,7 +673,7 @@ Rapor gelince verilen istek:
 > Üç ayrı video olacak; bugün yalnızca Video 3'ü (Çalışan) çek, sonra dur. Önce planı yaz: amaç, hesap, aşamalar, gereksinim numaraları, yöntem, güvenlik. Videonun üstünde hangi aşamada ne yapıldığını ve nedenini söyleyen bir bant olsun, uygulamayı kapatmasın.
 > Çekim betikle yapılsın; aşamalar ve cümleler ayrı dosyada dursun ki diğer iki videoda da kullanılsın. Parola görünmesin. Buluta kayıt yazma: form gönderme, onay verme, yorum ekleme. Verisi olmayan aşamayı uydurma, atla ve yaz. Bitince her aşamadan kare çıkarıp kendin kontrol et, raporla ve onay bekle.
 
-**Sonuç:** `docs/videos/video-plani.md`, `tool/record_video.py` (5 test) ve `tool/videos/video3.json` yazıldı; Video 3 çekildi: 11 dk 22 sn, 1920x1080, H.264, 11,6 MB. Kullanıcının video onayı bekleniyor.
+**Sonuç:** `docs/videos/video-plani.md`, `tool/record_video.py` (5 test) ve `tool/videos/video3.json` yazıldı; Video 3 çekildi: 11 dk 22 sn, 1920x1080, H.264, 11,6 MB. Kullanıcı bu videoyu beğenmedi (yavaş, boş, kalabalık); biçim değişti, güncel durum video planının 8. bölümündedir.
 - Atlanan: "Teslim aldım" penceresi, çünkü Kerem'in onay bekleyen zimmeti yok; bantta ve kapanış kartında yazar.
 - Çekimden sonra veri aynıydı: 3 talep, 4 zimmet, 2 okunmamış bildirim. Giriş ve çıkışlar denetim kaydına satır ekledi.
 - Denetimde iki kusur bulundu ve kurguda düzeltildi: "uyarı kalkar" cümlesi ekranla uyuşmuyordu (uyarı, form yeniden gönderilene kadar durur); büyütülen bölüm gereksinim listesinin üstüne biniyordu.

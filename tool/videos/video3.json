@@ -1,138 +1,84 @@
 {
-  "id": "video3",
-  "file": "itops-video-3-calisan.mp4",
-  "number": "3/3",
-  "role": "Çalışan",
-  "person": "Kerem",
-  "full_name": "Kerem Erdoğan",
-  "account": "kerem.erdogan@itops.local",
-  "shown": [
-    "Kendi cihazı, zimmetleri, talepleri ve bildirimleri",
-    "QR ekranı; yalnızca kendi cihazını bulur",
-    "Talep formu ve zorunlu alan uyarısı",
-    "Profil, koyu tema, role göre yardım",
-    "Yetkisiz adresten ana sayfaya dönüş"
-  ],
-  "hidden": [
-    "Kapalı: fiyat, cihaz ekleme ve düzenleme, zimmet verme, bakım, raporlar, kullanıcılar, denetim kaydı",
-    "Gösterilmedi: \"Teslim aldım\" onayı (bekleyen zimmet yok)",
-    "Yapılmadı: talep gönderme ve bildirim silme; canlı veri değişmesin"
-  ],
-  "stages": [
-    {
-      "no": 1, "name": "Giriş",
-      "refs": ["FR-01 Giriş", "FR-09 Role göre menü", "AC-05 · R11, R12, R16"],
-      "steps": [
-        {"band": "Giriş ekranı: menü ve veriler, oturum açılmadan görünmez.", "expect": "Giriş yap", "hold": 5},
-        {"band": "Çalışan hesabının e-postası yazılıyor; rol seçilmez, rolü sunucu bilir.", "do": [["tap", "E-posta *"], ["type", "kerem.erdogan@itops.local"]]},
-        {"band": "Parola maskeli. Yazıldığı an kayda alınmadı; uygulama parolayı telefonda saklamaz.", "do": [["password"]], "expect": "Giriş yap", "hold": 5},
-        {"band": "Sunucu parolayı doğrular ve rolü bildirir; uygulama çalışanın menüsüyle açılır.", "do": [["sign_in"]], "expect": "Cihazlarım", "hold": 6}
-      ]
-    },
-    {
-      "no": 2, "name": "Ana sayfa",
-      "refs": ["FR-10 Kendi özeti", "FR-72 Arama çubuğu", "FR-73 Selamlama", "FR-74 Hızlı işlemler", "AC-29 · R06, R14"],
-      "steps": [
-        {"band": "Üç kart yalnızca Kerem'in sayılarını gösterir: cihazı, açık talebi ve bütün talepleri.", "expect": "Tüm taleplerim", "hold": 6, "zoom": [1080, 2050]},
-        {"band": "Selamlama saate göre değişir. Onay bekleyen zimmet olsaydı uyarısı bu sayfada çıkardı; şu an yok.", "do": [["absent", "teslim onayınızı"]], "hold": 5, "zoom": [130, 680]},
-        {"band": "Hızlı işlemler yetkiye göredir: yalnızca \"QR okut\" ve \"Talep aç\". Cihaz ekleme ve zimmetleme yok.", "do": [["absent", "Cihaz ekle", "Zimmetle", "Bakım planla"]], "hold": 5, "zoom": [690, 1050]},
-        {"band": "Arama çubuğu çalışanda etiket aramasını açar; bütün kurumu arayan ekran ona kapalıdır.", "do": [["tap", "Cihaz etiketi ara…"]], "expect": "Kodu elle yaz", "hold": 4},
-        {"band": "Geri dönünce ana sayfa aynı yerdedir.", "do": [["back"]], "expect": "Ana sayfa", "hold": 3}
-      ]
-    },
-    {
-      "no": 3, "name": "Cihazlarım",
-      "refs": ["FR-14 Yalnızca kendi cihazı", "FR-16 Detay; fiyat görünmez", "FR-62 QR / barkod", "R05, R09, R14"],
-      "steps": [
-        {"band": "Çalışan yalnızca kendine zimmetli cihazları görür; liste sunucudan süzülmüş gelir.", "do": [["tap", "Cihazlarım | Sekme"]], "expect": "LT-0126", "hold": 5, "zoom": [130, 520]},
-        {"band": "Cihaz detayı: etiket, seri no ve teknik özellikler.", "do": [["tap", "HP EliteBook 840 G10"]], "expect": "Teknik özellik", "hold": 5, "zoom": [690, 1500]},
-        {"band": "Düzenle, durum ve konum düğmesi yok; çalışanın tek işlemi \"Sorun bildir\".", "do": [["absent", "Düzenle", "Durum değiştir", "Konum değiştir"]], "hold": 5, "zoom": [1880, 2340]},
-        {"band": "Konum ve garanti görünür; fiyat ve fatura yoktur. Bu bilgi sunucudan çalışana boş gelir.", "do": [["scroll", 1100], ["scroll", 1100], ["absent", "Satın alma ve maliyet", "Fiyat"]], "expect": "Garanti", "hold": 6},
-        {"band": "QR ekranı: etiket kamerayla okutulur. Emülatörde gerçek etiket olmadığı için kod elle yazılacak.", "do": [["back"], ["tap", "QR / barkod okut"]], "expect": "Kodu elle yaz", "hold": 5},
-        {"band": "Kurumda kayıtlı ama Kerem'de olmayan bir cihazın kodu deneniyor: LT-0136.", "do": [["tap", "Kodu elle yaz"], ["type", "LT-0136"], ["hide_keyboard"]], "hold": 3},
-        {"band": "Bulunmaz: çalışan kodu bilse bile yalnızca üzerindeki cihaza ulaşabilir.", "do": [["tap", "Cihazı bul"]], "expect": "zimmetli cihazlar arasında bu kod yok", "hold": 5},
-        {"band": "Listeye dönülüyor.", "do": [["back"]], "expect": "LT-0126", "hold": 3}
-      ]
-    },
-    {
-      "no": 4, "name": "Zimmetlerim",
-      "refs": ["FR-23 Aktif ve geçmiş zimmet", "FR-25 Teslim onayı (bekleyen yok)", "R05, R14"],
-      "steps": [
-        {"band": "Zimmetlerim \"Diğer\" menüsündedir.", "do": [["tap", "Diğer"]], "expect": "Zimmetlerim", "hold": 3},
-        {"band": "Kerem'e bugüne kadar verilen dört cihaz: biri hâlâ onda, üçü iade edilmiş veya devredilmiş.", "do": [["tap", "Zimmetlerim"]], "expect": "4 zimmet", "hold": 6, "zoom": [280, 1380]},
-        {"band": "Durum filtresi: onay bekleyen, aktif ve geçmiş zimmetler ayrılır.", "do": [["tap", "Durum"]], "expect": "Onay bekleyen", "hold": 4},
-        {"band": "Atlanan adım: onay bekleyen zimmet yok, bu yüzden \"Teslim aldım\" penceresi gösterilemiyor.", "do": [["tap", "Onay bekleyen"]], "expect": "Durum: Onay bekleyen", "hold": 6},
-        {"band": "\"Aktif\" seçilince yalnızca şu an üzerinde olan cihaz kalır.", "do": [["tap", "Durum: Onay bekleyen"], ["tap", "Aktif"]], "expect": "1 zimmet", "hold": 4, "zoom": [280, 800]},
-        {"band": "Zimmet detayı: kim, ne zaman, hangi durumda verdi; çalışan teslimi ne zaman onayladı.", "do": [["tap", "HP EliteBook 840 G10"]], "expect": "Teslim onayı", "hold": 6, "zoom": [1500, 2380]},
-        {"band": "İade ve devir düğmesi yok; bunları BT personeli ve yönetici yapar.", "do": [["scroll", 900], ["absent", "İade al", "Devret"]], "expect": "Zimmet akışı", "hold": 4},
-        {"band": "Menüye dönülüyor.", "do": [["back"], ["back"]], "expect": "Hakkında", "hold": 3}
-      ]
-    },
-    {
-      "no": 5, "name": "Taleplerim",
-      "refs": ["FR-28 Yalnızca kendi talepleri", "FR-29 Arama ve filtre", "FR-31 Detay ve geçmiş", "FR-32 Yorum", "R05, R09"],
-      "steps": [
-        {"band": "Çalışan yalnızca kendi açtığı talepleri görür; başkasınınkini istese sunucu 403 döner.", "do": [["tap", "Taleplerim"]], "expect": "3 talep", "hold": 6, "zoom": [520, 1400]},
-        {"band": "Durum filtresi: seçim sunucuya gönderilir, liste yeniden istenir.", "do": [["tap", "Durum"]], "expect": "Çözülmemiş", "hold": 4},
-        {"band": "Çözülmemiş talep yok: boş liste nedenini açıklar, hata gibi görünmez.", "do": [["tap", "Çözülmemiş"]], "expect": "Durum: Çözülmemiş", "hold": 5},
-        {"band": "\"Kapalı\" seçilince üç talep de geri gelir.", "do": [["tap", "Durum: Çözülmemiş"], ["tap", "Kapalı"]], "expect": "3 talep", "hold": 4},
-        {"band": "Talep detayı: sorun, çözüm notu, kimin ilgilendiği ve ne kadar sürdüğü.", "do": [["tap", "Yazıcı kurulumu isteği"]], "expect": "Çözüm", "hold": 6, "zoom": [690, 1700]},
-        {"band": "Yorumlar ve durum geçmişi. Kapalı talebe yorum yazılamaz; ekran nedenini söyler.", "do": [["scroll", 1000]], "expect": "Kapalı talebe yorum yazılamaz", "hold": 6},
-        {"band": "Listeye dönülüyor.", "do": [["back"]], "expect": "3 talep", "hold": 3}
-      ]
-    },
-    {
-      "no": 6, "name": "Yeni talep",
-      "refs": ["FR-30 Talep açma; öncelik seçilemez, yalnızca kendi cihazı", "NFR-03 Doğrulama", "R03, R14"],
-      "steps": [
-        {"band": "Yeni talep formu: tür, başlık, açıklama, kategori ve isteğe bağlı cihaz.", "do": [["tap", "Talep aç"]], "expect": "Başlık *", "hold": 5},
-        {"band": "Boş form gönderilmek isteniyor: zorunlu alan uyarısı çıkar, istek sunucuya gitmez.", "do": [["submit_empty"]], "expect": "Başlık zorunludur", "hold": 6, "zoom": [300, 1240]},
-        {"band": "Başlık yazılıyor. Uyarı hemen silinmez; form, gönderilirken yeniden denetlenir.", "do": [["tap", "Başlık *"], ["type", "Ekran titriyor"], ["hide_keyboard"]], "expect": "Ekran titriyor", "hold": 3},
-        {"band": "Açıklama: ne zaman başladı, ne denendi?", "do": [["tap", "Açıklama"], ["type", "Sabahtan beri oluyor, kablo kontrol edildi."], ["hide_keyboard"]], "hold": 3},
-        {"band": "Kategori seçiliyor. Öncelik alanı yok: \"Önceliği BT ekibi belirler.\"", "do": [["tap", "Donanım"]], "expect": "Önceliği BT ekibi belirler", "hold": 6},
-        {"band": "Cihaz seçimi: listede yalnızca Kerem'in cihazı var.", "do": [["scroll", 900], ["tap", "Cihaz seç"]], "expect": "LT-0126", "hold": 5},
-        {"band": "Cihaz forma eklendi. Talep gönderilmeyecek; canlı veride gereksiz kayıt oluşmasın.", "do": [["tap", "HP EliteBook 840 G10"]], "expect": "LT-0126", "hold": 4},
-        {"band": "Geri tuşu: kaydedilmemiş bilgi için sorulur.", "do": [["back"]], "expect": "Değişiklikler kaybolacak", "hold": 5},
-        {"band": "\"Vazgeç\" formda bırakır, yazılanlar durur.", "do": [["tap", "Vazgeç"]], "expect": "Yeni talep", "hold": 4},
-        {"band": "Bu kez \"Çık\": form kapanır, talep oluşmaz. Liste hâlâ üç talep.", "do": [["back"], ["tap", "Çık"]], "expect": "3 talep", "hold": 5}
-      ]
-    },
-    {
-      "no": 7, "name": "Bildirimler ve hesap",
-      "refs": ["FR-41, FR-42 Bildirimler", "FR-53 Profil", "FR-54 Tema", "FR-69 Role göre yardım", "FR-70 Hakkında", "AC-25 · R05"],
-      "steps": [
-        {"band": "Bildirimler: talebin her durum değişikliği sahibine bildirilir. Dokunmak okundu yapacağı için açılmıyor.", "do": [["tap", "Bildirimler"]], "expect": "13 bildirim", "hold": 6, "zoom": [280, 1240]},
-        {"band": "\"Okunmamış\" süzgeci. Sayı menüdeki rozetle aynıdır.", "do": [["tap", "Okunmamış"]], "expect": "2 okunmamış bildirim", "hold": 4},
-        {"band": "Profil \"Diğer\" menüsündedir.", "do": [["tap", "Diğer"]], "expect": "Ayarlar", "hold": 3},
-        {"band": "Profil: telefonu kullanıcı, birim ve unvanı yönetici günceller. Telefon numarası videoda gizlendi.", "do": [["tap", "Profil"]], "expect": "İletişim", "hold": 6, "mask": [460, 783, 1000, 836], "zoom": [580, 1340]},
-        {"band": "Ayarlar: tema telefonda saklanır, sunucuya gönderilmez.", "do": [["back"], ["tap", "Ayarlar"]], "expect": "Görünüm", "hold": 4},
-        {"band": "Koyu tema anında uygulanır.", "do": [["tap", "Koyu"]], "expect": "Koyu", "hold": 5},
-        {"band": "Yeniden telefonun ayarına dönülüyor.", "do": [["tap", "Sistem"]], "expect": "Sistem", "hold": 3},
-        {"band": "Yardım: sorular role göredir; çalışan yönetim sorularını görmez.", "do": [["back"], ["tap", "Yardım"]], "expect": "Sorularda ara…", "hold": 4},
-        {"band": "Bir soru açılıyor: listede olmayan cihazın nedeni.", "do": [["tap", "Bir cihaz listemde neden yok?"]], "hold": 6},
-        {"band": "Hakkında: sürüm, proje ve kullanılan teknolojiler.", "do": [["back"], ["tap", "Hakkında"]], "expect": "Sürüm 1.0.0", "hold": 5, "zoom": [560, 1420]},
-        {"band": "Menüye dönülüyor.", "do": [["back"]], "expect": "Zimmetlerim", "hold": 3}
-      ]
-    },
-    {
-      "no": 8, "name": "Yetki sınırları",
-      "refs": ["FR-09 Menü role göre", "FR-46 Raporlar: yönetici, BT", "FR-48 Kullanıcılar: yönetici, BT", "AC-05 · R13, R14, R17"],
-      "steps": [
-        {"band": "Menüde Bakımlar, Raporlar, Kullanıcılar, Kategoriler, Departmanlar ve Denetim kaydı yok.", "do": [["absent", "Bakımlar", "Raporlar", "Kullanıcılar", "Kategoriler", "Departmanlar", "Denetim kaydı"]], "hold": 7, "zoom": [620, 1400]},
-        {"band": "Önce izinli bir adres, menüye dokunmadan, derin bağlantıyla açılıyor: /help. Açılır.", "do": [["link", "/help"]], "expect": "Sorularda ara…", "hold": 5},
-        {"band": "Menüye dönülüyor; şimdi yasaklı adres denenecek.", "do": [["link", "/more"]], "expect": "Hakkında", "hold": 4},
-        {"band": "Yasaklı adres: /reports. Rapor açılmaz, uygulama ana sayfaya döner.", "do": [["link", "/reports"]], "expect": "Ana sayfa", "hold": 6},
-        {"band": "Bir deneme daha; önce menü.", "do": [["tap", "Diğer"]], "expect": "Hakkında", "hold": 3},
-        {"band": "/users adresi de ana sayfaya döner. Ekran açılsaydı bile sunucu veriyi vermezdi (403).", "do": [["link", "/users"]], "expect": "Ana sayfa", "hold": 6}
-      ]
-    },
-    {
-      "no": 9, "name": "Çıkış",
-      "refs": ["FR-08 Çıkış", "R11, R12"],
-      "steps": [
-        {"band": "Çıkış \"Ayarlar\" ekranındadır.", "do": [["tap", "Diğer"], ["tap", "Ayarlar"]], "expect": "Çıkış yap", "hold": 4},
-        {"band": "Oturum bilgisi telefondan silindi; uygulama giriş ekranına döndü.", "do": [["tap", "Çıkış yap"]], "expect": "Hoş geldiniz", "hold": 6}
-      ]
-    }
-  ]
+ "id": "video3",
+ "file": "itops-video-3-calisan.mp4",
+ "number": "3/3",
+ "role": "Çalışan",
+ "account": "kerem.erdogan@itops.local",
+ "intro": ["ITOps Mobile", ["Video 3/3 · Çalışan · Kerem Erdoğan"]],
+ "outro": ["Çalışan", ["Yalnızca kendi cihazı, zimmetleri ve talepleri", "Gösterilmedi: teslim onayı (bekleyen zimmet yok)"]],
+ "stages": [
+  {"no": 1, "name": "Giriş", "steps": [
+   {"text": "Uygulamanın giriş ekranı", "expect": "Giriş yap"},
+   {"text": "Kerem, çalışan hesabıyla giriş yapıyor", "do": [["tap", "E-posta *"], ["type", "kerem.erdogan@itops.local"], ["hide_keyboard"]]},
+   {"text": "Parola gizli yazıldı", "do": [["password"]], "expect": "Giriş yap"},
+   {"text": "Rolü sunucu belirler, menü ona göre gelir", "do": [["sign_in"]], "expect": "Cihazlarım"}
+  ]},
+  {"no": 2, "name": "Ana sayfa", "steps": [
+   {"text": "Kerem'in cihaz ve talep sayıları", "do": [["scroll", 500]], "expect": "Tüm taleplerim"},
+   {"text": "Hızlı işlemler: QR okut ve talep aç", "do": [["scroll", -700], ["absent", "Cihaz ekle", "Zimmetle", "Bakım planla"]]},
+   {"text": "Arama çubuğundan etiketle cihaz aranır", "do": [["tap", "Cihaz etiketi ara…"]], "expect": "Kodu elle yaz"},
+   {"text": "Ana sayfaya dönüş", "do": [["back"]], "expect": "Ana sayfa"}
+  ]},
+  {"no": 3, "name": "Cihazlarım", "steps": [
+   {"text": "Yalnızca kendi cihazını görür", "do": [["tap", "Cihazlarım | Sekme"]], "expect": "LT-0126"},
+   {"text": "Cihazın detayı ve teknik özellikleri", "do": [["tap", "HP EliteBook 840 G10"], ["absent", "Düzenle", "Durum değiştir", "Konum değiştir"]], "expect": "Teknik özellik"},
+   {"text": "Konum ve garanti var, fiyat yok", "do": [["scroll", 1000], ["scroll", 1000], ["absent", "Satın alma ve maliyet", "Fiyat"]], "expect": "Garanti"},
+   {"text": "QR okutma ekranı", "do": [["back"], ["tap", "QR / barkod okut"]], "expect": "Kodu elle yaz"},
+   {"text": "Kerem'de olmayan bir cihazın kodu yazılıyor", "do": [["tap", "Kodu elle yaz"], ["type", "LT-0136"], ["hide_keyboard"]]},
+   {"text": "Bulunamaz: yalnızca kendi cihazına ulaşır", "do": [["tap", "Cihazı bul"]], "expect": "zimmetli cihazlar arasında bu kod yok"},
+   {"text": "Kendi cihazının kodu yazılınca cihaz açılır", "do": [["tap", "LT-0136"], ["clear", 7], ["type", "LT-0126"], ["hide_keyboard"], ["tap", "Cihazı bul"]], "expect": "Teknik özellik"},
+   {"text": "Listeye dönüş", "do": [["back"]], "expect": "Cihazlarım"}
+  ]},
+  {"no": 4, "name": "Zimmetlerim", "steps": [
+   {"text": "Diğer menüsünden zimmetler", "do": [["tap", "Diğer"], ["tap", "Zimmetlerim"]], "expect": "4 zimmet"},
+   {"text": "Duruma göre filtre", "do": [["tap", "Durum"]], "expect": "Onay bekleyen"},
+   {"text": "Onay bekleyen zimmet yok, teslim onayı gösterilemiyor", "do": [["tap", "Onay bekleyen"]], "expect": "Durum: Onay bekleyen"},
+   {"text": "Şu an üzerinde olan cihaz", "do": [["tap", "Durum: Onay bekleyen"], ["tap", "Aktif"]], "expect": "1 zimmet"},
+   {"text": "Zimmeti kim, ne zaman verdi", "do": [["tap", "HP EliteBook 840 G10"]], "expect": "Cihaz detayını aç"},
+   {"text": "İade ve devir düğmesi çalışanda yok", "do": [["scroll", 900], ["absent", "İade al", "Devret"]], "expect": "Zimmet akışı"},
+   {"text": "Menüye dönüş", "do": [["back"], ["back"]], "expect": "Hakkında"}
+  ]},
+  {"no": 5, "name": "Taleplerim", "steps": [
+   {"text": "Yalnızca kendi talepleri", "do": [["tap", "Taleplerim"]], "expect": "3 talep"},
+   {"text": "Duruma göre filtre", "do": [["tap", "Durum"]], "expect": "Çözülmemiş"},
+   {"text": "Çözülmemiş talebi yok", "do": [["tap", "Çözülmemiş"]], "expect": "Durum: Çözülmemiş"},
+   {"text": "Kapalı talepler", "do": [["tap", "Durum: Çözülmemiş"], ["tap", "Kapalı"]], "expect": "3 talep"},
+   {"text": "Talebin açıklaması ve çözüm notu", "do": [["tap", "Yazıcı kurulumu isteği"]], "expect": "Çözüm"},
+   {"text": "Yorumlar ve durum geçmişi", "do": [["scroll", 900], ["scroll", 900]], "expect": "Kapalı talebe yorum yazılamaz"},
+   {"text": "Listeye dönüş", "do": [["back"]], "expect": "3 talep"}
+  ]},
+  {"no": 6, "name": "Yeni talep", "steps": [
+   {"text": "Yeni talep formu", "do": [["tap", "Talep aç"]], "expect": "Başlık *"},
+   {"text": "Boş gönderilince başlık zorunlu uyarısı", "do": [["submit_empty"]], "expect": "Başlık zorunludur"},
+   {"text": "Başlık yazılıyor", "do": [["tap", "Başlık *"], ["type", "Ekran titriyor"], ["hide_keyboard"]]},
+   {"text": "Sorun açıklanıyor", "do": [["tap", "Açıklama"], ["type", "Sabahtan beri oluyor."], ["hide_keyboard"]]},
+   {"text": "Kategori seçilir, önceliği BT belirler", "do": [["scroll", 500], ["tap", "Donanım"]], "expect": "Önceliği BT ekibi belirler"},
+   {"text": "Yalnızca kendi cihazı seçilebilir", "do": [["scroll", 700], ["tap", "Cihaz seç"]], "expect": "LT-0126"},
+   {"text": "Cihaz forma eklendi", "do": [["tap", "HP EliteBook 840 G10"]], "expect": "LT-0126"},
+   {"text": "Göndermeden çıkınca uyarır", "do": [["back"]], "expect": "Değişiklikler kaybolacak"},
+   {"text": "Vazgeçince yazılanlar durur", "do": [["tap", "Vazgeç"]], "expect": "Yeni talep"},
+   {"text": "Çıkınca talep oluşmaz", "do": [["back"], ["tap", "Çık"]], "expect": "3 talep"}
+  ]},
+  {"no": 7, "name": "Bildirimler ve hesap", "steps": [
+   {"text": "Talep durumu değiştikçe bildirim gelir", "do": [["tap", "Bildirimler"]], "expect": "13 bildirim"},
+   {"text": "Yalnızca okunmamışlar", "do": [["tap", "Okunmamış"]], "expect": "2 okunmamış bildirim"},
+   {"text": "Profil bilgileri, telefon videoda gizlendi", "do": [["tap", "Diğer"], ["tap", "Profil"], ["mask", "Telefon |"]], "expect": "İletişim"},
+   {"text": "Ayarlar: koyu tema", "do": [["back"], ["tap", "Ayarlar"], ["tap", "Koyu"]], "expect": "Koyu"},
+   {"text": "Yeniden telefonun teması", "do": [["tap", "Sistem"]], "expect": "Sistem"},
+   {"text": "Yardımda yalnızca çalışanın soruları", "do": [["back"], ["tap", "Yardım"]], "expect": "Sorularda ara…"},
+   {"text": "Bir soru açılıyor", "do": [["tap", "Etiket okunmuyor, ne yapmalıyım?"]]},
+   {"text": "Sürüm ve proje bilgisi", "do": [["back"], ["tap", "Hakkında"]], "expect": "Sürüm 1.0.0"},
+   {"text": "Menüye dönüş", "do": [["back"]], "expect": "Zimmetlerim"}
+  ]},
+  {"no": 8, "name": "Yetki sınırları", "steps": [
+   {"text": "Menüde rapor, bakım ve kullanıcı yönetimi yok", "do": [["absent", "Bakımlar", "Raporlar", "Kullanıcılar", "Kategoriler", "Departmanlar", "Denetim kaydı"]]},
+   {"text": "Raporlar adresi doğrudan açılmak isteniyor: /reports", "do": [["link", "/reports"]], "expect": "Ana sayfa"},
+   {"text": "Rapor açılmadı, ana sayfaya döndü"},
+   {"text": "Kullanıcılar adresi de kapalı: /users", "do": [["tap", "Diğer"], ["link", "/users"]], "expect": "Ana sayfa"}
+  ]},
+  {"no": 9, "name": "Çıkış", "steps": [
+   {"text": "Ayarlardan çıkış", "do": [["tap", "Diğer"], ["tap", "Ayarlar"]], "expect": "Çıkış yap"},
+   {"text": "Oturum kapandı, giriş ekranına döndü", "do": [["tap", "Çıkış yap"]], "expect": "Hoş geldiniz"}
+  ]}
+ ]
 }
