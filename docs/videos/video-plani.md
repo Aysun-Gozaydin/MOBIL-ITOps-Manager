@@ -1,6 +1,6 @@
 # Video planı
 
-**Durum:** ilk Video 3 beğenilmedi, biçim değişti (2027-01-01); yeni biçimin örneği onay bekliyor. Video 1 ve 2 taslak · **Tarih:** 2027-01-01 · **İsterler:** R18, R23 (kanıt), gösterilen modüllerin isterleri aşağıdadır
+**Durum:** Video 3 üçüncü biçimle (telefonun kendi ekran kaydı) çekildi, onay bekliyor; Video 1 ve 2 taslak · **Tarih:** 2027-01-01 · **İsterler:** R18, R23 (kanıt), gösterilen modüllerin isterleri aşağıdadır
 
 Üç kısa video, uygulamayı üç rolün gözünden gösterir. Çekim ve kurgu betikle yapılır; aynı plan yeniden çalıştırılınca aynı video çıkar.
 
@@ -18,12 +18,13 @@ Hesaplar `docs/gosterim-gunu.md`, `README.md` "Giriş hesapları" ve `database/0
 
 Bütün ölçüler, renkler ve süreler tek dosyadadır: `tool/videos/ayarlar.json`. Üç video da bunu kullanır.
 
-- 1920 x 1080, H.264 (`-preset veryfast`, CRF 20), 30 kare/sn, ses yok. Yazı tipi repodaki Inter. Video 3'ün hedefi 4 - 6 dakika.
-- **Uygulama:** ortada, şerit dışındaki bütün yüksekliği kaplar. Çekim süresince emülatörün ekranı 1080x1920 (9:16) yapılır, böylece görüntü videoda yaklaşık %25 daha geniştir; bitince eski haline döner. Arka plan düz ve koyudur.
-- **Üst şerit:** tek satır, en fazla 10 kelime, 30 px. Sonraki dokunuşun işaretiyle birlikte değişir. Sağ köşede küçük aşama etiketi (24 px): "3/9 · Cihazlarım".
+- **Telefonun kendi ekran kaydı:** `adb screenrecord` ile, cihazın özgün çözünürlüğünde (1080 x 2400). Ölçekleme, kırpma, kenar boşluğu, arka plan ve telefon çerçevesi yoktur; durum çubuğundan hareket çubuğuna kadar her piksel uygulamadır.
+- **Emülatörün boyutuna, yoğunluğuna, penceresine ve AVD ayarlarına dokunulmaz.** Betik boyutu yalnızca okur; özgün değilse durur.
+- H.264 (`-preset veryfast`, CRF 20), 30 kare/sn, ses yok. Yazı tipi repodaki Inter. Video 3'ün hedefi 3 - 4 dakika.
+- **Yazı kutusu:** yarı saydam koyu, yuvarlak; kısa cümle (en fazla 10 kelime) ve altında "3/9 · Cihazlarım". Yeri durum çubuğunun hemen altı, ortadır. Orada başlık veya düğme varsa o adımda menünün hemen üstüne iner; orası da doluysa yukarı doğru en boş yere. Yer, ekrandaki düğme ve başlıklardan ve karedeki yazılardan hesaplanır.
 - **Dokunma işareti:** dokunulan yer kısa süre halkayla gösterilir (kurguda çizilir).
 - **Tempo:** yeni ekran 1,5 sn, küçük değişiklik 1 sn durur. 1 saniyeden uzun yüklemenin ilk tepkisi ve sonucu kalır, arası kesilir. Uzun yazı hızlandırılır.
-- **Kartlar:** açılış 2,5 sn, kapanış 3,5 sn; yalnızca başlık ve bir iki satır.
+- **Kartlar:** açılış 2,5 sn, kapanış 3,5 sn; aynı çözünürlükte, düz indigo; yalnızca başlık ve bir iki satır.
 - Gereksinim numaraları videoda görünmez; eşleşme yalnızca bu dokümandadır.
 
 ## 3. Video 3 aşamaları (Çalışan, Kerem)
@@ -40,7 +41,7 @@ Bütün ölçüler, renkler ve süreler tek dosyadadır: `tool/videos/ayarlar.js
 | 8 | Yetki sınırları | Menüde bakım, rapor, kullanıcı yönetimi yok; `/reports` adresine derin bağlantıyla gidince ana sayfaya dönüş | FR-09, FR-46, FR-48 · AC-05 · R13, R14, R17 |
 | 9 | Çıkış | Oturumun kapanması ve giriş ekranına dönüş | FR-08 · R11, R12 |
 
-Bir aşamanın verisi yoksa atlanır, üst şeritte ve raporda yazılır; veri uydurulmaz.
+Bir aşamanın verisi yoksa atlanır, yazı kutusunda ve raporda yazılır; veri uydurulmaz.
 
 **Çekimden önceki durum (2027-01-01, yalnızca okunarak):** 1 aktif cihaz (`LT-0126`), 3 kapalı talep, 2 okunmamış bildirim. **Bekleyen zimmet yok:** "Teslim aldım" penceresi gösterilemez; filtre "Onay bekleyen"e alınır, boş liste görünür.
 
@@ -79,7 +80,7 @@ Video 2'de bakım başlatma ve tamamlama kalıcı yazma gerektirir; yapılıp ya
 | `tool/demo.sh` | Sunucuyu uyandırır, emülatörü (Pixel 8, API 36) açar, imzalı `v1.0.0` APK'sını özetini doğrulayarak kurar |
 | `tool/record_video.py` | Çekim ve kurgu; üç videoda aynı betik |
 | `tool/videos/ayarlar.json` | Yerleşim, renk, bekleme süreleri (üç videoda ortak) |
-| `tool/videos/video3.json` | Aşamalar, üst cümleler, dokunuşlar, beklenen yazılar |
+| `tool/videos/video3.json` | Aşamalar, cümleler, dokunuşlar, beklenen yazılar |
 | `tool/record_video_test.py` | Yasak düğmelerin reddi, aşama dosyası, tempo ve kesme kuralları (emülatörsüz) |
 | `adb`, `uiautomator`, `screenrecord` | Dokunma, kaydırma, koordinatın ekrandaki yazıdan bulunması, kayıt |
 | Pillow, numpy, `ffmpeg`, `ffprobe` | Yazılar ve yerleşim, ekranın durulduğu anın ölçülmesi, kurgu, doğrulama |
@@ -88,7 +89,8 @@ Video 2'de bakım başlatma ve tamamlama kalıcı yazma gerektirir; yapılıp ya
 2. Her aşama ayrı parça olarak kaydedilir, çünkü `screenrecord` en fazla 3 dakika sürer. Uzun aşama yarısında bölünür.
 3. Betik sabit koordinat kullanmaz: yazıyı ekranda arar, ortasına dokunur, sonra **beklenen yazıyı** görmeden sonraki adıma geçmez. Görmezse durur.
 4. Her dokunuş, yazı ve kaydırmanın zamanı parçayla birlikte saklanır. Kurgu, kareleri karşılaştırıp ekranın ne zaman durulduğunu bulur ve aradaki boş beklemeyi atar; çekimin yavaşlığı videoya yansımaz.
-5. Cümle veya süre değişince yeniden çekim gerekmez, `build` yeter.
+5. Kayıtla betiğin saati arasındaki küçük fark, dokunuşlar ekranın ilk tepkisiyle eşleştirilerek bulunur (`sync`).
+6. Cümle veya süre değişince yeniden çekim gerekmez, `build` yeter.
 
 ```bash
 brew install ffmpeg
@@ -118,9 +120,11 @@ Her 5 saniyeden bir kare çıkarılır (`~/itops-videos/<video adı>-kareler/`) 
 
 | Tarih | Dosya (`~/itops-videos/`) | Süre | Durum |
 |---|---|---|---|
-| 2027-01-01 | `itops-video-3-calisan.mp4` | 11 dk 22 sn | **Beğenilmedi:** yavaş, boş ve kalabalık. Yeni video onaylanınca `-eski` adıyla saklanır |
-| 2027-01-01 | `ornek-yeni-bicim.mp4` (Aşama 1 - 3) | 45 sn | Yeni biçimin örneği; onay bekliyor |
+| 2027-01-01 | `itops-video-3-calisan-eski.mp4` | 11 dk 22 sn | **Beğenilmedi:** yavaş, boş ve kalabalık; saklanır |
+| 2027-01-01 | `ornek-yeni-bicim.mp4` | - | Yatay ve çerçeveli dikey denemeler; kullanılmaz |
+| 2027-01-01 | `itops-video-3-calisan.mp4` | 3 dk 3 sn | 1080 x 2400, dokuz aşama; 36 kareye bakıldı, onay bekliyor |
 
-- Aşama 4 - 9'un yeni dokunuşları yazıldı, henüz çekilmedi.
-- "Teslim aldım" penceresi gösterilemez: Kerem'in onay bekleyen zimmeti yok. Üst şeritte ve kapanış kartında yazar.
+- Aşama başlangıçları: Giriş 00:02, Ana sayfa 00:12, Cihazlarım 00:21, Zimmetlerim 00:48, Taleplerim 01:08, Yeni talep 01:36, Bildirimler ve hesap 02:08, Yetki sınırları 02:45, Çıkış 02:54.
+- Yoğun sayfalarda boş yer olmadığı için yazı kutusu kısa süre bir kart kenarına veya ikinci derecede bir yazıya değebilir.
+- "Teslim aldım" penceresi gösterilemez: Kerem'in onay bekleyen zimmeti yok. Yazı kutusunda ve kapanış kartında yazar.
 - Ham parçalarda (`video3-eski/parcalar/`, çekimden sonra `video3/parcalar/`) telefon numarası açıktır; yalnızca kurgulanmış video paylaşılır.

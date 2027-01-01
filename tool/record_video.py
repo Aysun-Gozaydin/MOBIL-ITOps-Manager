@@ -15,6 +15,7 @@ Kurgu için Pillow ve numpy gerekir: ~/itops-videos/.venv/bin/python
 """
 
 import json
+import math
 import os
 import re
 import shlex
@@ -92,6 +93,9 @@ def shell(command):
     return adb("shell", command)
 
 
+SEEN = []  # adım boyunca okunan ekranlar
+
+
 def nodes():
     """Ekrandaki yazılar: metin, sınır, sınıf, odak, parola mı."""
     for _ in range(4):
@@ -113,7 +117,21 @@ def nodes():
                 "text": text.replace("\n", " | "), "box": box, "kind": kind,
                 "focused": node.get("focused") == "true", "password": node.get("password") == "true",
             })
+    SEEN.append(found)
     return found
+
+
+def important(screens, expected=None):
+    """Yazı kutusunun kapatmaması gereken yerler: düğme, giriş alanı, sayfa başlığı ve adımda beklenen yazı."""
+    boxes = []
+    for screen in screens:
+        for n in screen:
+            x1, y1, x2, y2 = n["box"]
+            small = y2 - y1 <= 170  # daha yükseği kart veya satırdır, tamamı düğme sayılmaz
+            title = n["text"] and 130 < y2 and y1 < 300
+            if small and (n["kind"] in ("Button", "EditText") or title or (expected and expected in n["text"])):
+                boxes.append([x1, y1, x2, y2])
+    return [list(b) for b in sorted({tuple(b) for b in boxes})]
 
 
 def find(text, screen=None, buttons=False):
@@ -145,11 +163,6 @@ def keyboard_open():
 # ---------------------------------------------------------------- kayıt
 
 
-def media_length(path):
-    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
-                                capture_output=True, text=True).stdout)
-
-
 class Recorder:
     """screenrecord parçaları ve parçanın içindeki olayların zamanı."""
 
@@ -162,7 +175,7 @@ class Recorder:
         self.part = {"name": name, "stage": self.stage, "steps": [], "events": [], "masks": []}
         shell("rm -f /sdcard/rv.mp4")
         self.process = subprocess.Popen(
-            [ADB, "shell", "screenrecord --bit-rate 10000000 /sdcard/rv.mp4"],
+            [ADB, "shell", "screenrecord --bit-rate 16000000 /sdcard/rv.mp4"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         for _ in range(60):
@@ -180,12 +193,10 @@ class Recorder:
         if not self.process:
             return
         self.part["duration"] = self.now()
-        # screenrecord'un ilk karesi betiğin saatinden önce gelir ve durgun ekranda son kare geç yazılmaz. Bildirim
-        # paneli hareket ederken durdurulunca son karenin zamanı bilinir; kayma buradan ölçülür. Panel kurguya girmez.
+        # Durgun ekranda son kare geç yazılır; bildirim paneli hareket ederken durdurulunca kaydın sonu okunur. Panel kurguya girmez.
         shell("cmd statusbar expand-notifications")
         time.sleep(0.1)
         shell("pkill -INT screenrecord")
-        killed = self.now() - 0.03
         self.process.wait(timeout=20)
         time.sleep(0.5)
         target = self.folder / f"{self.part['name']}.mp4"
@@ -194,7 +205,6 @@ class Recorder:
         time.sleep(0.6)
         if not target.is_file() or target.stat().st_size < 1000:
             raise Stop(f"parça alınamadı: {target.name}")
-        self.part["offset"] = round(max(0.0, media_length(target) - killed), 2)
         (self.folder / f"{self.part['name']}.json").write_text(
             json.dumps(self.part, ensure_ascii=False, indent=1), encoding="utf-8")
         self.process = None
@@ -205,6 +215,7 @@ class Recorder:
             self.stop()
         if not self.process:
             self.start()
+        SEEN.clear()
         self.part["steps"].append({"t": 0.0 if not self.part["steps"] else self.now(), "step": index})
 
     def event(self, kind, x=None, y=None):
@@ -411,8 +422,9 @@ def prepare(plan):
 def shoot(plan, only):
     folder = OUT / plan["id"] / "parcalar"
     folder.mkdir(parents=True, exist_ok=True)
-    shell(f"wm size {STYLE['screen']}")
-    time.sleep(2)
+    screen = shell("wm size").split()
+    if "Override" in screen or screen[-1] != f"{STYLE['width']}x{STYLE['height']}":
+        raise Stop(f"emülatörün ekranı özgün boyutta değil: {' '.join(screen)}")
     stopped = threading.Event()
     threading.Thread(target=ping_loop, args=(stopped,), daemon=True).start()
     try:
@@ -433,6 +445,9 @@ def shoot(plan, only):
                         getattr(actor, name)(*args)
                     if step.get("expect"):
                         wait_for(step["expect"])
+                    else:
+                        nodes()
+                    recorder.part["steps"][-1]["keep"] = important(SEEN[-1:], step.get("expect"))
                     time.sleep(REST)
             except Stop as stop:
                 raise Stop(f"aşama {stage['no']}, adım {actor.step + 1}: {stop}") from None
@@ -442,7 +457,6 @@ def shoot(plan, only):
     finally:
         stopped.set()
         online()
-        shell("wm size reset")
 
 
 # ---------------------------------------------------------------- kurgu
@@ -466,9 +480,9 @@ def cut(begin, end, settled, following, kind, changed, style=STYLE):
     if kind == "type":
         settled = max(settled, end)
         pieces.append((begin, settled, max(1.0, (settled - begin) / style["max_typing"])))
-    elif settled - begin > style["max_wait"] and kind != "scroll":
-        # Yükleme: ilk tepki ve sonucun gelişi kalır, arası atılır.
-        pieces.append((begin, begin + style["wait_keep_start"], 1.0))
+    elif settled - begin > style["max_wait"] + (kind == "scroll"):
+        # Yükleme: ilk tepki ve sonucun gelişi kalır, arası atılır. Kaydırmanın kendisi kesilmez.
+        pieces.append((begin, begin + style["wait_keep_start"] + (kind == "scroll"), 1.0))
         pieces.append((settled - style["wait_keep_end"], settled, 1.0))
     else:
         pieces.append((begin, settled, 1.0))
@@ -490,41 +504,66 @@ def font(size, weight="Regular"):
     return ImageFont.truetype(str(REPO / f"assets/fonts/Inter-{weight}.ttf"), size)
 
 
-def backdrop(plan, stage, text):
-    """Düz zemin, üstte tek satırlık cümle, sağ üst köşede aşama etiketi."""
-    from PIL import Image, ImageDraw
+def caption(plan, stage, text):
+    """Yarı saydam koyu kutuda kısa cümle, altında aşama etiketi."""
+    from PIL import Image, ImageColor, ImageDraw
 
-    image = Image.new("RGB", (STYLE["width"], STYLE["height"]), STYLE["background"])
-    draw = ImageDraw.Draw(image)
-    middle = STYLE["strip_height"] // 2
     face, small = font(STYLE["text_size"], "SemiBold"), font(STYLE["label_size"])
     label = f"{stage['no']}/{len(plan['stages'])} · {stage['name']}"
-    edge = STYLE["width"] - 30 - draw.textlength(label, font=small)
-    if STYLE["width"] / 2 + draw.textlength(text, font=face) / 2 > edge - 30:
-        raise Stop(f"cümle etikete değiyor: {text}")
-    draw.text((STYLE["width"] // 2, middle), text, font=face, fill=STYLE["text_color"], anchor="mm")
-    draw.text((STYLE["width"] - 30, middle), label, font=small, fill=STYLE["label_color"], anchor="rm")
+    side, top = STYLE["box_padding"]
+    width = round(max(face.getlength(text), small.getlength(label))) + 2 * side
+    height = 2 * top + STYLE["text_size"] + STYLE["label_size"] + 16
+    if width > STYLE["width"] - 40:
+        raise Stop(f"cümle uzun: {text}")
+    image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    fill = ImageColor.getrgb(STYLE["box_color"]) + (round(255 * STYLE["box_opacity"]),)
+    draw.rounded_rectangle([0, 0, width - 1, height - 1], STYLE["box_radius"], fill=fill, outline=(255, 255, 255, 70), width=2)
+    draw.text((width // 2, top + STYLE["text_size"] // 2 + 2), text, font=face, fill=STYLE["text_color"], anchor="mm")
+    draw.text((width // 2, height - top - STYLE["label_size"] // 2), label, font=small, fill=STYLE["text_color"], anchor="mm")
     return image
+
+
+def place(size, keep, busy, current=None):
+    """Kutunun üst kenarı. Önce durum çubuğunun altı; orası doluysa menünün üstünden yukarı doğru en boş yer.
+
+    keep: kapatılmayacak kutular. current: aynı cümlenin şimdiki yeri; boşsa kutu orada kalır. busy(y): kutunun altında kalacak ayrıntı oranı (0 - 1).
+    """
+    width, height = size
+    left = (STYLE["width"] - width) // 2
+
+    def covers(y):
+        return sum(x1 < left + width and x2 > left and y1 < y + height and y2 > y for x1, y1, x2, y2 in keep)
+
+    if current is not None and not covers(current) and busy(current) < 0.003:
+        return current
+    if not covers(STYLE["box_top"]) and busy(STYLE["box_top"]) < 0.02:
+        return STYLE["box_top"]
+    lowest = STYLE["box_bottom"] - height
+    return min(range(lowest, STYLE["box_top"], -8), key=lambda y: covers(y) * 20 + busy(y) * 300 + (lowest - y) / 700)
 
 
 def card(title, lines):
     from PIL import Image, ImageDraw
 
-    image = Image.new("RGB", (STYLE["width"], STYLE["height"]), STYLE["background"])
+    image = Image.new("RGB", (STYLE["width"], STYLE["height"]), STYLE["card_color"])
     draw = ImageDraw.Draw(image)
-    y = STYLE["height"] // 2 - 30 * len(lines)
-    draw.text((STYLE["width"] // 2, y), title, font=font(64, "Bold"), fill=STYLE["text_color"], anchor="mm")
+    y = STYLE["height"] // 2 - 40 * len(lines)
+    draw.text((STYLE["width"] // 2, y), title, font=font(96, "Bold"), fill=STYLE["text_color"], anchor="mm")
+    y += 40
     for line in lines:
-        y += 70
-        draw.text((STYLE["width"] // 2, y), line, font=font(34), fill=STYLE["label_color"], anchor="mm")
+        y += 76
+        if font(38).getlength(line) > STYLE["width"] - 80:
+            raise Stop(f"kart satırı uzun: {line}")
+        draw.text((STYLE["width"] // 2, y), line, font=font(38), fill=STYLE["text_color"], anchor="mm")
     return image
 
 
-def decode(path, width, height, pixels, filters=""):
+def decode(path, width, height, pixels, filters="", fps=None):
     """Kareleri sabit hızda, ham olarak sırayla verir."""
     size = width * height * (3 if pixels == "rgb24" else 1)
     process = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-i", str(path), "-vf", f"{filters}fps={STYLE['fps']},scale={width}:{height}:flags=lanczos",
+        ["ffmpeg", "-v", "error", "-i", str(path), "-vf", f"{filters}fps={fps or STYLE['fps']},scale={width}:{height}:flags=lanczos",
          "-f", "rawvideo", "-pix_fmt", pixels, "-"], stdout=subprocess.PIPE)
     try:
         while len(data := process.stdout.read(size)) == size:
@@ -535,13 +574,38 @@ def decode(path, width, height, pixels, filters=""):
         process.wait()
 
 
+def sync(events, reactions):
+    """Kayıt ile betik saati arasındaki fark: işlemlerden hemen sonra en çok ekran tepkisi denk gelen kayma."""
+    def score(offset):
+        return sum(max((math.exp(-(((r - t - offset) - 0.07) / 0.1) ** 2) for r in reactions if abs(r - t - offset) < 0.5), default=0)
+                   for t in events)
+
+    # Eşitlikte sıfıra yakın olan seçilir.
+    return max((n / 50 for n in range(-75, 226)), key=lambda offset: score(offset) - abs(offset) * 0.05)
+
+
+def screen_reactions(path):
+    """Durgun ekranda değişimin başladığı anlar (videonun saatiyle). Durum çubuğu sayılmaz."""
+    import numpy as np
+
+    before, last, found = None, -99, []
+    for number, data in enumerate(decode(path, 90, 190, "gray", "crop=iw:ih*0.95:0:ih*0.05,")):
+        image = np.frombuffer(data, np.uint8).astype(np.int16)
+        if before is not None and (np.abs(image - before) > 12).mean() > 0.002:
+            if number - last > 4:
+                found.append(number / STYLE["fps"])
+            last = number
+        before = image
+    return found
+
+
 def plan_part(part, path):
-    """Parçadan videoda kalacak dilimler: (başlangıç, bitiş, hız, adım)."""
+    """Parçadan videoda kalacak dilimler: (başlangıç, bitiş, hız, adım, görüntü). Aynı görüntüde yazı kutusu yer değiştirmez."""
     import numpy as np
 
     fps, offset = STYLE["fps"], part["offset"]
     # Durum çubuğu (saat, sinyal) ekran değişikliği sayılmaz.
-    gray = np.stack([np.frombuffer(f, np.uint8) for f in decode(path, 90, 152, "gray", "crop=iw:ih*0.95:0:ih*0.05,")]).astype(np.int16)
+    gray = np.stack([np.frombuffer(f, np.uint8) for f in decode(path, 90, 190, "gray", "crop=iw:ih*0.95:0:ih*0.05,")]).astype(np.int16)
 
     def frame(t):
         return min(max(int((t + offset) * fps), 0), len(gray) - 1)
@@ -557,15 +621,15 @@ def plan_part(part, path):
     pieces = []
     first = events[0]
     if first["kind"] != "look":
-        pieces.append((max(0.0, first["t"] - STYLE["tap_lead"]), first["t"], 1.0, first["step"]))
+        pieces.append((max(0.0, first["t"] - STYLE["tap_lead"]), first["t"], 1.0, first["step"], -1))
     for index, event in enumerate(events):
         last = index + 1 == len(events)
         following = part["duration"] - 0.1 if last else events[index + 1]["t"]
         after = event["step"] if last else events[index + 1]["step"]
         if event["kind"] == "look":
-            pieces.append((event["t"], min(event["t"] + STYLE["hold_look"], following), 1.0, event["step"]))
+            pieces.append((event["t"], min(event["t"] + STYLE["hold_look"], following), 1.0, event["step"], index * 2))
             if not last:
-                pieces.append((following - STYLE["tap_lead"], following, 1.0, after))
+                pieces.append((following - STYLE["tap_lead"], following, 1.0, after, index * 2 + (after != event["step"])))
             continue
         final = frame(following - 0.1)
         shares = [share(i, final) for i in range(len(gray))[:final + 1]]
@@ -574,8 +638,40 @@ def plan_part(part, path):
         new = cut(event["t"], event["end"], max(settled, event["t"] + 0.1), following, event["kind"], changed)
         for a, b, speed in new:
             # Cümle, sonraki dokunuşun işaretiyle birlikte değişir.
-            pieces.append((a, b, speed, after if not last and abs(b - following) < 0.01 and a >= following - STYLE["tap_lead"] - 0.01 else event["step"]))
+            leads = not last and abs(b - following) < 0.01 and a >= following - STYLE["tap_lead"] - 0.01
+            step = after if leads else event["step"]
+            pieces.append((a, b, speed, step, index * 2 + (step != event["step"])))
     return pieces
+
+
+def without(pieces, windows):
+    """Verilen zaman aralıklarını dilimlerden çıkarır."""
+    for start, stop in windows:
+        kept = []
+        for a, b, *rest in pieces:
+            kept += [(x, y, *rest) for x, y in ((a, min(b, start)), (max(a, stop), b)) if y - x > 0.01]
+        pieces = kept
+    return pieces
+
+
+def busy_rows(path, offset, pieces):
+    """Her görüntünün son halinde, ekranın hangi satırında ne kadar yazı ve çizgi olduğu (dörtte bir ölçekte)."""
+    import numpy as np
+
+    rate, found = 5, {}
+    last = {view: (max(a, b - 0.5) + offset, b + offset) for a, b, _, _, view in pieces}
+    for number, data in enumerate(decode(path, STYLE["width"] // 4, STYLE["height"] // 4, "gray", fps=rate)):
+        views = {view for view, (a, b) in last.items() if a - 0.1 <= number / rate <= b + 0.1}
+        if not views:
+            continue
+        image = np.frombuffer(data, np.uint8).reshape(STYLE["height"] // 4, -1).astype(np.int16)
+        edges = np.zeros(image.shape, bool)
+        edges[:, 1:] |= np.abs(np.diff(image, axis=1)) > 24
+        edges[1:] |= np.abs(np.diff(image, axis=0)) > 24
+        for view in views:
+            total, count = found.get(view, (0, 0))
+            found[view] = (total + edges, count + 1)
+    return {view: total / count for view, (total, count) in found.items()}
 
 
 def build(plan, only=()):
@@ -588,13 +684,10 @@ def build(plan, only=()):
     if sorted({p["stage"] for p in parts}) != sorted(only or stages):
         raise Stop("istenen aşamaların hepsi çekilmemiş")
     fps = STYLE["fps"]
-    screen_w, screen_h = (int(n) for n in STYLE["screen"].split("x"))
-    app_h = (STYLE["height"] - STYLE["strip_height"] - STYLE["bottom_margin"]) // 2 * 2
-    app_w = app_h * screen_w // screen_h // 2 * 2
-    left, top, scale = (STYLE["width"] - app_w) // 2, STYLE["strip_height"], app_h / screen_h
+    width, height = STYLE["width"], STYLE["height"]
     ring = Image.new("RGBA", (280, 280), (0, 0, 0, 0))
     ImageDraw.Draw(ring).ellipse([14, 14, 266, 266], outline=STYLE["tap_color"], width=26, fill=STYLE["tap_color"] + "50")
-    ring = ring.resize((70, 70), Image.LANCZOS)
+    ring = ring.resize((90, 90), Image.LANCZOS)
 
     target = OUT / (STYLE["sample_file"] if only else plan["file"])
     encoder = subprocess.Popen(
@@ -621,38 +714,58 @@ def build(plan, only=()):
         if not timeline or timeline[-1]["no"] != stage["no"]:
             timeline.append({"no": stage["no"], "name": stage["name"], "start": written / fps, "steps": []})
         path = source / f"{part['name']}.mp4"
-        frames = decode(path, app_w, app_h, "rgb24")
-        position, raw, backs, step = -1, None, {}, None
+        frames = decode(path, width, height, "rgb24")
+        position, raw, step = -1, None, None
         taps = [e for e in part["events"] if e["kind"] == "tap"]
-        # Kapatma, sayfadan çıkış bitene kadar sürer.
+        # Kapatma, sayfadan çıkış bitene kadar sürer. Sayfanın açılış ve kapanış geçişi atılır: kutu başka sayfada görünmesin.
         masks = [(m["t"], next((e["t"] + 0.5 for e in part["events"] if e["kind"] == "back" and e["t"] > m["t"]), part["duration"]), m["box"])
                  for m in part["masks"]]
-        for begin, end, speed, index in plan_part(part, path):
+        part["offset"] = sync([e["t"] for e in part["events"]], screen_reactions(path))
+        pieces = without(plan_part(part, path), [(t, t + 0.6) for opened, closed, _ in masks for t in (opened, closed - 0.5)])
+        rows = busy_rows(path, part["offset"], pieces)
+        keeps = {s["step"]: s.get("keep", []) for s in part["steps"]}
+        final = {index: view for *_, index, view in pieces}
+        boxes = {}
+        for begin, end, speed, index, view in pieces:
             if index != step:
-                step = index
+                before, step, top = step, index, None
                 timeline[-1]["steps"].append({"at": round(written / fps, 2), "text": stage["steps"][index]["text"]})
-            if index not in backs:
-                backs[index] = backdrop(plan, stage, stage["steps"][index]["text"])
+            if (index, view) not in boxes:
+                box = caption(plan, stage, stage["steps"][index]["text"])
+                left = (width - box.width) // 2
+
+                def busy(y, edges=rows.get(view)):
+                    area = [] if edges is None else edges[y // 4:(y + box.height) // 4, left // 4:(left + box.width) // 4]
+                    return float(area.mean()) if len(area) else 0.0
+
+                # Düğme ve başlıkların yeri adımların son ekranında bilinir; cümle değişince ekran hâlâ önceki adımındır.
+                # Dokunulan yer her görüntüde açık kalır.
+                keep = list(keeps.get(index, [])) if view == final[index] else list(keeps.get(before, [])) if top is None else []
+                own = [(a, b) for a, b, _, i, v in pieces if (i, v) == (index, view)]
+                keep += [[t["x"] - 60, t["y"] - 60, t["x"] + 60, t["y"] + 60] for t in taps
+                         if own[0][0] - 0.05 <= t["t"] <= own[-1][1] + 0.05]
+                top = place(box.size, keep, busy, top)
+                boxes[index, view] = (box, left, top)
             for shown in range(max(1, round((end - begin) / speed * fps))):
                 now = begin + shown / fps * speed
-                wanted = int((now + part["offset"]) * fps)
+                wanted = max(0, int((now + part["offset"]) * fps))
                 while position < wanted:
                     data = next(frames, None)
                     if data is None:
                         break
                     raw, position = data, position + 1
-                image = backs[index].copy()
-                app = Image.frombytes("RGB", (app_w, app_h), raw)
+                image = Image.frombytes("RGB", (width, height), raw)
                 for opened, closed, box in masks:
                     if opened <= now <= closed:
-                        ImageDraw.Draw(app).rectangle([round(n * scale) for n in box], fill="#C5CAE9")
-                image.paste(app, (left, top))
+                        ImageDraw.Draw(image).rectangle(box, fill="#C5CAE9")
                 for tap in taps:
                     if -STYLE["tap_lead"] <= now - tap["t"] <= 0.12:
-                        image.paste(ring, (round(left + tap["x"] * scale) - 35, round(top + tap["y"] * scale) - 35), ring)
+                        image.paste(ring, (tap["x"] - 45, tap["y"] - 45), ring)
+                note, x, y = boxes[index, view]
+                image.paste(note, (x, y), note)
                 put(image)
         frames.close()
-        print("kurgu", part["name"], f"çekim {part['duration']:.0f} sn", f"video {written / fps:.0f}. sn")
+        print("kurgu", part["name"], f"çekim {part['duration']:.0f} sn", f"kayma {part['offset']:+.2f}", f"video {written / fps:.0f}. sn")
     if not only:
         put(card(*plan["outro"]), int(STYLE["outro_seconds"] * fps))
     encoder.stdin.close()

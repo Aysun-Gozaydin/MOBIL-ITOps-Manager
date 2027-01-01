@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen, sürüyor veya mobilde henüz denenmedi · ✅ tamam ve denendi (doküman isterlerinde: yazıldı ve onaylandı)
 
-**Son güncelleme:** 2027-01-01 · **Sıradaki adım:** görsel güzelleştirmenin onayı (önce/sonra görüntüleri), sonra dikey Video 3 (1080x1920), Video 1 ve 2 (`videos/video-plani.md`), sonra Parça 10; dış izleme servisi kullanıcı hesabıyla kurulacak · **Teslim:** 2027-01-03
+**Son güncelleme:** 2027-01-01 · **Sıradaki adım:** Video 3'ün onayı, sonra Video 1 ve 2 (`videos/video-plani.md`), Release ve README görüntüleri, sonra Parça 10; dış izleme servisi kullanıcı hesabıyla kurulacak · **Teslim:** 2027-01-03
 
 ## 1. İsterler
 

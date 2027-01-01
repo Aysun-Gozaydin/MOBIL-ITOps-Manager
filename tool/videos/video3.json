@@ -43,9 +43,10 @@
    {"text": "Duruma göre filtre", "do": [["tap", "Durum"]], "expect": "Çözülmemiş"},
    {"text": "Çözülmemiş talebi yok", "do": [["tap", "Çözülmemiş"]], "expect": "Durum: Çözülmemiş"},
    {"text": "Kapalı talepler", "do": [["tap", "Durum: Çözülmemiş"], ["tap", "Kapalı"]], "expect": "3 talep"},
+   {"text": "Arama: başlıkta Yaz geçenler", "do": [["tap", "Talep ara…"], ["type", "Yaz"], ["hide_keyboard"]], "expect": "2 talep"},
    {"text": "Talebin açıklaması ve çözüm notu", "do": [["tap", "Yazıcı kurulumu isteği"]], "expect": "Çözüm"},
    {"text": "Yorumlar ve durum geçmişi", "do": [["scroll", 900], ["scroll", 900]], "expect": "Kapalı talebe yorum yazılamaz"},
-   {"text": "Listeye dönüş", "do": [["back"]], "expect": "3 talep"}
+   {"text": "Arama silinince liste geri gelir", "do": [["back"], ["tap", "Yaz"], ["clear", 3], ["hide_keyboard"]], "expect": "3 talep"}
   ]},
   {"no": 6, "name": "Yeni talep", "steps": [
    {"text": "Yeni talep formu", "do": [["tap", "Talep aç"]], "expect": "Başlık *"},
@@ -61,12 +62,15 @@
   ]},
   {"no": 7, "name": "Bildirimler ve hesap", "steps": [
    {"text": "Talep durumu değiştikçe bildirim gelir", "do": [["tap", "Bildirimler"]], "expect": "13 bildirim"},
-   {"text": "Yalnızca okunmamışlar", "do": [["tap", "Okunmamış"]], "expect": "2 okunmamış bildirim"},
+   {"text": "Eski bildirimler aşağıda", "do": [["scroll", 900]]},
+   {"text": "Yalnızca okunmamışlar", "do": [["scroll", -1300], ["tap", "Okunmamış"]], "expect": "2 okunmamış bildirim"},
    {"text": "Profil bilgileri, telefon videoda gizlendi", "do": [["tap", "Diğer"], ["tap", "Profil"], ["mask", "Telefon |"]], "expect": "İletişim"},
    {"text": "Ayarlar: koyu tema", "do": [["back"], ["tap", "Ayarlar"], ["tap", "Koyu"]], "expect": "Koyu"},
-   {"text": "Yeniden telefonun teması", "do": [["tap", "Sistem"]], "expect": "Sistem"},
+   {"text": "Koyu temada ana sayfa", "do": [["back"], ["tap", "Ana sayfa | Sekme"]], "expect": "Tüm taleplerim"},
+   {"text": "Koyu temada talepler", "do": [["tap", "Taleplerim | Sekme"]], "expect": "3 talep"},
+   {"text": "Yeniden telefonun teması", "do": [["tap", "Diğer"], ["tap", "Ayarlar"], ["tap", "Sistem"]], "expect": "Sistem"},
    {"text": "Yardımda yalnızca çalışanın soruları", "do": [["back"], ["tap", "Yardım"]], "expect": "Sorularda ara…"},
-   {"text": "Bir soru açılıyor", "do": [["tap", "Etiket okunmuyor, ne yapmalıyım?"]]},
+   {"text": "Bir soru açılıyor", "do": [["tap", "Etiket okunmuyor, ne yapmalıyım?"]], "expect": "Okutma ekranında"},
    {"text": "Sürüm ve proje bilgisi", "do": [["back"], ["tap", "Hakkında"]], "expect": "Sürüm 1.0.0"},
    {"text": "Menüye dönüş", "do": [["back"]], "expect": "Zimmetlerim"}
   ]},

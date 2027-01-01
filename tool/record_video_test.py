@@ -57,6 +57,32 @@ class RecordVideoTest(unittest.TestCase):
         self.assertLessEqual(style["hold_small_change"], 1)
         self.assertTrue(1 <= style["hold_new_screen"] <= 1.5)
 
+    def test_device_screen_is_used_as_is(self):
+        style, source = tool.STYLE, Path(tool.__file__).read_text(encoding="utf-8")
+        self.assertEqual((style["width"], style["height"]), (1080, 2400))
+        # Betik emülatörün boyutunu yalnızca okur.
+        self.assertNotIn("wm size {", source)
+        self.assertNotIn("wm size reset", source)
+        self.assertNotIn("wm density", source)
+        self.assertLessEqual(style["intro_seconds"], 2.5)
+        self.assertLessEqual(style["outro_seconds"], 3.5)
+
+    def test_caption_avoids_buttons_and_titles(self):
+        style, size = tool.STYLE, (600, 108)
+        lowest = style["box_bottom"] - size[1]
+        self.assertEqual(tool.place(size, [], lambda y: 0), style["box_top"])
+        title, button = [40, 150, 500, 220], [700, 1930, 1040, 2080]
+        self.assertEqual(tool.place(size, [title], lambda y: 0), lowest)
+        self.assertLessEqual(tool.place(size, [title, button], lambda y: 0) + size[1], button[1])
+
+    def test_important_keeps_small_buttons_titles_and_expected_text(self):
+        def node(text, box, kind="View"):
+            return {"text": text, "box": box, "kind": kind}
+
+        screen = [node("Cihazlarım", [40, 160, 400, 230]), node("Talep aç", [700, 1900, 1040, 2050], "Button"),
+                  node("Uzun kart", [40, 600, 1040, 1100], "Button"), node("3 talep", [40, 700, 200, 750]), node("Metin", [40, 800, 200, 850])]
+        self.assertEqual(tool.important([screen], "3 talep"), [[40, 160, 400, 230], [40, 700, 200, 750], [700, 1900, 1040, 2050]])
+
     def test_cut_drops_loading_and_dead_time(self):
         def seconds(pieces):
             return sum((b - a) / speed for a, b, speed in pieces)
@@ -71,6 +97,16 @@ class RecordVideoTest(unittest.TestCase):
         self.assertAlmostEqual(seconds(tool.cut(0, 0.1, 0.3, 0.8, "tap", 0.9)), 0.8)
         # Uzun yazı hızlanır.
         self.assertAlmostEqual(seconds(tool.cut(0, 4, 4, 9, "type", 0.1)), style["max_typing"] + style["tap_lead"])
+
+    def test_without_removes_the_page_transition(self):
+        self.assertEqual(tool.without([(0, 4, 1.0, 2)], [(1, 2)]), [(0, 1, 1.0, 2), (2, 4, 1.0, 2)])
+        self.assertEqual(tool.without([(1.2, 1.8, 1.0, 0)], [(1, 2)]), [])
+
+    def test_sync_matches_touches_with_screen_reactions(self):
+        touches = [2, 5, 9.3]
+        self.assertAlmostEqual(tool.sync(touches, [2.07, 3.1, 5.07, 9.37]), 0, delta=0.03)
+        self.assertAlmostEqual(tool.sync(touches, [4.07, 5.1, 7.07, 11.37]), 2, delta=0.03)
+        self.assertAlmostEqual(tool.sync(touches, [1.77, 4.77, 9.07]), -0.3, delta=0.03)
 
     def test_settle_time_is_after_the_last_change(self):
         self.assertAlmostEqual(tool.settle_time([0.9, 0.9, 0.5, 0.0, 0.001, 0.0], 10, 0, 0.6), 0.3)
