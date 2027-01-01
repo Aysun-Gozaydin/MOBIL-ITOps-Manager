@@ -50,8 +50,8 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - **Proje tamam, teslim 2027-01-03 (zip), gösterim 3 - 13 Ocak arasında herhangi bir gün.** Zorunlu isterlerin hepsi (R01 - R33) ✅; R34 (iOS) kapsam dışı. 32 ekran, 22 tablo, 45 FK, 1811 mobil (110 golden), 252 backend ve 47 betik testi; sürüm 1.0.1.
 - **Kod ve doküman kapalıdır:** yalnızca kullanıcı isterse değişir. Sonuç: `docs/prompts/release/final-release.md` Parça 11; özet: `PROMPT_JOURNAL.md` Kayıt 18.6.
 - **Uyanık tutma (15 Ocak'a kadar):** asıl çözüm cron-job.org "Sunucu uyanık" (5 dakikada bir, gece gündüz, `/api/health/live`; kullanıcının hesabında). `keep-awake.yml` yedektir, güvenilir çalışmadı, kaldırılmaz.
-- **Neon kotası:** uyanık sunucu son bağlantıyı bırakmadığı için Neon uyuyamıyordu (en az 90 / 100 CU-saat). Çözüm iki Render değişkeni: `SPRING_DATASOURCE_HIKARI_MINIMUMIDLE=0`, `SPRING_DATASOURCE_HIKARI_IDLETIMEOUT=120000`. Yerelde doğrulandı; kullanıcı ekleyince
-  bulutta doğrulanır (`tool/system_check.sh neon`). Yedek yol ve izleme tablosu `docs/03` "Uyanık tutma".
+- **Neon kotası:** uyanık sunucu son bağlantıyı bırakmadığı için Neon uyuyamıyordu (en az 90 / 100 CU-saat). Çözüm iki Render değişkeni: `SPRING_DATASOURCE_HIKARI_MINIMUMIDLE=0`, `SPRING_DATASOURCE_HIKARI_IDLETIMEOUT=120000`. 2027-01-01'de eklendi ve
+  bulutta doğrulandı (ilk istek 1,7 sn); silinmez. Denetim: `tool/system_check.sh neon`. Yedek yol ve izleme tablosu `docs/03` "Uyanık tutma".
 - **Canlı gösterim akışı** `docs/gosterim-gunu.md`'dedir ve 2027-01-01'de bulutta prova edildi (iz: bir silme satırı ve girişler). Lojistik'in açıklaması "Sevkiyat ve depo" kalır. Yetki reddi: `tool/show_forbidden.py`.
 - **Teslim zip'i:** `python3 tool/make_delivery_zip.py` (son commit, üç video, TESLIM.md; Masaüstü). Yeni commit'ten sonra yeniden üretilir; kullanıcı gönderir.
 - `tool/screen_texts.py` prompt'lardaki "Kodda geçen diğer metinler" satırını üretir; kod değişince çalıştırılır, yoksa CI kırmızı olur.
@@ -142,4 +142,4 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   ekran kaydıdır: 1080x2400, kenar boşluğu, çerçeve ve arka plan yok, cümle yarı saydam kutuda. **Emülatörün boyutuna, yoğunluğuna, penceresine ve AVD ayarlarına dokunulmaz.** Cümle veya süre değişince `build` yeter.
   Üçü de onaylandı (yeniden kurgulanmaz). Bitmiş videolar `videolar/` klasöründe (git dışı) ve `v1.0.1` Release'indedir; ham parçalar `~/itops-videos/`'da kalır.
 - Sürüm 1.0.1 (2027-01-01): sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart`'ta birlikte değişir; `tool/demo.sh` da güncellenir. QR ve README indirme bağlantısı `releases/latest`'e gider. `v1.0.0` silinmez. Gösterim planı `docs/gosterim-gunu.md`'de: yönetici canlı, diğerleri videodan.
-- Sıradaki iş: Render değişkenlerinin buluttaki doğrulaması, zip teslimi (3 Ocak), 15 Ocak'a kadar her gün `tool/system_check.sh`. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Sıradaki iş: zip teslimi (3 Ocak), 15 Ocak'a kadar her gün `tool/system_check.sh`. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

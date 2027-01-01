@@ -662,7 +662,7 @@ Görüntüler: `docs/screenshots/final-cevrimdisi-*.png`, `final-tablet-kullanic
 
 | İş | Sonuç |
 |---|---|
-| Neon kotası | İki Render değişkeniyle havuz son bağlantıyı bırakıyor; yerelde 143 saniyede 0 bağlantı. Buluta proje sahibi ekler, sonra doğrulanır (`docs/03` "Uyanık tutma") |
+| Neon kotası | İki Render değişkeniyle havuz son bağlantıyı bırakıyor; yerelde 143 saniyede 0 bağlantı. Proje sahibi ekledi, bulutta doğrulandı: bağlantı 200 saniyede 0, Neon uyudu, ilk istek 1,7 saniye (`docs/03` "Uyanık tutma") |
 | Canlı akış provası | Yapıldı: yorum eklendi, görüldü, silindi; Lojistik'in açıklaması değişti ve geri alındı. 11 tablonun sayısı aynı, #174 satırı birebir aynı. Denetim kaydına bir silme satırı ve girişler eklendi |
 | Her gün hazır olma | `docs/gosterim-gunu.md` 15 dakikalık liste, `tool/system_check.sh` |
 | Prompt'lardaki bozuk metinler | `tool/screen_texts.py` Dart metinlerini iç içe tırnaklarla doğru okur; 27 dosyanın satırı yenilendi, bozuk parça 0. Yeniden üretim ölçümü aynı: 76 dosya, en düşük %90, ortalama %98 |

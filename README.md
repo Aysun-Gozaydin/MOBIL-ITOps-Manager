@@ -262,6 +262,8 @@ Backend Render'da Docker ile (`backend/Dockerfile`), veritabanı Neon'da (Postgr
 | `DB_USERNAME` | Neon kullanıcı adı |
 | `DB_PASSWORD` | Neon parolası |
 | `JWT_SECRET` | En az 32 bayt rastgele değer (yerelden farklı) |
+| `SPRING_DATASOURCE_HIKARI_MINIMUMIDLE` | `0`: kullanılmayan son bağlantı da kapanır, Neon uyuyabilir |
+| `SPRING_DATASOURCE_HIKARI_IDLETIMEOUT` | `120000`: 2 dakika kullanılmayan bağlantı kapanır |
 
 - `<neon-sunucu>`: Neon'un **doğrudan** adresi (`-pooler` içermeyen, `...eu-central-1.aws.neon.tech`).
 - `sslmode=verify-full` + `DefaultJavaSSLFactory`: bağlantı şifrelenir, sunucu sertifikası ve adı Java'nın güven deposuyla

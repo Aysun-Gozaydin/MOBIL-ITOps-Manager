@@ -815,7 +815,7 @@ Numara en başta kapanış için ayrılmıştı; bu yüzden 18.11'den sonra geli
 
 **Sonuç:**
 
-- İki değişkenle havuz, sunucu uyanık kalırken bağlantıyı bırakıyor (yerelde 143 saniye). Beklenen kullanım 90'dan yaklaşık 20 CU-saate iniyor. Buluttaki doğrulama, proje sahibi değişkenleri ekledikten sonradır.
+- İki değişkenle havuz, sunucu uyanık kalırken bağlantıyı bırakıyor (yerelde 143 saniye). Beklenen kullanım 90'dan yaklaşık 20 CU-saate iniyor. Proje sahibi değişkenleri ekledikten sonra bulutta da doğrulandı: Neon uyudu, ilk istekte 1,7 saniyede uyandı.
 - Prova geçti, kayıt sayıları değişmedi. Bir beklenti yanlış çıktı: departman listesi açıklamayı göstermiyormuş, yalnızca formda görünüyor; gösterim adımı düzeltildi.
 - Bozuk metinlerin nedeni, çıkarma betiğinin `${...}` içindeki tırnağı metnin sonu sanmasıydı. Yeni betik iç içe tırnakları okur; CI eski veya bozuk satırı yakalar.
 - README'de klonlama, test ve debug APK adımları eksikti, eklendi.

@@ -224,8 +224,9 @@ Sistem her gün `zsh tool/system_check.sh` ile denetlenir.
 | `SPRING_DATASOURCE_HIKARI_IDLETIMEOUT` | `120000` | 2 dakika kullanılmayan bağlantı kapanır (ölçümle en geç 2,5 dakikada) |
 
 - **Yerel deneme (2027-01-01):** aynı jar geçici bir veritabanıyla açıldı, 10 saniyede bir `/api/health/live` çağrıldı. 143. saniyede açık bağlantı 0 oldu; sonraki `/api/health` yeni bağlantı açıp 0,11 saniyede 200 döndü.
-- **Kullanıcıya etkisi:** Neon uyumuşsa ilk istek, veritabanının uyanması (Neon'a göre birkaç yüz milisaniye, nadiren birkaç saniye) ve yeni şifreli bağlantı kadar uzar. Beklenen 1 - 4 saniyedir; uygulamanın istek sınırı 20, açılış sınırı 120 saniyedir.
-- **Durum:** değişkenleri proje sahibi ekler; buluttaki sonuç ekledikten sonra ölçülür ve buraya yazılır.
+- **Kullanıcıya etkisi:** Neon uyumuşsa ilk istek, veritabanının uyanması (Neon'a göre birkaç yüz milisaniye, nadiren birkaç saniye) ve yeni şifreli bağlantı kadar uzar. Bulutta 1,7 saniye ölçüldü; uygulamanın istek sınırı 20, açılış sınırı 120 saniyedir.
+- **Bulutta doğrulandı (2027-01-01):** proje sahibi değişkenleri 19.53'te ekledi. Sağlık ucu 200, üç hesap girdi. Son kullanımdan 200 saniye sonra açık bağlantı 0'dı; sunucu uyanık kalırken Neon uyudu (uyanma saati 18.33.29'dan 20.05.15'e geçti).
+  Uyuyan veritabanına ilk istek 1,7 saniyede, ikincisi 0,26 saniyede 200 döndü. CU-saat tasarrufunun kendisi Neon panelinden izlenir.
 
 | Ocak hesabı (1 - 15 Ocak) | Render (sınır 750 saat) | Neon (sınır 100 CU-saat) |
 |---|---|---|
