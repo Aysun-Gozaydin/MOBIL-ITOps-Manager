@@ -68,7 +68,9 @@ Alanlar: `04-database-design.md`. Mobil veritabanına doğrudan bağlanmaz.
 
 ## Ekranlar ve davranışları
 
-### Açılış kontrolü (`/`, ekran sayılmaz)
+### Açılış kontrolü (`/`)
+
+Adım 8.5'te kendi tasarımıyla 30 numaralı ekran oldu (`design-system.md`); kontrolün sırası değişmedi.
 
 1. `GET /api/health` ile sunucu beklenir. 5 sn'de cevap yoksa "Sunucu uyanıyor..." görünür, sınır 120 sn (Adım 5'te yazıldı).
 2. Token yoksa giriş ekranı açılır.

@@ -1,8 +1,181 @@
-# Prompt: Yönetim Ekranları ve Genel Arama
+# Prompt: Yönetim modülü
 
-> Bu prompt PROMPT_STANDARD.md'ye uyar. Dayandığı modül dokümanları: `docs/modules/user-role-management.md`, `docs/modules/administration.md`, `docs/modules/search.md`
+> Yönetim modülünün giriş dosyası. İş sırası, onay noktaları ve sonuçlar buradadır; ayrıntı katman ve ekran dosyalarındadır.
 
-**Durum:** Onaylandı · **Tarih:** 2026-12-28 · **Adım:** 13
+**Özet**
+
+| Konu | Değer |
+|---|---|
+| Kapsam | Kullanıcı ve rol, kategori, departman, denetim kaydı |
+| Gereksinimler | FR-48 - FR-52, FR-55 - FR-61 · AC-02, AC-13, AC-17, AC-18, AC-19 · K1 - K12 |
+| İsterler | R03, R05 - R09, R13 - R17, R20, R27 |
+| Modül dokümanı | [`docs/modules/user-role-management.md`](../../../modules/user-role-management.md), [`docs/modules/administration.md`](../../../modules/administration.md) |
+| Adım ve commit'ler | Adım 13: `1b4860e`, `3baca88`, `fb19ce6`, `dd2b5b8`, `6b25196`, `5113ea4`, `60ca96a` |
+| Günlük | [Kayıt 17](../../PROMPT_JOURNAL.md) |
+
+**Dosyalar**
+
+| Dosya | Katman | Sırası |
+|---|---|---|
+| [`domain.md`](domain.md) | Modeller, enum'lar, iş kuralları | 1 |
+| [`repository.md`](repository.md) | API uçları, gövdeler, hata kodları | 2 |
+| [`provider.md`](provider.md) | Ekran durumu, yenileme, arama | 3 |
+| [`user-list-screen.md`](../../screens/user-list-screen.md), [`user-detail-screen.md`](../../screens/user-detail-screen.md), [`user-form-screen.md`](../../screens/user-form-screen.md), [`category-list-screen.md`](../../screens/category-list-screen.md), [`category-form-screen.md`](../../screens/category-form-screen.md), [`department-list-screen.md`](../../screens/department-list-screen.md), [`department-form-screen.md`](../../screens/department-form-screen.md), [`audit-list-screen.md`](../../screens/audit-list-screen.md) | Ekranlar | 4 |
+| [`security/authorization.md`](../../security/authorization.md) | Rotaların ve düğmelerin yetkisi | 2 - 4 |
+
+## Ortak sistem bağlamı
+
+<!-- ortak: base/system-context.md -->
+Bu bölüm sistemin 1.0.0 sürümündeki halini anlatır. İlgili özelliğe özgü rol, güvenlik ve veri kuralları aşağıdaki numaralı bölümlerdedir.
+
+### Sistem özeti
+
+ITOps Mobile, bir kurumun BT cihazlarını, zimmetlerini, destek taleplerini ve bakımlarını yöneten Android uygulamasıdır. Çalışan kendi cihazını görür ve sorun bildirir; BT personeli işi yürütür; yönetici hesapları,
+maliyeti ve denetim kaydını da yönetir. Bütün veri gerçek bir sunucudan gelir; uygulamada örnek (mock) veri yoktur.
+
+| Katman | Teknoloji |
+|---|---|
+| Mobil | Flutter 3.47.5, Dart 3.13.4, Material 3; yalnızca Android |
+| Mobil paketler | `provider` 6.1.6, `go_router` 18.2.1, `dio` 5.11.1, `flutter_secure_storage` 11.2.0, `shared_preferences` 2.5.6, `intl` 0.20.3, `mobile_scanner` 7.5.1, `fl_chart` 1.3.2 |
+| Backend | Java 25, Spring Boot 3.5.6 (Web, Security, Data JPA, Validation), `jjwt` 0.12.6 |
+| Veritabanı | PostgreSQL 18, 22 tablo; şema `database/01` - `05` SQL dosyalarındadır, Hibernate yalnızca doğrular (`ddl-auto=validate`) |
+| Canlı ortam | Backend Render'da (Docker, ücretsiz plan), veritabanı Neon'da. Adres: `https://mobil-itops-manager.onrender.com`, bütün uçların öneki `/api/v1` |
+
+**Mimari.** Her katman yalnızca bir alttakini çağırır; ekran doğrudan HTTP isteği atmaz:
+
+`screens/` ve `widgets/` → `providers/` (`ChangeNotifier`) → `repositories/` (uçlar, JSON → model) → `services/api_client.dart` (Dio, token, hata çevirme) → Spring Boot (`controller` → `service` → `repository`) → PostgreSQL
+
+`models/` ve `core/` (tema, router, yetki, hata sınıfı, biçimlendirme) her katmandan kullanılır. `main.dart` yalnızca servisleri ve genel provider'ları kurar.
+
+### Roller ve yetki sistemi
+
+Her kullanıcının tek rolü vardır (`users.role`). C: ekleme, R: okuma, U: güncelleme, D: silme.
+
+| Alan | `ADMIN` (yönetici) | `IT_STAFF` (BT personeli) | `EMPLOYEE` (çalışan) |
+|---|---|---|---|
+| Cihaz | C R U, konum değiştirme | C R U, konum hariç | R: yalnızca kendine zimmetli, fiyatsız |
+| Zimmet | C R U (zimmetle, iade, devir) | C R U | R: kendi; U: kendi teslimini onaylama |
+| Destek talebi | C R U, atama, her yorumu silme | C R U, atama, kendi yorumunu silme | C R: kendi; yorum; kendi yorumunu silme |
+| Bakım | C R U | C R U | Yok |
+| Bildirim | R U D: kendi | R U D: kendi | R U D: kendi |
+| Rapor | Hepsi, maliyet dahil | Maliyet hariç | Yalnızca kendi özeti |
+| Kullanıcı ve rol | C R U | R | Yok |
+| Kategori | C R U | C R U | Yalnızca seçim listesi |
+| Departman | C R U | Yalnızca seçim listesi | Yalnızca seçim listesi |
+| Denetim kaydı | R | Yok | Yok |
+| Kendi profili | R U (telefon, parola) | R U | R U |
+
+- **Mobilde:** yetki yalnızca `lib/core/permissions.dart` içindedir (`AppAction`, `can(role, action)`). Ekranda `role == ...` yazılmaz. Menü, rota koruması (`app_router.dart`, `redirectFor`) ve düğmeler aynı dosyayı
+  kullanır. Yetkisiz adres `/home`'a, oturumsuz kullanıcı `/login`'e yönlenir.
+- **Backend'de asıl karar:** (1) `JwtAuthenticationFilter` token'ı ve hesabı denetler, (2) `SecurityConfig` rolün ucu çağırıp çağıramayacağına bakar, (3) Service kaydın sahibini denetler, (4) veritabanı iş kuralını korur. İstek
+  elle gönderilse de bu dört kontrol çalışır.
+- **Kanıt:** `PermissionMatrixIntegrationTest` 59 satırlık yetki tablosunu üç rolün token'ıyla dener.
+
+### Güvenlik mekanizması
+
+| Konu | Kural |
+|---|---|
+| Parola | Veritabanında yalnızca BCrypt özeti (`users.password_hash`); `ck_users_password_bcrypt` düz metni reddeder. En az 8 karakter, en fazla 72 bayt |
+| Oturum | JWT (HMAC imzalı), süresi 8 saat. İçinde kullanıcı numarası ve parola özetinin parmak izi (`pwf`) vardır; rol ve parola özeti yoktur. Yenileme anahtarı yoktur |
+| Her istekte | Kullanıcı veritabanından okunur: hesap kapatılırsa veya rolü değişirse hemen uygulanır |
+| Parola değişince | Önceki bütün token'lar 401 alır; değiştiren telefon cevaptaki yeni token'la sürer |
+| Kilit | 5 hatalı denemeden sonra 15 dakika. Hatalı giriş mesajı her nedende aynıdır |
+| Telefonda token | `flutter_secure_storage` (Android Keystore), anahtar `access_token`. Parola, rol ve kullanıcı bilgisi diske yazılmaz |
+| HTTPS | Yayın sürümü yalnızca `https://` adresini kabul eder (`AppConfig.isConfigured`) |
+| Çevrimdışı kopya | Beş listenin ilk 20 satırı, kullanıcı ve role bağlı (`ListCache`). Fiyat, maliyet, seri numarası, konum ve notlar saklanmaz; kullanıcılar, denetim kaydı ve raporlar hiç saklanmaz. Çıkışta silinir; Android yedeği kapalıdır |
+| Sırlar | `JWT_SECRET` ve veritabanı parolası yalnızca ortam değişkenindedir; koda, log'a, repoya ve ekran görüntüsüne yazılmaz |
+
+Token iptali `ea1796f` ve `8d13ce3`, çevrimdışı kopya `28d0430` ile eklendi; önceki adımlarda yoktular.
+
+### Veri ve silme politikası
+
+- Kayıt silinmez: cihaz emekliye ayrılır, hesap kapatılır, departman pasife alınır. Silmeyi veritabanı da engeller (`fn_block_delete`). Yalnızca yorum ve bildirim silinir.
+- Durum geçmişleri ve denetim kaydı değiştirilemez (`fn_block_modification`).
+- Zamanlar UTC saklanır (`TIMESTAMPTZ`), mobilde yerel saate çevrilir.
+
+### API kuralları
+
+İstek ve cevap JSON'dur; giriş ve kayıt dışında her istek `Authorization: Bearer <token>` taşır. Sayfalı cevap: `{"content": [], "page": 0, "size": 20, "totalElements": 0, "totalPages": 0}`. Hata biçimi her uçta aynıdır:
+
+```json
+{"timestamp": "2026-12-16T10:00:00Z", "status": 409, "error": "Conflict", "message": "Bu seri numarası başka bir cihaza kayıtlı", "path": "/api/v1/assets"}
+```
+
+`ApiClient` her hatayı `AppException`'a (`type`, `message`, `fieldErrors`) çevirir; ekran HTTP kodunu bilmez:
+
+| Durum | `type` | Kullanıcının gördüğü |
+|---|---|---|
+| İnternet yok, zaman aşımı | `network` | "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin." ve "Tekrar dene"; token silinmez |
+| 400 | `validation` | `fieldErrors` ilgili alanın altında, yoksa `message` |
+| 401, girişte | `unauthorized` | Backend'in mesajı |
+| 401, diğer | `sessionExpired` | Giriş ekranı: "Oturumunuzun süresi doldu, lütfen tekrar giriş yapın." |
+| 403 | `forbidden` | "Bu işlem için yetkiniz yok." |
+| 403, parola zorunlu | `mustChangePassword` | Parola değiştirme ekranı |
+| 404 | `notFound` | "Kayıt bulunamadı veya kaldırılmış." |
+| 409 | `conflict` | Backend'in Türkçe mesajı; formda girilenler kalır |
+| 5xx, okunamayan cevap | `server` | "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin." |
+
+### Ekran kuralları
+
+- Veri çeken ekran dört durumu gösterir (`AsyncView`, `ViewStatus`): yükleniyor (iskelet), hata ("Tekrar dene"), boş (açıklama), veri. Yenileme hatasında eski veri kalır.
+- 600 dp altında tek sütun ve alt menü; 600 dp ve üstünde yan ray, liste en fazla 720 dp, form en fazla 560 dp. 360 dp, 800 dp ve %130 yazıda taşma olmaz.
+- Erişilebilirlik: dokunma alanı en az 48 dp, ikon düğmesinin ipucu vardır, anlam yalnızca renkle verilmez, kontrast WCAG AA.
+- Renk, boşluk ve yazı boyutu `app_theme.dart` ve `app_colors.dart`'tan gelir; ekranda sabit değer yazılmaz. Metinler Türkçedir, ham değer (`IN_PROGRESS`) gösterilmez.
+
+### Kod kuralları
+
+- Dosya `snake_case.dart`, sınıf `PascalCase`, üye `camelCase`; ekran `XxxScreen`, durum `XxxProvider`, API `XxxRepository`. Kod İngilizce, yorum ve ekran metni Türkçe.
+- JSON elle okunur; eksik zorunlu alan ve bilinmeyen enum hatadır. Tarih ve para `core/formatters.dart` ile yazılır.
+- 300 satırı geçen ekran `screens/<modül>/widgets/` altında bölünür. Yeni paket ancak modülün dokümanında yazıyorsa eklenir.
+- Her parçada `dart format .`, `flutter analyze` (0 sorun) ve `flutter test` geçer; commit mesajı ve test adı gereksinim numarası taşır.
+- Testler `test/` altında `lib/` ile aynı klasör yapısındadır ve gerçek sunucuya gitmez; sahte sınıflar yalnızca `test/fakes/` içindedir.
+<!-- /ortak -->
+
+## Ortak modül bağlamı
+
+<!-- ortak: modules/administration/module-context.md -->
+### Yönetimin tabloları
+
+| Tablo | Alanlar ve kurallar |
+|---|---|
+| `users` | `user_id`, `employee_id` (tekil), `password_hash`, `role`, `account_status` (`PENDING`, `ACTIVE`, `DISABLED`), `must_change_password`, `failed_login_attempts`, `locked_until`?, `last_login_at`?, `approved_by_id`? ve `approved_at`? (birlikte) |
+| `asset_categories` | `category_id`, `name` (100, tekil), `spec_type` (`COMPUTER`, `PRINTER`, `NETWORK`, `MONITOR`, `NONE`), `maintenance_interval_days`? (pozitif) |
+| `departments` | `department_id`, `name` (100, tekil), `description`? (255), `is_active`, `created_at` |
+| `audit_logs` | `audit_id`, `actor_user_id`?, `action`, `entity_type` (50), `entity_id`?, `old_values`? ve `new_values`? (JSONB), `ip_address`?, `created_at` |
+
+- **Tetikleyiciler:** `trg_users_02_guard` pasif çalışanın hesabının açılmasını ve başka aktif yönetici olmadan onaylamayı engeller; `trg_employees_02_deactivate` çalışan pasife alınınca hesabını kapatır; `trg_audit_logs_immutable` denetim satırının değişmesini ve silinmesini engeller.
+- **Silme politikası:** kullanıcı silinmez (`trg_users_no_delete`), hesabı kapatılır; departman pasife alınır; kategorinin ne silme ne pasife alma ucu vardır.
+
+### Yönetimin API örnekleri
+
+Sırayla `GET /asset-categories`, `GET /departments` ve `GET /audit-logs` (`content`) satırı:
+
+```json
+[{"categoryId": 1, "name": "Yazıcı", "specType": "PRINTER", "maintenanceIntervalDays": 90, "assetCount": 8},
+ {"departmentId": 3, "name": "Muhasebe", "description": "Fatura ve ödemeler", "active": true, "createdAt": "2026-12-01T08:00:00Z"},
+ {"auditId": 1, "actorUserId": 1, "actorName": "Ad Soyad", "action": "ROLE_CHANGE", "entityType": "users", "entityId": 110,
+  "oldValues": {"role": "EMPLOYEE"}, "newValues": {"role": "IT_STAFF"}, "createdAt": "2026-12-26T06:32:00Z"}]
+```
+
+Gövdeler sırayla kategori (`POST`, `PUT`), departman (`POST`, `PUT`), departman durumu, hesap açma, rol ve hesap durumu:
+
+```json
+[{"name": "Yazıcı", "specType": "PRINTER", "maintenanceIntervalDays": 90}, {"name": "Muhasebe", "description": null}, {"active": false},
+ {"employeeId": 34, "role": "EMPLOYEE", "temporaryPassword": "…"}, {"role": "IT_STAFF"}, {"status": "DISABLED"}]
+```
+
+Kullanıcı cevabı `GET /auth/me` ile aynı biçimdedir; `approvedAt` ve `approvedById` de gelir.
+
+### Yönetim modülünün dosyaları
+
+| Katman | Dosyalar |
+|---|---|
+| Model ve kural | `lib/models/user.dart`, `lib/models/asset_category.dart`, `lib/models/department.dart`, `lib/models/audit_entry.dart`, `lib/core/user_rules.dart`, `lib/core/audit_text.dart`, `lib/core/catalog_errors.dart` |
+| Repository | `lib/repositories/user_repository.dart`, `lib/repositories/category_repository.dart`, `lib/repositories/department_repository.dart`, `lib/repositories/audit_repository.dart` |
+| Provider | `lib/providers/user_list_provider.dart`, `lib/providers/user_detail_provider.dart`, `lib/providers/category_list_provider.dart`, `lib/providers/department_list_provider.dart`, `lib/providers/audit_list_provider.dart` |
+| Ekran | `lib/screens/users/`, `lib/screens/categories/`, `lib/screens/departments/`, `lib/screens/audit/` |
+| Backend | `UserController`, `AssetCategoryController`, `DepartmentController`, `NotificationController` (denetim uçları da buradadır) |
+<!-- /ortak -->
 
 ## 1. Rol ve bağlam
 
@@ -12,16 +185,23 @@ Kıdemli bir Flutter geliştiricisi olarak çalışıyorsun. Kullanıcı öğren
 - **Hazır parçalar:** `PagedListProvider`, `PagedListView`, `AppListRow`, `InitialsAvatar`, `ModuleBadge`, `StatusChip`, `FilterMenu`, `AppSearchBar`, `ModuleFab`,
   `GradientHeader`, `SectionCard`, `ActionBar`, `showAppSheet`, `showConfirmDialog`, `SearchPicker`, `DateField`, `FormCard`, `SubmitButton`, `FormSubmitProvider`,
   `AsyncView`, `SkeletonList`, `foldForSearch`, `Validators.newPassword`, dört kullanıcı `AppAction`'ı. Yenisi yazılmaz, bunlar kullanılır.
-- **Henüz yok:** `/users` `ComingSoonScreen` gösteriyor; kategori, departman, denetim kaydı ve arama rotası yok. Ana sayfadaki çubuk cihaz listesini açıyor.
+- **Henüz yok:** `/users` `ComingSoonScreen` gösteriyor; kategori, departman ve denetim kaydı rotası yok.
 - **Backend:** Render'da canlı, gereken uçların hepsi hazır. Yetki testinde 46 satır var; kategori, departman ve denetim kaydı satırları eksik.
 - **Bulut:** 60 kullanıcı; Fatma Şahin (#110) ve Burak Arslan (#9) "Onay bekliyor". Tek aktif yönetici `ahmet.yilmaz@itops.local`.
 
+### Akış
+
+- **Önce:** bütün modüller; yönetim onların kullandığı hesap, kategori ve departmanı düzenler.
+- **Üretir:** sekiz ekran dosyası; ortak `RecordLoader`, `UnsavedChangesScope`, `PasswordField`.
+- **Sonra:** aynı adımda genel arama (`../search/README.md`), ardından kapanış (Adım 14).
+- **İlişkiler:** onaylanan kişi giriş yapar; kategori cihaz formunu ve bakım aralığını, departman cihaz ve raporları etkiler; bütün önemli işlemler denetim kaydına düşer.
+
 ## 2. Amaç
 
-Yönetici başvuruları, rolleri, kategori ve departmanları telefondan yönetsin ve kimin neyi değiştirdiğini görsün; BT ekibi her kaydı tek kutudan bulsun.
+Yönetici başvuruları, rolleri, kategori ve departmanları telefondan yönetsin ve kimin neyi değiştirdiğini görsün.
 
-- **FR:** FR-48 - FR-52, FR-55 - FR-61 (zorunlu); FR-71, FR-72, FR-69. Ortak: NFR-01 - NFR-05, NFR-08 - NFR-13
-- **AC:** AC-02 (ikinci yarısı), AC-17, AC-18, AC-19, AC-28, AC-29. Modüllerin kendi kriterleri: K1 - K16
+- **FR:** FR-48 - FR-52, FR-55 - FR-61 (zorunlu); FR-69. Ortak: NFR-01 - NFR-05, NFR-08 - NFR-13
+- **AC:** AC-02 (ikinci yarısı), AC-17, AC-18, AC-19. Modüllerin kendi kriterleri: K1 - K12
 - **R:** R02, R03, R05, R06, R07, R08, R09, R13, R14, R15, R16, R17, R20, R27, R28
 
 ## 3. Girdiler
@@ -31,13 +211,13 @@ Yönetici başvuruları, rolleri, kategori ve departmanları telefondan yönetsi
 | Kaynak | Kullanılacak kısım |
 |---|---|
 | `CLAUDE.md` | Çalışma kuralları |
-| `docs/modules/user-role-management.md`, `docs/modules/administration.md`, `docs/modules/search.md` | Tamamı. Alanlar, metinler, iş kuralları ve mesajlar buradan alınır |
-| `docs/modules/design-system.md` | Bileşenler, arama çubuğu (P1), golden kuralları |
+| `docs/modules/user-role-management.md`, `docs/modules/administration.md` | Tamamı. Alanlar, metinler, iş kuralları ve mesajlar buradan alınır |
+| `docs/modules/design-system.md` | Bileşenler, golden kuralları |
 | `docs/modules/dashboard.md`, `docs/modules/assets.md`, `docs/modules/tickets.md`, `docs/modules/assignments.md`, `docs/modules/maintenance.md` | Menü, listelere giden bağlantılar |
 | `docs/02-functional-requirements.md` | Yukarıdaki FR, NFR ve AC'ler |
 | `docs/03-technical-architecture.md` | Katmanlar, durum yönetimi, Render ve CI |
 | `docs/05-ui-ux-guidelines.md` | Ekran listesi, menü, renkler |
-| `docs/06-authentication-authorization.md` | "Kategori, departman, denetim kaydı ve arıza", "Kullanıcı, rol ve profil", "Genel arama" tabloları |
+| `docs/06-authentication-authorization.md` | "Kategori, departman, denetim kaydı ve arıza", "Kullanıcı, rol ve profil" tabloları |
 
 **Backend** (`backend/src/main/java/com/itops/manager/` altında; yalnızca okunur)
 
@@ -48,9 +228,16 @@ Yönetici başvuruları, rolleri, kategori ve departmanları telefondan yönetsi
 | `controller/DepartmentController.java`, `service/DepartmentService.java` | Departman alanları, pasife alma kuralı |
 | `controller/NotificationController.java`, `repository/query/NotificationQueryRepository.java` | Denetim süzgeçleri, sıra, gün sınırı |
 | `config/SecurityConfig.java`, `exception/DatabaseErrorMapper.java` | Yetki, hata kodları |
-| `repository/query/` altında `AssetQueryRepository.java`, `TicketQueryRepository.java`, `AssignmentQueryRepository.java`, `MaintenanceQueryRepository.java` | `q` parametresinin aradığı alanlar |
 
 Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
+
+### Veri
+
+`users`, `asset_categories`, `departments` yazılır; `audit_logs` yalnızca okunur. Kullanıcı ve kategori silinmez; departman pasife alınır.
+
+### API
+
+`/users` (5 uç), `/asset-categories` (3), `/departments` (4), `/audit-logs` (2) ve seçim için `/employees`.
 
 ## 4. Kısıtlar
 
@@ -66,6 +253,20 @@ Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
 - Kod İngilizce, yorum ve ekran metni Türkçe. Token ve parola koda, çıktıya, teste veya dokümana girmez.
 - `POST /notifications/generate` çağrılmaz.
 - **Bulutta yalnızca Fatma Şahin'in hesabı değişir; 1 kategori ve 1 departman eklenir.** Demo hesaplarının rolü ve parolası değiştirilmez, Burak Arslan'a dokunulmaz.
+
+### Roller ve yetkiler
+
+- `ADMIN`: bütün işlemler; kendi rolünü ve hesabını değiştiremez.
+- `IT_STAFF`: kullanıcıları **salt okunur** görür, kategori ekler ve düzenler. Departman ve denetim kaydına erişemez.
+- `EMPLOYEE`: hiçbir yönetim ekranını göremez; kategori ve departman adlarını yalnızca backend'in okuma ucundan alabilir.
+- **Yetki testi satırları** (`ADMIN`, `IT_STAFF`, `EMPLOYEE`): kullanıcı okuma Y Y N, yazma Y N N · kategori okuma Y Y Y, yazma Y Y N · departman okuma Y Y Y, yazma Y N N · denetim Y N N.
+
+### Güvenlik
+
+- Rol ve hesap durumu her istekte veritabanından okunur; değişiklik eski token için de hemen geçerlidir.
+- Son aktif yönetici kapatılamaz ve rolü düşürülemez (`LastAdminGuard`).
+- Denetim satırı veritabanında değiştirilemez ve silinemez.
+- Geçici parola yalnızca istekte bulunur.
 
 ## 5. Adımlar ve onay noktaları
 
@@ -90,12 +291,8 @@ Her parça kendi testleriyle biter. `dart format`, `flutter analyze` ve `flutter
 4. **DUR 2:** Kullanıcı listesinin ve detayının (onay bekleyen, aktif, kendi hesabı) açık ve koyu telefon görüntüsünü, test sayısını ve sapmaları göster. Onaysız Parça 3'e geçme.
 5. **Parça 3: Kategori ve departman (FR-55 - FR-59)**: yeni `AppAction` ve `AppSection`'lar, okumanın `CategoryRepository`'ye taşınması, dört ekran. Test: T10 - T13, T04'ün ilgili kısmı.
 6. **Parça 4: Denetim kaydı (FR-60, FR-61)**: metin tablosu, liste, süzgeçler, ayrıntı paneli. Test: T14, T15, T04'ün ilgili kısmı. Golden G18.
-7. **Parça 5: Genel arama ve Yardım (FR-71, FR-72, FR-69)**
-   1. `redirectFor`'un bölümsüz adreste de yetki sorması, arama provider'ı ve ekranı, dört listenin satırının (`_AssetTile` vb.) `widgets/` altına taşınması, listelerin başlangıç metni alması, ana sayfa çubuğu, Yardım soruları.
-   2. `ComingSoonScreen` ve `AssetListRequest.openSearch` kullanılmıyorsa silinir.
-   3. Test: T16 - T19, T04'ün kalanı. Golden G19.
-8. **DUR 3:** Kategori, departman, denetim kaydı ve arama ekranlarının açık ve koyu görüntüsünü göster. Onaysız emülatöre geçme; canlı veri bundan sonra değişir.
-9. **Emülatör denemesi:** E0 - E9, profile sürümü (`flutter build apk --profile`, bulut ayarıyla). Derlemeden önce boş disk alanına bak; 3 GB'ın altındaysa **DUR** ve sor.
+7. **DUR 3:** Kategori, departman ve denetim kaydı ekranlarının açık ve koyu görüntüsünü göster. Onaysız emülatöre geçme; canlı veri bundan sonra değişir.
+8. **Emülatör denemesi:** E0 - E9, profile sürümü (`flutter build apk --profile`, bulut ayarıyla). Derlemeden önce boş disk alanına bak; 3 GB'ın altındaysa **DUR** ve sor.
    Emülatör, kullanıcı Docker ve diğer Claude oturumu için "kapattım" dedikten sonra `-gpu host -dns-server 8.8.8.8` ile açılır.
    - **Girişleri sen yap.** Hesaplar: `kerem.erdogan@demo.itops.local` (`EMPLOYEE`), `deniz.kurt@demo.itops.local` (`IT_STAFF`), `ahmet.yilmaz@itops.local` (`ADMIN`).
      Fatma Şahin (`fatma.sahin@itops.local`) da aynı yolla ve aynı `DEMO_PASSWORD` ile girer (kullanıcı teyidi, 2026-12-28).
@@ -107,11 +304,23 @@ Her parça kendi testleriyle biter. `dart format`, `flutter analyze` ve `flutter
    - **Her kayıttan önce** formdaki ad ekrandan okunur; "MOB-TEST " ile başlamıyorsa kaydedilmez.
    - Rol denemesinin sonunda Fatma'nın rolü API'den okunur; `EMPLOYEE` değilse başka senaryoya geçilmez, önce bu düzeltilir.
    - Fazladan kayıt veya başka hesapta değişiklik görülürse **DUR** ve sor. Bulunan her hata için önce testi yaz, sonra düzelt.
-10. **Bitiş kontrolü (E9):** `user-role-management.md` "Kalıcı değişiklikler" tablosu API ile satır satır karşılaştırılır; diğer 59 hesabın rolü ve durumu E0 ile aynıdır.
-11. **Kapanış:** bölüm 8 cevaplanır, bölüm 10 doldurulur; `docs/07`, `PROMPT_LOG.md`, `CLAUDE.md` güncellenir.
-12. **DUR 4:** Emülatör sonuçlarını, hocanın sorabileceği üç soruyu cevaplarıyla ve günlük kaydı önerisini göster. Adım 14'e geçme.
+9. **Bitiş kontrolü (E9):** `user-role-management.md` "Kalıcı değişiklikler" tablosu API ile satır satır karşılaştırılır; diğer 59 hesabın rolü ve durumu E0 ile aynıdır.
+10. **Kapanış:** bölüm 8 cevaplanır, bölüm 10 doldurulur; `docs/07`, `PROMPT_LOG.md`, `CLAUDE.md` güncellenir.
+11. **DUR 4:** Emülatör sonuçlarını, hocanın sorabileceği üç soruyu cevaplarıyla ve günlük kaydı önerisini göster. Adım 14'e geçme.
 
 Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştirilerek geçirilmez (bölüm 4'te sayılanlar dışında).
+
+### Ekran ve davranış
+
+| Ekran | Rota | Rol |
+|---|---|---|
+| `UserListScreen`, `UserDetailScreen` | `/users`, `/users/:id` | `ADMIN`, `IT_STAFF` (salt okunur) |
+| `UserFormScreen` | `/users/new` | `ADMIN` |
+| `CategoryListScreen`, `CategoryFormScreen` | `/categories`, `/categories/new`, `/categories/:id/edit` | `ADMIN`, `IT_STAFF` |
+| `DepartmentListScreen`, `DepartmentFormScreen` | `/departments`, `/departments/new`, `/departments/:id/edit` | `ADMIN` |
+| `AuditListScreen` | `/audit-logs` | `ADMIN` |
+
+Rol, hesap ve pasife alma işlemleri onay ister; yapılamayan işlemin nedeni ekranda yazar.
 
 ## 6. Beklenen çıktı biçimi
 
@@ -121,7 +330,6 @@ Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştiriler
 | 2 | `lib/models/user.dart`, `employee.dart`; `lib/core/user_rules.dart`; `lib/repositories/user_repository.dart`; `lib/providers/user_list_provider.dart`, `user_detail_provider.dart`; `lib/screens/users/`; `lib/screens/more/more_screen.dart`; `lib/widgets/status_chip.dart`; `lib/core/app_router.dart`, `permissions.dart`; `lib/main.dart` |
 | 3 | `lib/models/asset_category.dart`, `department.dart`; `lib/repositories/category_repository.dart`, `department_repository.dart`, `asset_repository.dart`; `lib/providers/category_list_provider.dart`, `department_list_provider.dart`; `lib/screens/categories/`, `departments/`; `lib/core/app_menu.dart`, `app_colors.dart`, `permissions.dart`, `app_router.dart` |
 | 4 | `lib/models/audit_entry.dart`; `lib/core/audit_text.dart`; `lib/repositories/audit_repository.dart`; `lib/providers/audit_list_provider.dart`; `lib/screens/audit/` |
-| 5 | `lib/providers/search_provider.dart`, `asset_list_request.dart`, `ticket_list_request.dart`; `lib/screens/search/`; `lib/screens/home/widgets/home_header.dart`; dört liste ekranı; `lib/screens/help/help_topics.dart`; `lib/core/app_router.dart` |
 | Test | `test/` altında aynı yapıda karşılıkları; `test/golden/` |
 | Görüntü | `docs/screenshots/adim13-*.png` |
 
@@ -130,10 +338,14 @@ Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştiriler
 **Sohbette gösterilecekler:** her parçada commit numarası, test sayısı, CI sonucu ve sapmalar; DUR 1'de Render adımları ve saat karşılaştırması; DUR 2 ve DUR 3'te görüntüler;
 emülatörde senaryo başına sonuç; en sonda öz denetim cevapları ve denenmeyenler.
 
+### Kod
+
+Sınıflar: `UserRepository`, `CategoryRepository`, `DepartmentRepository`, `AuditRepository` ve beş provider. Kurallar: `userOperations`, `userLockReason`, `roleSummary`, `auditChanges`, `isSameName`, `nameConflictOf`.
+
 ## 7. Kabul kriterleri ve test planı
 
-- **Kabul kriterleri:** K1 - K16; AC-02, AC-17, AC-18, AC-19, AC-28, AC-29
-- **Otomatik testler:** B01, T01 - T19, G17 - G19. Test adında FR numarası geçer.
+- **Kabul kriterleri:** K1 - K12; AC-02, AC-17, AC-18, AC-19
+- **Otomatik testler:** B01, T01 - T15, G17, G18; aramanın testleri (T16 - T19, G19) `../search/README.md`'dedir. Test adında FR numarası geçer.
 - **Emülatör:** E0 - E9, bulut backend'iyle, üç rolle.
 - **Komutlar:** `flutter analyze` 0 sorun; `flutter test -j 6` tamamı geçer (golden dahil, bu Mac'te, tek süreçte); backend `mvn test` tamamı geçer; CI iki işte de yeşil.
 
@@ -149,8 +361,6 @@ emülatörde senaryo başına sonuç; en sonda öz denetim cevapları ve denenme
 | FR-59, AC-18 | K10 | T11, T13 | E6 |
 | FR-60, NFR-09 | K11 | T11, T15 | E7 |
 | FR-61, AC-19 | K12 | T10, T14, T15 | E7 |
-| FR-71, AC-28 | K13, K14, K15 | T16, T17, T18 | E8 |
-| FR-72, AC-29 | K16 | T18 | E8, E9 |
 | FR-69 | K6 | Yardım'ın hazır rol testi; yeni sorular eklenir | E9 |
 | R13, R14, R16, R17 | K6 | T03, T04 | E1, E9 |
 | R15 | K6 | B01 | E7 (API) |
@@ -181,7 +391,7 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 - [ ] Bölüm 4'te sayılanlar dışında beklentisi değişen test var mı? (Beklenen: hayır)
 - [ ] Diğer 59 hesabın rolü ve durumu E0 ile aynı mı? Fatma `EMPLOYEE` ve `ACTIVE` mi?
 - [ ] Parola, giriş ekranı ve odak doğrulanmadan gönderildi mi? (Beklenen: hayır)
-- [ ] Üç modül dokümanı ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
+- [ ] İki modül dokümanı ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
 - [ ] Denenmeyenler ayrı listelendi mi?
 
 ## 9. Bilinen riskler
@@ -195,8 +405,6 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 | Benzer adlı kategori | Kalıcı çift kayıt | Telefonda harf farkı yok sayılarak karşılaştırılır; T12 |
 | Denetim değerlerinin alanları sabit değil | Ekran çöker veya bilgi gizlenir | `Map`, ham ada düşme, `"null"` ve iç içe değer; T14 |
 | Denetim tarihi UTC | Gece işlemleri önceki günde çıkar | Dokümanda yazılı; T11 |
-| `redirectFor` değişikliği diğer rotaları etkiler | Yetkili kullanıcı yönlenir | Var olan rota testleri değişmeden geçer; T04 |
-| Dört liste ekranına arama metni eklenir | Var olan süzgeç bozulur | Liste testleri değişmeden geçer; T18 |
 | Backend commit'i Render'ı tetikler | Deploy sırasında servis kısa süre yanıt vermeyebilir | Emülatör denemesiyle aynı anda yapılmaz (Parça 1); sonunda `/api/health` 200 beklenir |
 | Takvim: Adım 13'ün günü 29 Aralık | Adım 14 kayar | Kayarsa genel arama ertelenir (Parça 5, bu yüzden sonda); A katmanı ertelenmez |
 
@@ -218,7 +426,6 @@ Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazıl
 | E5 | Geçti; kategori #21 eklendi, aralığı 365 oldu; benzer ad reddedildi; "Yazıcı"nın türü kilitli ("12 cihaz olduğu için değiştirilemez"), kaydedilmeden çıkıldı |
 | E6 | Geçti; departman #26 eklendi, açıklaması değişti, pasife alındı, yeniden açılıp yine pasife alındı; "Muhasebe"de düğme kapalı ("7 aktif çalışanı var") |
 | E7 | Geçti; rol süzgeci 2, bugünün tarihi 88, kategori türü 2: üçü de API ile aynı. Ayrıntıda "BT Personeli → Çalışan" ve "Boş → 365". `IT_STAFF` token'ı iki denetim ucunda da 403 aldı |
-| E8 | Geçti; "MOB-TEST-002" 1, 1, 3, 2 ve "monit" 11 talep: API ile aynı. "Tümünü gör" listeyi aynı metin ve 11 taleple açtı; zimmet #394 açılıp dönüldü; sonuçsuz metnin mesajı göründü |
 | E9 | Geçti; çalışanda yönetim bölümü ve genel arama yok; internetsiz listede hata ve "Tekrar dene"; koyu tema, 800 dp, yatay. **Bir görünüm hatası bulundu** (aşağıda). Bitiş kontrolü temiz |
 
 **Bitiş kontrolü (API):** diğer 59 hesabın rolü ve durumu E0 ile aynı; Burak Arslan "Onay bekliyor". Yeni kayıt yalnızca kategori #21 ve departman #26 (pasif).
@@ -237,11 +444,7 @@ Fatma'nın 5, kategorinin 2 denetim satırı var; kalan yeni satırlar giriş ka
 | Detayın istekleri | İkisi birlikte | Art arda | Çalışan numarası ilk cevapta geliyor |
 | Pasif çalışanın aktif hesabı | Çubuk yok | Rol ve kapatma düğmeleri kaldı | Hesap kapatılabilsin; normalde bu durum oluşmaz |
 | Ortak parçalar | Belirtilmedi | Çalışan seçme paneli ve parola alanı `lib/widgets/`'a taşındı; `RecordLoader` ve `UnsavedChangesScope` eklendi | Birden fazla ekran kullanıyor |
-| Arama kartında durum | Liste satırıyla aynı | Etiket yazının altında | Telefonda kişi adı kesiliyordu |
-| Arama sonuçları | Belirtilmedi | Kayıt değişince yenilenir | Eski satır kalmasın; ayrı testi yok |
-| Aramadan detaya geçiş | Belirtilmedi | İkon uçma animasyonu kapalı | Aynı kayıt alttaki listede de olabilir |
 | Departman durumu | Belirtilmedi | İşlemden sonra sayfa açık kalır | Yeni durum hemen görünür |
-| Çubuğun yazısı | "Cihaz, talep veya etiket ara…" (ilk onay) | "Cihaz, talep, etiket ara…" | 360 dp'de kesiliyordu |
 | `role == ...` yasağı | Ekranda yazılmaz | `user_action_bar.dart` hedef kullanıcının rolünü uyarı metni için karşılaştırır | Yetki kararı değildir; yetki `can()` ve `user_rules.dart`'ta |
 
 Beklentisi değişen testler: "Diğer" menüsü, yetki tablosu, ana sayfa çubuğu ve Yardım soruları (bölüm 4'te sayılanlar). Kategori okumanın testi `asset_repository_test`'ten
@@ -252,7 +455,6 @@ Beklentisi değişen testler: "Diğer" menüsü, yetki tablosu, ana sayfa çubu�
 | Konu | Prompt'ta | Yapılan | Neden |
 |---|---|---|---|
 | Benzer ad (E5) | Küçük harfle aynı ad | Klavye "MOB-TEST kategori" yaptı; düğmeye internet kapalıyken basıldı | Kontrol başarısız olsaydı silinemeyen ikinci kategori kalırdı |
-| Arama metni (E8) | "monitör" | "monit" | Deneme aracı Türkçe harf yazamıyor; ikisi de 11 talep |
 | Departman (E6) | Pasife alma | Ayrıca yeniden açıldı ve yine pasife alındı | K10'un "açılır" kısmı da görülsün; yeni kayıt oluşturmaz |
 | Kapalı hesapla giriş (E4) | Bir deneme | Betik boşalan parola alanıyla düğmeye ikinci kez bastı | Telefon isteği göndermedi; denetimde tek `LOGIN_FAILED` var |
 

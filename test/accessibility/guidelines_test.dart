@@ -9,7 +9,7 @@ import '../fakes/screen_helpers.dart';
 import '../golden/golden_support.dart';
 import 'checked_screens.dart';
 
-// T01: Flutter'ın erişilebilirlik kılavuzları (docs/prompts/final-release.md bölüm 7).
+// T01: Flutter'ın erişilebilirlik kılavuzları (docs/prompts/release/final-release.md bölüm 7).
 // Kontrast kılavuzu contrast_test.dart'tadır.
 
 const _guidelines = {

@@ -125,7 +125,7 @@ koruması `actionForPath`'e eklenen satırla çalışır ve bölümü olmayan ad
 **Emülatörde E8** (`IT_STAFF`): "MOB-TEST-002" aranır; dört grubun toplamı API ile karşılaştırılır; zimmet detayı açılıp dönülür; sonucu 5'ten çok olan "monitör" ile "Tümünü gör";
 sonuçsuz metin. Deneme aracı "ö" yazamadığı için aynı 11 talebi bulan "monit" yazıldı.
 
-**Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/administration-and-search.md` bölüm 10'da.
+**Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/modules/administration/README.md` bölüm 10'da.
 
 ## Kodlama standartları ve mimari kurallar
 

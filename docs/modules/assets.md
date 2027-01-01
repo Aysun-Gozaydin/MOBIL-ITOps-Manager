@@ -148,7 +148,8 @@ Satıra dokununca detay açılır.
 | Satın alma ve maliyet | Fiyat, fatura, tarih, tedarikçi, toplam bakım maliyeti | `ADMIN`, `IT_STAFF` |
 | Yaşam döngüsü | Olaylar, en yeni üstte | `ADMIN`, `IT_STAFF` |
 
-**İşlemler:** Düzenle ve Durum değiştir (`ADMIN`, `IT_STAFF`), Konum değiştir (`ADMIN`). `EMPLOYEE` hiçbir düğme görmez.
+**İşlemler:** Düzenle ve Durum değiştir (`ADMIN`, `IT_STAFF`), Konum değiştir (`ADMIN`). `EMPLOYEE` bu düğmeleri görmez; onun tek düğmesi "Sorun bildir"dir (Adım 9), yeni talep
+formunu cihaz seçili açar.
 Adım 10'dan sonra çubuğun birincil düğmesi müsait ve kişisel cihazda "Zimmetle", zimmetli cihazda "İade al"dır; tablo `assignments.md`
 "Diğer ekranlardaki bağlantılar" bölümündedir.
 
@@ -429,7 +430,7 @@ Kaydetme zaman aşımına uğrarsa kayıt sunucuda oluşmuş olabilir. İkinci g
 | E3 | `IT_STAFF`: E2'deki cihazı düzenleme; faturalı bir cihazda aynı değerlerle kaydedip fatura bağının kaldığını görme | K5 |
 | E4 | `ADMIN`: test cihazının konumunu değiştirme, yaşam döngüsünde görme | K7 |
 | E5 | `IT_STAFF`: test cihazı Arızalı → Müsait → Emekli; sonra durumun kapalı olması | K6 |
-| E6 | `EMPLOYEE`: "Cihazlarım" ve detay; fiyat ve düğme yok | K2, K3 |
+| E6 | `EMPLOYEE`: "Cihazlarım" ve detay; fiyat ve yönetim düğmesi yok | K2, K3 |
 | E7 | İnternet kapalıyken liste, sonra "Tekrar dene" | AC-14 |
 | E8 | 800 dp ve yatay ekran | K8 |
 | E9 | `ADMIN`: emülatörün sanal kamerasına konan `A-0001` QR görselini okutma; kayıtlı olmayan kod | K9, AC-16 |

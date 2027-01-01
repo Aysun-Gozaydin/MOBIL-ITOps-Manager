@@ -211,6 +211,7 @@ gerçek telefonda denenmedi.
 
 Neon hesabı, uyanık backend'in veritabanını da uyutmadığı ve boyutun en düşükte (0,25 CU) kaldığı varsayımıyladır. Proje 0,25 - 2 CU arasında kendiliğinden büyür; o 15 günde ortalama 0,41 CU'yu aşarsa sınır dolar. Bu yüzden kullanım
 5 Ocak'ta panelden yeniden bakılır (beklenen en çok 20 CU-saat). GitHub zamanlanmış işleri geciktirebilir veya atlayabilir; sunucunun açık kalması garanti değildir.
+**Gözlem (2027-01-01):** zamanlanmış iş ilk günde yalnızca iki kez başladı (31 Aralık 17.29 ve 22.50 UTC). Tek başına yetmediği için bir dış izleme servisi kurulacak; kurulana kadar ilk açılışta bekleme olabilir.
 
 ### Hataların ele alınması
 
@@ -372,7 +373,7 @@ birim testi; önemli ekranlar için widget testi. Testler `test/` altında `lib/
 
 ## Sürekli entegrasyon
 
-**Durum:** Uygulandı (2026-12-26). Prompt: `prompts/ci.md` · **İsterler:** R23, R24
+**Durum:** Uygulandı (2026-12-26). Prompt: `prompts/base/ci.md` · **İsterler:** R23, R24
 
 GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde baştan kurup denetler. Böylece "benim bilgisayarımda
 çalışıyor" durumu ayıklanır ve sonucu herkes görür. Tanım: `.github/workflows/ci.yml`. Sonucu README'deki rozet gösterir.
@@ -382,7 +383,7 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 | Ortam | Ubuntu 24.04, Flutter **3.47.5** (sabit) | Ubuntu 24.04, Java **25** (Temurin), Maven |
 | Veritabanı | Yok; testler sahte HTTP cevabı kullanır | PostgreSQL **18** konteyneri, `itops_mobile_test` |
 | Adımlar | `flutter pub get --enforce-lockfile` → `dart format` kontrolü → `flutter analyze` → `flutter test` | Şemayı yükle (`database/01` - `05`) → `mvn test` |
-| Test sayısı (2026-12-31) | 1613 (`golden` etiketli 192 test hariç) | 252 |
+| Test sayısı (2026-12-31) | 1619 (`golden` etiketli 192 test hariç) | 252 |
 
 **Kararlar**
 

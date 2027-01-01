@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uçtan uca testler (docs/prompts/testing.md "Buluta yazma güvenliği"). Ayrıntı: tool/integration_run.py
+# Uçtan uca testler (docs/prompts/testing/testing.md "Buluta yazma güvenliği"). Ayrıntı: tool/integration_run.py
 #   tool/integration_test.sh roles|ac15|recover local|rehearsal|cloud
 set -euo pipefail
 cd "$(dirname "$0")/.."

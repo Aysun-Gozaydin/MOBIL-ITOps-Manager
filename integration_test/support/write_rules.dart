@@ -9,7 +9,7 @@ abstract final class ScenarioTexts {
   static const closing = 'Cihaz çalışıyor, talep kapatıldı.';
 }
 
-// İzin listesi (docs/prompts/testing.md "Buluta yazma güvenliği"): izin kayıt numarasına ve birebir
+// İzin listesi (docs/prompts/testing/testing.md "Buluta yazma güvenliği"): izin kayıt numarasına ve birebir
 // gövdeye verilir. Kaydın adı izin için yeterli değildir, çünkü aynı adda başka kayıt olabilir.
 
 /// `roles`: yalnızca bu cihaz "Arızalı" ve yeniden "Müsait" olur.

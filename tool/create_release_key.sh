@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Release imza anahtarını repo dışında, ~/.itops-keys/ içinde oluşturur (docs/prompts/final-release.md, Parça 9).
+# Release imza anahtarını repo dışında, ~/.itops-keys/ içinde oluşturur (docs/prompts/release/final-release.md, Parça 9).
 # Parola gizli okunur; ekrana, komut geçmişine ve repoya yazılmaz. Var olan anahtarın üstüne yazmaz.
 set -eu
 umask 077

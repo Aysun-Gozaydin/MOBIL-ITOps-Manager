@@ -98,7 +98,7 @@ Kurum özeti `v_open_tickets` ve `v_maintenance_schedule` view'larını da kulla
 
 ### 4. Ana sayfa (`/home`)
 
-Üstte "Merhaba, {ad}" ve rol, altında kartlar. Kartta ikon, sayı ve başlık bulunur; bütün kart dokunulabilir.
+Üstte saate göre selamlama ("Günaydın", "İyi günler", "İyi akşamlar"), ad ve rol, altında kartlar (`design-system.md` P2). Kartta ikon, sayı ve başlık bulunur; bütün kart dokunulabilir.
 
 **`EMPLOYEE`** (FR-10)
 

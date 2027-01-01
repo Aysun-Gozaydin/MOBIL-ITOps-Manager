@@ -358,7 +358,7 @@ Dört işlem `permissions.dart`'ta hazırdır; `actionForPath`'e `/maintenance/n
 - Reddedilen başlatma kayıt bırakmaz. Üçüncü kayıt görülürse deneme durur ve kullanıcıya sorulur.
 - **Cihaz sonunda "Müsait" ve "İyi" kalır**, emekliye ayrılmaz. Deneme yarıda kesilirse önce açık bakım kapatılır.
 
-**Sonuç (2026-12-28):** denendi, ayrıntı `prompts/maintenance-reports.md` bölüm 10'da. İnternetsiz durum değiştirme denenmedi, yalnızca testli.
+**Sonuç (2026-12-28):** denendi, ayrıntı `prompts/modules/maintenance/README.md` bölüm 10'da. İnternetsiz durum değiştirme denenmedi, yalnızca testli.
 
 **Gerçek ortamda denenemeyecekler** (yalnızca testli): zimmetli cihazın bakımdan "Zimmetli"ye dönmesi, arızalı cihazın "Müsait" olması, talebe bağlı bakım,
 hiç bakım olmaması, gerçek telefon.

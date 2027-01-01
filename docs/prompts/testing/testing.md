@@ -1,16 +1,135 @@
 # Prompt: Testler ve Test Stratejisi
 
-> Bu prompt PROMPT_STANDARD.md'ye uyar. Dayandığı dokümanlar: `docs/02-functional-requirements.md` (AC-01 - AC-31), `docs/03-technical-architecture.md`
-> ("Sürekli entegrasyon") ve modül dokümanlarının "Test senaryoları" bölümleri. Test ayrı bir modül olmadığı için ayrı modül dokümanı yoktur.
+**Özet**
 
-**Durum:** Onaylandı · **Tarih:** 2026-12-28 · **Adım:** 14 (Parça 1)
+| Konu | Değer |
+|---|---|
+| Kapsam | Test türleri, sayıları, yöntemi; kabul kriterlerinin durumu; buluta yazma güvenliği |
+| Gereksinimler | Bütün FR ve NFR'ler · AC-01 - AC-31 · R07, R15, R18, R22, R23 |
+| Dokümanlar | [`docs/02`](../../02-functional-requirements.md), [`docs/03`](../../03-technical-architecture.md) "Sürekli entegrasyon", modül dokümanlarının "Test senaryoları" |
+| İlgili dosyalar | [`integration-tests.md`](integration-tests.md), [`independent-review.md`](independent-review.md), [`base/ci.md`](../base/ci.md) |
+| Commit'ler | `a9b4365`, `744a449`, `139edc0`, `cd06bd7`, `852d694`, `9470db3`, `656a080`, `3548441`, `33e0d3a` |
+| Günlük | [Kayıt 18](../PROMPT_JOURNAL.md) |
 
-Testler her modülle birlikte yazıldı. Bu dosya, modül prompt'larına dağılmış test yaklaşımını toplar; yeni bir özellik eklenirken de bu kurallar geçerlidir.
+## Ortak sistem bağlamı
+
+<!-- ortak: base/system-context.md -->
+Bu bölüm sistemin 1.0.0 sürümündeki halini anlatır. İlgili özelliğe özgü rol, güvenlik ve veri kuralları aşağıdaki numaralı bölümlerdedir.
+
+### Sistem özeti
+
+ITOps Mobile, bir kurumun BT cihazlarını, zimmetlerini, destek taleplerini ve bakımlarını yöneten Android uygulamasıdır. Çalışan kendi cihazını görür ve sorun bildirir; BT personeli işi yürütür; yönetici hesapları,
+maliyeti ve denetim kaydını da yönetir. Bütün veri gerçek bir sunucudan gelir; uygulamada örnek (mock) veri yoktur.
+
+| Katman | Teknoloji |
+|---|---|
+| Mobil | Flutter 3.47.5, Dart 3.13.4, Material 3; yalnızca Android |
+| Mobil paketler | `provider` 6.1.6, `go_router` 18.2.1, `dio` 5.11.1, `flutter_secure_storage` 11.2.0, `shared_preferences` 2.5.6, `intl` 0.20.3, `mobile_scanner` 7.5.1, `fl_chart` 1.3.2 |
+| Backend | Java 25, Spring Boot 3.5.6 (Web, Security, Data JPA, Validation), `jjwt` 0.12.6 |
+| Veritabanı | PostgreSQL 18, 22 tablo; şema `database/01` - `05` SQL dosyalarındadır, Hibernate yalnızca doğrular (`ddl-auto=validate`) |
+| Canlı ortam | Backend Render'da (Docker, ücretsiz plan), veritabanı Neon'da. Adres: `https://mobil-itops-manager.onrender.com`, bütün uçların öneki `/api/v1` |
+
+**Mimari.** Her katman yalnızca bir alttakini çağırır; ekran doğrudan HTTP isteği atmaz:
+
+`screens/` ve `widgets/` → `providers/` (`ChangeNotifier`) → `repositories/` (uçlar, JSON → model) → `services/api_client.dart` (Dio, token, hata çevirme) → Spring Boot (`controller` → `service` → `repository`) → PostgreSQL
+
+`models/` ve `core/` (tema, router, yetki, hata sınıfı, biçimlendirme) her katmandan kullanılır. `main.dart` yalnızca servisleri ve genel provider'ları kurar.
+
+### Roller ve yetki sistemi
+
+Her kullanıcının tek rolü vardır (`users.role`). C: ekleme, R: okuma, U: güncelleme, D: silme.
+
+| Alan | `ADMIN` (yönetici) | `IT_STAFF` (BT personeli) | `EMPLOYEE` (çalışan) |
+|---|---|---|---|
+| Cihaz | C R U, konum değiştirme | C R U, konum hariç | R: yalnızca kendine zimmetli, fiyatsız |
+| Zimmet | C R U (zimmetle, iade, devir) | C R U | R: kendi; U: kendi teslimini onaylama |
+| Destek talebi | C R U, atama, her yorumu silme | C R U, atama, kendi yorumunu silme | C R: kendi; yorum; kendi yorumunu silme |
+| Bakım | C R U | C R U | Yok |
+| Bildirim | R U D: kendi | R U D: kendi | R U D: kendi |
+| Rapor | Hepsi, maliyet dahil | Maliyet hariç | Yalnızca kendi özeti |
+| Kullanıcı ve rol | C R U | R | Yok |
+| Kategori | C R U | C R U | Yalnızca seçim listesi |
+| Departman | C R U | Yalnızca seçim listesi | Yalnızca seçim listesi |
+| Denetim kaydı | R | Yok | Yok |
+| Kendi profili | R U (telefon, parola) | R U | R U |
+
+- **Mobilde:** yetki yalnızca `lib/core/permissions.dart` içindedir (`AppAction`, `can(role, action)`). Ekranda `role == ...` yazılmaz. Menü, rota koruması (`app_router.dart`, `redirectFor`) ve düğmeler aynı dosyayı
+  kullanır. Yetkisiz adres `/home`'a, oturumsuz kullanıcı `/login`'e yönlenir.
+- **Backend'de asıl karar:** (1) `JwtAuthenticationFilter` token'ı ve hesabı denetler, (2) `SecurityConfig` rolün ucu çağırıp çağıramayacağına bakar, (3) Service kaydın sahibini denetler, (4) veritabanı iş kuralını korur. İstek
+  elle gönderilse de bu dört kontrol çalışır.
+- **Kanıt:** `PermissionMatrixIntegrationTest` 59 satırlık yetki tablosunu üç rolün token'ıyla dener.
+
+### Güvenlik mekanizması
+
+| Konu | Kural |
+|---|---|
+| Parola | Veritabanında yalnızca BCrypt özeti (`users.password_hash`); `ck_users_password_bcrypt` düz metni reddeder. En az 8 karakter, en fazla 72 bayt |
+| Oturum | JWT (HMAC imzalı), süresi 8 saat. İçinde kullanıcı numarası ve parola özetinin parmak izi (`pwf`) vardır; rol ve parola özeti yoktur. Yenileme anahtarı yoktur |
+| Her istekte | Kullanıcı veritabanından okunur: hesap kapatılırsa veya rolü değişirse hemen uygulanır |
+| Parola değişince | Önceki bütün token'lar 401 alır; değiştiren telefon cevaptaki yeni token'la sürer |
+| Kilit | 5 hatalı denemeden sonra 15 dakika. Hatalı giriş mesajı her nedende aynıdır |
+| Telefonda token | `flutter_secure_storage` (Android Keystore), anahtar `access_token`. Parola, rol ve kullanıcı bilgisi diske yazılmaz |
+| HTTPS | Yayın sürümü yalnızca `https://` adresini kabul eder (`AppConfig.isConfigured`) |
+| Çevrimdışı kopya | Beş listenin ilk 20 satırı, kullanıcı ve role bağlı (`ListCache`). Fiyat, maliyet, seri numarası, konum ve notlar saklanmaz; kullanıcılar, denetim kaydı ve raporlar hiç saklanmaz. Çıkışta silinir; Android yedeği kapalıdır |
+| Sırlar | `JWT_SECRET` ve veritabanı parolası yalnızca ortam değişkenindedir; koda, log'a, repoya ve ekran görüntüsüne yazılmaz |
+
+Token iptali `ea1796f` ve `8d13ce3`, çevrimdışı kopya `28d0430` ile eklendi; önceki adımlarda yoktular.
+
+### Veri ve silme politikası
+
+- Kayıt silinmez: cihaz emekliye ayrılır, hesap kapatılır, departman pasife alınır. Silmeyi veritabanı da engeller (`fn_block_delete`). Yalnızca yorum ve bildirim silinir.
+- Durum geçmişleri ve denetim kaydı değiştirilemez (`fn_block_modification`).
+- Zamanlar UTC saklanır (`TIMESTAMPTZ`), mobilde yerel saate çevrilir.
+
+### API kuralları
+
+İstek ve cevap JSON'dur; giriş ve kayıt dışında her istek `Authorization: Bearer <token>` taşır. Sayfalı cevap: `{"content": [], "page": 0, "size": 20, "totalElements": 0, "totalPages": 0}`. Hata biçimi her uçta aynıdır:
+
+```json
+{"timestamp": "2026-12-16T10:00:00Z", "status": 409, "error": "Conflict", "message": "Bu seri numarası başka bir cihaza kayıtlı", "path": "/api/v1/assets"}
+```
+
+`ApiClient` her hatayı `AppException`'a (`type`, `message`, `fieldErrors`) çevirir; ekran HTTP kodunu bilmez:
+
+| Durum | `type` | Kullanıcının gördüğü |
+|---|---|---|
+| İnternet yok, zaman aşımı | `network` | "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin." ve "Tekrar dene"; token silinmez |
+| 400 | `validation` | `fieldErrors` ilgili alanın altında, yoksa `message` |
+| 401, girişte | `unauthorized` | Backend'in mesajı |
+| 401, diğer | `sessionExpired` | Giriş ekranı: "Oturumunuzun süresi doldu, lütfen tekrar giriş yapın." |
+| 403 | `forbidden` | "Bu işlem için yetkiniz yok." |
+| 403, parola zorunlu | `mustChangePassword` | Parola değiştirme ekranı |
+| 404 | `notFound` | "Kayıt bulunamadı veya kaldırılmış." |
+| 409 | `conflict` | Backend'in Türkçe mesajı; formda girilenler kalır |
+| 5xx, okunamayan cevap | `server` | "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin." |
+
+### Ekran kuralları
+
+- Veri çeken ekran dört durumu gösterir (`AsyncView`, `ViewStatus`): yükleniyor (iskelet), hata ("Tekrar dene"), boş (açıklama), veri. Yenileme hatasında eski veri kalır.
+- 600 dp altında tek sütun ve alt menü; 600 dp ve üstünde yan ray, liste en fazla 720 dp, form en fazla 560 dp. 360 dp, 800 dp ve %130 yazıda taşma olmaz.
+- Erişilebilirlik: dokunma alanı en az 48 dp, ikon düğmesinin ipucu vardır, anlam yalnızca renkle verilmez, kontrast WCAG AA.
+- Renk, boşluk ve yazı boyutu `app_theme.dart` ve `app_colors.dart`'tan gelir; ekranda sabit değer yazılmaz. Metinler Türkçedir, ham değer (`IN_PROGRESS`) gösterilmez.
+
+### Kod kuralları
+
+- Dosya `snake_case.dart`, sınıf `PascalCase`, üye `camelCase`; ekran `XxxScreen`, durum `XxxProvider`, API `XxxRepository`. Kod İngilizce, yorum ve ekran metni Türkçe.
+- JSON elle okunur; eksik zorunlu alan ve bilinmeyen enum hatadır. Tarih ve para `core/formatters.dart` ile yazılır.
+- 300 satırı geçen ekran `screens/<modül>/widgets/` altında bölünür. Yeni paket ancak modülün dokümanında yazıyorsa eklenir.
+- Her parçada `dart format .`, `flutter analyze` (0 sorun) ve `flutter test` geçer; commit mesajı ve test adı gereksinim numarası taşır.
+- Testler `test/` altında `lib/` ile aynı klasör yapısındadır ve gerçek sunucuya gitmez; sahte sınıflar yalnızca `test/fakes/` içindedir.
+<!-- /ortak -->
 
 ## 1. Rol ve bağlam
 
 Flutter ve Spring Boot bilen bir test mühendisi olarak çalışıyorsun. Uygulama 32 ekrandır ve buluttaki gerçek backend'e bağlanır. Kullanıcı testleri hocaya
 anlatacak: her testin neyi koruduğu adından anlaşılmalıdır.
+
+### Akış
+
+- **Önce hazır olmalı:** modül dokümanındaki test senaryoları ve yetki tablosu.
+- **Test ne zaman yazılır?** Modülün her parçasında, kodla birlikte; hata bulununca önce kırmızı test.
+- **Bu dosya üretir:** test türlerinin ve kabul kriterlerinin tek tablosu.
+- **Sonraki:** uçtan uca senaryolar (`integration-tests.md`), bağımsız denetim, teslim.
 
 ## 2. Amaç
 
@@ -30,6 +149,14 @@ Her gereksinimin en az bir testle korunması ve neyin **gerçekten denendiğinin
 | `dart_test.yaml`, `.github/workflows/ci.yml` | `golden` etiketi, GitHub'da çalışanlar |
 | `backend/src/test/` | Backend testleri |
 
+### Veri
+
+Mobil testlerin kayıtları `test/fakes/sample_*.dart` dosyalarındadır ve backend cevabının biçimindedir. Backend testleri `itops_mobile_test` veritabanında kendi kaydını kurar. Gerçek kişi bilgisi ve parola test verisine girmez.
+
+### API
+
+`FakeHttpAdapter` istenen yolu, parametreyi ve gövdeyi yakalar, hazır cevabı döner; böylece yanlış uç da yakalanır. Gerçek sunucuya yalnızca elle başlatılan `integration_test` ve emülatör denemesi gider.
+
 ## 4. Kısıtlar
 
 - Otomatik testler gerçek sunucuya istek atmaz. Tek istisna, elle başlatılan `integration_test`'tir (Adım 14, Parça 3).
@@ -39,6 +166,18 @@ Her gereksinimin en az bir testle korunması ve neyin **gerçekten denendiğinin
 - `flutter test` aynı anda iki süreçte çalıştırılmaz (`build/` içinde çakışır).
 - Backend testleri yalnızca `itops_mobile_test` veritabanını kullanır.
 - Test adında FR veya NFR numarası geçer. Parola ve token teste, çıktıya, görüntüye yazılmaz.
+
+### Roller ve yetkiler
+
+- Yetki iki tarafta, üç rolle denenir: `permissions_test.dart` ve `PermissionMatrixIntegrationTest` (59 satır). Beklenen değer `docs/06`'dan elle yazılır.
+- Menü ve rota: `app_menu_test.dart`, `app_router_test.dart`. Ekran testi rolü `sample_user.dart` ile seçer ve görünmemesi gereken düğmeyi de arar.
+- "Kendi kaydı" kuralları modülün backend entegrasyon testindedir.
+
+### Güvenlik
+
+- Parola ve token hiçbir testte gerçek değer değildir; `InMemoryTokenStorage` kullanılır.
+- Buluta yazma bölüm 7'deki dört katmanla sınırlıdır.
+- CI'da gizli değer yoktur; JWT anahtarı her çalışmada rastgele üretilir.
 
 ## 5. Adımlar ve onay noktaları
 
@@ -66,6 +205,10 @@ Her gereksinimin en az bir testle korunması ve neyin **gerçekten denendiğinin
 
 Silinemeyen kayıt bırakabilecek ret denemeleri, kontrol telefondaysa internet kapalıyken yapılır (örnek: benzer kategori adı).
 
+### Ekran ve davranış
+
+Bir ekran testi en az şunları dener: yükleniyor, hata ve "Tekrar dene", boş, veri; rolün göremediği düğme; form hatası ve 409; onaydan vazgeçme; 360 ve 800 dp, %130 yazı. Golden açık ve koyu temada, telefon ve tablette alınır. Erişilebilirlik denetimi her yeni ekranda `checked_screens.dart`'a eklenir.
+
 ## 6. Beklenen çıktı biçimi
 
 | Ne? | Nerede? |
@@ -78,7 +221,22 @@ Silinemeyen kayıt bırakabilecek ret denemeleri, kontrol telefondaysa internet 
 
 Sohbette: test sayısı, geçen ve kalan, CI sonucu, denenmeyenler.
 
+### Kod
+
+| Yardımcı | Görevi |
+|---|---|
+| `test/fakes/pump_app.dart` | Uygulamayı gerçek router, provider ve repository ile açar |
+| `test/fakes/fake_http_adapter.dart` | Sahte HTTP cevabı ve yakalanan istekler |
+| `test/fakes/screen_helpers.dart` | Ekran boyu, yazı ölçeği, ortak arama yardımcıları |
+| `test/fakes/sample_*.dart` | Backend biçiminde örnek cevaplar |
+| `test/golden/golden_support.dart` | Gerçek fontla görüntü alma |
+| `test/accessibility/checked_screens.dart` | Denetlenen sahnelerin listesi |
+
+Test adı örneği: `T01 zorunlu alan eksikse veya değer bilinmiyorsa hata olur`; gereksinim numarası parantezde yazar.
+
 ## 7. Kabul kriterleri ve test planı
+
+Her gereksinimin en az bir testi vardır; kabul kriterinin nerede denendiği aşağıdaki tablolardadır.
 
 ### Test türleri ve sayıları
 
@@ -160,37 +318,37 @@ Bunların testi vardır ama gerçek sunucuda veya telefonda görülmemiştir.
 
 | No | Durum | Kanıt |
 |---|---|---|
-| AC-01 | Bulut | `authentication.md` E2, 2026-12-25 |
-| AC-02 | Bulut | `authentication.md` E3; `administration-and-search.md` E2 |
-| AC-03 | Bulut | `authentication.md` E4 |
+| AC-01 | Bulut | `security/authentication.md` E2, 2026-12-25 |
+| AC-02 | Bulut | `security/authentication.md` E3; `modules/administration/README.md` E2 |
+| AC-03 | Bulut | `security/authentication.md` E4 |
 | AC-04 | Bulut, kısmen | Açılışta süre dolması: `docs/screenshots/adim8-oturum-suresi-doldu.png`. Kullanım sırasında 401: Test |
-| AC-05 | Bulut | `navigation-and-roles.md` E1 |
+| AC-05 | Bulut | `modules/dashboard/README.md` E1 |
 | AC-06 | Bulut | Telefondan 403: `roles_test.dart` I5 (2026-12-29). Ayrıca `PermissionMatrixIntegrationTest`; canlıda 18/18 (2026-12-18) |
 | AC-07 | Bulut | Telefondan 403: `roles_test.dart` I5 (2026-12-29). Ayrıca `TicketIntegrationTest`, `ticket_detail_screen_test.dart` |
-| AC-08 | Bulut | `assignments.md` E5 |
-| AC-09 | Bulut | `assignments.md` E4 |
-| AC-10 | Bulut, kısmen | Açıklamasız çözme `tickets.md` E2; açıklamasız kapatma: Test (T11) |
+| AC-08 | Bulut | `modules/assignments/README.md` E5 |
+| AC-09 | Bulut | `modules/assignments/README.md` E4 |
+| AC-10 | Bulut, kısmen | Açıklamasız çözme `modules/tickets/README.md` E2; açıklamasız kapatma: Test (T11) |
 | AC-11 | Bulut, kısmen | Kendi yorumu E1, yöneticinin başkasınınkini silmesi E4. `EMPLOYEE`'nin başkasınınkini silememesi: Test |
-| AC-12 | Bulut | `maintenance-reports.md` E3, E5 |
+| AC-12 | Bulut | `modules/maintenance/README.md` E3, E5 |
 | AC-13 | Test | `UserServiceTest`, `AuthIntegrationTest`, `user_detail_screen_test.dart` |
-| AC-14 | Bulut | `assets.md` E7. Çevrimdışı okuma geldi (Parça 7): kopya yoksa aynı hata ekranı, kopya varsa liste ve şerit (E3, 2026-12-31) |
+| AC-14 | Bulut | `modules/assets/README.md` E7. Çevrimdışı okuma geldi (Parça 7): kopya yoksa aynı hata ekranı, kopya varsa liste ve şerit (E3, 2026-12-31) |
 | AC-15 | Bulut | `scenario_test.dart`, tek akış, tek deneme (2026-12-29): talep #311, bakım #202, cihaz `LT-0126` |
-| AC-16 | Bulut | `assets.md` E9 (sanal kamera) |
-| AC-17 | Bulut | `administration-and-search.md` E5 |
-| AC-18 | Bulut | `administration-and-search.md` E6 |
-| AC-19 | Bulut | `administration-and-search.md` E7 |
+| AC-16 | Bulut | `modules/assets/README.md` E9 (sanal kamera) |
+| AC-17 | Bulut | `modules/administration/README.md` E5 |
+| AC-18 | Bulut | `modules/administration/README.md` E6 |
+| AC-19 | Bulut | `modules/administration/README.md` E7 |
 | AC-20 | Bulut (2026-12-31) | E3, release sürümü: beş liste, şerit, kapalı düğmeler, geri dönüş (`docs/screenshots/final-cevrimdisi-*.png`). Ayrıca `offline_lists_test.dart`, `offline_list_provider_test.dart`, `list_cache_test.dart` |
 | AC-21 | Kapsam dışı | Form taslağı (FR-64) yapılmadı, karar 2026-12-31; gerekçe `02` |
-| AC-22 | Bulut | `notifications-profile-settings.md` E8 |
+| AC-22 | Bulut | `modules/notifications/README.md` E8 |
 | AC-23 | Kapsam dışı | Karar 2026-12-28 |
-| AC-24 | Bulut | `design-system.md` E1 |
-| AC-25 | Bulut | `design-system.md` E2 |
+| AC-24 | Bulut | `base/design-system.md` E1 |
+| AC-25 | Bulut | `base/design-system.md` E2 |
 | AC-26 | Bulut, kısmen | Lisans listesi E2. Sürümün aynılığı: Test (`about_screen_test.dart`) |
-| AC-27 | Bulut | `design-system.md` E5 |
-| AC-28 | Bulut | Arama `administration-and-search.md` E8. `EMPLOYEE`'nin `/search` adresinden ana sayfaya yönlenmesi: `roles_test.dart` I4 (2026-12-29) |
-| AC-29 | Bulut | `design-system.md` E2, E7; `administration-and-search.md` E8, E9 |
-| AC-30 | Bulut, kısmen | Kaydırma `design-system.md` E7. Zimmetli satırın kaymaması: Test (`asset_premium_test.dart`) |
-| AC-31 | Bulut | `design-system.md` E7 |
+| AC-27 | Bulut | `base/design-system.md` E5 |
+| AC-28 | Bulut | Arama `modules/administration/README.md` E8. `EMPLOYEE`'nin `/search` adresinden ana sayfaya yönlenmesi: `roles_test.dart` I4 (2026-12-29) |
+| AC-29 | Bulut | `base/design-system.md` E2, E7; `modules/administration/README.md` E8, E9 |
+| AC-30 | Bulut, kısmen | Kaydırma `base/design-system.md` E7. Zimmetli satırın kaymaması: Test (`asset_premium_test.dart`) |
+| AC-31 | Bulut | `base/design-system.md` E7 |
 
 ### Buluta yazma güvenliği (`integration_test`)
 

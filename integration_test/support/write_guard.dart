@@ -21,7 +21,7 @@ class WriteRule {
       (allows?.call(body) ?? true);
 }
 
-/// Uygulama ile ağ arasındaki bekçi (`docs/prompts/testing.md` "Buluta yazma güvenliği").
+/// Uygulama ile ağ arasındaki bekçi (`docs/prompts/testing/testing.md` "Buluta yazma güvenliği").
 ///
 /// Okumalar serbesttir. Yazma isteği yalnızca bir [WriteRule]'a uyuyorsa ve sınırı dolmadıysa gider;
 /// değilse **ağa hiç çıkmadan** hata olur ve [violation] dolar. Cevabı gelmeyen istek de sayılır,

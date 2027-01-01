@@ -1,9 +1,123 @@
 # Prompt: Final ve Teslim
 
-> Bu prompt PROMPT_STANDARD.md'ye uyar. Yeni modül olmadığı için ayrı modül dokümanı yoktur; dayandığı dokümanlar bölüm 3'tedir. Kural 3 (tek adım): Adım 14a ve 14b
-> tek teslim işidir, bu yüzden tek dosyadadır.
+**Özet**
 
-**Durum:** Onaylandı · **Tarih:** 2026-12-28 · **Adım:** 14 (14a: Parça 1-7, 14b: Parça 8-11)
+| Konu | Değer |
+|---|---|
+| Kapsam | Son denetim, uçtan uca test, erişilebilirlik, çevrimdışı okuma, imzalı APK, README, video, parolalar |
+| Gereksinimler | FR-41, FR-45, FR-63 · AC-01 - AC-31'in son kontrolü · R01, R02, R08 - R10, R12, R13, R15, R18, R19, R21 - R24, R27, R29 - R33 |
+| Dokümanlar | [`docs/00`](../../00-hoca-duyurusu.md), [`docs/07`](../../07-requirements-checklist.md), [`docs/03`](../../03-technical-architecture.md) |
+| İlgili dosyalar | [`testing.md`](../testing/testing.md), [`integration-tests.md`](../testing/integration-tests.md), [`independent-review.md`](../testing/independent-review.md) |
+| Commit'ler | Adım 14: `4f14762`, `a9b4365`, `5aaca16`, `139edc0`, `9470db3`, `656a080`, `28d0430`, `8d13ce3`, `00093b9`, `b83c016`, `51c0dde`, `4cae8c4`; ayrıntı bölüm 10 |
+| Günlük | [Kayıt 18](../PROMPT_JOURNAL.md) |
+
+## Ortak sistem bağlamı
+
+<!-- ortak: base/system-context.md -->
+Bu bölüm sistemin 1.0.0 sürümündeki halini anlatır. İlgili özelliğe özgü rol, güvenlik ve veri kuralları aşağıdaki numaralı bölümlerdedir.
+
+### Sistem özeti
+
+ITOps Mobile, bir kurumun BT cihazlarını, zimmetlerini, destek taleplerini ve bakımlarını yöneten Android uygulamasıdır. Çalışan kendi cihazını görür ve sorun bildirir; BT personeli işi yürütür; yönetici hesapları,
+maliyeti ve denetim kaydını da yönetir. Bütün veri gerçek bir sunucudan gelir; uygulamada örnek (mock) veri yoktur.
+
+| Katman | Teknoloji |
+|---|---|
+| Mobil | Flutter 3.47.5, Dart 3.13.4, Material 3; yalnızca Android |
+| Mobil paketler | `provider` 6.1.6, `go_router` 18.2.1, `dio` 5.11.1, `flutter_secure_storage` 11.2.0, `shared_preferences` 2.5.6, `intl` 0.20.3, `mobile_scanner` 7.5.1, `fl_chart` 1.3.2 |
+| Backend | Java 25, Spring Boot 3.5.6 (Web, Security, Data JPA, Validation), `jjwt` 0.12.6 |
+| Veritabanı | PostgreSQL 18, 22 tablo; şema `database/01` - `05` SQL dosyalarındadır, Hibernate yalnızca doğrular (`ddl-auto=validate`) |
+| Canlı ortam | Backend Render'da (Docker, ücretsiz plan), veritabanı Neon'da. Adres: `https://mobil-itops-manager.onrender.com`, bütün uçların öneki `/api/v1` |
+
+**Mimari.** Her katman yalnızca bir alttakini çağırır; ekran doğrudan HTTP isteği atmaz:
+
+`screens/` ve `widgets/` → `providers/` (`ChangeNotifier`) → `repositories/` (uçlar, JSON → model) → `services/api_client.dart` (Dio, token, hata çevirme) → Spring Boot (`controller` → `service` → `repository`) → PostgreSQL
+
+`models/` ve `core/` (tema, router, yetki, hata sınıfı, biçimlendirme) her katmandan kullanılır. `main.dart` yalnızca servisleri ve genel provider'ları kurar.
+
+### Roller ve yetki sistemi
+
+Her kullanıcının tek rolü vardır (`users.role`). C: ekleme, R: okuma, U: güncelleme, D: silme.
+
+| Alan | `ADMIN` (yönetici) | `IT_STAFF` (BT personeli) | `EMPLOYEE` (çalışan) |
+|---|---|---|---|
+| Cihaz | C R U, konum değiştirme | C R U, konum hariç | R: yalnızca kendine zimmetli, fiyatsız |
+| Zimmet | C R U (zimmetle, iade, devir) | C R U | R: kendi; U: kendi teslimini onaylama |
+| Destek talebi | C R U, atama, her yorumu silme | C R U, atama, kendi yorumunu silme | C R: kendi; yorum; kendi yorumunu silme |
+| Bakım | C R U | C R U | Yok |
+| Bildirim | R U D: kendi | R U D: kendi | R U D: kendi |
+| Rapor | Hepsi, maliyet dahil | Maliyet hariç | Yalnızca kendi özeti |
+| Kullanıcı ve rol | C R U | R | Yok |
+| Kategori | C R U | C R U | Yalnızca seçim listesi |
+| Departman | C R U | Yalnızca seçim listesi | Yalnızca seçim listesi |
+| Denetim kaydı | R | Yok | Yok |
+| Kendi profili | R U (telefon, parola) | R U | R U |
+
+- **Mobilde:** yetki yalnızca `lib/core/permissions.dart` içindedir (`AppAction`, `can(role, action)`). Ekranda `role == ...` yazılmaz. Menü, rota koruması (`app_router.dart`, `redirectFor`) ve düğmeler aynı dosyayı
+  kullanır. Yetkisiz adres `/home`'a, oturumsuz kullanıcı `/login`'e yönlenir.
+- **Backend'de asıl karar:** (1) `JwtAuthenticationFilter` token'ı ve hesabı denetler, (2) `SecurityConfig` rolün ucu çağırıp çağıramayacağına bakar, (3) Service kaydın sahibini denetler, (4) veritabanı iş kuralını korur. İstek
+  elle gönderilse de bu dört kontrol çalışır.
+- **Kanıt:** `PermissionMatrixIntegrationTest` 59 satırlık yetki tablosunu üç rolün token'ıyla dener.
+
+### Güvenlik mekanizması
+
+| Konu | Kural |
+|---|---|
+| Parola | Veritabanında yalnızca BCrypt özeti (`users.password_hash`); `ck_users_password_bcrypt` düz metni reddeder. En az 8 karakter, en fazla 72 bayt |
+| Oturum | JWT (HMAC imzalı), süresi 8 saat. İçinde kullanıcı numarası ve parola özetinin parmak izi (`pwf`) vardır; rol ve parola özeti yoktur. Yenileme anahtarı yoktur |
+| Her istekte | Kullanıcı veritabanından okunur: hesap kapatılırsa veya rolü değişirse hemen uygulanır |
+| Parola değişince | Önceki bütün token'lar 401 alır; değiştiren telefon cevaptaki yeni token'la sürer |
+| Kilit | 5 hatalı denemeden sonra 15 dakika. Hatalı giriş mesajı her nedende aynıdır |
+| Telefonda token | `flutter_secure_storage` (Android Keystore), anahtar `access_token`. Parola, rol ve kullanıcı bilgisi diske yazılmaz |
+| HTTPS | Yayın sürümü yalnızca `https://` adresini kabul eder (`AppConfig.isConfigured`) |
+| Çevrimdışı kopya | Beş listenin ilk 20 satırı, kullanıcı ve role bağlı (`ListCache`). Fiyat, maliyet, seri numarası, konum ve notlar saklanmaz; kullanıcılar, denetim kaydı ve raporlar hiç saklanmaz. Çıkışta silinir; Android yedeği kapalıdır |
+| Sırlar | `JWT_SECRET` ve veritabanı parolası yalnızca ortam değişkenindedir; koda, log'a, repoya ve ekran görüntüsüne yazılmaz |
+
+Token iptali `ea1796f` ve `8d13ce3`, çevrimdışı kopya `28d0430` ile eklendi; önceki adımlarda yoktular.
+
+### Veri ve silme politikası
+
+- Kayıt silinmez: cihaz emekliye ayrılır, hesap kapatılır, departman pasife alınır. Silmeyi veritabanı da engeller (`fn_block_delete`). Yalnızca yorum ve bildirim silinir.
+- Durum geçmişleri ve denetim kaydı değiştirilemez (`fn_block_modification`).
+- Zamanlar UTC saklanır (`TIMESTAMPTZ`), mobilde yerel saate çevrilir.
+
+### API kuralları
+
+İstek ve cevap JSON'dur; giriş ve kayıt dışında her istek `Authorization: Bearer <token>` taşır. Sayfalı cevap: `{"content": [], "page": 0, "size": 20, "totalElements": 0, "totalPages": 0}`. Hata biçimi her uçta aynıdır:
+
+```json
+{"timestamp": "2026-12-16T10:00:00Z", "status": 409, "error": "Conflict", "message": "Bu seri numarası başka bir cihaza kayıtlı", "path": "/api/v1/assets"}
+```
+
+`ApiClient` her hatayı `AppException`'a (`type`, `message`, `fieldErrors`) çevirir; ekran HTTP kodunu bilmez:
+
+| Durum | `type` | Kullanıcının gördüğü |
+|---|---|---|
+| İnternet yok, zaman aşımı | `network` | "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin." ve "Tekrar dene"; token silinmez |
+| 400 | `validation` | `fieldErrors` ilgili alanın altında, yoksa `message` |
+| 401, girişte | `unauthorized` | Backend'in mesajı |
+| 401, diğer | `sessionExpired` | Giriş ekranı: "Oturumunuzun süresi doldu, lütfen tekrar giriş yapın." |
+| 403 | `forbidden` | "Bu işlem için yetkiniz yok." |
+| 403, parola zorunlu | `mustChangePassword` | Parola değiştirme ekranı |
+| 404 | `notFound` | "Kayıt bulunamadı veya kaldırılmış." |
+| 409 | `conflict` | Backend'in Türkçe mesajı; formda girilenler kalır |
+| 5xx, okunamayan cevap | `server` | "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin." |
+
+### Ekran kuralları
+
+- Veri çeken ekran dört durumu gösterir (`AsyncView`, `ViewStatus`): yükleniyor (iskelet), hata ("Tekrar dene"), boş (açıklama), veri. Yenileme hatasında eski veri kalır.
+- 600 dp altında tek sütun ve alt menü; 600 dp ve üstünde yan ray, liste en fazla 720 dp, form en fazla 560 dp. 360 dp, 800 dp ve %130 yazıda taşma olmaz.
+- Erişilebilirlik: dokunma alanı en az 48 dp, ikon düğmesinin ipucu vardır, anlam yalnızca renkle verilmez, kontrast WCAG AA.
+- Renk, boşluk ve yazı boyutu `app_theme.dart` ve `app_colors.dart`'tan gelir; ekranda sabit değer yazılmaz. Metinler Türkçedir, ham değer (`IN_PROGRESS`) gösterilmez.
+
+### Kod kuralları
+
+- Dosya `snake_case.dart`, sınıf `PascalCase`, üye `camelCase`; ekran `XxxScreen`, durum `XxxProvider`, API `XxxRepository`. Kod İngilizce, yorum ve ekran metni Türkçe.
+- JSON elle okunur; eksik zorunlu alan ve bilinmeyen enum hatadır. Tarih ve para `core/formatters.dart` ile yazılır.
+- 300 satırı geçen ekran `screens/<modül>/widgets/` altında bölünür. Yeni paket ancak modülün dokümanında yazıyorsa eklenir.
+- Her parçada `dart format .`, `flutter analyze` (0 sorun) ve `flutter test` geçer; commit mesajı ve test adı gereksinim numarası taşır.
+- Testler `test/` altında `lib/` ile aynı klasör yapısındadır ve gerçek sunucuya gitmez; sahte sınıflar yalnızca `test/fakes/` içindedir.
+<!-- /ortak -->
 
 ## 1. Rol ve bağlam
 
@@ -12,8 +126,15 @@ Kıdemli bir Flutter geliştiricisi ve teslimden sorumlu proje lideri olarak ça
 - **Biten:** Adım 0-13. 32 ekran, 1229 mobil test (106 golden), 241 backend testi, CI. Render yalnızca CI yeşilse ve `backend/` değişmişse deploy eder.
 - **Hazır parçalar:** `PagedListProvider`, `PagedListView`, `SettingsStorage` (`shared_preferences`), `UnsavedChangesScope`, `FormSubmitProvider`, `AppMark`, golden aracı.
 - **Henüz yok:** `integration_test/`, uygulama ikonu (Flutter logosu duruyor, uygulamanın adı `itops_mobile`), release imzası, GitHub Release, FR-63, FR-64, FR-65, FR-66.
-  `docs/prompts/testing.md` boş şablondur.
+  `docs/prompts/testing/testing.md` boş şablondur.
 - **Bulut:** bakım ve garanti hatırlatmaları üretilmiyor (`docs/modules/notifications.md`, bilinen kısıt 1). Bütün demo hesapları aynı parolayı kullanıyor.
+
+### Akış
+
+- **Önce hazır olmalı:** Adım 0 - 13.
+- **Sıra:** denetim → hatırlatma → uçtan uca test → erişilebilirlik → cila → bağımsız denetim → çevrimdışı okuma → teslim paketi → parolalar → kapanış. Her **DUR** onay bekler.
+- **Bu prompt üretir:** kurulabilen imzalı APK, README, Release, kanıt tabloları.
+- **Sonraki:** teslimi kullanıcı yapar.
 
 ## 2. Amaç
 
@@ -37,12 +158,20 @@ Duyurudaki her isterin kanıtıyla kapanması ve hocanın README'den başlayıp 
 | `docs/modules/design-system.md` | K1 - K34, golden kuralları |
 | `docs/modules/notifications.md`, `docs/modules/assets.md`, `docs/modules/tickets.md`, `docs/modules/maintenance.md` | Hatırlatma kısıtı, FR-63 ve FR-64'ün geçtiği ekranlar |
 | `docs/prompts/*.md` bölüm 10 | "Denenmeyenler" ve "Bilinen küçük işler" |
-| `docs/prompts/independent-review.md` | Bağımsız denetim (Parça 6) |
+| `docs/prompts/testing/independent-review.md` | Bağımsız denetim (Parça 6) |
 | `backend/src/main/java/com/itops/manager/service/NotificationService.java`, `database/04_functions.sql` | Hatırlatma üretimi, alıcılar, tekrar kuralı (`dedup_key`) |
 | `backend/src/main/java/com/itops/manager/tools/PasswordHashTool.java` | Yeni parolanın özeti (Parça 10) |
 | `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/` | İmza, ad, ikon, açılış |
 
 Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
+
+### Veri
+
+Yeni tablo yoktur. Parça 2 `notifications` satırı üretir, Parça 3 bir talep ve bir bakım bırakır, Parça 10 yalnızca `users.password_hash` değiştirir. Çevrimdışı kopya telefondadır: beş listenin ilk 20 satırı, kullanıcı ve role bağlı, hassas alanlar olmadan.
+
+### API
+
+Parça 2 dışında uç eklenmez; günlük hatırlatma sunucu açılınca çalışır. Denetimden sonra `POST /auth/change-password` yeni token döner. Canlı denetim: `GET /api/health` (veritabanıyla) ve `GET /api/health/live`.
 
 ## 4. Kısıtlar
 
@@ -58,6 +187,18 @@ Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
 - Kod dondurma: **31 Aralık 14.00.** Sonrasında yalnızca teslimi engelleyen hata düzeltilir; düzeltilirse APK yeniden üretilir.
 - Kod İngilizce, yorum ve ekran metni Türkçe. Denenmeyen şey "çalışıyor" diye yazılmaz.
 
+### Roller ve yetkiler
+
+- Yeni yetki yoktur. Üç rolün sınırı uçtan uca testle bulutta yeniden denenir (I1 - I5).
+- Çevrimdışı kopya kullanıcı **ve** role bağlıdır; başka kişiye veya değişen role gösterilmez.
+- Parola değişiminde Burak'ın "Onay bekliyor" durumu korunur.
+
+### Güvenlik
+
+- İmza anahtarı repo dışındadır (`~/.itops-keys/`); `key.properties` ve `*.jks` `.gitignore`'dadır.
+- APK'nın içinde parola aranır. Parola README'ye yazılmaz, teslimle ayrı iletilir.
+- Parola değişince eski token'lar 401 alır: token parola özetinin parmak izini taşır.
+
 ## 5. Adımlar ve onay noktaları
 
 Her kod parçası kendi testleriyle biter. `dart format`, `flutter analyze` ve `flutter test -j 6` geçince commit'lenir ve push edilir. Süren CI bitmeden yeni push yapılmaz, çünkü
@@ -67,7 +208,7 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
    1. `docs/00` baştan okunur; bölüm 7'deki "Açık isterler" tablosu satır satır denetlenir.
    2. Doküman ile kod karşılaştırılır: ekran listesi ve rotalar, yetki tablosu ve `permissions.dart`, tablo listesi ve `database/01_schema.sql`, paket listesi ve `pubspec.yaml`,
       dosya yolları, sayılar. Bilinen örnekler: `docs/03`'te CI test sayıları (474, 228) ve `design-system.md` K14'te golden sayısı (32) eskidir.
-   3. `docs/prompts/testing.md` standarda göre doldurulur: test türleri (birim, ekran, golden, backend, `integration_test`, emülatör), her birinin sayısı ve ne zaman çalıştığı, "yalnızca
+   3. `docs/prompts/testing/testing.md` standarda göre doldurulur: test türleri (birim, ekran, golden, backend, `integration_test`, emülatör), her birinin sayısı ve ne zaman çalıştığı, "yalnızca
       testle doğrulananlar ve nedeni" tablosu. Sayılar komut çıktısından alınır.
    4. AC-01 - AC-31 tablosu çıkarılır: nerede, ne zaman denendi; denenmeyen hangi parçada denenecek.
 2. **DUR 1:** Bulunan farkları, `testing.md`'yi ve AC tablosunu göster.
@@ -92,13 +233,13 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
 
    | No | İş | Kaynak | Test |
    |---|---|---|---|
-   | C1 | Uygulama ikonu (`AppMark` çiziminden, uyarlanabilir ve eski sürüm için PNG), açılış ekranındaki Flutter logosu, uygulama adı "ITOps Mobile" | `prompts/design-system.md` | E2 |
+   | C1 | Uygulama ikonu (`AppMark` çiziminden, uyarlanabilir ve eski sürüm için PNG), açılış ekranındaki Flutter logosu, uygulama adı "ITOps Mobile" | `prompts/base/design-system.md` | E2 |
    | C2 | Kullanıcı listesinde avatar rengi role göre; rol yazısı kalır | `docs/07`, 14b | T03, golden |
-   | C3 | Mesaj şeridi cihaz ve talep sekmesinde yüzen düğmeyi örtmesin | `prompts/tickets.md` | T04 |
+   | C3 | Mesaj şeridi cihaz ve talep sekmesinde yüzen düğmeyi örtmesin | `prompts/modules/tickets/README.md` | T04 |
    | C4 | Seçilemeyen ortak cihazın ikonu soluk görünsün | `docs/07`, 14b | T05 |
    | C5 | 300 satırı aşan ekran ve bileşenler bölünür: `home_screen.dart` (401), `ticket_form_screen.dart` (342), `app_illustration.dart` (316), `maintenance_form.dart` (314), `assignment_form.dart` (309). Kuralın dışındaki `app_router.dart`, `permissions.dart`, `asset.dart`, `enums.dart`, `app_colors.dart` tablo ve modeldir, bölünmez | `docs/03` | Var olan testler değişmeden geçer |
    | C6 | Yatayda çentik payı: `PagedListView` ve arama dışındaki ekranlar da denetlenir | Adım 13, E9 | T06 |
-   | C7 | Durum değişince cihaz detayının en alta kayması (bir kez görüldü): yeniden denenir, tekrarlanmazsa yazılır | `prompts/assets.md` | E2 |
+   | C7 | Durum değişince cihaz detayının en alta kayması (bir kez görüldü): yeniden denenir, tekrarlanmazsa yazılır | `prompts/modules/assets/README.md` | E2 |
    | C8 | 32 ekran K1 - K34 ile tek tek gözden geçirilir; bulunanlar listelenir | `docs/07`, takvim | Golden |
 
 7. **DUR 3:** İkonun, avatarların ve C8 listesinin görüntülerini, TalkBack ve `integration_test` sonuçlarını göster.
@@ -205,11 +346,15 @@ nedenini de çözmez. Video ve teslimden önce `/api/health` yine elle denenir.
 Kaynaklar: [Render ücretsiz plan](https://render.com/docs/free), [GitHub zamanlanmış işler](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows),
 [Neon planları](https://neon.com/docs/introduction/plans).
 
+### Ekran ve davranış
+
+Yeni ekran yoktur. Değişen davranışlar: internetsizken beş liste son haliyle ve "son güncelleme" zamanıyla açılır, ekleme, arama ve süzgeç kapanır; uygulama ikonu ve açılış işareti; kullanıcı avatarının rengi role göre; yüzen düğme mesajı örtmez; yatayda çentik payı.
+
 ## 6. Beklenen çıktı biçimi
 
 | Parça | Dosyalar |
 |---|---|
-| 1 | `docs/prompts/testing.md`; `docs/` altındaki düzeltmeler |
+| 1 | `docs/prompts/testing/testing.md`; `docs/` altındaki düzeltmeler |
 | 2 | `NotificationService.java`, `NotificationQueryRepository.java`, `application.properties`, `application-test.properties`, `NotificationAuditIntegrationTest.java`; `docs/modules/notifications.md` |
 | 3 | `integration_test/roles_test.dart`, `test_driver/integration_test.dart`, `tool/integration_test.sh`; `pubspec.yaml`, `pubspec.lock` |
 | 4 | `test/accessibility/`; denetimin gösterdiği ekranlar |
@@ -223,6 +368,18 @@ Kaynaklar: [Render ücretsiz plan](https://render.com/docs/free), [GitHub zamanl
 | Görüntü | `docs/screenshots/final-*.png` |
 
 **Sohbette gösterilecekler:** her parçada commit numarası, test sayısı, CI sonucu ve sapmalar; DUR noktalarında orada yazılanlar; en sonda öz denetim cevapları ve denenmeyenler.
+
+### Kod
+
+| Konu | Dosyalar |
+|---|---|
+| Çevrimdışı okuma | `lib/services/list_cache.dart`, `lib/widgets/offline_banner.dart`, `offline_filter_note.dart`, modellerde `toCacheJson` |
+| Hatırlatma | backend `NotificationService`, `SchedulingConfig` |
+| Token iptali | backend `JwtService`, `AppUserDetailsService` |
+| İmza ve ikon | `android/app/build.gradle.kts`, `tool/create_release_key.sh`, `tool/build_app_icon.py` |
+| Gösterim | `tool/demo.sh`, `.github/workflows/keep-awake.yml` |
+
+Derleme: `flutter build apk --release --split-per-abi --dart-define-from-file=config/cloud.json`.
 
 ## 7. Kabul kriterleri ve test planı
 
@@ -444,7 +601,7 @@ koddan önce yazılması (Adım 8-13), repo geçmişinde gizli değer. Modül do
 - **Bilinen kısıt:** sunucu uyurken gelen zaman aşımı da "Çevrimdışı" görünür; telefon bu ikisini ayıramaz. Kopya şifreli değildir, uygulamanın özel alanındadır.
 - **Güncellenen dokümanlar:** `02`, `03`, `05`, `07`, `testing.md`, `design-system.md`, `notifications.md`.
 
-**Parça 6 (2026-12-30 ve 31).** Denetimi ayrı bir oturum yaptı; rapor ve kapanış tablosu: [`docs/reviews/2026-12-30-bagimsiz-denetim.md`](../reviews/2026-12-30-bagimsiz-denetim.md). Kararları kullanıcı verdi.
+**Parça 6 (2026-12-30 ve 31).** Denetimi ayrı bir oturum yaptı; rapor ve kapanış tablosu: [`docs/reviews/2026-12-30-bagimsiz-denetim.md`](../../reviews/2026-12-30-bagimsiz-denetim.md). Kararları kullanıcı verdi.
 
 | Konu | Sonuç |
 |---|---|

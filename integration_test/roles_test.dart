@@ -8,7 +8,7 @@ import 'support/app_robot.dart';
 import 'support/run_plan.dart';
 import 'support/write_rules.dart';
 
-// Üç rolün uçtan uca akışı (docs/prompts/final-release.md bölüm 7, I1 - I5).
+// Üç rolün uçtan uca akışı (docs/prompts/release/final-release.md bölüm 7, I1 - I5).
 // Gerçek sunucuyla çalışır; yalnızca tool/integration_test.sh ile başlatılır.
 
 void main() {

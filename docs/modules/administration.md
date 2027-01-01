@@ -252,7 +252,7 @@ Kategori ve departman **okuma** uçları üç role açıktır, çünkü seçim l
 | E6 | `ADMIN`: "MOB-TEST Departman" eklenir, açıklaması değişir, pasife alınır; "Muhasebe"de düğme kapalı ve nedeni yazılıdır | K9, K10 |
 | E7 | `ADMIN`: Fatma'nın rol değişikliği ve kategori kaydı ayrıntısıyla görünür; işlem ve tarih süzgecinin toplamı API ile aynı; `IT_STAFF` token'ı 403 alır (API) | K11, K12 |
 
-**Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/administration-and-search.md` bölüm 10'da. Benzer ad denemesinde kayıt düğmesine internet kapalıyken basıldı.
+**Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/modules/administration/README.md` bölüm 10'da. Benzer ad denemesinde kayıt düğmesine internet kapalıyken basıldı.
 
 **Gerçek ortamda denenemeyecekler** (yalnızca testli): eş zamanlı 409'lar, bilinmeyen işlem veya kayıt türü, "Sistem" satırı (bulutta zamanlanmış üretim kaydı yok).
 

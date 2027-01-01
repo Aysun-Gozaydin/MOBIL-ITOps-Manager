@@ -12,7 +12,7 @@ Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven D
 | Ekran | 32 ([liste](docs/05-ui-ux-guidelines.md)) |
 | Veritabanı | 22 tablo, 45 yabancı anahtar ([docs/04](docs/04-database-design.md)) |
 | Rol | 3; yetki hem uygulamada hem backend'de denetlenir ([docs/06](docs/06-authentication-authorization.md)) |
-| Test | 1811 mobil, 252 backend ([ayrıntı](docs/prompts/testing.md)) |
+| Test | 1811 mobil, 252 backend ([ayrıntı](docs/prompts/testing/testing.md)) |
 | Sunucu | Canlıda: Render (Spring Boot) ve Neon (PostgreSQL). Uygulamada mock veri yoktur |
 
 **İçindekiler:** [Kurulum](#uygulamayı-telefona-kurma) · [Giriş hesapları](#giriş-hesapları) · [Yeni kullanıcı kaydı](#yeni-kullanıcı-kaydı) · [Ekran görüntüleri](#ekran-görüntüleri) ·
@@ -134,7 +134,7 @@ Bir özelliğin izi, QR ile cihaz bulma:
 |---|---|
 | Gereksinim | [docs/02](docs/02-functional-requirements.md): FR-62 ve kabul kriteri AC-16 |
 | Modül dokümanı | [modules/assets.md](docs/modules/assets.md): FR-62, K9 |
-| Prompt | [prompts/assets.md](docs/prompts/assets.md), Parça 5 |
+| Prompt | [prompts/modules/assets/README.md](docs/prompts/modules/assets/README.md), Parça 5 |
 | Kod | [`ba25dc7`](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/commit/ba25dc7): [`asset_scan_screen.dart`](lib/screens/assets/asset_scan_screen.dart) |
 | Test | [`asset_scan_screen_test.dart`](test/screens/assets/asset_scan_screen_test.dart); emülatör denemesi E9 ve E10 |
 
@@ -164,7 +164,7 @@ Golden (görüntü) testleri CI'da atlanır, çünkü yazılar Linux'ta macOS'ta
 - **İnternetsizken yalnızca okunur:** beş listenin son görülen kayıtları açılır; arama, filtre ve kayıt işlemleri kapalıdır.
 - **Kapsam dışı:** arıza kaydı (FR-65, FR-66) ve form taslağı (FR-64). Gerekçeleri [docs/02](docs/02-functional-requirements.md)'dedir.
 - **Örnek veride iz:** emekli cihaz `LT-0135`'in konum geçmişinde "Test Odasi" yazar. Geçmiş kayıtlar değiştirilemediği için bırakıldı.
-- **Denenmeyenler** tek listede: [testing.md](docs/prompts/testing.md)
+- **Denenmeyenler** tek listede: [testing.md](docs/prompts/testing/testing.md)
 
 ## Backend kurulumu
 

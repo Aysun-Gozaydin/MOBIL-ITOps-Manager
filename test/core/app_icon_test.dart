@@ -6,7 +6,7 @@ import 'package:itops_mobile/core/app_colors.dart';
 import 'package:itops_mobile/core/app_info.dart';
 import 'package:itops_mobile/core/app_theme.dart';
 
-// Uygulama ikonu ve açılış (docs/prompts/final-release.md, C1). Dosyaları tool/build_app_icon.py üretir.
+// Uygulama ikonu ve açılış (docs/prompts/release/final-release.md, C1). Dosyaları tool/build_app_icon.py üretir.
 void main() {
   const res = 'android/app/src/main/res';
   String read(String path) => File('$res/$path').readAsStringSync();

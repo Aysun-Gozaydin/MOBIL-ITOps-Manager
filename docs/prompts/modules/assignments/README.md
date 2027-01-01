@@ -1,8 +1,185 @@
 # Prompt: Zimmet İşlemleri
 
-> Bu prompt PROMPT_STANDARD.md'ye uyar. Dayandığı modül dokümanı: `docs/modules/assignments.md`
+> Zimmet modülünün giriş dosyası. İş sırası, onay noktaları ve sonuçlar buradadır; ayrıntı katman ve ekran dosyalarındadır.
 
-**Durum:** Onaylandı · **Tarih:** 2026-12-27 · **Adım:** 10
+**Özet**
+
+| Konu | Değer |
+|---|---|
+| Kapsam | Zimmet listesi, detayı, teslim onayı; zimmetleme, iade ve devir |
+| Gereksinimler | FR-22 - FR-27; FR-12 ve FR-74'ün zimmet kısmı · AC-08, AC-09 · K1 - K13 |
+| İsterler | R03, R05 - R08, R13, R14, R17, R27 |
+| Modül dokümanı | [`docs/modules/assignments.md`](../../../modules/assignments.md) |
+| Adım ve commit'ler | Adım 10: `0483dab`, `d70fecf`, `50ddb37`, `5041971`, `2a33b39`, `61eeff3`, `fc7b602`, `a9d1a46`, `239598c`, `d9e12a1` |
+| Günlük | [Kayıt 14](../../PROMPT_JOURNAL.md) |
+
+**Dosyalar**
+
+| Dosya | Katman | Sırası |
+|---|---|---|
+| [`domain.md`](domain.md) | Modeller, enum'lar, iş kuralları | 1 |
+| [`repository.md`](repository.md) | API uçları, gövdeler, hata kodları | 2 |
+| [`provider.md`](provider.md) | Ekran durumu, yenileme, arama | 3 |
+| [`assignment-list-screen.md`](../../screens/assignment-list-screen.md), [`assignment-detail-screen.md`](../../screens/assignment-detail-screen.md), [`assignment-form-screen.md`](../../screens/assignment-form-screen.md) | Ekranlar | 4 |
+| [`security/authorization.md`](../../security/authorization.md) | Rotaların ve düğmelerin yetkisi | 2 - 4 |
+
+## Ortak sistem bağlamı
+
+<!-- ortak: base/system-context.md -->
+Bu bölüm sistemin 1.0.0 sürümündeki halini anlatır. İlgili özelliğe özgü rol, güvenlik ve veri kuralları aşağıdaki numaralı bölümlerdedir.
+
+### Sistem özeti
+
+ITOps Mobile, bir kurumun BT cihazlarını, zimmetlerini, destek taleplerini ve bakımlarını yöneten Android uygulamasıdır. Çalışan kendi cihazını görür ve sorun bildirir; BT personeli işi yürütür; yönetici hesapları,
+maliyeti ve denetim kaydını da yönetir. Bütün veri gerçek bir sunucudan gelir; uygulamada örnek (mock) veri yoktur.
+
+| Katman | Teknoloji |
+|---|---|
+| Mobil | Flutter 3.47.5, Dart 3.13.4, Material 3; yalnızca Android |
+| Mobil paketler | `provider` 6.1.6, `go_router` 18.2.1, `dio` 5.11.1, `flutter_secure_storage` 11.2.0, `shared_preferences` 2.5.6, `intl` 0.20.3, `mobile_scanner` 7.5.1, `fl_chart` 1.3.2 |
+| Backend | Java 25, Spring Boot 3.5.6 (Web, Security, Data JPA, Validation), `jjwt` 0.12.6 |
+| Veritabanı | PostgreSQL 18, 22 tablo; şema `database/01` - `05` SQL dosyalarındadır, Hibernate yalnızca doğrular (`ddl-auto=validate`) |
+| Canlı ortam | Backend Render'da (Docker, ücretsiz plan), veritabanı Neon'da. Adres: `https://mobil-itops-manager.onrender.com`, bütün uçların öneki `/api/v1` |
+
+**Mimari.** Her katman yalnızca bir alttakini çağırır; ekran doğrudan HTTP isteği atmaz:
+
+`screens/` ve `widgets/` → `providers/` (`ChangeNotifier`) → `repositories/` (uçlar, JSON → model) → `services/api_client.dart` (Dio, token, hata çevirme) → Spring Boot (`controller` → `service` → `repository`) → PostgreSQL
+
+`models/` ve `core/` (tema, router, yetki, hata sınıfı, biçimlendirme) her katmandan kullanılır. `main.dart` yalnızca servisleri ve genel provider'ları kurar.
+
+### Roller ve yetki sistemi
+
+Her kullanıcının tek rolü vardır (`users.role`). C: ekleme, R: okuma, U: güncelleme, D: silme.
+
+| Alan | `ADMIN` (yönetici) | `IT_STAFF` (BT personeli) | `EMPLOYEE` (çalışan) |
+|---|---|---|---|
+| Cihaz | C R U, konum değiştirme | C R U, konum hariç | R: yalnızca kendine zimmetli, fiyatsız |
+| Zimmet | C R U (zimmetle, iade, devir) | C R U | R: kendi; U: kendi teslimini onaylama |
+| Destek talebi | C R U, atama, her yorumu silme | C R U, atama, kendi yorumunu silme | C R: kendi; yorum; kendi yorumunu silme |
+| Bakım | C R U | C R U | Yok |
+| Bildirim | R U D: kendi | R U D: kendi | R U D: kendi |
+| Rapor | Hepsi, maliyet dahil | Maliyet hariç | Yalnızca kendi özeti |
+| Kullanıcı ve rol | C R U | R | Yok |
+| Kategori | C R U | C R U | Yalnızca seçim listesi |
+| Departman | C R U | Yalnızca seçim listesi | Yalnızca seçim listesi |
+| Denetim kaydı | R | Yok | Yok |
+| Kendi profili | R U (telefon, parola) | R U | R U |
+
+- **Mobilde:** yetki yalnızca `lib/core/permissions.dart` içindedir (`AppAction`, `can(role, action)`). Ekranda `role == ...` yazılmaz. Menü, rota koruması (`app_router.dart`, `redirectFor`) ve düğmeler aynı dosyayı
+  kullanır. Yetkisiz adres `/home`'a, oturumsuz kullanıcı `/login`'e yönlenir.
+- **Backend'de asıl karar:** (1) `JwtAuthenticationFilter` token'ı ve hesabı denetler, (2) `SecurityConfig` rolün ucu çağırıp çağıramayacağına bakar, (3) Service kaydın sahibini denetler, (4) veritabanı iş kuralını korur. İstek
+  elle gönderilse de bu dört kontrol çalışır.
+- **Kanıt:** `PermissionMatrixIntegrationTest` 59 satırlık yetki tablosunu üç rolün token'ıyla dener.
+
+### Güvenlik mekanizması
+
+| Konu | Kural |
+|---|---|
+| Parola | Veritabanında yalnızca BCrypt özeti (`users.password_hash`); `ck_users_password_bcrypt` düz metni reddeder. En az 8 karakter, en fazla 72 bayt |
+| Oturum | JWT (HMAC imzalı), süresi 8 saat. İçinde kullanıcı numarası ve parola özetinin parmak izi (`pwf`) vardır; rol ve parola özeti yoktur. Yenileme anahtarı yoktur |
+| Her istekte | Kullanıcı veritabanından okunur: hesap kapatılırsa veya rolü değişirse hemen uygulanır |
+| Parola değişince | Önceki bütün token'lar 401 alır; değiştiren telefon cevaptaki yeni token'la sürer |
+| Kilit | 5 hatalı denemeden sonra 15 dakika. Hatalı giriş mesajı her nedende aynıdır |
+| Telefonda token | `flutter_secure_storage` (Android Keystore), anahtar `access_token`. Parola, rol ve kullanıcı bilgisi diske yazılmaz |
+| HTTPS | Yayın sürümü yalnızca `https://` adresini kabul eder (`AppConfig.isConfigured`) |
+| Çevrimdışı kopya | Beş listenin ilk 20 satırı, kullanıcı ve role bağlı (`ListCache`). Fiyat, maliyet, seri numarası, konum ve notlar saklanmaz; kullanıcılar, denetim kaydı ve raporlar hiç saklanmaz. Çıkışta silinir; Android yedeği kapalıdır |
+| Sırlar | `JWT_SECRET` ve veritabanı parolası yalnızca ortam değişkenindedir; koda, log'a, repoya ve ekran görüntüsüne yazılmaz |
+
+Token iptali `ea1796f` ve `8d13ce3`, çevrimdışı kopya `28d0430` ile eklendi; önceki adımlarda yoktular.
+
+### Veri ve silme politikası
+
+- Kayıt silinmez: cihaz emekliye ayrılır, hesap kapatılır, departman pasife alınır. Silmeyi veritabanı da engeller (`fn_block_delete`). Yalnızca yorum ve bildirim silinir.
+- Durum geçmişleri ve denetim kaydı değiştirilemez (`fn_block_modification`).
+- Zamanlar UTC saklanır (`TIMESTAMPTZ`), mobilde yerel saate çevrilir.
+
+### API kuralları
+
+İstek ve cevap JSON'dur; giriş ve kayıt dışında her istek `Authorization: Bearer <token>` taşır. Sayfalı cevap: `{"content": [], "page": 0, "size": 20, "totalElements": 0, "totalPages": 0}`. Hata biçimi her uçta aynıdır:
+
+```json
+{"timestamp": "2026-12-16T10:00:00Z", "status": 409, "error": "Conflict", "message": "Bu seri numarası başka bir cihaza kayıtlı", "path": "/api/v1/assets"}
+```
+
+`ApiClient` her hatayı `AppException`'a (`type`, `message`, `fieldErrors`) çevirir; ekran HTTP kodunu bilmez:
+
+| Durum | `type` | Kullanıcının gördüğü |
+|---|---|---|
+| İnternet yok, zaman aşımı | `network` | "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin." ve "Tekrar dene"; token silinmez |
+| 400 | `validation` | `fieldErrors` ilgili alanın altında, yoksa `message` |
+| 401, girişte | `unauthorized` | Backend'in mesajı |
+| 401, diğer | `sessionExpired` | Giriş ekranı: "Oturumunuzun süresi doldu, lütfen tekrar giriş yapın." |
+| 403 | `forbidden` | "Bu işlem için yetkiniz yok." |
+| 403, parola zorunlu | `mustChangePassword` | Parola değiştirme ekranı |
+| 404 | `notFound` | "Kayıt bulunamadı veya kaldırılmış." |
+| 409 | `conflict` | Backend'in Türkçe mesajı; formda girilenler kalır |
+| 5xx, okunamayan cevap | `server` | "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin." |
+
+### Ekran kuralları
+
+- Veri çeken ekran dört durumu gösterir (`AsyncView`, `ViewStatus`): yükleniyor (iskelet), hata ("Tekrar dene"), boş (açıklama), veri. Yenileme hatasında eski veri kalır.
+- 600 dp altında tek sütun ve alt menü; 600 dp ve üstünde yan ray, liste en fazla 720 dp, form en fazla 560 dp. 360 dp, 800 dp ve %130 yazıda taşma olmaz.
+- Erişilebilirlik: dokunma alanı en az 48 dp, ikon düğmesinin ipucu vardır, anlam yalnızca renkle verilmez, kontrast WCAG AA.
+- Renk, boşluk ve yazı boyutu `app_theme.dart` ve `app_colors.dart`'tan gelir; ekranda sabit değer yazılmaz. Metinler Türkçedir, ham değer (`IN_PROGRESS`) gösterilmez.
+
+### Kod kuralları
+
+- Dosya `snake_case.dart`, sınıf `PascalCase`, üye `camelCase`; ekran `XxxScreen`, durum `XxxProvider`, API `XxxRepository`. Kod İngilizce, yorum ve ekran metni Türkçe.
+- JSON elle okunur; eksik zorunlu alan ve bilinmeyen enum hatadır. Tarih ve para `core/formatters.dart` ile yazılır.
+- 300 satırı geçen ekran `screens/<modül>/widgets/` altında bölünür. Yeni paket ancak modülün dokümanında yazıyorsa eklenir.
+- Her parçada `dart format .`, `flutter analyze` (0 sorun) ve `flutter test` geçer; commit mesajı ve test adı gereksinim numarası taşır.
+- Testler `test/` altında `lib/` ile aynı klasör yapısındadır ve gerçek sunucuya gitmez; sahte sınıflar yalnızca `test/fakes/` içindedir.
+<!-- /ortak -->
+
+## Ortak modül bağlamı
+
+<!-- ortak: modules/assignments/module-context.md -->
+### Zimmetin tabloları
+
+| Tablo | Alanlar ve kurallar |
+|---|---|
+| `assignments` | `assignment_id`, `asset_id`, `employee_id`, `assigned_by_id`, `assigned_at`, `delivery_condition` (varsayılan `GOOD`), `acknowledged_at`?, `returned_at`?, `returned_by_id`?, `return_type`? (`RETURN`, `TRANSFER`), `return_condition`?, `damage_description`? (500), `notes`? (255) |
+
+- **Kısıtlar:** cihaz başına tek açık zimmet (`uq_assignments_active_asset`); iade alanları birlikte dolar (`ck_assignments_return_all_or_none`); "Hasarlı" iadede açıklama zorunludur (`ck_assignments_damage_required`).
+- **Tetikleyiciler:** `trg_assignments_01_before_insert` cihazın müsait ve kişisel, çalışanın aktif olduğunu denetler; `trg_assignments_02_after_insert` cihazı "Zimmetli" yapar ve bildirim üretir; `trg_assignments_03_guard_update` kapanan kaydı korur;
+  `trg_assignments_04_after_return` iadeden sonra cihazı "Müsait" yapar.
+- **Silme politikası:** zimmet silinmez (`trg_assignments_no_delete`); karşılığı iadedir.
+
+### Zimmetin API örnekleri
+
+Liste satırı, detay ve bütün işlemler aynı nesneyi döner:
+
+```json
+{"assignmentId": 7, "assetId": 1, "assetTag": "A-0001", "categoryName": "Laptop", "brand": "Dell", "model": "Latitude 5440", "assetStatus": "ASSIGNED",
+ "serialNumber": "SN-1", "employeeId": 34, "employeeName": "Ad Soyad", "departmentName": "Muhasebe", "employeeTitle": "Uzman", "assignedAt": "2026-12-20T07:00:00Z",
+ "assignedByName": "Ad Soyad", "deliveryCondition": "GOOD", "acknowledgedAt": null, "returnedAt": null, "returnedByName": null, "returnType": null,
+ "returnCondition": null, "damageDescription": null, "notes": "Çantasıyla verildi"}
+```
+
+Gövdeler sırayla zimmetle, iade al ve devret (durum alanının adı üçünde farklıdır):
+
+```json
+[{"assetId": 1, "employeeId": 34, "deliveryCondition": "GOOD", "notes": null},
+ {"returnCondition": "DAMAGED", "damageDescription": "Ekran kırık", "markFaulty": true},
+ {"newEmployeeId": 35, "condition": "GOOD", "damageDescription": null}]
+```
+
+`GET /employees?active=true` satırı:
+
+```json
+{"employeeId": 34, "departmentId": 3, "departmentName": "Muhasebe", "firstName": "Ad", "lastName": "Soyad", "email": "ad.soyad@itops.local", "phone": null, "jobTitle": "Uzman", "hireDate": "2024-01-01", "active": true}
+```
+
+### Zimmet modülünün dosyaları
+
+| Katman | Dosyalar |
+|---|---|
+| Model | `lib/models/assignment.dart`, `lib/models/assignment_filters.dart`, `lib/models/employee.dart` |
+| Repository | `lib/repositories/assignment_repository.dart`, `lib/repositories/employee_repository.dart` |
+| Provider | `lib/providers/assignment_list_provider.dart`, `lib/providers/assignment_detail_provider.dart`, `lib/providers/assignment_history_provider.dart` |
+| Ekran | `lib/screens/assignments/assignment_list_screen.dart`, `lib/screens/assignments/assignment_detail_screen.dart`, `lib/screens/assignments/assignment_form_screen.dart` ve `widgets/` |
+| Backend | `AssignmentController`, `AssignmentService`, `AssignmentDtos`, `AssignmentQueryRepository` |
+<!-- /ortak -->
 
 ## 1. Rol ve bağlam
 
@@ -15,6 +192,13 @@ Kıdemli bir Flutter geliştiricisi olarak çalışıyorsun. Kullanıcı öğren
 - **Henüz yok:** `/assignments` şu an `ComingSoonScreen` gösteriyor. Ana sayfadaki teslim onayı uyarısı da oraya gidiyor. Cihaz detayında
   "Zimmetle" düğmesi yok. Ana sayfa yenilemesi emülatörde denenmedi.
 - **Backend:** Render'da canlı; zimmet uçları hazır ve testli.
+
+### Akış
+
+- **Önce:** cihazlar, talepler, ana sayfanın kendiliğinden yenilenmesi.
+- **Üretir:** üç zimmet ekranı; ortak cihaz ve çalışan seçme panelleri, `foldForSearch`.
+- **Sonra:** bildirimler (Adım 11).
+- **İlişkiler:** zimmet cihazı "Zimmetli", iade "Müsait" yapar; cihazı alana bildirim gider; bakımdaki cihazın zimmeti sürer.
 
 ## 2. Amaç
 
@@ -53,6 +237,14 @@ BT ekibi cihazı telefondan zimmetlesin, devretsin, iade alsın; cihazı alan ki
 
 Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
 
+### Veri
+
+Yalnızca `assignments` yazılır. `assets.status` ve fiziksel durum tetikleyiciyle değişir. Zimmet silinmez; kapanan kayıt değiştirilemez.
+
+### API
+
+Sekiz istek: bütün zimmetler, kendi zimmetlerim, detay, cihazın geçmişi, zimmetle, onayla, iade al, devret; seçim için `/employees` ve `/assets`.
+
 ## 4. Kısıtlar
 
 - Yalnızca Adım 10. Bildirim, bakım, kullanıcı ekranlarına, çevrimdışı okumaya ve genel aramaya geçilmez.
@@ -67,6 +259,19 @@ Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
 - Uygulamada sahte veri olmaz; sahte sınıflar yalnızca `test/` altındadır. Testler gerçek sunucuya istek atmaz.
 - Kod İngilizce, yorum ve ekran metni Türkçe. Token ve parola koda, çıktıya, teste veya ekran görüntüsüne girmez.
 - Bulutta yalnızca `MOB-TEST-002` cihazının zimmeti değişir.
+
+### Roller ve yetkiler
+
+- `ADMIN` ve `IT_STAFF`: bütün zimmetler, zimmetleme, iade, devir. Aralarında fark yoktur.
+- `EMPLOYEE`: yalnızca kendi zimmetleri ve kendi teslim onayı.
+- Teslimi **yalnızca cihazı alan kişi** onaylar; yönetici başkasının yerine onaylayamaz.
+- **Yetki testi satırları** (`ADMIN`, `IT_STAFF`, `EMPLOYEE`): `GET /assignments` Y Y N · `/assignments/my` Y Y Y · zimmetle, iade, devir Y Y N. Sahiplik: `AssignmentIntegrationTest.employeeAcknowledgesOnlyOwnAndSeesOnlyOwn`.
+
+### Güvenlik
+
+- Veren ve alan kişi token'dan yazılır.
+- Aynı cihaza ikinci açık zimmeti veritabanının tekil dizini engeller; uygulama denetimi atlatılsa da kayıt oluşmaz.
+- Çalışan oturumunda yönetim uçları hiç çağrılmaz.
 
 ## 5. Adımlar ve onay noktaları
 
@@ -113,6 +318,16 @@ CI'ın yeşil olduğu görülür.
 
 Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştirilerek geçirilmez (bölüm 4'teki cihaz çubuğu dışında).
 
+### Ekran ve davranış
+
+| Ekran | Rota | Görevi |
+|---|---|---|
+| `AssignmentListScreen` | `/assignments` | Yetkiliye bütün zimmetler, çalışana kendi listesi |
+| `AssignmentDetailScreen` | `/assignments/:id` | Cihaz, kişi, teslim, iade, akış, cihazın geçmişi; teslim onayı |
+| `AssignmentFormScreen` | `/assignments/new`, `/assignments/:id/return`, `/assignments/:id/transfer` | Üç kipli tek form |
+
+Teslim onayı onay ister. İade ve devirde fiziksel durum seçilmeden istek gitmez.
+
 ## 6. Beklenen çıktı biçimi
 
 | Parça | Dosyalar |
@@ -129,6 +344,10 @@ Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştiriler
 
 **Sohbette gösterilecekler:** her parçada commit numarası, test sayısı, CI sonucu ve sapmalar; DUR 1 ve DUR 2'de görüntüler; emülatörde
 senaryo başına sonuç; en sonda öz denetim cevapları ve denenmeyenler.
+
+### Kod
+
+Sınıflar: `AssignmentRepository`, `EmployeeRepository`, `AssignmentListProvider`, `AssignmentDetailProvider`, `AssignmentHistoryProvider`, `AssignInput`, `ReturnInput`, `TransferInput`, `AssignmentFormMode`. Yetki soran fonksiyonlar: `can`, `canAcknowledge`, `canReturn`, `canTransfer`.
 
 ## 7. Kabul kriterleri ve test planı
 

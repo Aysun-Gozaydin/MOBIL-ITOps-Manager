@@ -305,7 +305,7 @@ Numaralar üç dokümanda ortaktır: K1 - K6 burada, K7 - K12 `administration.md
 - **Başka kullanıcıya dokunulmaz.** Diğer 59 hesabın rolü ve durumu E0 ile birebir aynı kalır. Burak Arslan (#9) "Onay bekliyor" kalır. Demo hesaplarının rolü değiştirilmez.
 - İkinci bir kategori veya departman ya da başka hesapta değişiklik görülürse deneme durur ve sorulur.
 
-**Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/administration-and-search.md` bölüm 10'da.
+**Sonuç (2026-12-28):** denendi; senaryo sonuçları ve sapmalar `prompts/modules/administration/README.md` bölüm 10'da.
 
 **Gerçek ortamda denenemeyecekler** (yalnızca testli): reddetme (denemeye açık tek başvuru onaylanacak), hesap açma (kalan iki hesapsız çalışan kayıt akışı için ayrıldı), son yönetici hatası,
 gerçek telefon.

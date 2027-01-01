@@ -18,7 +18,7 @@ import '../fakes/sample_user.dart';
 import '../fakes/screen_helpers.dart';
 import '../golden/golden_support.dart';
 
-// Adım 14, Parça 5: son cila (docs/prompts/final-release.md, T04 ve T05).
+// Adım 14, Parça 5: son cila (docs/prompts/release/final-release.md, T04 ve T05).
 void main() {
   setUpAll(loadAppFonts);
 

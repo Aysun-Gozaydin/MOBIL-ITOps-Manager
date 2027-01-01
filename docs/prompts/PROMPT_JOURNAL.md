@@ -4,6 +4,36 @@
 > Prompt'lar sohbette verilen asıl isteklerin düzenlenmiş halidir.
 > Tüm prompt'ların kısa listesi: [PROMPT_LOG.md](PROMPT_LOG.md)
 
+## İçindekiler
+
+| Kayıt | Konu | Adım |
+|---|---|---|
+| 1 | [Projenin analizi ve yol haritası](#kayıt-1-projenin-analizi-ve-yol-haritası) | - |
+| 2 | [Prompt günlüğünün kurulması](#kayıt-2-prompt-günlüğünün-kurulması) | - |
+| 3 | [Mimari ve UI/UX dokümanları](#kayıt-3-mimari-ve-uiux-dokümanları-adım-3) | Adım 3 |
+| 4 | [Yetki tablosunun üç rolle denenmesi](#kayıt-4-yetki-tablosunun-üç-rolle-denenmesi-adım-4a-son-iş) | Adım 4a son iş |
+| 5 | [Render deploy'unun "Live" olmaması](#kayıt-5-render-deployunun-live-olmaması-adım-4b) | Adım 4b |
+| 6 | [Flutter temeli ve buluta ilk bağlantı](#kayıt-6-flutter-temeli-ve-buluta-ilk-bağlantı-adım-5) | Adım 5 |
+| 7 | [Giriş, kayıt ve oturum](#kayıt-7-giriş-kayıt-ve-oturum-adım-6) | Adım 6 |
+| 8 | [Kontrol listesini duyuruya birebir bağlama](#kayıt-8-kontrol-listesini-duyuruya-birebir-bağlama) | - |
+| 9 | [Navigasyon, role göre menü ve ana sayfa](#kayıt-9-navigasyon-role-göre-menü-ve-ana-sayfa-adım-7) | Adım 7 |
+| 10 | [Prompt standardının yazılması](#kayıt-10-prompt-standardının-yazılması) | - |
+| 11 | [Cihaz modülü ve QR](#kayıt-11-cihaz-modülü-ve-qr-adım-8) | Adım 8 |
+| 12 | [Tasarım sistemi ve ek ekranlar](#kayıt-12-tasarım-sistemi-ve-ek-ekranlar-adım-85) | Adım 8.5 |
+| 13 | [Destek talepleri](#kayıt-13-destek-talepleri-adım-9) | Adım 9 |
+| 14 | [Zimmet](#kayıt-14-zimmet-adım-10) | Adım 10 |
+| 15 | [Bildirimler, profil ve ayarlar](#kayıt-15-bildirimler-profil-ve-ayarlar-adım-11) | Adım 11 |
+| 16 | [Bakım ve raporlar](#kayıt-16-bakım-ve-raporlar-adım-12) | Adım 12 |
+| 17 | [Yönetim ekranları ve genel arama](#kayıt-17-yönetim-ekranları-ve-genel-arama-adım-13) | Adım 13 |
+| 18 | [Final](#kayıt-18-final-adım-14) | Adım 14 |
+| 18.1 | [Bulutta hatırlatma üretimi](#181-bulutta-hatırlatma-üretimi-parça-2) | Parça 2 |
+| 18.2 | [Uçtan uca testler ve AC-15](#182-uçtan-uca-testler-ve-ac-15-parça-3a---3b) | Parça 3a - 3b |
+| 18.3 | [Erişilebilirlik ve son cila](#183-erişilebilirlik-ve-son-cila-parça-4---5) | Parça 4 - 5 |
+| 18.4 | [Çevrimdışı okuma](#184-çevrimdışı-okuma-parça-7) | Parça 7 |
+| 18.5 | [Bağımsız denetim](#185-bağımsız-denetim-parça-6) | Parça 6 |
+
+Eski prompt metinlerinde geçen dosya adlarının bugünkü yeri: [README.md, bölüm 9](README.md#9-eski-ve-yeni-dosya-adları).
+
 ---
 
 ## Kayıt 1: Projenin analizi ve yol haritası

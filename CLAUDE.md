@@ -9,7 +9,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Proje: ITOps Manager backend'ine (Spring Boot REST API, PostgreSQL, JWT, 3 rol) bağlanan Flutter mobil uygulaması.
 - Repo: https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager
 - Excel bilgileri girildi (kullanıcı teyidi, 2026-12-16).
-- Teslim: **2027-01-01**.
+- Teslim: **2027-01-03** (2027-01-01'de güncellendi).
 
 ## Hocanın şartları (özet)
 - Flutter + Dart, Android veya iOS'ta çalışır.
@@ -33,6 +33,8 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Her adımın başında ve sonunda docs/00 ve docs/07 karşılaştırılır; duyuruyla çelişen bir karar olursa kullanıcıya sorulur.
 - Kullanıcının yerel veritabanlarına (`iots_manager`, `iots_manager_test`, `boutique_db`, `butiksite`, `cms`, `lms`) dokunulmaz; mobil proje ayrı bir veritabanı kullanır.
 - **Prompt günlüğü:** Sonuç getiren önemli bir prompt'tan sonra prompt'un düzenlenmiş hali (durum, neden, prompt, sonuç) kullanıcıya gösterilir ve "ekleyeyim mi?" diye sorulur. Yalnızca onaylanırsa `docs/prompts/PROMPT_JOURNAL.md`'ye eklenir. Kısa onay mesajları için sorulmaz.
+- **Prompt dosyaları (2027-01-01):** konu, katman ve role göre klasörlerdedir; rehber `docs/prompts/README.md`. Ortak bölümler elle değiştirilmez: `base/system-context.md`, `module-context.md` veya
+  `docs/modules/` değişince `python3 tool/sync_prompts.py` çalıştırılır, yoksa CI kırmızı olur.
 - **Prompt standardı:** Adım 8'den itibaren her modül prompt'u `docs/prompts/PROMPT_STANDARD.md`'ye uyar; uyulmayan bölüm
   gerekçesiyle belirtilir.
 - Gizli bilgi (token, parola, .env) commit edilmez.
@@ -58,7 +60,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım 7 (navigasyon, role göre menü, ana sayfa) tamam: 202 test, emülatörde bulutla üç rolle denendi. Yapılmamış bölümler
   `ComingSoonScreen` gösterir; her modül kendi ekranını `app_router.dart` içindeki `_sectionRoute`'a bağlar.
 - `flutter test` aynı anda iki süreçte çalıştırılmaz (`build/` içinde çakışır); tek süreçte `-j` kullanılır.
-- **Teslim 2027-01-01.** Kapsam üç katman: **A** zorunlu (bütün modüller, kategori / departman yönetimi, denetim kaydı),
+- **Teslim 2027-01-03.** Kapsam üç katman: **A** zorunlu (bütün modüller, kategori / departman yönetimi, denetim kaydı),
   **B** fark yaratan (QR, yenileme ve sonsuz kaydırma, kalıcı tema, çevrimdışı okuma), **C** kalite (CI,
   `integration_test`, erişilebilirlik, APK, video, README, bağımsız denetim). Günlük takvim: `docs/07` bölüm 4.
 - **Risk kuralı:** arıza kaydı (FR-65, FR-66) kapsam dışıdır (karar 2026-12-28). Form taslağı (FR-64) da
@@ -100,12 +102,12 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   denendi (E0-E9, 2026-12-28). Bulutta kategori #21 "Tablet" ve pasif departman #26 "Kalite Güvence" kalıcıdır; Fatma Şahin (#110) aktif Çalışan,
   Burak Arslan (#9) "Onay bekliyor" (dokunulmaz).
 - Emülatörde silinemeyen kayıt riski olan ret denemesi, kontrol telefondaysa internet kapalıyken yapılır.
-- Adım 14, Parça 1 (zorunlu kapanış) yapıldı (2026-12-28): doküman ile kod karşılaştırıldı, farklar düzeltildi, `docs/prompts/testing.md` dolduruldu. Test türleri,
+- Adım 14, Parça 1 (zorunlu kapanış) yapıldı (2026-12-28): doküman ile kod karşılaştırıldı, farklar düzeltildi, `docs/prompts/testing/testing.md` dolduruldu. Test türleri,
   sayıları ve AC tablosu oradadır; test sayısı değişince orası da güncellenir. Onaylandı.
 - Adım 14, Parça 3 (uçtan uca testler) yapıldı (2026-12-29): `integration_test/` emülatörde bulutla geçti: üç rol iki kez, AC-15 bir kez. 1235 mobil test. Yalnızca
-  `tool/integration_test.sh` ile başlatılır; kurallar `docs/prompts/testing.md` "Buluta yazma güvenliği"ndedir. Bulutta talep #311 ve bakım #202 kalıcıdır; AC-15 bulutta yeniden çalıştırılmaz.
+  `tool/integration_test.sh` ile başlatılır; kurallar `docs/prompts/testing/testing.md` "Buluta yazma güvenliği"ndedir. Bulutta talep #311 ve bakım #202 kalıcıdır; AC-15 bulutta yeniden çalıştırılmaz.
 - Senaryo hesapları: Ahmet, Deniz, Kerem. Bulutta Elif ve Ayşe ile giriş denenmez: Elif'inki `DEMO_PASSWORD` ile 401 aldı. AC-15'in cihazı `LT-0126` (Kerem, "Zimmetli").
-- Bulut bir kez yaklaşık 13 dakika uyanmadı (2026-12-29; araştırma ve uyanık tutma planı: `final-release.md` Parça 9): deneme, video ve teslimden önce `/api/health` 200 görülmelidir.
+- Bulut bir kez yaklaşık 13 dakika uyanmadı (2026-12-29; araştırma ve uyanık tutma planı: `docs/prompts/release/final-release.md` Parça 9): deneme, video ve teslimden önce `/api/health` 200 görülmelidir.
 - Adım 14, Parça 4 (erişilebilirlik) yapıldı (2026-12-29): `test/accessibility/` 31 ekranı denetler; 1639 mobil test, Parça 7'den sonra 1800 (kontrast ve golden yalnızca bu Mac'te). Yeni ekran `checked_screens.dart`'a eklenir. Dokunulan kart ve satır
   `Pressable` ile kurulur. TalkBack'te gezinmek için kaydırma `adb emu event mouse` ile gönderilir (`input swipe` algılanmaz); parola TalkBack kapalıyken yazılır.
 - Adım 14, Parça 5 (son cila) yapıldı (2026-12-29): uygulama ikonu ve açılış işareti `tool/build_app_icon.py` ile üretilir. Sekme sayfası `AlignedAppBar`, form `validateForm` ve
@@ -120,11 +122,12 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Bulutta `elcin.tuna` ve `ceren.aktas@itops.local` (#113 ve #112, hesapsız çalışan) hocanın kayıt denemesi içindir; **kullanılmaz**. `selim.aydogan` ile akış denendi (2026-12-31), artık aktif hesaptır (#111). Toplam 63 çalışan, 61 hesap.
 - Parola değişimi (Parça 10) 61 hesabı kapsar ve `user_id` ile seçer: `selim.aydogan` ve Burak dahil (Burak'ın durumu değişmez).
 - Emülatör `-no-snapshot-load` ile açılır; yoksa eski anlık görüntü eski APK'yı geri getirir (2026-12-31). Denemeden önce kurulu APK'nın özeti karşılaştırılır.
-- **Kayıt adları (2026-12-31):** uygulamada, README'de ve videoda görünen adlar gerçekçidir; yeni kayda "test", "demo", "deneme" adı verilmez. Eski ve yeni adlar: `docs/prompts/testing.md` bölüm 10. Bütün adresler `@itops.local`'dır.
+- **Kayıt adları (2026-12-31):** uygulamada, README'de ve videoda görünen adlar gerçekçidir; yeni kayda "test", "demo", "deneme" adı verilmez. Eski ve yeni adlar: `docs/prompts/testing/testing.md` bölüm 10. Bütün adresler `@itops.local`'dır.
   Test betikleri kayıtları numarayla seçer (`tool/integration_run.py`, `write_rules.dart`). Videoda `LT-0135`'in konum geçmişi açılmaz ("Test Odasi").
 - Release imza anahtarı repo dışında `~/.itops-keys/`'dedir (`tool/create_release_key.sh`); yoksa derleme debug anahtarına düşer.
 - Backend değişikliği push edilirken **son commit `backend/`'e dokunmalıdır**, yoksa deploy başlamayabilir (2026-12-31, `docs/03` "Render"). Canlı sürüm davranıştan doğrulanır, yalnızca `/api/health`'ten değil.
 - Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.5 yazıldı); 18.6 Parça 9 - 11'den sonra eklenir.
 - Parça 9 (2026-12-31): imzalı APK, README, Release `v1.0.0`, `tool/demo.sh`, uyanık tutma (`keep-awake.yml`, 06.00 - 22.00, 15 Ocak'a kadar; Neon kullanımı 5 Ocak'ta bakılır) yapıldı. 1811 mobil test.
-- Sıradaki iş: üç rol videosu (önce Çalışan, onaydan sonra diğerleri; repoya konmaz, Release'e yüklenir), sonra Parça 10 (parolalar; videolar bitmeden geçilmez), 1 Ocak sabahı Parça 11. Ayrıntı her zaman
+- Uygulama kodu (`lib/`, backend) dondurulmuştur. `keep-awake.yml` güvenilmez (ilk günde iki kez başladı); dış izleme servisini kullanıcı kuracak.
+- Sıradaki iş: dış izleme, üç rol videosu (önce Çalışan, onaydan sonra diğerleri; repoya konmaz, Release'e yüklenir), sonra Parça 10 (parolalar; videolar bitmeden geçilmez), en son Parça 11 (teslim 3 Ocak). Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

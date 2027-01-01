@@ -1,306 +1,386 @@
-# Prompt: Cihaz (Envanter) Yönetimi
+# Prompt: Cihaz modülü
 
-> Bu prompt PROMPT_STANDARD.md'ye uyar. Dayandığı modül dokümanı: `docs/modules/assets.md`
+> Cihaz (envanter) modülünün giriş dosyası. İş sırası, onay noktaları ve sonuçlar buradadır; ayrıntı katman ve ekran dosyalarındadır.
 
-**Durum:** Onaylandı (Ek A dahil) · **Tarih:** 2026-12-25 · **Adım:** 8
+**Özet**
+
+| Konu | Değer |
+|---|---|
+| Kapsam | Cihaz listesi, detayı, formu, durumu, konumu, yaşam döngüsü; QR ile bulma |
+| Gereksinimler | FR-12 (kart filtresi), FR-13 - FR-21, FR-62 · AC-14, AC-16 · K1 - K9 |
+| İsterler | R03, R05 - R08, R13, R14, R17 |
+| Modül dokümanı | [`docs/modules/assets.md`](../../../modules/assets.md) |
+| Adım ve commit'ler | Adım 8: `55025e7`, `7deee7b`, `fd22aed`, `c30a1b0`, `ba25dc7`, `0384bfe` |
+| Günlük | [Kayıt 11](../../PROMPT_JOURNAL.md) |
+
+**Dosyalar**
+
+| Dosya | Katman | Sırası |
+|---|---|---|
+| [`domain.md`](domain.md) | Modeller, enum'lar, iş kuralları | 1 |
+| [`repository.md`](repository.md) | API uçları, gövdeler, hata kodları | 2 |
+| [`provider.md`](provider.md) | Ekran durumu, yenileme, arama | 3 |
+| `screens/asset-list-screen.md`, `asset-detail-screen.md`, `asset-form-screen.md`, `asset-scan-screen.md` | Ekranlar | 4 |
+| [`security/authorization.md`](../../security/authorization.md) | `/assets` rotalarının ve düğmelerin yetkisi | 2 - 4 |
+
+## Ortak sistem bağlamı
+
+<!-- ortak: base/system-context.md -->
+Bu bölüm sistemin 1.0.0 sürümündeki halini anlatır. İlgili özelliğe özgü rol, güvenlik ve veri kuralları aşağıdaki numaralı bölümlerdedir.
+
+### Sistem özeti
+
+ITOps Mobile, bir kurumun BT cihazlarını, zimmetlerini, destek taleplerini ve bakımlarını yöneten Android uygulamasıdır. Çalışan kendi cihazını görür ve sorun bildirir; BT personeli işi yürütür; yönetici hesapları,
+maliyeti ve denetim kaydını da yönetir. Bütün veri gerçek bir sunucudan gelir; uygulamada örnek (mock) veri yoktur.
+
+| Katman | Teknoloji |
+|---|---|
+| Mobil | Flutter 3.47.5, Dart 3.13.4, Material 3; yalnızca Android |
+| Mobil paketler | `provider` 6.1.6, `go_router` 18.2.1, `dio` 5.11.1, `flutter_secure_storage` 11.2.0, `shared_preferences` 2.5.6, `intl` 0.20.3, `mobile_scanner` 7.5.1, `fl_chart` 1.3.2 |
+| Backend | Java 25, Spring Boot 3.5.6 (Web, Security, Data JPA, Validation), `jjwt` 0.12.6 |
+| Veritabanı | PostgreSQL 18, 22 tablo; şema `database/01` - `05` SQL dosyalarındadır, Hibernate yalnızca doğrular (`ddl-auto=validate`) |
+| Canlı ortam | Backend Render'da (Docker, ücretsiz plan), veritabanı Neon'da. Adres: `https://mobil-itops-manager.onrender.com`, bütün uçların öneki `/api/v1` |
+
+**Mimari.** Her katman yalnızca bir alttakini çağırır; ekran doğrudan HTTP isteği atmaz:
+
+`screens/` ve `widgets/` → `providers/` (`ChangeNotifier`) → `repositories/` (uçlar, JSON → model) → `services/api_client.dart` (Dio, token, hata çevirme) → Spring Boot (`controller` → `service` → `repository`) → PostgreSQL
+
+`models/` ve `core/` (tema, router, yetki, hata sınıfı, biçimlendirme) her katmandan kullanılır. `main.dart` yalnızca servisleri ve genel provider'ları kurar.
+
+### Roller ve yetki sistemi
+
+Her kullanıcının tek rolü vardır (`users.role`). C: ekleme, R: okuma, U: güncelleme, D: silme.
+
+| Alan | `ADMIN` (yönetici) | `IT_STAFF` (BT personeli) | `EMPLOYEE` (çalışan) |
+|---|---|---|---|
+| Cihaz | C R U, konum değiştirme | C R U, konum hariç | R: yalnızca kendine zimmetli, fiyatsız |
+| Zimmet | C R U (zimmetle, iade, devir) | C R U | R: kendi; U: kendi teslimini onaylama |
+| Destek talebi | C R U, atama, her yorumu silme | C R U, atama, kendi yorumunu silme | C R: kendi; yorum; kendi yorumunu silme |
+| Bakım | C R U | C R U | Yok |
+| Bildirim | R U D: kendi | R U D: kendi | R U D: kendi |
+| Rapor | Hepsi, maliyet dahil | Maliyet hariç | Yalnızca kendi özeti |
+| Kullanıcı ve rol | C R U | R | Yok |
+| Kategori | C R U | C R U | Yalnızca seçim listesi |
+| Departman | C R U | Yalnızca seçim listesi | Yalnızca seçim listesi |
+| Denetim kaydı | R | Yok | Yok |
+| Kendi profili | R U (telefon, parola) | R U | R U |
+
+- **Mobilde:** yetki yalnızca `lib/core/permissions.dart` içindedir (`AppAction`, `can(role, action)`). Ekranda `role == ...` yazılmaz. Menü, rota koruması (`app_router.dart`, `redirectFor`) ve düğmeler aynı dosyayı
+  kullanır. Yetkisiz adres `/home`'a, oturumsuz kullanıcı `/login`'e yönlenir.
+- **Backend'de asıl karar:** (1) `JwtAuthenticationFilter` token'ı ve hesabı denetler, (2) `SecurityConfig` rolün ucu çağırıp çağıramayacağına bakar, (3) Service kaydın sahibini denetler, (4) veritabanı iş kuralını korur. İstek
+  elle gönderilse de bu dört kontrol çalışır.
+- **Kanıt:** `PermissionMatrixIntegrationTest` 59 satırlık yetki tablosunu üç rolün token'ıyla dener.
+
+### Güvenlik mekanizması
+
+| Konu | Kural |
+|---|---|
+| Parola | Veritabanında yalnızca BCrypt özeti (`users.password_hash`); `ck_users_password_bcrypt` düz metni reddeder. En az 8 karakter, en fazla 72 bayt |
+| Oturum | JWT (HMAC imzalı), süresi 8 saat. İçinde kullanıcı numarası ve parola özetinin parmak izi (`pwf`) vardır; rol ve parola özeti yoktur. Yenileme anahtarı yoktur |
+| Her istekte | Kullanıcı veritabanından okunur: hesap kapatılırsa veya rolü değişirse hemen uygulanır |
+| Parola değişince | Önceki bütün token'lar 401 alır; değiştiren telefon cevaptaki yeni token'la sürer |
+| Kilit | 5 hatalı denemeden sonra 15 dakika. Hatalı giriş mesajı her nedende aynıdır |
+| Telefonda token | `flutter_secure_storage` (Android Keystore), anahtar `access_token`. Parola, rol ve kullanıcı bilgisi diske yazılmaz |
+| HTTPS | Yayın sürümü yalnızca `https://` adresini kabul eder (`AppConfig.isConfigured`) |
+| Çevrimdışı kopya | Beş listenin ilk 20 satırı, kullanıcı ve role bağlı (`ListCache`). Fiyat, maliyet, seri numarası, konum ve notlar saklanmaz; kullanıcılar, denetim kaydı ve raporlar hiç saklanmaz. Çıkışta silinir; Android yedeği kapalıdır |
+| Sırlar | `JWT_SECRET` ve veritabanı parolası yalnızca ortam değişkenindedir; koda, log'a, repoya ve ekran görüntüsüne yazılmaz |
+
+Token iptali `ea1796f` ve `8d13ce3`, çevrimdışı kopya `28d0430` ile eklendi; önceki adımlarda yoktular.
+
+### Veri ve silme politikası
+
+- Kayıt silinmez: cihaz emekliye ayrılır, hesap kapatılır, departman pasife alınır. Silmeyi veritabanı da engeller (`fn_block_delete`). Yalnızca yorum ve bildirim silinir.
+- Durum geçmişleri ve denetim kaydı değiştirilemez (`fn_block_modification`).
+- Zamanlar UTC saklanır (`TIMESTAMPTZ`), mobilde yerel saate çevrilir.
+
+### API kuralları
+
+İstek ve cevap JSON'dur; giriş ve kayıt dışında her istek `Authorization: Bearer <token>` taşır. Sayfalı cevap: `{"content": [], "page": 0, "size": 20, "totalElements": 0, "totalPages": 0}`. Hata biçimi her uçta aynıdır:
+
+```json
+{"timestamp": "2026-12-16T10:00:00Z", "status": 409, "error": "Conflict", "message": "Bu seri numarası başka bir cihaza kayıtlı", "path": "/api/v1/assets"}
+```
+
+`ApiClient` her hatayı `AppException`'a (`type`, `message`, `fieldErrors`) çevirir; ekran HTTP kodunu bilmez:
+
+| Durum | `type` | Kullanıcının gördüğü |
+|---|---|---|
+| İnternet yok, zaman aşımı | `network` | "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin." ve "Tekrar dene"; token silinmez |
+| 400 | `validation` | `fieldErrors` ilgili alanın altında, yoksa `message` |
+| 401, girişte | `unauthorized` | Backend'in mesajı |
+| 401, diğer | `sessionExpired` | Giriş ekranı: "Oturumunuzun süresi doldu, lütfen tekrar giriş yapın." |
+| 403 | `forbidden` | "Bu işlem için yetkiniz yok." |
+| 403, parola zorunlu | `mustChangePassword` | Parola değiştirme ekranı |
+| 404 | `notFound` | "Kayıt bulunamadı veya kaldırılmış." |
+| 409 | `conflict` | Backend'in Türkçe mesajı; formda girilenler kalır |
+| 5xx, okunamayan cevap | `server` | "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin." |
+
+### Ekran kuralları
+
+- Veri çeken ekran dört durumu gösterir (`AsyncView`, `ViewStatus`): yükleniyor (iskelet), hata ("Tekrar dene"), boş (açıklama), veri. Yenileme hatasında eski veri kalır.
+- 600 dp altında tek sütun ve alt menü; 600 dp ve üstünde yan ray, liste en fazla 720 dp, form en fazla 560 dp. 360 dp, 800 dp ve %130 yazıda taşma olmaz.
+- Erişilebilirlik: dokunma alanı en az 48 dp, ikon düğmesinin ipucu vardır, anlam yalnızca renkle verilmez, kontrast WCAG AA.
+- Renk, boşluk ve yazı boyutu `app_theme.dart` ve `app_colors.dart`'tan gelir; ekranda sabit değer yazılmaz. Metinler Türkçedir, ham değer (`IN_PROGRESS`) gösterilmez.
+
+### Kod kuralları
+
+- Dosya `snake_case.dart`, sınıf `PascalCase`, üye `camelCase`; ekran `XxxScreen`, durum `XxxProvider`, API `XxxRepository`. Kod İngilizce, yorum ve ekran metni Türkçe.
+- JSON elle okunur; eksik zorunlu alan ve bilinmeyen enum hatadır. Tarih ve para `core/formatters.dart` ile yazılır.
+- 300 satırı geçen ekran `screens/<modül>/widgets/` altında bölünür. Yeni paket ancak modülün dokümanında yazıyorsa eklenir.
+- Her parçada `dart format .`, `flutter analyze` (0 sorun) ve `flutter test` geçer; commit mesajı ve test adı gereksinim numarası taşır.
+- Testler `test/` altında `lib/` ile aynı klasör yapısındadır ve gerçek sunucuya gitmez; sahte sınıflar yalnızca `test/fakes/` içindedir.
+<!-- /ortak -->
+
+## Ortak modül bağlamı
+
+<!-- ortak: modules/assets/module-context.md -->
+### Cihazda kim ne yapabilir?
+
+| İşlem | Uç (`/api/v1`) | `AppAction` | `ADMIN` | `IT_STAFF` | `EMPLOYEE` |
+|---|---|---|---|---|---|
+| R: bütün cihazlar | `GET /assets` | `assetListAll` | ✔ | ✔ | ✖ 403 |
+| R: kendi cihazları | `GET /assets/my` | `assetListOwn` | ✔ | ✔ | ✔ |
+| R: detay | `GET /assets/{id}` | `assetView` | ✔ | ✔ | Yalnızca kendine zimmetli, fiyatsız |
+| C: ekleme | `POST /assets` | `assetCreate` | ✔ | ✔ | ✖ 403 |
+| U: düzenleme | `PUT /assets/{id}` | `assetUpdate` | ✔ | ✔ | ✖ 403 |
+| U: durum | `PATCH /assets/{id}/status` | `assetChangeStatus` | ✔ | ✔ | ✖ 403 |
+| U: konum | `POST /assets/{id}/locations` | `assetChangeLocation` | ✔ | ✖ 403 | ✖ 403 |
+| R: yaşam döngüsü | `GET /assets/{id}/timeline` | `assetTimeline` | ✔ | ✔ | ✖ 403 |
+| R: seçim listeleri | `GET /asset-categories`, `GET /departments` | yok | ✔ | ✔ | ✔ |
+| D: silme | Uç yoktur | yok | ✖ | ✖ | ✖ |
+
+- **Rota:** `/assets/new` → `assetCreate`, `/assets/{id}/edit` → `assetUpdate`, `/assets/{id}` ve `/assets/scan` → `assetView` (`actionForPath`); yetkisiz rol `/home`'a döner.
+- **Backend rolü:** `SecurityConfig` tablodaki kuralları uygular. **Sahiplik:** `AssetService` başkasının cihazında 403 ve "Yalnızca size zimmetli cihazları görebilirsiniz" döner.
+- **Gizlenen alanlar:** `AssetDetail.forEmployee()` çalışana `purchaseId`, `invoiceNumber`, `purchaseDate`, `supplierId`, `supplierName`, `purchasePrice` ve `totalMaintenanceCost` alanlarını `null` gönderir.
+
+### Cihazın tabloları
+
+| Tablo | Alanlar ve kurallar |
+|---|---|
+| `assets` | `asset_id`, `asset_tag` (30, tekil), `category_id` + `spec_type` (kategoriye bileşik bağ), `department_id`?, `purchase_id`?, `brand`, `model` (100), `serial_number`? (100, tekil), `purchase_price`? (12,2; negatif olamaz), `warranty_start_date`? ve `warranty_end_date`? (birlikte; bitiş önce olamaz), `physical_condition`, `status`, `notes`? |
+| `computer_specs`, `printer_specs`, `network_device_specs`, `monitor_specs` | Cihaz başına en fazla bir satır; kategori türüyle aynı tabloda olmalıdır |
+| `asset_location_history` | `building` (100), `floor`? (20), `room`? (50), `valid_from`, `valid_to`?, `changed_by_id`, `note`? (255). Açık satır (`valid_to` boş) cihaz başına bir tanedir |
+| `assignments` | Açık satır (`returned_at` boş) cihazın sahibini verir; cihaz başına bir tane |
+| `asset_categories`, `departments`, `purchases`, `suppliers`, `employees` | Bağlı kayıtlar, yalnızca okunur |
+
+- `ctrg_assets_consistency` işlem sonunda denetler: emekli cihazın açık zimmeti veya bakımı olamaz; "Bakımda" yalnızca açık bakım varken; "Zimmetli" yalnızca açık zimmet varken; ortak (departmanlı) cihaz zimmetlenemez.
+- `trg_assets_02_guard`: "Emekli" geri alınamaz. `trg_assets_no_delete`: cihaz silinemez.
+- `trg_location_01_close_previous`: yeni konum eklenince öncekini kapatır; geçmiş konum değiştirilemez.
+- Backend her değişikliği `audit_logs`'a yazar.
+
+### Cihazın API örnekleri
+
+`GET /assets?page=0&size=20&q=dell&status=ASSIGNED&categoryId=1` cevabındaki `content` satırı:
+
+```json
+{"assetId": 1, "assetTag": "LT-0001", "categoryId": 1, "categoryName": "Dizüstü Bilgisayar", "specType": "COMPUTER", "brand": "Dell", "model": "Latitude 5440",
+ "serialNumber": "SN-DL-0001", "status": "ASSIGNED", "physicalCondition": "GOOD", "departmentId": null, "departmentName": null, "holderEmployeeId": 7,
+ "holderName": "Ad Soyad", "location": "A Blok / 2 / 201", "warrantyEndDate": "2027-11-20", "warrantyState": "ACTIVE"}
+```
+
+`GET /assets/{id}` cevabında `location` yerine aşağıdaki alanlar da gelir:
+
+```json
+{"purchaseId": 42, "invoiceNumber": "INV-2025-0101", "purchaseDate": "2025-11-20", "supplierId": 3, "supplierName": "Tedarikçi", "purchasePrice": 38500.50,
+ "warrantyStartDate": "2025-11-20", "warrantyDaysLeft": 330, "notes": null, "activeAssignmentId": 15, "assignedAt": "2026-01-05T09:00:00Z", "acknowledgedAt": null,
+ "currentLocation": {"locationId": 5, "building": "A Blok", "floor": "2", "room": "201", "validFrom": "2026-01-05T09:00:00Z", "validTo": null, "changedById": 2, "changedByName": "Ad Soyad", "note": null},
+ "totalMaintenanceCost": 1250, "specs": {"computerKind": "LAPTOP", "cpu": "i5", "ramGb": 16}, "createdAt": "2025-11-20T08:00:00Z", "updatedAt": "2026-01-05T09:00:00Z"}
+```
+
+`POST /assets` gövdesi (`PUT` aynısıdır, `categoryId` yoktur; gönderilmeyen alan silinir):
+
+```json
+{"categoryId": 1, "assetTag": "LT-0001", "departmentId": null, "purchaseId": null, "brand": "Dell", "model": "Latitude 5440", "serialNumber": "SN-DL-0001",
+ "purchasePrice": 38500.50, "warrantyStartDate": "2025-11-20", "warrantyEndDate": "2027-11-20", "physicalCondition": "GOOD", "notes": null, "specs": {"computerKind": "LAPTOP"}}
+```
+
+`PATCH /status` gövdesi `{"status": "FAULTY"}`; `POST /locations` gövdesi `{"building": "A Blok", "floor": "2", "room": "201", "note": null}`; `GET /timeline` olayı
+`{"eventTime": "2026-01-05T09:00:00Z", "eventType": "ASSIGNED", "actorName": "Ad Soyad", "subject": "Ad Soyad", "fromValue": null, "toValue": "GOOD", "note": null}`.
+
+| Kod | Ne zaman? | Mesaj |
+|---|---|---|
+| 400 | Alan kuralı | `fieldErrors`, örnek: "Marka zorunludur" |
+| 400 | Garanti tarihleri | "Garanti başlangıç ve bitiş tarihi birlikte girilmeli veya ikisi de boş bırakılmalı" · "Garanti bitiş tarihi başlangıç tarihinden önce olamaz" |
+| 409 | Tekil alan | "Bu demirbaş etiketi başka bir cihazda kullanılıyor" · "Bu seri numarası başka bir cihaza kayıtlı" |
+| 409 | Departman | "Zimmetli cihaz ortak kullanıma (departmana) verilemez; önce iade alınmalı" · "Pasif departman ortak cihaz sahibi yapılamaz" |
+| 409 | Durum | "Emekliye ayrılmış (RETIRED) cihazın durumu değiştirilemez" · "Zimmetli cihazın durumu elle değiştirilemez; önce iade alınmalı" · "Bakımdaki cihazın durumu elle değiştirilemez; bakım kaydı kapatılınca değişir" |
+| 409 | Konum | "Emekliye ayrılmış cihazın konumu değiştirilemez" |
+
+### Cihaz modülünün dosyaları
+
+| Katman | `lib/` altındaki dosyalar |
+|---|---|
+| Model | `models/asset.dart` (`AssetListItem`, `AssetDetail`, `AssetLocation`, `AssetInput`), `asset_specs.dart`, `asset_event.dart`, `asset_category.dart`, `department.dart`, `page_result.dart`, `enums.dart` |
+| Repository | `repositories/asset_repository.dart` (`AssetRepository`), `department_repository.dart`, `response_parser.dart` |
+| Provider | `providers/asset_list_provider.dart`, `asset_list_request.dart`, `asset_detail_provider.dart`, `asset_form_provider.dart`, `asset_timeline_provider.dart`, `asset_scan_provider.dart` |
+| Ekran | `screens/assets/asset_list_screen.dart`, `asset_detail_screen.dart`, `asset_form_screen.dart`, `asset_scan_screen.dart` ve `widgets/` |
+| Backend | `AssetController`, `AssetService`, `AssetValidation`, `AssetDtos`, `AssetQueryRepository`, `AssetSpecRepository` |
+<!-- /ortak -->
 
 ## 1. Rol ve bağlam
 
 Flutter geliştiricisi olarak çalışıyorsun. Kullanıcı öğrenci; kodu hocaya anlatacak, bu yüzden sade ve açıklanabilir kod yaz.
 
-- **Biten:** Adım 0-7. Giriş, oturum, role göre menü, ana sayfa ve bildirim rozeti çalışıyor. 202 mobil test geçiyor.
-- **Hazır parçalar:** `ApiClient`, `AppException`, `can()`, `AsyncView`, `CenteredContent`, `FormBody`, `SubmitButton`,
-  `FormSubmitProvider`, `AppSizes`. Yenisi yazılmaz, bunlar kullanılır.
-- **Henüz yok:** `/assets` şu an `ComingSoonScreen` gösteriyor. Sayfalı liste, durum etiketi, onay diyaloğu ve tarih / para
-  biçimlendirme yazılmadı; bu adımda yazılacak ve sonraki modüller de kullanacak.
+- **Biten:** Adım 0 - 7. Giriş, oturum, role göre menü, ana sayfa ve bildirim rozeti çalışıyor. 202 mobil test geçiyor.
+- **Hazır:** `ApiClient`, `AppException`, `can()`, `AsyncView`, `CenteredContent`, `FormBody`, `SubmitButton`, `FormSubmitProvider`, `AppSizes`. Yenisi yazılmaz.
+- **Henüz yok:** `/assets` `ComingSoonScreen` gösteriyor. Sayfalı liste, durum etiketi, onay diyaloğu, tarih ve para biçimi bu modülde yazılır.
 - **Backend:** Render'da canlı; cihaz uçları hazır ve testli.
+
+### Akış
+
+- **Önce hazır olmalı:** giriş ve oturum (Adım 6), role göre menü, rota koruması ve ana sayfa (Adım 7).
+- **Bu modül üretir:** dört cihaz ekranı; sonraki modüllerin de kullandığı `StatusChip`, `ConfirmDialog`, `DateField`, `formatters.dart`, `response_parser.dart`.
+- **Sonraki adım:** tasarım sistemi (Adım 8.5), ardından talepler (Adım 9).
+- **İlişkiler:** zimmet cihazın sahibini ve "Zimmetli" durumunu, bakım "Bakımda" durumunu belirler; talep cihaza bağlanabilir; ana sayfa kartları listeyi filtreli açar.
 
 ## 2. Amaç
 
-Yönetici ve BT personeli kurumdaki bütün cihazları bulsun, eklesin, güncellesin ve durumunu değiştirsin; çalışan yalnızca
-kendisine zimmetli cihazları, fiyat bilgisi olmadan görsün.
-
-- **FR:** FR-13 - FR-19 (zorunlu); FR-12'nin filtreli kısmı, FR-20, FR-21 (zaman kalırsa). Ortak: NFR-01 - NFR-05, NFR-08
-- **AC:** AC-14. Modülün kendi kriterleri: K1-K8 (`docs/modules/assets.md`)
-- **R:** R03, R05, R06, R07, R08, R13, R14, R17
+Yönetici ve BT personeli kurumdaki bütün cihazları bulsun, eklesin, güncellesin ve durumunu değiştirsin. Çalışan yalnızca kendisine zimmetli cihazları, fiyat bilgisi
+olmadan görsün. Numaralar Özet kutusundadır.
 
 ## 3. Girdiler
 
-**Dokümanlar**
-
 | Kaynak | Kullanılacak kısım |
 |---|---|
-| `CLAUDE.md` | Çalışma kuralları |
-| `docs/modules/assets.md` | Tamamı. Alanlar, ekranlar, 11 iş kuralı, form kuralları ve mesajlar buradan alınır |
-| `docs/02-functional-requirements.md` | FR-12 - FR-21, NFR-01 - NFR-05, NFR-08, AC-14 |
-| `docs/03-technical-architecture.md` | Katmanlar, "Durum yönetimi", "Hataların ele alınması" (409'un formdaki istisnası), alt rota yetkisi |
-| `docs/05-ui-ux-guidelines.md` | "Geçiş kuralları", durum renkleri, "Bileşenler", "Responsive kurallar" |
-| `docs/06-authentication-authorization.md` | "Cihazlar" yetki tablosu |
-
-**Backend** (`backend/src/main/java/com/itops/manager/` altında; yalnızca okunur)
-
-| Dosya | Doğrulanacak bilgi |
-|---|---|
-| `controller/AssetController.java` | Yollar, metotlar, parametreler |
-| `dto/AssetDtos.java` | Alan adları, zorunluluk, sınırlar, mesajlar |
-| `dto/AssetStatusRequest.java`, `dto/CatalogDtos.java`, `dto/DepartmentResponse.java`, `dto/PageResponse.java` | Durum isteği, kategori, departman, sayfa |
-| `service/AssetService.java`, `service/AssetValidation.java` | Durum geçişleri, 409 durumları, garanti ve teknik özellik kuralları |
-| `repository/query/AssetSpecRepository.java`, `repository/query/InsightQueryRepository.java` | Teknik özellik anahtarları, yaşam döngüsü olayları |
+| `docs/modules/assets.md` | Tamamı |
+| `docs/02` | FR-12 - FR-21, FR-62, NFR-01 - NFR-05, NFR-08 |
+| `docs/03` | Katmanlar, "Durum yönetimi", "Hataların ele alınması" |
+| `docs/05` | Durum renkleri, "Bileşenler", "Responsive kurallar" |
+| `docs/06` | "Cihazlar" yetki tablosu |
+| Backend | Katman dosyalarında adıyla yazılıdır; yalnızca okunur |
 
 Kaynakta bulunmayan bilgi tahmin edilmez, sorulur.
 
+### Veri
+
+Modül `assets` ve dört teknik özellik tablosuna yazar, `asset_location_history`'ye satır ekler; zimmet, departman, kategori, satın alma ve tedarikçiyi yalnızca okur. Silme yoktur, karşılığı "Emekli"dir ve geri alınamaz.
+
+### API
+
+Dokuz istek, hepsi Ortak modül bağlamındaki tablodadır: liste, kendi listem, detay, ekleme, düzenleme, durum, konum, yaşam döngüsü ve kodla arama (`GET /assets?q=`).
+
 ## 4. Kısıtlar
 
-- Yalnızca Adım 8. Zimmet, talep, bakım ve bildirim ekranlarına geçilmez; detaya "Zimmetle" düğmesi konmaz.
-- `backend/`, `database/` ve `docs/00-hoca-duyurusu.md` değiştirilmez.
-- Yeni paket yalnızca `intl`.
-- Cihaz silme düğmesi veya `DELETE` isteği yazılmaz; silmenin karşılığı emekliye ayırmadır.
-- `docs/modules/assets.md`'deki "Bu adımda yapılmayacaklar" listesine uyulur: satın alma seçimi, departman / kişi filtresi,
-  sıralama seçimi, fotoğraf, barkod yok.
-- Ekranda `role == ...`, renk kodu, sabit `fontSize` ve `AppSizes` dışı boşluk yazılmaz.
-- Uygulamada sahte veri olmaz; sahte sınıflar yalnızca `test/` altındadır. Testler gerçek sunucuya istek atmaz.
-- Kod İngilizce, yorum ve ekran metni Türkçe. Token ve parola koda, log'a, teste veya ekran görüntüsüne girmez.
+- Yalnızca bu modül. Zimmet, talep, bakım ve bildirim ekranlarına geçilmez.
+- `backend/`, `database/` ve `docs/00` değiştirilmez.
+- Yeni paketler yalnızca `intl` ve `mobile_scanner`.
+- Silme düğmesi ve `DELETE` isteği yok; karşılığı emekliye ayırmadır.
+- Satın alma seçimi, departman ve kişi filtresi, sıralama seçimi, fotoğraf ve etiket üretme yok.
+- Ekranda `role == ...`, renk kodu, sabit `fontSize` ve `AppSizes` dışı boşluk yok.
+- Uygulamada sahte veri yok; testler gerçek sunucuya gitmez.
+
+### Roller ve yetkiler
+
+- `ADMIN`: bütün işlemler, konum değiştirme dahil.
+- `IT_STAFF`: konum değiştirme dışında aynı. Konum düğmesi gizlidir, istek 403 alır.
+- `EMPLOYEE`: "Cihazlarım" listesi ve kendi cihazının detayı. Ekleme, düzenleme, durum, konum, yaşam döngüsü, arama ve filtre yoktur; fiyat ve fatura alanları boş gelir ve gösterilmez (`canSeeAssetCosts`).
+- **Yetki testi satırları:** `GET /assets` Y Y N · `/assets/my` Y Y Y · `/assets/{x}` Y Y K · `POST` Y Y N · `PUT` Y Y N · `PATCH …/status` Y Y N · `POST …/locations` Y N N · `GET …/timeline` Y Y N (sıra: `ADMIN`, `IT_STAFF`, `EMPLOYEE`; K: yalnızca kendi kaydı).
+
+### Güvenlik
+
+- Fiyatı gizleyen backend'dir (`forEmployee()`); mobil yalnızca boş alanı göstermez.
+- Kod okutma sonucu yalnızca arama metnidir; adres olarak açılmaz. 100 karakterden uzun kod gönderilmez.
+- Çevrimdışı kopyada seri numarası, konum, not ve fiyat yoktur; detay hiç saklanmaz.
 
 ## 5. Adımlar ve onay noktaları
 
-Her parça kendi testleriyle biter. `dart format .`, `flutter analyze` ve `flutter test` geçince parça commit'lenip push edilir
-(mesajda FR numarası), ardından `docs/07`'nin "Kanıt" sütunu güncellenir.
+Her parça `dart format .`, `flutter analyze` ve `flutter test` geçince commit'lenir; mesajında FR numarası olur.
 
-1. **Parça 1: Modeller, repository, biçimlendirme (FR-13 - FR-18)**
-   1. Yazmadan önce bölüm 3'teki backend dosyalarını oku ve `docs/modules/assets.md` ile karşılaştır.
-   2. `enums.dart`'a yeni enum'lar; `asset.dart`, `asset_category.dart`, `department.dart`, `page_result.dart`.
-   3. `asset_repository.dart`: liste, kendi listesi, detay, ekleme, güncelleme, durum, kategoriler.
-      `department_repository.dart`: aktif departmanlar.
-   4. `formatters.dart`: `16.12.2026`, `16.12.2026 14:30`, `12.500,00 ₺`.
-   5. Test: T01, T02, T07.
-2. **Parça 2: Liste ve detay (FR-13 - FR-16)**
-   1. `permissions.dart`: alt rotaların gerektirdiği yetki. `redirectFor` bunu kullanır.
-   2. `app_router.dart`: `/assets`, `/assets/:id`. Detay menünün üstünde tam ekran açılır, geri listeye döner.
-   3. `status_chip.dart`, `asset_list_provider.dart`, `asset_detail_provider.dart`, iki ekran.
-   4. Test: T05, T08, T09, T10'un görüntüleme kısmı; T06'nın `/assets/:id` satırları; T14'ün liste ve detay kısmı.
-3. **Parça 3: Form ve durum değiştirme (FR-17, FR-18, FR-19)**
-   1. `/assets/new`, `/assets/:id/edit`; `asset_form_provider.dart`; form ekranı ve doğrulama kuralları.
-   2. Durum seçimi, `confirm_dialog.dart`, emekliye ayırma onayı.
-   3. Test: T03, T04, T06'nın kalanı, T11, T12, T14'ün form kısmı.
-4. **DUR 1:** Zorunlu kısım bitti. Test sayısını ve sapmaları bildir; Parça 4'ün yapılıp yapılmayacağını sor.
-5. **Parça 4: Konum, yaşam döngüsü, ana sayfa kartları (FR-12, FR-20, FR-21)**
-   1. `asset_event.dart`; repository'ye konum ekleme ve yaşam döngüsü; detayda iki bölüm.
-   2. Ana sayfadaki dört durum kartı listeyi o filtreyle açar, "Toplam cihaz" filtreleri temizler.
-   3. Test: T10'un konum ve yaşam döngüsü kısmı, T13. T01 ve T02'ye olay modeli ve iki uç eklenir.
-6. **DUR 2:** Emülatör denemesi (E1-E8). Her rolün girişinde dur; parolayı kullanıcı yazar.
-7. **Açıklama:** önemli dosyalar ve hocanın sorabileceği üç soru, cevaplarıyla.
-8. **Kapanış:** bölüm 8 cevaplanır, bölüm 10 doldurulur; `PROMPT_LOG.md`, `docs/07` ve `CLAUDE.md` durumu güncellenir.
-9. **DUR 3:** Günlük kaydını öner ve onay bekle. Adım 9'a geçme.
+1. **Parça 1:** modeller, repository'ler, biçimlendirme (`domain.md`, `repository.md`). T01, T02, T07.
+2. **Parça 2:** alt rota yetkisi, liste ve detay. T05, T08, T09, T10, T14.
+3. **Parça 3:** form, doğrulama, durum değiştirme, emekliye ayırma onayı. T03, T04, T06, T11, T12.
+4. **DUR 1:** test sayısını ve sapmaları bildir, onay bekle.
+5. **Parça 4:** konum, yaşam döngüsü, ana sayfa kartından filtreli liste. T10'un kalanı, T13.
+6. **Parça 5:** QR / barkod okutma. T15, T16, T17.
+7. **DUR 2:** emülatör, E1 - E10, üç rolle. Her girişte dur; parolayı kullanıcı yazar.
+8. **DUR 3:** dokümanları güncelle, günlük kaydını öner, onay bekle.
 
-Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştirilerek geçirilmez; beklenti yanlışsa nedeni yazılır.
+Doküman ile kod çelişirse **DUR** ve sor. Bir test, beklentisi değiştirilerek geçirilmez.
+
+### Ekran ve davranış
+
+| Ekran | Rota | Görevi |
+|---|---|---|
+| `AssetListScreen` | `/assets` | Arama, durum ve kategori filtresi, sayfalı liste; çalışanda yalnızca kendi cihazları |
+| `AssetDetailScreen` | `/assets/:id` | Bilgiler, teknik özellikler, zimmet, garanti, konum, yaşam döngüsü; rolüne göre işlemler |
+| `AssetFormScreen` | `/assets/new`, `/assets/:id/edit` | Ekleme ve düzenleme; teknik alanlar kategoriye göre değişir |
+| `AssetScanScreen` | `/assets/scan` | QR / barkod okutma veya kodu elle yazma; tek eşleşmede detay açılır |
+
+Dört ekranda da yükleniyor, hata, boş ve veri durumu vardır. Emekliye ayırma onay ister; 409'da detay yenilenir, formda girilenler kalır.
 
 ## 6. Beklenen çıktı biçimi
 
-| Parça | Dosyalar |
+| Katman | Dosyalar (`lib/`) |
 |---|---|
-| 1 | `lib/models/enums.dart`, `lib/models/asset.dart`, `lib/models/asset_category.dart`, `lib/models/department.dart`, `lib/models/page_result.dart`, `lib/repositories/asset_repository.dart`, `lib/repositories/department_repository.dart`, `lib/core/formatters.dart`, `lib/main.dart`, `pubspec.yaml` |
-| 2 | `lib/core/permissions.dart`, `lib/core/app_router.dart`, `lib/widgets/status_chip.dart`, `lib/providers/asset_list_provider.dart`, `lib/providers/asset_detail_provider.dart`, `lib/screens/assets/asset_list_screen.dart`, `lib/screens/assets/asset_detail_screen.dart` |
-| 3 | `lib/core/validators.dart`, `lib/providers/asset_form_provider.dart`, `lib/screens/assets/asset_form_screen.dart`, `lib/widgets/confirm_dialog.dart` |
-| 4 | `lib/models/asset_event.dart`, `lib/screens/home/home_screen.dart`, detay ekranının yeni bölümleri |
-| Test | `test/` altında aynı klasör yapısıyla karşılıkları; `test/fakes/sample_assets.dart` |
-| Görüntü | `docs/screenshots/adim8-*.png` |
+| Çekirdek | `core/formatters.dart`, `core/validators.dart`, `core/permissions.dart`, `core/app_router.dart` |
+| Model | `models/asset.dart`, `asset_category.dart`, `department.dart`, `page_result.dart`, `asset_specs.dart`, `asset_event.dart`, `enums.dart` |
+| Repository | `repositories/asset_repository.dart`, `department_repository.dart`, `response_parser.dart` |
+| Provider | `providers/asset_list_provider.dart`, `asset_list_request.dart`, `asset_detail_provider.dart`, `asset_form_provider.dart`, `asset_timeline_provider.dart`, `asset_scan_provider.dart` |
+| Ekran | `screens/assets/` altında dört ekran ve `widgets/` |
+| Ortak widget | `widgets/status_chip.dart`, `confirm_dialog.dart`, `date_field.dart`, `camera_code_reader.dart` |
+| Test | `test/` altında aynı klasör yapısı, `test/fakes/sample_assets.dart` |
 
-300 satırı geçen ekran `lib/screens/assets/widgets/` altında bölünür.
+300 satırı geçen ekran `screens/assets/widgets/` altında bölünür. Sohbette her parçanın commit numarası, test sayısı ve sapmaları gösterilir.
 
-**Sohbette gösterilecekler:** her parçanın sonunda commit numarası, test sayısı ve sapmalar; emülatörde senaryo başına sonuç;
-en sonda öz denetim cevapları ve denenmeyenler.
+### Kod
+
+Sınıflar: `AssetRepository`, `DepartmentRepository`, `AssetListProvider`, `AssetDetailProvider`, `AssetFormProvider`, `AssetTimelineProvider`, `AssetScanProvider`, `AssetListRequest`. Yetki soran fonksiyonlar: `can`, `canSeeAssetCosts`,
+`selectableStatuses`, `statusLockReason`. Commit örneği: `FR-13 FR-15 cihaz listesi`.
 
 ## 7. Kabul kriterleri ve test planı
 
-- **Kabul kriterleri:** K1-K8 ve AC-14
-- **Otomatik testler:** T01-T14. Test adında FR numarası geçer.
-- **Emülatör:** E1-E8, bulut backend'iyle, üç rolle; parolaları kullanıcı girer.
-- **Komutlar:** `flutter analyze` 0 sorun; `flutter test` tamamı geçer (tek süreçte).
+Senaryoların tam metni modül dokümanının "Test senaryoları" bölümündedir.
 
 | Gereksinim | Kriter | Otomatik test | Emülatör |
 |---|---|---|---|
-| FR-13 | K1 | T01, T02, T05, T08 | E1 |
+| FR-13, FR-15 | K1 | T01, T02, T05, T08 | E1 |
 | FR-14 | K2 | T02, T09 | E6 |
-| FR-15 | K1 | T02, T05, T08 | E1 |
 | FR-16 | K3 | T01, T10 | E6 |
-| FR-17 | K4 | T02, T03, T11 | E2 |
-| FR-18 | K5 | T02, T03, T11 | E3 |
-| FR-19 | K6 | T04, T12 | E5 |
+| FR-17, FR-18 | K4, K5 | T02, T03, T11 | E2, E3 |
+| FR-19, NFR-08 | K6 | T04, T12 | E5 |
 | FR-12 | K1 | T13 | E1 |
-| FR-20 | K7 | T02, T10 | E4 |
-| FR-21 | K7 | T01, T10 | E4 |
+| FR-20, FR-21 | K7 | T01, T02, T10 | E4 |
 | R13, R14, R17 | K2 | T06, T09, T10 | E6 |
-| NFR-01, NFR-02, NFR-05 | K8 | T08, T14 | E7, E8 |
-| NFR-03, NFR-04 | K4 | T10, T11 | E2, E7 |
-| NFR-08 | K6 | T12 | E5 |
-
-**Öne çıkan test koşulları** (`docs/modules/assets.md` test planında da yazılı):
-
-- T02: güncelleme gövdesi, cihazın bütün düzenlenebilir alanlarını ve `purchaseId`'yi içerir.
-- T10: konum formunda bina boşken istek gitmez; emekli cihazda ve `IT_STAFF`'ta konum düğmesi yoktur.
-- T13: kullanıcı filtreyi elle değiştirdikten sonra aynı karta yeniden dokununca kartın filtresi yine uygulanır.
+| NFR-01, NFR-05, AC-14 | K8 | T08, T14 | E7, E8 |
+| FR-62, AC-16 | K9 | T15, T16, T17 | E9, E10 |
 
 ## 8. Öz denetim listesi
 
-Her maddeye evet / hayır ve kanıt (test adı, komut çıktısı, dosya) yazılır.
-
-- [ ] Bölüm 7'deki her satırın testi var mı ve geçiyor mu?
-- [ ] Alan adları, sınırlar ve mesajlar bölüm 3'teki backend dosyalarıyla karşılaştırıldı mı?
-- [ ] `EMPLOYEE` oturumunda `GET /assets` hiç çağrılmıyor mu? Hangi test gösteriyor?
-- [ ] Düzenleme `purchaseId`'yi ve değiştirilmeyen alanları koruyor mu? Hangi test ve hangi emülatör adımı gösteriyor?
-- [ ] Emekliye ayırma onaysız istek gönderiyor mu? (Beklenen cevap: hayır)
+- [ ] Bölüm 7'deki her satırın testi var ve geçiyor mu?
+- [ ] Alan adları, sınırlar ve mesajlar backend dosyalarıyla karşılaştırıldı mı?
+- [ ] `EMPLOYEE` oturumunda `GET /assets` hiç çağrılmıyor mu?
+- [ ] Düzenleme `purchaseId`'yi ve değişmeyen alanları koruyor mu?
+- [ ] Emekliye ayırma onaysız istek gönderiyor mu? (Beklenen: hayır)
 - [ ] 409'da formdaki girilenler kalıyor mu?
-- [ ] Liste ve formda dört ekran durumunun testi var mı?
-- [ ] 360, 599, 600 ve 800 dp'de ve %130 yazıda taşma testi var mı?
-- [ ] Bölüm 4'teki kısıtların her birine uyuldu mu? `git diff --stat` ile `backend/` ve `database/` boş mu?
-- [ ] `docs/modules/assets.md` ile kod aynı mı? Farklar bölüm 10'da yazılı mı?
-- [ ] Gizli bilgi veya sahte veri `lib/`, `test/` ve ekran görüntülerine girdi mi? (Beklenen cevap: hayır)
+- [ ] 360, 599, 600, 800 dp ve %130 yazı testi var mı?
 - [ ] Denenmeyenler ayrı listelendi mi?
 
 ## 9. Bilinen riskler
 
 | Risk | Etkisi | Önlemi |
 |---|---|---|
-| Güncelleme bütün alanların yerine geçer | Formda görünmeyen fatura bağı silinir | İş kuralı 6; T02 ve E3 |
-| Yazıcıda `color: false` değer sayılır | Teknik alanı boş form 400 alır | İş kuralı 7; T02'de dört türün boş hali |
-| `screenSizeInch` cevapta metin gelir | Monitör detayı açılmaz | T01'de metin ve sayı hali |
-| Bakımdaki cihazın da sahibi olabilir | Departman alanı açık kalır, kayıt 409 alır | Kontrol durumla değil `activeAssignmentId` ile; T11 |
-| Hızlı aramada eski cevap geç gelir | Ekranda başka aramanın sonucu görünür | İstek sayacı (rozetteki yöntem); T05 |
-| Sekme durumunu korur | Aynı karta ikinci dokunuş filtreyi uygulamaz | T13'teki yeniden dokunma koşulu |
-| `/assets/new`, `:id` ile eşleşir | "new" cihaz numarası sanılır | `/assets/new` önce tanımlanır; T06 |
-| `intl` Türkçe tarih verisi yüklenmeden kullanılır | Birim testinde veya açılışta hata | Yükleme `main.dart`'ta ve testte; T07 |
-| Testteki ekranın çentiği yok (Adım 7'nin dersi) | Yatayda kayma testte görünmez | E8'de yatay ekrana bakılır; ortak iskelet değişirse çentikli test |
-| Test cihazı silinemez | Bulutta kalıcı kayıt oluşur | Yalnızca `MOB-TEST-001`; sonunda "Emekli" yapılır |
-| `docs/06`'ya eklenen kategori ve departman satırlarının `AppAction`'ı yok | "Tablo ile test aynı" ifadesi eksik kalır | İki uç yalnızca yetkili ekranların seçim listesidir, ayrı işlem eklenmez; neden `permissions_test.dart`'ta yorumla yazılır |
-
-## Ek A. QR / barkod ile cihaz bulma (2026-12-25)
-
-Kapsam, prompt onaylandıktan sonra ve kod başlamadan genişletildi. Standart gereği 1-9. bölümlerin metni değiştirilmedi; farklar
-buradadır ve çelişkide bu ek geçerlidir.
-
-**Değişenler**
-
-| Bölüm | Önce | Şimdi |
-|---|---|---|
-| 2 | FR-12, FR-20, FR-21 zaman kalırsa | Zorunlu. FR-62, K9 ve AC-16 eklendi |
-| 4 | Yeni paket yalnızca `intl` | `intl` ve `mobile_scanner` |
-| 4 | Barkod yok | Barkod Parça 5'te var; uygulama etiket üretmez. Diğer kapsam dışı işler aynıdır |
-| 5, DUR 1 | Parça 4'ün yapılıp yapılmayacağı sorulur | Parça 4 yapılır; DUR 1'de yalnızca test sayısı ve sapmalar bildirilip onay beklenir |
-| 5, DUR 2 | E1-E8 | Parça 5'ten sonra, E1-E10 |
-| 7 | T01-T14 | T01-T17 |
-
-**Girdiler:** `docs/modules/assets.md` ("22. QR / barkod okutma", iş kuralı 12 ve 13), `docs/03` (paket gerekçesi),
-`backend/src/main/java/com/itops/manager/repository/query/AssetQueryRepository.java` (`q` hangi alanlarda arıyor),
-`mobile_scanner` 7.5.1'in README'si (yalnızca kurulu sürümün belgesi kullanılır).
-
-**Parça 5: QR / barkod okutma (FR-62)**
-
-1. `mobile_scanner` eklenir. Kamera iznini paket bildirir; `AndroidManifest.xml`'e ikinci kez yazılmaz.
-2. `asset_repository.dart`: `findByCode`. Tam eşleşme mobilde aranır; yeni backend ucu istenmez.
-3. `asset_scan_provider.dart`, `asset_scan_screen.dart`; `/assets/scan` rotası `/assets/:id`'den önce tanımlanır.
-4. Okuyucu widget'ı ekrana dışarıdan verilir; testte yerine sahtesi konur.
-5. Liste üst çubuğuna "QR / barkod okut" düğmesi, sesli okuma etiketiyle.
-6. Test: T15, T16, T17. Ardından debug APK derlenir; boş disk alanı önce kontrol edilir.
-
-**Dosyalar:** `pubspec.yaml`, `lib/repositories/asset_repository.dart`, `lib/providers/asset_scan_provider.dart`,
-`lib/screens/assets/asset_scan_screen.dart`, `lib/screens/assets/asset_list_screen.dart`, `lib/core/app_router.dart`,
-`lib/core/permissions.dart`; `test/` altında karşılıkları.
-
-| Gereksinim | Kriter | Otomatik test | Emülatör |
-|---|---|---|---|
-| FR-62 | K9, AC-16 | T15, T16, T17 | E9, E10 |
-
-**Öz denetim (bölüm 8'e ek)**
-
-- [ ] Kod bir başka etiketin içinde geçiyorsa yanlış cihaz açılıyor mu? (Beklenen cevap: hayır; T15)
-- [ ] `EMPLOYEE` okutunca `GET /assets` çağrılıyor mu? (Beklenen cevap: hayır; T15)
-- [ ] Kamera izni reddedilince cihaz elle yazılarak bulunabiliyor mu? (T16, E10)
-- [ ] Ekrandan çıkınca ve arka planda kamera kapanıyor mu? Hangi deneme gösteriyor?
-
-**Riskler (bölüm 9'a ek)**
-
-| Risk | Etkisi | Önlemi |
-|---|---|---|
-| Kamera aynı kodu saniyede birkaç kez bildirir | Birden çok istek, üst üste açılan detay | İlk koddan sonra okuyucu durur; T16 |
-| Backend araması "içinde geçen" kaydı da döner | Yanlış cihaz açılır | Mobilde tam eşleşme; T15 |
-| Emülatörün kamerası sanaldır | Okutma emülatörde çalışmayabilir | Sanal sahneye QR görseli konur; olmazsa "denenmedi" yazılır, elle yazma denenir |
-| Paket ilk derlemede kütüphane indirir | Derleme uzar, disk dolar | Boş alan kontrolü; hata alınırsa Parça 1-4 etkilenmez, ayrı commit'tir |
+| Güncelleme bütün alanların yerine geçer | Fatura bağı silinir | `repository.md`, `AssetInput.fromDetail`; T02, E3 |
+| Bakımdaki cihazın da sahibi olabilir | Kayıt 409 alır | Kontrol `activeAssignmentId` ile; T11 |
+| Sekme durumunu korur | Karta ikinci dokunuş filtreyi uygulamaz | `AssetListRequest`; T13 |
+| `/assets/new` `:id` ile eşleşir | "new" cihaz numarası sanılır | Sabit rotalar önce tanımlanır; T06, T17 |
+| Kamera aynı kodu birkaç kez bildirir | Üst üste istek ve detay | `onRead` ilk koddan sonrasını atar; T16 |
+| Cihaz silinemez | Denemede kalıcı kayıt oluşur | Tek cihaz açılır, sonunda "Emekli" yapılır |
 
 ## 10. Sonuç ve sapmalar
 
-- **Tarih ve commit'ler:** 2026-12-25: `55025e7` (Parça 1), `7deee7b` (Parça 2), `fd22aed` (Parça 3), `c30a1b0` (Parça 4),
-  `ba25dc7` (Parça 5). 2026-12-26: emülatör denemesi ve bulunan üç hatanın düzeltmesi.
-- **Test sonucu:** `flutter analyze` 0 sorun; `flutter test` 341 test, hepsi geçti (Adım 8'den önce 202).
-- **Emülatör sonucu:** E1-E10 bulut backend'iyle, üç rolle denendi (Pixel 8, API 36). Görüntüler: `docs/screenshots/adim8-*.png`.
+- **Test:** 341 test geçti (önce 202); `flutter analyze` 0 sorun.
+- **Emülatör:** E1 - E10 bulutla, üç rolle geçti (2026-12-26). Görüntüler: `docs/screenshots/adim8-*.png`.
+- **Testlerin bulduğu hatalar:** "Kaydet"e çift dokununca form çöküyordu (T11). `go_router` açık sekmeye yeni parametre iletmiyordu (T13).
+- **Emülatörün bulduğu hatalar** (`0384bfe`; önce test, sonra düzeltme): kaydırılmış liste karttan baştan açılmıyordu; konum kutusu daralıyordu; detaydan dönünce klavye açılıyordu.
+- **Sapmalar:** IP kontrolü backend'den sıkıdır. Kamera `widgets/camera_code_reader.dart` içindedir ve `main.dart`'ta verilir; testte sahtesi konur. Ortak JSON okuma `response_parser.dart`'a alındı.
+- **Denenmeyenler:** gerçek telefon ve tablet, kâğıt etiket, loş ışık, arka planda kameranın kapanması. İki kişinin aynı anda işlemi ve boş liste yalnızca testlidir.
 
-  | Senaryo | Rol | Sonuç |
-  |---|---|---|
-  | E1 Liste, sayfalama, arama, kart | `ADMIN` | "Bakımda" kartı 7, listede de 7 cihaz. Kaydırınca sonraki sayfalar geldi. Arama 1 kayıt buldu. Kategori filtresi yalnızca testle denendi |
-  | E2 Ekleme, aynı etiket | `IT_STAFF` | `MOB-TEST-001` eklendi; ikinci denemede 409 mesajı çıktı, girilenler kaldı |
-  | E3 Düzenleme, fatura bağı | `IT_STAFF` | Model değişti. `A-0004` aynı değerlerle kaydedildi, `INV-2025-0101` faturası kaldı |
-  | E4 Konum, yaşam döngüsü | `ADMIN` | Boş bina "Bina zorunludur" verdi; yeni konum yaşam döngüsünde görüldü |
-  | E5 Durum, emekliye ayırma | `IT_STAFF` | Müsait → Arızalı → Müsait → Emekli. "Vazgeç" durumu değiştirmedi; emekli cihazda düğme kapalı |
-  | E6 "Cihazlarım" ve detay | `EMPLOYEE` | Yalnızca kendi cihazı; fiyat, maliyet, yaşam döngüsü ve düğme yok |
-  | E7 İnternetsiz | `EMPLOYEE` | Hata ekranı; bağlantı gelince "Tekrar dene" ile liste yüklendi |
-  | E8 Yatay ve 800 dp | `ADMIN` | Liste ve detay düzgün, detay iki sütun. Form bu genişliklerde yalnızca testle denendi |
-  | E9 QR okutma | `ADMIN` | Sanal kameradaki `A-0001` okundu ve detay açıldı; `YOK-9999` için "Bu koda ait cihaz bulunamadı" |
-  | E10 Elle yazma, izin reddi | `EMPLOYEE` | İzin reddedilince açıklama çıktı; kendi kodu (küçük harfle) açıldı, `A-0001` bulunamadı |
-- **Sapmalar (ne değişti, neden):**
-  - Emülatör: Bölüm 5, parolayı kullanıcının yazmasını ister. Kerem'inkini kullanıcı yazdı; diğer girişler kullanıcının
-    isteğiyle repo dışındaki gizli dosyadan yapıldı. Parola çıktıya, dosyaya ve görüntüye girmedi.
-  - Emülatör: E5'in "Emekli" adımı E4'ten sonraya bırakıldı, çünkü emekli cihazın konumu değiştirilemez.
-  - Emülatör: `EMPLOYEE` denemesi debug, diğerleri profile sürümüyle yapıldı. Debug sürümünde form doldurulurken Android bir kez
-    "yanıt vermiyor" uyarısı verdi; o sırada emülatörün belleği doluydu, işlemci baskısı %87 idi ve Android'in sistem süreci de
-    takılmıştı. Profile sürümünde uyarı görülmedi.
-  - Parça 5: Kamera `lib/widgets/camera_code_reader.dart` içindedir ve `lib/main.dart`'ta verilir; testte yerine sahtesi konur.
-    Uygulama arka plana geçince kamerayı paket kendisi kapatır, bunun için ayrı kod yazılmadı.
-  - Parça 4: Kart filtresi adresle değil `lib/providers/asset_list_request.dart` ile taşınır: `go_router`, açık sekmeye gelen
-    yeni parametreyi ekrana iletmedi (T13 buldu; bölüm 9'daki "sekme durumunu korur" riski).
-  - Parça 4: `lib/providers/asset_timeline_provider.dart` ile `widgets/` altında `section_card.dart`, `asset_timeline_section.dart`
-    ve `asset_location_action.dart` eklendi. Olay değerlerinin Türkçe adları `docs/modules/assets.md`'ye tablo olarak yazıldı.
-  - Parça 3: Form `widgets/asset_form_fields.dart`, `asset_form_values.dart` ve `asset_spec_fields.dart` dosyalarına bölündü
-    (300 satır kuralı). `lib/widgets/date_field.dart` eklendi. Ekleme ve değişiklikten sonra açık listenin yenilenmesi için
-    `AssetRepository` değişikliği haber verir (`changes`).
-  - Parça 3: IP kontrolü backend'den sıkıdır: backend deseni "abc" gibi değerleri de geçirir, mobil gerçek IPv4 / IPv6 ister.
-    Kayıtlı teknik özellik tamamen silinemez, çünkü backend boş isteği "dokunma" sayar; form zorunlu alanı istemeye devam eder.
-  - Parça 2: `lib/models/asset_specs.dart` eklendi; teknik alanların adı ve seçenekleri detay ile formda ortak. T06'nın form
-    satırları da bu parçada yazıldı. Arama ve filtreler listeyle birlikte kayar (yatayda klavye açılınca taşmasın diye).
-  - Parça 1: `lib/repositories/response_parser.dart` eklendi. JSON okuma `ReportRepository` içindeydi; üç repository'de tekrar
-    yazılmasın diye ortak dosyaya alındı, `ReportRepository` de onu kullanıyor.
-- **Bulunan ve düzeltilen hatalar:**
-  - Emülatör (E1): Liste kaydırılmışken ana sayfadan karta dokununca yeni liste kaydırılmış açılıyor, etkin filtre görünmüyordu.
-    T13 kısa listeyle çalıştığı için görmemişti. Uzun listeli test eklendi, liste artık baştan açılıyor.
-  - Emülatör (E4): Konum kutusu başlığı kadar daralıyordu. Testin yazı tipi harfleri geniş çizdiği için telefon genişliğindeki
-    test bunu göstermedi; test 800 dp'de yazıldı.
-  - Emülatör: Aramadan cihaza girip dönünce klavye yeniden açılıyordu. Detaya giderken odak artık bırakılıyor.
-  - Üçünde de önce hatayı gösteren test yazıldı, sonra kod düzeltildi ve emülatörde doğrulandı.
-  - Parça 3: "Kaydet"e aynı anda iki kez dokunulunca form çöküyordu (ikinci dokunuşta hata nesnesi yoktu). T11 buldu.
-    **Adım 8 günlük kaydı için not:** Gönderim kilidi vardı ve ikinci istek gitmiyordu, ama ekran "gönderilmedi" cevabını hata
-    sanıp olmayan hata nesnesini okuyordu. Elle denemede kolay görülmeyecek bu durum, prompt'ta istenen "çift dokunma" testi
-    sayesinde ilk çalıştırmada bulundu. Beklenti değiştirilmedi, uygulama kodu düzeltildi (`asset_form_screen.dart`, `fd22aed`).
-- **Öz denetim cevapları:**
+**Sonraki adımlarda modüle eklenenler**
 
-  | Soru | Cevap | Kanıt |
-  |---|---|---|
-  | Bölüm 7'deki her satırın testi var ve geçiyor mu? | Evet | T01-T17, 341 test |
-  | Alanlar ve mesajlar backend ile karşılaştırıldı mı? | Evet | `docs/modules/assets.md`; E2'de gelen 409 mesajı aynı |
-  | `EMPLOYEE` oturumunda `GET /assets` çağrılıyor mu? | Hayır | T02 (`/assets/my`), T16 (yalnızca kendi cihazlarında arar) |
-  | Düzenleme `purchaseId`'yi ve değişmeyen alanları koruyor mu? | Evet | T02; E3'te fatura kaldı |
-  | Emekliye ayırma onaysız istek gönderiyor mu? | Hayır | T12; E5'te "Vazgeç" |
-  | 409'da girilenler kalıyor mu? | Evet | T11; E2 |
-  | Liste ve formda dört durumun testi var mı? | Evet | T08, T11 |
-  | 360, 599, 600, 800 dp ve %130 yazı testi var mı? | Evet | T14 |
-  | Kısıtlara uyuldu mu? | Evet | `backend/` ve `database/` değişmedi; paketler `intl` ve `mobile_scanner` |
-  | Doküman ile kod aynı mı? | Evet | Kart ve konum kutusu kuralı dokümana eklendi; sapmalar yukarıda |
-  | Gizli bilgi veya sahte veri girdi mi? | Hayır | Demo parolası `docs/`, `lib/` ve `test/` içinde arandı, bulunmadı |
-  | Kod başka bir etiketin içinde geçince yanlış cihaz açılıyor mu? | Hayır | T15 |
-  | İzin reddedilince elle bulunabiliyor mu? | Evet | T16; E10 |
-  | Ekrandan çıkınca ve arka planda kamera kapanıyor mu? | Gösterilmedi | Kod okununca kapandığı T16'da; arka plan paketin davranışıdır, denenmedi |
-  | Denenmeyenler ayrı listelendi mi? | Evet | Aşağıda |
-- **Denenmeyenler:**
-  - Gerçek telefon, kâğıt etiket ve loş ışık; gerçek tablet. Yalnızca emülatör ve sanal kamera kullanıldı.
-  - Uygulama arka plandayken kameranın kapanması.
-  - İki kişinin aynı anda işlem yapması (durum ve konum 409'u) ve boş cihaz listesi: yalnızca otomatik test.
-  - Kategori filtresi ve "Bakımda" cihazın kilitli durum düğmesi: yalnızca otomatik test.
-  - Açık kalan gözlem: durum değişince detay ekranı bir kez en alta kaymış göründü; geçiş tekrarlandı, bir daha olmadı. Ekran testinde de tekrarlanmadı (2026-12-29, iki konumda).
-- **Güncellenen dokümanlar:** `docs/modules/assets.md`, `docs/07-requirements-checklist.md`, `docs/prompts/PROMPT_LOG.md`, `CLAUDE.md`
+| Commit | Değişiklik |
+|---|---|
+| `8438760` | Yeni tasarım: `AppListRow`, kaydırarak durum değiştirme, alt işlem çubuğu, "Geri al" |
+| `4601ff7` | Liste ortak `PagedListProvider` ve `PagedListView` üzerine taşındı |
+| `239598c`, `8e15d1f` | Zimmet ve bakım değişince cihaz yenilenir; detaydan "Zimmetle", "İade al" ve bakım açılır |
+| `49a9145` | Genel aramadan gelen metin listeye taşınır |
+| `28d0430`, `7c7badb`, `a22f237` | Çevrimdışı okuma; çevrimdışıyken yazma, arama, filtre ve QR kapalı |

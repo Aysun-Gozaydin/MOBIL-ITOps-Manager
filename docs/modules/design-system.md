@@ -2,7 +2,7 @@
 
 > Bu modülün PDD tanımı. Prompt'lar bu dosyaya dayanır.
 
-**Durum:** Uygulandı, emülatörde denendi (sonuçlar: `prompts/design-system.md` bölüm 10) · **Tarih:** 2026-12-26 · **Adım:** 8.5 (temel), 14b (son cila turu) ·
+**Durum:** Uygulandı, emülatörde denendi (sonuçlar: `prompts/base/design-system.md` bölüm 10) · **Tarih:** 2026-12-26 · **Adım:** 8.5 (temel), 14b (son cila turu) ·
 **Gereksinimler:** FR-67 - FR-70, NFR-01, NFR-02, NFR-05, NFR-08, NFR-10 - NFR-13 · **İsterler:** R05, R06, R07, R08, R32
 
 Renk, yazı, boşluk, gölge ve süre **değerleri** `05-ui-ux-guidelines.md` "Görsel tasarım dili" bölümündedir; burada tekrar
@@ -30,7 +30,7 @@ yalnızca kalite ilkeleri alınır; marka, logo, çizim veya ekran düzeni kopya
 - Backend değişmez. Mevcut ekranların iş kuralları, istekleri ve yetkileri değişmez; yalnızca görünümleri değişir.
 - Genel arama (FR-71): Adım 13, `search.md`. Talep geçmişinin zaman çizelgesi (FR-31): Adım 9, `tickets.md`.
 - Tema seçimi ekranı (FR-54): Adım 11. Bu adımda tema, telefonun ayarını izler.
-- Uygulama ikonu ve son boşluk incelikleri: Adım 14, Parça 5'te yapıldı (`prompts/final-release.md` bölüm 10).
+- Uygulama ikonu ve son boşluk incelikleri: Adım 14, Parça 5'te yapıldı (`prompts/release/final-release.md` bölüm 10).
 
 ## Veri modelleri
 

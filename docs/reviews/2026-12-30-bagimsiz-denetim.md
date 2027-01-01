@@ -36,7 +36,7 @@ Kodda karşılanmayan zorunlu bir beklenti bulmadım, Kritik bulgu yok. Bugün t
 | D-27 (3) | Prompt'ların kaydı | Karşılandı | `docs/prompts/PROMPT_LOG.md`, `PROMPT_JOURNAL.md:474` | Kayıt 18 sürüyor |
 | D-28 (3) | Gereksinimden teste iz | Kısmen | `docs/02-functional-requirements.md:141` | FR-64 kodsuz; FR-67 test adında yok |
 | D-29 (3) | Aynı mimari ve kod standardı | Karşılandı | `docs/03-technical-architecture.md`, `analysis_options.yaml` | `flutter analyze` temiz |
-| D-30 (4) | "Önce gereksinimler … sonra kod" | Karşılandı | `docs/prompts/assets.md`; `537a7cc` → `6ab31c9` → `55025e7` | |
+| D-30 (4) | "Önce gereksinimler … sonra kod" | Karşılandı | `docs/prompts/modules/assets/README.md`; `537a7cc` → `6ab31c9` → `55025e7` | |
 | D-31 (4, 7) | Üretilen kodun test edilmesi | Karşılandı | `.github/workflows/ci.yml` | CI kaydı: 1608 mobil, 246 backend geçti |
 | D-32 (6) | Kazanılacak yetkinlikler (öğrenme hedefi) | Doğrulanamadı | - | Repodan ölçülemez |
 | D-33 (7) | Doküman ile uygulama arasında tutarlılık | Kısmen | `docs/03-technical-architecture.md:265-298`, `README.md:123-124` | Bulgu 1 ve 4 |
@@ -53,9 +53,9 @@ Kodda karşılanmayan zorunlu bir beklenti bulmadım, Kritik bulgu yok. Bugün t
 | 5 | Önemli | Parola değişince eski token'lar süreleri dolana kadar (en çok 8 saat) geçerli. | `AuthService.java:184`, `application.properties` | Çalınan oturum parola değişince kapanmaz | Parola değişim zamanından eski token'lar reddedilmeli ya da sınır `docs/06`'ya yazılmalı. |
 | 6 | Önemli | Release debug anahtarıyla imzalı; etiket ve GitHub Release yok. | `build.gradle.kts:36`, boş `git tag` | Kurulacak APK bulamaz. Teslim paketi, planlı | İmzalı APK üretilip üç rolle denenmeli ve yayımlanmalı. |
 | 7 | Önemli | README "Geliştirme aşamasında" diyor; ekran görüntüsü, mimari özeti ve demo parolasının nasıl alınacağı yok. | `README.md:8,66` | Projeyi README'den tanıyamaz, giriş yapamaz. Teslim paketi, planlı | README tamamlanmalı, parola repo dışından iletilmeli. |
-| 8 | Küçük | Çevrimdışı okuma (AC-20) emülatörde denenmemiş. | `docs/prompts/testing.md`, AC-20 | Demoda ilk kez denenmiş olur | 31 Aralık'taki E3 denemesi atlanmamalı. |
+| 8 | Küçük | Çevrimdışı okuma (AC-20) emülatörde denenmemiş. | `docs/prompts/testing/testing.md`, AC-20 | Demoda ilk kez denenmiş olur | 31 Aralık'taki E3 denemesi atlanmamalı. |
 | 9 | Küçük | Kod yorumları denetim kaydını "kapsam dışı" sayıyor; oysa giriş, rol ve durum kaydediliyor. | `AuthService.java:35`, `UserService.java:34` | Yorum ile kod çelişir | Yorumlar güncellenmeli. |
-| 10 | Küçük | FR-67 hiçbir test adında geçmiyor. | `test/`, `docs/prompts/testing.md` | İz sorulursa arayarak bulunamaz | Numara ilgili test adlarına eklenmeli. |
+| 10 | Küçük | FR-67 hiçbir test adında geçmiyor. | `test/`, `docs/prompts/testing/testing.md` | İz sorulursa arayarak bulunamaz | Numara ilgili test adlarına eklenmeli. |
 | 11 | Küçük | Tablette "Hesap aç" düğmesi son satırların durum etiketini örtüyor. | Tablet kullanıcı listesi golden görüntüsü | Etiket ancak kaydırınca okunur | Liste altına düğme kadar boşluk eklenmeli. |
 | 12 | Öneri | Sunucu uykudan 79,3 sn'de uyandı. | `GET /api/health` | İlk açılışta uzun bekleme | Planlı uyanık tutma işi teslimden önce doğrulanmalı. |
 | 13 | Öneri | Parola, departman ve çalışan değişiklikleri denetim kaydına yazılmıyor; ekran bunu söylüyor. | `docs/06`, denetim listesi golden görüntüsü | Kaydın eksik olduğunu sorabilir | Teslimden sonra eklenebilir. |
@@ -151,12 +151,12 @@ R12 iki tarafta da kısmen, ama `docs/07` yalnızca demo parolalarını yazıyor
 | 9 | Kapandı | `AuthService` ve `UserService` yorumları bugünkü davranışı anlatıyor: neyin denetim kaydına yazıldığı ve neyin yazılmadığı | `ea1796f` |
 | 10 | Kapandı | FR-67, açılış ekranının 9 test tanımına yazıldı | `ea26e66` |
 | 11 | Kapandı | Tablette liste, yüzen düğmenin üstünde bitiyor; etiket kaydırırken de örtülmüyor. Düzeltme ortak listede olduğu için düğmesi olan bütün listeleri kapsıyor. Test önce kırmızı görüldü (dikey tablet); emülatörde 800 dp'de bulut verisiyle de görüldü | `b85b0af` |
-| 12 | Kapandı | Zamanlanmış iş eklendi: 15 Ocak'a kadar her gün 06.00 - 22.00. Elle başlatıldı, uyuyan sunucu 99,8 sn'de 200 döndü. Zamanlanmış ilk çalışma henüz görülmedi | `keep-awake.yml` |
+| 12 | Kapandı | Zamanlanmış iş eklendi: 15 Ocak'a kadar her gün 06.00 - 22.00. Elle başlatıldı, uyuyan sunucu 99,8 sn'de 200 döndü. Zamanlanmış çalışma 31 Aralık'ta iki kez görüldü (17.29 ve 22.50 UTC); 10 dakikada bir beklendiği için yetersizdir, dış izleme servisi kurulacak (2027-01-01) | `keep-awake.yml` |
 | 13 | Yapılmadı | Rapor teslimden sonrası için önerdi; ayrıca karar verilmedi. Neyin yazılmadığı `docs/06` "Bilinen eksik"te ve ekranda yazıyor | - |
 
 **Bölüm 5'teki farklar:** R11, R12, R21, R22 ve R23 satırları `docs/07`'de güncellendi. R10 release sürümü `https` ile bulutta çalıştığı için ✅ oldu.
 
-**Kayıt adları:** 2026-12-31'de gerçekçi adlarla değişti; raporda ve bu bölümdeki eski adların karşılığı `docs/prompts/testing.md` bölüm 10'dadır.
+**Kayıt adları:** 2026-12-31'de gerçekçi adlarla değişti; raporda ve bu bölümdeki eski adların karşılığı `docs/prompts/testing/testing.md` bölüm 10'dadır.
 
 **Rapordaki bir ayrıntı:** Bulgu 3 dokuz hesaptan söz ediyor; bu, repodaki örnek veridir. Bulutta Ahmet'in parolası önceden değiştirildiği için örnek özet sekiz hesaptadır.
 Özetin düz metni aranmadı.
