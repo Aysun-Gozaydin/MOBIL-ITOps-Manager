@@ -39,7 +39,8 @@ class NarrowRows extends InheritedWidget {
   bool updateShouldNotify(NarrowRows oldWidget) => false;
 }
 
-/// Zengin liste satırı: ikon kutusu, başlık, gri ayrıntı, durum etiketi.
+/// Zengin liste satırı: ikon kutusu, başlık, gri ayrıntı, durum etiketi. Listede kart yüzeyindedir;
+/// başka bir kartın içindeyse ([NarrowRows]) düz kalır.
 class AppListRow extends StatelessWidget {
   const AppListRow({
     super.key,
@@ -94,8 +95,10 @@ class AppListRow extends StatelessWidget {
   );
 
   /// Okunmamış satırın zemini.
-  static Color unreadColor(ColorScheme colors) =>
-      Color.alphaBlend(colors.primary.withValues(alpha: 0.08), colors.surface);
+  static Color unreadColor(ColorScheme colors) => Color.alphaBlend(
+    colors.primaryContainer.withValues(alpha: 0.6),
+    AppSurfaces.card(colors),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -103,76 +106,79 @@ class AppListRow extends StatelessWidget {
     final largeText =
         MediaQuery.textScalerOf(context).scale(1) > AppSizes.largeTextScale;
     // Yazı büyütülünce etiket başlığa yer bırakmaz; alta geçer.
+    final isPlain = NarrowRows._isIn(context);
     final stacked =
-        NarrowRows._isIn(context) ||
+        isPlain ||
         largeText ||
         (trailingBelowOnPhone &&
             MediaQuery.sizeOf(context).width < AppSizes.tabletBreakpoint);
     final unread = isUnread ?? false;
-    Widget row = MergeSemantics(
-      child: Pressable(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.screenPadding,
-            vertical: AppSizes.sm,
-          ),
-          child: Row(
-            spacing: AppSizes.lg,
-            children: [
-              leading,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (unread)
-                      // Renk tek başına anlatmaz: nokta ve kalın yazı da var (NFR-10).
-                      Row(
-                        spacing: AppSizes.sm,
-                        children: [
-                          _UnreadDot(theme.colorScheme.primary),
-                          Expanded(child: _title(theme)),
-                        ],
-                      )
-                    else
-                      _title(theme),
-                    if (details != null)
-                      Text(
-                        details!,
-                        // Büyük yazıda satırlar uzar; ikinci bilgi (sahip, tarih) kesilmesin.
-                        maxLines: largeText ? null : 2,
-                        overflow: largeText ? null : TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+    // Yazılar dokunulan yüzeyle kendiliğinden tek düğme olarak okunur. MergeSemantics kullanılmaz: satırın bir kısmı
+    // ekran dışındayken tema değişince Flutter hata veriyordu.
+    Widget row = Pressable(
+      onTap: onTap,
+      child: Padding(
+        padding: isPlain
+            ? const EdgeInsets.symmetric(
+                horizontal: AppSizes.screenPadding,
+                vertical: AppSizes.sm,
+              )
+            : const EdgeInsets.all(AppSizes.row),
+        child: Row(
+          spacing: isPlain ? AppSizes.lg : AppSizes.row,
+          children: [
+            leading,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (unread)
+                    // Renk tek başına anlatmaz: nokta ve kalın yazı da var (NFR-10).
+                    Row(
+                      spacing: AppSizes.sm,
+                      children: [
+                        _UnreadDot(theme.colorScheme.primary),
+                        Expanded(child: _title(theme)),
+                      ],
+                    )
+                  else
+                    _title(theme),
+                  if (details != null)
+                    Text(
+                      details!,
+                      // Büyük yazıda satırlar uzar; ikinci bilgi (sahip, tarih) kesilmesin.
+                      maxLines: largeText ? null : 2,
+                      overflow: largeText ? null : TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                    if (note != null)
-                      Text(
-                        note!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                    ),
+                  if (note != null)
+                    Text(
+                      note!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                    if (stacked && trailing != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSizes.xs),
-                        child: Wrap(
-                          spacing: AppSizes.xs,
-                          runSpacing: AppSizes.xs,
-                          children: [trailing!, ?secondTrailing],
-                        ),
+                    ),
+                  if (stacked && trailing != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSizes.xs),
+                      child: Wrap(
+                        spacing: AppSizes.xs,
+                        runSpacing: AppSizes.xs,
+                        children: [trailing!, ?secondTrailing],
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-              if (!stacked && trailing != null)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: AppSizes.xs,
-                  children: [trailing!, ?secondTrailing],
-                ),
-            ],
-          ),
+            ),
+            if (!stacked && trailing != null)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: AppSizes.xs,
+                children: [trailing!, ?secondTrailing],
+              ),
+          ],
         ),
       ),
     );
@@ -187,61 +193,87 @@ class AppListRow extends StatelessWidget {
     }
     final surface = unread
         ? unreadColor(theme.colorScheme)
-        : theme.colorScheme.surface;
+        : AppSurfaces.card(theme.colorScheme);
 
     final action = swipeAction;
     if (action == null) {
-      return unread ? ColoredBox(color: surface, child: row) : row;
+      return isPlain ? row : _RowCard(color: surface, child: row);
     }
     final palette = context.moduleColors(action.module);
     final (background, foreground) = action.removesRow
         ? (theme.colorScheme.error, theme.colorScheme.onError)
         : (palette.accent, palette.onAccent);
     final duration = AppMotion.of(context, AppMotion.medium);
+    Widget card(Widget child) =>
+        isPlain ? child : _RowCard(color: surface, child: child);
     return Semantics(
       // Kaydıramayan ekran okuyucu kullanıcısı aynı işi menüden açar.
       customSemanticsActions: {
         CustomSemanticsAction(label: action.label): action.onTriggered,
       },
-      child: Dismissible(
-        // Aynı kayıt yeniden çizilince yarım kalan kaydırma sıfırlanmasın.
-        key: ValueKey(key ?? title),
-        direction: DismissDirection.endToStart,
-        movementDuration: duration,
-        // Animasyonlar kapalıyken satır beklemeden kalkar.
-        resizeDuration: duration == Duration.zero ? null : duration,
-        onDismissed: (_) => action.onTriggered(),
-        confirmDismiss: (_) async {
-          if (action.removesRow) return true;
-          // Panel açılırken satır yerine döner.
-          action.onTriggered();
-          return false;
-        },
-        background: ColoredBox(
-          color: background,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.xl),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              spacing: AppSizes.sm,
-              children: [
-                Text(
-                  action.label,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: foreground,
+      child: card(
+        Dismissible(
+          // Aynı kayıt yeniden çizilince yarım kalan kaydırma sıfırlanmasın.
+          key: ValueKey(key ?? title),
+          direction: DismissDirection.endToStart,
+          movementDuration: duration,
+          // Animasyonlar kapalıyken satır beklemeden kalkar.
+          resizeDuration: duration == Duration.zero ? null : duration,
+          onDismissed: (_) => action.onTriggered(),
+          confirmDismiss: (_) async {
+            if (action.removesRow) return true;
+            // Panel açılırken satır yerine döner.
+            action.onTriggered();
+            return false;
+          },
+          background: ColoredBox(
+            color: background,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.xl),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: AppSizes.sm,
+                children: [
+                  Text(
+                    action.label,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: foreground,
+                    ),
                   ),
-                ),
-                // En sağda: kaydırmaya başlar başlamaz ilk görünen şey ikondur.
-                Icon(action.icon, color: foreground),
-              ],
+                  // En sağda: kaydırmaya başlar başlamaz ilk görünen şey ikondur.
+                  Icon(action.icon, color: foreground),
+                ],
+              ),
             ),
           ),
+          // Kayan satırın altındaki renk, satır yerindeyken görünmesin.
+          child: ColoredBox(color: surface, child: row),
         ),
-        // Kayan satırın altındaki renk, satır yerindeyken görünmesin.
-        child: ColoredBox(color: surface, child: row),
       ),
     );
   }
+}
+
+/// Satırın yuvarlak köşeli yüzeyi. Kaydırma zemini de köşeden taşmaz; gölge yoktur (uzun listede hız).
+class _RowCard extends StatelessWidget {
+  const _RowCard({required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSizes.screenPadding,
+      vertical: AppSizes.xs,
+    ),
+    child: Material(
+      color: color,
+      borderRadius: BorderRadius.circular(AppSizes.radius),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+  );
 }
 
 class _UnreadDot extends StatelessWidget {

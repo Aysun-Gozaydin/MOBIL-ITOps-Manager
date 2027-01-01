@@ -185,7 +185,7 @@ Kontrastlar WCAG 2 formülüyle, Flutter'ın gerçek tema renkleri üzerinden he
 
 ### Modül renkleri
 
-**Açık tema** (zemin `#FBF8FF`)
+**Açık tema** (zemin `#F2F3FC`, 2027-01-01)
 
 | Modül | Vurgu | Üstüne yazı | Beyaz / vurgu | Vurgu / en koyu yüzey | Yumuşak zemin | Zemin yazısı | Zemin yazısı / zemin |
 |---|---|---|---|---|---|---|---|
@@ -197,7 +197,7 @@ Kontrastlar WCAG 2 formülüyle, Flutter'ın gerçek tema renkleri üzerinden he
 | Raporlar | `#AD1457` | `#FFFFFF` | 6,96 | 5,38 | `#FFD9E5` | `#7D0C3D` | 8,18 |
 | Yönetim (kullanıcı, kategori, departman, denetim) | `#455A64` | `#FFFFFF` | 7,24 | 5,60 | `#DCE5EA` | `#2C3C44` | 8,94 |
 
-**Koyu tema** (zemin `#131318`)
+**Koyu tema** (zemin `#11121B`, 2027-01-01)
 
 | Modül | Vurgu | Üstüne yazı | Yazı / vurgu | Vurgu / en açık yüzey | Yumuşak zemin | Zemin yazısı | Zemin yazısı / zemin |
 |---|---|---|---|---|---|---|---|
@@ -215,7 +215,7 @@ Kontrastlar WCAG 2 formülüyle, Flutter'ın gerçek tema renkleri üzerinden he
 
 | Modül | Başlangıç → bitiş | Beyazın kontrastı |
 |---|---|---|
-| Genel | `#283593` → `#1A237E` | 10,39 → 13,24 |
+| Genel | `#283593` → `#3949AB` | 10,39 → 7,80 |
 | Cihazlar | `#0F56A8` → `#0D47A1` | 7,19 → 8,63 |
 | Talepler | `#7B1FA2` → `#4A148C` | 8,20 → 11,86 |
 | Zimmet | `#00695C` → `#004D40` | 6,61 → 9,83 |
@@ -268,6 +268,7 @@ harflerin ve `₺` işaretinin üç dosyada da bulunduğu denetlendi (2026-12-26
 |---|---|---|
 | `xs` | 4 | Yalnızca bir bileşenin içinde (ikon ile yazı arası). Izgaranın tek yarım adımıdır |
 | `sm` | 8 | Yakın öğeler |
+| `row` | 12 | Yalnızca liste satırı kartının içi (2027-01-01) |
 | `lg` | 16 | Ekran kenarı, kart içi, kartlar arası |
 | `xl` | 24 | Bölümler arası |
 | `xxl` | 32 | Büyük bölüm, boş durum |
@@ -311,9 +312,9 @@ ekran düzeni kopyalanmaz. Bu bölüm yukarıdaki tablolarla çelişirse bu böl
 
 | Öğe | Açık tema | Koyu tema |
 |---|---|---|
-| Kart | Çerçevesiz, beyaz (`surfaceContainerLowest`), iki katmanlı gölge: 0 1 2 siyah %6 + 0 4 12 siyah %6 | Gölge yok, bir ton açık yüzey (`surfaceContainerHigh`) |
+| Kart | Çerçevesiz, beyaz (`surfaceContainerLowest`), iki katmanlı, koyu indigo (`#1A237E`) gölge: 0 1 3 %8 + 0 6 16 %8 | Gölge yok, bir ton açık yüzey (`surfaceContainerHigh`) |
 | Arama çubuğu | Kart ile aynı yüzey, 0 8 24 siyah %12, tam yuvarlak, yükseklik 56 | `surfaceContainerHighest`, gölge yok |
-| Liste satırı | Gölge ve çerçeve yok, satırlar boşlukla ayrılır | Aynı |
+| Liste satırı | Kart yüzeyi, köşe 16, gölge yok; satırlar 8 boşlukla ayrılır | Aynı, `surfaceContainerHigh` |
 | Alt işlem çubuğu | Üst kenarda 0 -2 12 siyah %6 | `surfaceContainer` |
 
 **Başlıkta ışık:** gradyanın sağ üstünde beyaz, %8'den %0'a inen radial geçiş. En parlak noktada beyaz yazının kontrastı:
@@ -353,7 +354,7 @@ değerdir. Dizüstü, masaüstü ve sunucu aynı türdedir ve aynı renkte gör�
 | Basma | 200 ms | Öğe %97'ye küçülür, bırakınca geri döner |
 | Başarı onayı | 350 ms | Mesajdaki onay işareti çizilir, hafif titreşim |
 
-**Çizimler:** renkli büyük daire kalkar. 2 dp kalınlıkta, uçları yuvarlak çizgiler; ana çizgi ikincil yazı renginde, tek bir ayrıntı
+**Çizimler:** renkli büyük daire kalkar (2027-01-01: boş durum ve sonuçsuz aramada modül renginde daire ve büyük ikon vardır, `modules/design-system.md` "Görsel güzelleştirme"). 2 dp kalınlıkta, uçları yuvarlak çizgiler; ana çizgi ikincil yazı renginde, tek bir ayrıntı
 modül renginde (hatada hata renginde). Arkada renkli daire yoktur; şekillerin içi yalnızca nötr yüzey tonuyla dolar. Bu tonun doygunluğu
 koyu temada en fazla %15'tir (HSL), böylece çizim karanlıkta parlamaz.
 

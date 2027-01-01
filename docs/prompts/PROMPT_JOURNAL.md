@@ -32,6 +32,7 @@
 | 18.4 | [Çevrimdışı okuma](#184-çevrimdışı-okuma-parça-7) | Parça 7 |
 | 18.5 | [Bağımsız denetim](#185-bağımsız-denetim-parça-6) | Parça 6 |
 | 18.7 | [Üç rol videosu: plan ve Video 3](#187-üç-rol-videosu-plan-ve-video-3-parça-9) | Parça 9 |
+| 18.8 | [Görsel güzelleştirme ve dikey video](#188-görsel-güzelleştirme-ve-dikey-video-parça-9) | Parça 9 |
 
 Eski prompt metinlerinde geçen dosya adlarının bugünkü yeri: [README.md, bölüm 9](README.md#9-eski-ve-yeni-dosya-adları).
 
@@ -679,3 +680,18 @@ Rapor gelince verilen istek:
 - Denetimde iki kusur bulundu ve kurguda düzeltildi: "uyarı kalkar" cümlesi ekranla uyuşmuyordu (uyarı, form yeniden gönderilene kadar durur); büyütülen bölüm gereksinim listesinin üstüne biniyordu.
 - Ders: cümle önceden yazılınca ekranda olanla karşılaştırılmalı; yalnızca aşama başına bir kare yetmedi, her adımın karesine bakıldı.
 
+### 18.8 Görsel güzelleştirme ve dikey video (Parça 9)
+
+**Tarih:** 2027-01-01
+
+**Durum:** Uygulama çalışıyor ve testleri yeşildi, ama ekranlar düz duruyordu. Video 3'ün yeni biçimi yataydı; telefon ekranının iki yanı boş kalıyordu. Uygulama kodu dondurulmuştu; dondurma yalnızca görünüm için açıldı.
+
+**Neden verildi:** Teslimden ve videodan önce uygulama daha canlı görünsün, ama iki gün kala davranış bozulmasın. Video telefonda izlenir gibi dikey olsun.
+
+**Prompt (düzenlenmiş):**
+
+> İki iş var, arada dur ve onayımı bekle. Önce uygulamada küçük görsel güzelleştirmeler: kartlarda hafif gölge, hafif tonlu zemin, indigo degrade, dengeli liste satırları, renkli etiketler, boş durumda büyük modül ikonu, yumuşak geçişler. Ekran, gezinme, yerleşim, paket ve iş mantığı değişmesin;
+> değişiklik tema ve ortak bileşenlerde olsun ki bütün ekranlara tek yerden yansısın. Önce doküman ve prompt, sonra kod. Bütün testler, golden ve kontrast testleri geçsin, koyu tema da düzgün olsun. Önce/sonra görüntülerini koy.
+> Onayımdan sonra Video 3'ü dikey (1080x1920) çek: uygulamanın hiçbir yeri kesilmesin, üstte ince bir açıklama şeridi olsun, dokuz aşama 3 - 4 dakikada bitsin. Buluta kayıt yazılmasın, parola ve telefon numarası görünmesin.
+
+**Sonuç:** Ortak bileşenler ve tema değişti, ekran dosyaları değişmedi. 1811 mobil testin hepsi geçti (110 golden yenilendi ve farklarına bakıldı, 82 kontrast ve erişilebilirlik denetimi dahil). İmzalı release APK emülatörde Çalışan rolüyle açıldı, altı ekranın önce/sonra görüntüsü alındı. Testler iki şeyi yakaladı: durum etiketine eklenen ince çerçeve kontrast denetimini bozdu ve geri alındı; yeni satır yüksekliğinde, satırın bir kısmı ekran dışındayken tema değişince Flutter hata verdi, satırdaki `MergeSemantics` kaldırılarak çözüldü. Bildirim testindeki satır arası çizgi beklentisi yeni görünüme göre güncellendi, silme testi satıra önce kaydırır. Bilinen küçük fark: satır içi daraldığı için iki etiketli bir satırda uzun süre metni üç noktayla kısalabilir. Dikey video, görünüm onaylandıktan sonra çekilecek.

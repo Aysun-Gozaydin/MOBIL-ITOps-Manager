@@ -461,3 +461,12 @@ farklar buradadır. Ayrıntı: `docs/modules/design-system.md` "Premium eki".
 - **Adım 14b'ye bırakılanlar:** uygulama ikonu (Android'in ilk karesinde hâlâ Flutter logosu var); listede "Kaydedildi" mesajı "Cihaz ekle"
   düğmesinin altına kısmen biniyor.
 - **Güncellenen dokümanlar:** `02`, `03`, `05`, `07`, `modules/design-system.md`, `modules/dashboard.md`, `CLAUDE.md`, `PROMPT_LOG.md`.
+
+## 11. Ek: Görsel güzelleştirme (2027-01-01)
+
+**Prompt (düzenlenmiş):** Uygulama çok düz duruyor. Yalnızca görünümü güzelleştir: kartlarda hafif gölge, hafif tonlu zemin, indigo degrade, dengeli liste satırları, renkli etiketler, boş durumda büyük modül ikonu, yumuşak geçişler. Ekran, gezinme,
+yerleşim, iş mantığı ve paket değişmesin. Değişikliği tema ve ortak bileşenlerde yap ki bütün ekranlara yansısın. Testlerin tamamı ve kontrast testleri geçsin, golden farklarına bakılsın, koyu tema da denetlensin.
+
+**Kararlar:** `docs/modules/design-system.md` "Görsel güzelleştirme (2027-01-01)".
+
+**Sonuç:** Ortak bileşenler ve tema değişti, ekran dosyaları değişmedi. 1811 mobil testin hepsi geçti (110 golden yenilendi ve farklarına bakıldı, 82 kontrast ve erişilebilirlik denetimi dahil). İmzalı release APK emülatörde Çalışan rolüyle açıldı, altı ekranın önce/sonra görüntüsü alındı. Testler iki şeyi yakaladı: durum etiketine eklenen ince çerçeve kontrast denetimini bozdu ve geri alındı; yeni satır yüksekliğinde, satırın bir kısmı ekran dışındayken tema değişince Flutter hata verdi, satırdaki `MergeSemantics` kaldırılarak çözüldü. Bildirim testindeki satır arası çizgi beklentisi yeni görünüme göre güncellendi, silme testi satıra önce kaydırır. Bilinen küçük fark: satır içi daraldığı için iki etiketli bir satırda uzun süre metni üç noktayla kısalabilir.

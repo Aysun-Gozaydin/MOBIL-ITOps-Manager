@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/app_exception.dart';
 import '../core/app_icons.dart';
+import '../core/app_motion.dart';
 import '../core/app_theme.dart';
 import '../core/view_status.dart';
 import 'app_illustration.dart';
@@ -19,6 +21,7 @@ class AsyncView extends StatelessWidget {
     required this.builder,
     this.error,
     this.onRetry,
+    this.module = AppModule.general,
     this.emptyIcon = AppIcons.inbox,
     this.emptyMessage = 'Henüz kayıt yok',
     this.emptyHint,
@@ -38,6 +41,8 @@ class AsyncView extends StatelessWidget {
   /// "Tekrar dene" düğmesi; verilmezse düğme gösterilmez.
   final VoidCallback? onRetry;
 
+  /// Boş durum ikonunun rengi.
+  final AppModule module;
   final IconData emptyIcon;
   final String emptyMessage;
 
@@ -55,8 +60,9 @@ class AsyncView extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (status) {
       ViewStatus.loading => loading,
-      ViewStatus.data => builder(context),
+      ViewStatus.data => _FadeIn(child: builder(context)),
       ViewStatus.empty => StatusMessage(
+        module: module,
         icon: emptyIcon,
         message: emptyMessage,
         hint: emptyHint,
@@ -84,6 +90,28 @@ class AsyncView extends StatelessWidget {
   }
 }
 
+/// İskeletin yerine gelen içerik yumuşakça belirir.
+class _FadeIn extends StatelessWidget {
+  const _FadeIn({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    tween: Tween<double>(begin: 0, end: 1),
+    duration: AppMotion.of(context, AppMotion.short),
+    curve: AppMotion.curve,
+    builder: (context, opacity, child) => Opacity(
+      // Animasyonlar kapalıysa ilk kare de görünür.
+      opacity: MediaQuery.disableAnimationsOf(context) ? 1 : opacity,
+      // Belirirken de ekran okuyucu içeriği okur.
+      alwaysIncludeSemantics: true,
+      child: child,
+    ),
+    child: child,
+  );
+}
+
 /// Ortada çizim + mesaj + isteğe bağlı düğme. Boş ve hata durumları ile açılış ekranı bunu kullanır.
 /// Kaydırılabilir olduğu için yazı büyütüldüğünde veya ekran yatayken taşmaz.
 class StatusMessage extends StatelessWidget {
@@ -96,9 +124,10 @@ class StatusMessage extends StatelessWidget {
     this.detail,
     this.action,
     this.isError = false,
+    this.module = AppModule.general,
   });
 
-  /// Çizimin ortasındaki ikon; [illustration] verilirse kullanılmaz.
+  /// Boş durum çiziminin ikonu.
   final IconData icon;
   final String message;
 
@@ -110,6 +139,7 @@ class StatusMessage extends StatelessWidget {
   final Widget? detail;
   final Widget? action;
   final bool isError;
+  final AppModule module;
 
   @override
   Widget build(BuildContext context) {
@@ -127,19 +157,20 @@ class StatusMessage extends StatelessWidget {
                   kind: illustration ?? IllustrationKind.empty,
                   isError: isError,
                   icon: icon,
+                  module: module,
                 ),
                 const SizedBox(height: AppSizes.xl),
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
+                  style: theme.textTheme.titleLarge,
                 ),
                 if (hint != null) ...[
                   const SizedBox(height: AppSizes.sm),
                   Text(
                     hint!,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: theme.textTheme.bodyLarge?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),

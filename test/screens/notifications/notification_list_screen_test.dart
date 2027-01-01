@@ -412,56 +412,59 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('T24 tarih bölümleri, göreli zaman ve ayraçlar; ekran açıkken '
-      'zaman ilerler (FR-41)', (tester) async {
-    Map<String, dynamic> at(int id, DateTime local) => notificationJson(
-      id: id,
-      title: 'Bildirim $id',
-      createdAt: local.toUtc().toIso8601String(),
-    );
-    final app = await _open(tester, rows: [], size: const Size(400, 1600));
-    app.now = DateTime(2026, 12, 27, 14);
-    app.responses[_path] = ok(
-      pageJson([
-        at(6, DateTime(2026, 12, 27, 13, 40)),
-        at(5, DateTime(2026, 12, 27, 12)),
-        at(4, DateTime(2026, 12, 26, 14, 5)),
-        at(3, DateTime(2026, 12, 24, 9)),
-        at(2, DateTime(2026, 12, 18, 9)),
-        at(1, DateTime(2026, 12, 17, 9)),
-      ]),
-    );
-    await tester.fling(
-      find.byType(CustomScrollView),
-      const Offset(0, 400),
-      1000,
-    );
-    await tester.pumpAndSettle();
-    const order = [
-      'Bugün',
-      '20 dakika önce',
-      '2 saat önce',
-      'Dün',
-      'Dün 14:05',
-      'Bu hafta',
-      'Perşembe 09:00',
-      'Daha eski',
-      '18.12.2026 09:00',
-      '17.12.2026 09:00',
-    ];
-    final tops = [
-      for (final text in order) tester.getTopLeft(find.text(text)).dy,
-    ];
-    expect(tops, [...tops]..sort());
-    // Yalnızca aynı bölümdeki satırların arasında: 6-5 ve 2-1.
-    expect(find.byType(Divider), findsNWidgets(2));
+  testWidgets(
+    'T24 tarih bölümleri, göreli zaman; satır arası çizgi yok; ekran açıkken '
+    'zaman ilerler (FR-41)',
+    (tester) async {
+      Map<String, dynamic> at(int id, DateTime local) => notificationJson(
+        id: id,
+        title: 'Bildirim $id',
+        createdAt: local.toUtc().toIso8601String(),
+      );
+      final app = await _open(tester, rows: [], size: const Size(400, 1600));
+      app.now = DateTime(2026, 12, 27, 14);
+      app.responses[_path] = ok(
+        pageJson([
+          at(6, DateTime(2026, 12, 27, 13, 40)),
+          at(5, DateTime(2026, 12, 27, 12)),
+          at(4, DateTime(2026, 12, 26, 14, 5)),
+          at(3, DateTime(2026, 12, 24, 9)),
+          at(2, DateTime(2026, 12, 18, 9)),
+          at(1, DateTime(2026, 12, 17, 9)),
+        ]),
+      );
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      const order = [
+        'Bugün',
+        '20 dakika önce',
+        '2 saat önce',
+        'Dün',
+        'Dün 14:05',
+        'Bu hafta',
+        'Perşembe 09:00',
+        'Daha eski',
+        '18.12.2026 09:00',
+        '17.12.2026 09:00',
+      ];
+      final tops = [
+        for (final text in order) tester.getTopLeft(find.text(text)).dy,
+      ];
+      expect(tops, [...tops]..sort());
+      // Satırlar ayrı kartlardır, aralarında çizgi yoktur.
+      expect(find.byType(Divider), findsNothing);
 
-    final requests = app.requestCount(_path);
-    app.now = DateTime(2026, 12, 27, 14, 1);
-    await tester.pump(const Duration(minutes: 1));
-    expect(find.text('21 dakika önce'), findsOneWidget);
-    expect(app.requestCount(_path), requests);
-  });
+      final requests = app.requestCount(_path);
+      app.now = DateTime(2026, 12, 27, 14, 1);
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text('21 dakika önce'), findsOneWidget);
+      expect(app.requestCount(_path), requests);
+    },
+  );
 
   for (final size in checkedSizes) {
     testWidgets('T13 ${size.width.toInt()}×${size.height.toInt()} dp, %130 '
@@ -532,6 +535,8 @@ void main() {
     ) async {
       final app = await openForDelete(tester);
       final row = find.widgetWithText(AppListRow, 'Bakım gecikti: A-0009');
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
           of: row,

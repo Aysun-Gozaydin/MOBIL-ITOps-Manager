@@ -70,7 +70,7 @@ class ModuleColors extends ThemeExtension<ModuleColors> {
 
   ModulePalette of(AppModule module) => _palettes[module]!;
 
-  static const _generalGradient = [Color(0xFF283593), Color(0xFF1A237E)];
+  static const _generalGradient = [Color(0xFF283593), Color(0xFF3949AB)];
   static const _assetsGradient = [Color(0xFF0F56A8), Color(0xFF0D47A1)];
   static const _ticketsGradient = [Color(0xFF7B1FA2), Color(0xFF4A148C)];
   static const _assignmentsGradient = [Color(0xFF00695C), Color(0xFF004D40)];

@@ -131,7 +131,7 @@ class SkeletonList extends StatelessWidget {
     children: [
       for (var i = 0; i < rows; i++)
         const Row(
-          spacing: AppSizes.lg,
+          spacing: AppSizes.row,
           children: [
             SkeletonBox.badge(),
             Expanded(

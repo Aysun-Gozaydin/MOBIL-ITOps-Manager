@@ -10,6 +10,9 @@ abstract final class AppSizes {
   // Boşluklar 8'in katlarıdır; 4 yalnızca bir bileşenin içinde kullanılır.
   static const double xs = 4;
   static const double sm = 8;
+
+  /// Yalnızca liste satırı kartının içi.
+  static const double row = 12;
   static const double lg = 16;
   static const double xl = 24;
   static const double xxl = 32;
@@ -43,6 +46,10 @@ abstract final class AppSizes {
 
   /// Modül rozeti ve avatarın kenarı.
   static const double badge = 40;
+
+  /// Boş durumdaki dairenin çapı, içindeki ikon ve köşesindeki büyüteç.
+  static const double emptyCircle = 120;
+  static const double emptyIcon = 64;
 
   /// Boş ve hata durumlarındaki çizimin kenarı.
   static const double illustration = 144;
@@ -108,13 +115,13 @@ abstract final class AppSizes {
 abstract final class AppShadows {
   /// Kart: yakın ve keskin + uzak ve yumuşak iki katman.
   static const List<BoxShadow> card = [
-    BoxShadow(color: Color(0x0F000000), offset: Offset(0, 1), blurRadius: 2),
-    BoxShadow(color: Color(0x0F000000), offset: Offset(0, 4), blurRadius: 12),
+    BoxShadow(color: Color(0x141A237E), offset: Offset(0, 1), blurRadius: 3),
+    BoxShadow(color: Color(0x141A237E), offset: Offset(0, 6), blurRadius: 16),
   ];
 
   /// Başlık kartı.
   static const List<BoxShadow> low = [
-    BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8),
+    BoxShadow(color: Color(0x331A237E), offset: Offset(0, 2), blurRadius: 8),
   ];
 
   /// Detaydaki sabit işlem çubuğu; gölge yukarı düşer.
@@ -135,6 +142,11 @@ abstract final class AppShadows {
 
 /// Kartın yüzey tonu: açıkta beyaz, koyuda zeminden bir ton açık.
 abstract final class AppSurfaces {
+  /// Sayfa zemini: çok hafif indigo tonlu, kartlar üstünde ayrılır.
+  static Color page(Brightness brightness) => brightness == Brightness.light
+      ? const Color(0xFFF2F3FC)
+      : const Color(0xFF11121B);
+
   static Color card(ColorScheme colors) => colors.brightness == Brightness.light
       ? colors.surfaceContainerLowest
       : colors.surfaceContainerHigh;
@@ -160,6 +172,7 @@ abstract final class AppTheme {
     if (brightness == Brightness.light) {
       colors = colors.copyWith(primary: seedColor, onPrimary: Colors.white);
     }
+    colors = colors.copyWith(surface: AppSurfaces.page(brightness));
     final radius = BorderRadius.circular(AppSizes.radius);
     final rounded = RoundedRectangleBorder(borderRadius: radius);
     const minimumSize = Size(AppSizes.minTouchTarget, AppSizes.minTouchTarget);
@@ -187,13 +200,24 @@ abstract final class AppTheme {
         border: OutlineInputBorder(borderRadius: radius),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: minimumSize, shape: rounded),
+        style: FilledButton.styleFrom(
+          minimumSize: minimumSize,
+          shape: rounded,
+          animationDuration: AppMotion.short,
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: minimumSize,
           shape: rounded,
+          animationDuration: AppMotion.short,
         ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(animationDuration: AppMotion.short),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppSurfaces.card(colors),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(shape: rounded),
       dialogTheme: DialogThemeData(shape: rounded),

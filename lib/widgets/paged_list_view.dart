@@ -62,8 +62,7 @@ class PagedListView<T> extends StatelessWidget {
   /// yalnızca listenin sonuna boşluk eklenir.
   final bool hasFab;
 
-  /// Verilirse liste bölünür: bölümü değişen satırdan önce başlık, aynı bölümdeki satırlar arasında
-  /// ince çizgi olur. Kayıtlar bölüme göre sıralı gelmelidir.
+  /// Verilirse liste bölünür: bölümü değişen satırdan önce başlık olur. Kayıtlar bölüme göre sıralı gelmelidir.
   final String Function(T item)? sectionOf;
 
   Future<void> _refresh(BuildContext context) async {
@@ -127,6 +126,7 @@ class PagedListView<T> extends StatelessWidget {
               error: list.error,
               onRetry: list.load,
               loading: const SkeletonList(),
+              module: module,
               emptyIcon: empty.icon,
               emptyIllustration: empty.illustration,
               emptyMessage: empty.message,
@@ -165,9 +165,7 @@ class PagedListView<T> extends StatelessWidget {
               AppSizes.sm,
             ),
             child: SectionHeader(title: section),
-          )
-        else
-          const Divider(height: AppSizes.hairline),
+          ),
         row,
       ],
     );

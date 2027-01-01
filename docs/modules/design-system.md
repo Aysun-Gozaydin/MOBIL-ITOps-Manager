@@ -308,7 +308,7 @@ Onaylı planda `models/`, `repositories/` ve mevcut provider'lar değişmiyordu.
 | K18 | Beş türün ikon ve rengi farklı, kontrast en az 4,5:1; satır %130 yazıda taşmaz | FR-75, NFR-10 | T20 |
 | K19 | Kaydırma yalnızca yetkili rolde ve kilitsiz cihazda; panel kapatılırsa istek gitmez | FR-75 | T21 |
 | K20 | Basınca ölçek 0,97, 200 ms; onay 350 ms ve bir titreşim; animasyonlar kapalıyken ikisi de anında | NFR-12 | T22 |
-| K21 | Sekiz çizimde renkli zemin yok, çizgi 2 dp; koyu temada dolgunun doygunluğu en fazla %15 | NFR-01 | T23, G1 |
+| K21 | Altı çizimde renkli zemin yok (boş durum ikonu hariç, 2027-01-01), çizgi 2 dp; koyu temada dolgunun doygunluğu en fazla %15 | NFR-01 | T23, G1 |
 | K22 | `lib/` içinde `Icons.` sayısı 0; `AppIcons`'taki her kod fontta var; Apache 2.0 metni lisans sayfasında | NFR-11, FR-70 | T24 |
 | K28 | Avatar harflerinin kontrastı iki temada ve gradyan üzerinde en az 4,5:1; "Işıl İnce" → "Iİ" | NFR-10, NFR-11 | T30 |
 | K29 | İstatistik kartının tamamı düğmedir ve sağ altında ok vardır; dokununca liste kartın filtresiyle açılır. Ekran okuyucu sayıyı ve "Arızalı cihazların listesini aç" gibi işlemi okur | FR-12, NFR-10 | T19, T28 |
@@ -334,6 +334,24 @@ Emülatörde **E7**: üç rolle arama çubuğu, hızlı işlemler ve alt çubuk;
 
 P1, P2, P4, P5, P7, P9 ve P10 ertelenmez: sonraki modüller bunların üzerine kurulur, sonradan değiştirmek bütün ekranlara yeniden
 dokunmak olur.
+
+## Görsel güzelleştirme (2027-01-01)
+
+Uygulama düz görünüyordu. Yalnızca görünüm değişir; ekran, gezinme, yerleşim, metin, iş kuralı ve paket değişmez. Hepsi tema ve ortak bileşenlerdedir; bu bölüm önceki maddelerle çelişirse bu bölüm geçerlidir.
+
+| Konu | Karar | Yeri |
+|---|---|---|
+| Sayfa zemini | Açıkta çok hafif indigo tonu, koyuda laciverte yakın; kartlar üstünde ayrılır | `AppSurfaces.page`, tema |
+| Kart gölgesi | İki katman, siyah yerine koyu indigo tonlu; köşe 16. Koyu temada gölge yok | `AppShadows.card` |
+| Başlık | Genel modülün gradyanı `#283593` ile başlar, aynı tonun açığına geçer. Diğer modüller kendi renginde kalır | `ModuleColors` |
+| Liste satırı | Her satır kart yüzeyinde, köşe 16, içi 12, satırlar arası 8; ince çizgi kalkar. Gölge yok (iş kuralı 8). Kart içindeki satırlar (genel arama) düz kalır | `AppListRow` |
+| Durum etiketi | Değişmez: renkli zemin, ikon ve yazı zaten vardır. İnce çerçeve denendi, kontrast testini bozduğu için geri alındı | `StatusChip` |
+| Okunmamış bildirim | Satırın zemini gri değil, yumuşak indigo | `AppListRow.unreadColor` |
+| Boş durum | Modülün yumuşak renginde daire içinde büyük ikon; arama ve filtre sonucu boşsa köşesinde büyüteç. Başlık `titleLarge`, açıklama `bodyLarge`. Hata, çevrimdışı ve tanıtım çizimleri değişmez | `AppIllustration`, `StatusMessage` |
+| Geçiş | Yüklenen içerik 200 ms'de belirir; düğmelerin renk değişimi 200 ms. Animasyonlar kapalıysa anında | `AsyncView`, tema |
+| Alt menü | Kart yüzeyinde | Tema |
+
+Ölçüt: K1 - K34 geçerlidir. K2'ye yalnızca satır kartının içi için 12 eklenir; K21, `empty` ve `noResults` dışındaki çizimler için geçerlidir. Kontrast testleri iki temada yeşil kalır.
 
 ## İş kuralları
 
@@ -406,7 +424,7 @@ Yardım aramasından başka giriş alanı yoktur; doğrulama gerekmez.
 | No | İlke | Kriter | Gereksinim | Test |
 |---|---|---|---|---|
 | K1 | Tutarlılık | `lib/screens/` ve `lib/widgets/` içinde sabit renk, `fontSize`, sayısal `EdgeInsets`, `SizedBox`, köşe ve animasyon süresi sayısı **0** | NFR-11 | T01 |
-| K2 | Boşluk ve biçim | Boşluklar yalnızca 4 (parça içi), 8, 16, 24, 32, 48; köşe 16 veya tam yuvarlak; gölge üç seviye | NFR-11 | T02 |
+| K2 | Boşluk ve biçim | Boşluklar yalnızca 4 (parça içi), 8, 12 (yalnızca satır kartının içi), 16, 24, 32, 48; köşe 16 veya tam yuvarlak; gölge üç seviye | NFR-11 | T02 |
 | K3 | Kontrast | Her yazı/zemin çifti iki temada en az **4,5:1**; vurgu rengi zemine karşı en az 3:1 | NFR-11 | T03 |
 | K4 | Modül kimliği | 6 modülün rengi birbirinden farklıdır; her `AppSection`'ın bir rengi vardır | NFR-11 | T03 |
 | K5 | Renk tek başına değil | Her `StatusTone` için farklı ikon ve boş olmayan yazı | NFR-10 | T04 |

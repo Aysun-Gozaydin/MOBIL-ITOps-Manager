@@ -5,7 +5,7 @@
 
 **Durum işaretleri:** ⬜ başlanmadı · 🔶 kısmen, sürüyor veya mobilde henüz denenmedi · ✅ tamam ve denendi (doküman isterlerinde: yazıldı ve onaylandı)
 
-**Son güncelleme:** 2027-01-01 · **Sıradaki adım:** Video 3'ün yeni biçim örneğinin onayı, sonra Video 3'ün yeniden çekilmesi, Video 1 ve 2 (`videos/video-plani.md`), sonra Parça 10; dış izleme servisi kullanıcı hesabıyla kurulacak · **Teslim:** 2027-01-03
+**Son güncelleme:** 2027-01-01 · **Sıradaki adım:** görsel güzelleştirmenin onayı (önce/sonra görüntüleri), sonra dikey Video 3 (1080x1920), Video 1 ve 2 (`videos/video-plani.md`), sonra Parça 10; dış izleme servisi kullanıcı hesabıyla kurulacak · **Teslim:** 2027-01-03
 
 ## 1. İsterler
 
@@ -138,7 +138,7 @@ README, bağımsız denetim) ertelenmez.
 | 31 Aralık, 14.00 | **Kod dondurma** |
 | 31 Aralık, öğleden sonra | Release APK, README, GitHub Release (9) · demo parolaları (10) · kullanıcı videoyu çeker |
 | 1 Ocak | Prompt dosyalarının konu, katman ve role göre düzenlenmesi; dış izleme; videolara başlama |
-| 2 - 3 Ocak | Videolar (9), parolalar (10), temiz klasörden son deneme, son `docs/07` kontrolü, teslim (11). Uygulama kodu değişmez |
+| 2 - 3 Ocak | Videolar (9), parolalar (10), temiz klasörden son deneme, son `docs/07` kontrolü, teslim (11). Uygulama kodu değişmez; tek istisna 1 Ocak'taki görsel güzelleştirmedir (yalnızca tema ve ortak bileşenler, 1811 test) |
 
 | Adım | İş | İlgili isterler | Durum |
 |---|---|---|---|
