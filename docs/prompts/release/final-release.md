@@ -639,7 +639,9 @@ Görüntüler: `docs/screenshots/final-cevrimdisi-*.png`, `final-tablet-kullanic
 - **E5:** arm64 APK temiz kuruldu, tanıtım açıldı; Ahmet, Deniz ve Kerem girdi, menüleri rollerine göreydi, çıkış yaptılar. Görüntüler: `docs/screenshots/readme-*.png`. Diğer iki APK kurulmadı.
 - **README** tamamlandı. **Release:** `v1.0.0`.
 - **Uyanık tutma:** `keep-awake.yml` eklendi; doğrulaması `docs/07` 14b'de.
-- **Kalan:** videolar (kullanıcı 2026-12-31'de üç ayrı videonun emülatörden otomatik çekilmesini istedi; 2027-01-01'de çekildi, `docs/videos/video-plani.md` bölüm 8) ve gösterim günü kontrol listesi.
+- **Sürüm 1.0.1 (2027-01-01):** yalnızca görünüm ve sürüm numarası. Üç APK aynı anahtarla imzalandı (sertifika özeti 1.0.0 ile aynı), yedi gizli değer arandı: 0. arm64 APK emülatörde 1.0.0'ın üstüne kuruldu, Kerem girdi, "Hakkında" 1.0.1 gösterdi. 1811 mobil test geçti.
+  Release'e üç APK, `SHA256SUMS.txt` ve üç video yüklendi; yedi dosya girişsiz indirildi, APK özetleri ve videolar yereldekiyle aynı. Diğer iki APK kurulmadı.
+- **Videolar ve gösterim listesi:** tamam (kullanıcı 2026-12-31'de üç ayrı videonun emülatörden otomatik çekilmesini istedi; 2027-01-01'de çekildi, `docs/videos/video-plani.md` bölüm 8; plan: `docs/gosterim-gunu.md`).
 
 **Parça 8.** Yapılmadı; FR-64 kapsam dışı (kullanıcı kararı, 2026-12-31).
 

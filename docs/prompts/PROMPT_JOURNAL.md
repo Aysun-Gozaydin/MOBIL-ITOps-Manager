@@ -34,6 +34,7 @@
 | 18.7 | [Üç rol videosu: plan ve Video 3](#187-üç-rol-videosu-plan-ve-video-3-parça-9) | Parça 9 |
 | 18.8 | [Görsel güzelleştirme ve dikey video](#188-görsel-güzelleştirme-ve-dikey-video-parça-9) | Parça 9 |
 | 18.9 | [Video 1 ve Video 2](#189-video-1-ve-video-2-parça-9) | Parça 9 |
+| 18.10 | [Sürüm 1.0.1 ve tanıtım videoları](#1810-sürüm-101-ve-tanıtım-videoları-parça-9) | Parça 9 |
 
 Eski prompt metinlerinde geçen dosya adlarının bugünkü yeri: [README.md, bölüm 9](README.md#9-eski-ve-yeni-dosya-adları).
 
@@ -720,3 +721,19 @@ Rapor gelince verilen istek:
 > Bitmiş videolar repo klasöründeki `videolar/` altında dursun ve git'e girmesin; ham parçalar `~/itops-videos/`'da kalsın. Dokümanlardaki yolları güncelle, commit'le, push'la, CI'ı izle; sonra yolları, süreleri ve aşama zamanlarını yazıp dur.
 
 **Sonuç:** Video 1 on aşamada 3 dk 11 sn, Video 2 dokuz aşamada 3 dk 2 sn sürüyor. Betik, onay penceresi açıkken "Vazgeç"ten başka düğmeye basmayı reddeder; onay sormadan kaydeden işlemler ("İşleme al" gibi) hiç gösterilmedi. Çekimden önceki ve sonraki canlı kayıtlar karşılaştırıldı, aynı çıktı. İlk kurgular 3 dakikanın altında kaldı, formlar ve filtreler eklenip ilgili aşamalar yeniden çekildi. Kare denetiminde kutunun bazı form alanlarına ve onay pencerelerine bindiği görüldü; yerleşim kuralı düzeltildi, uzun cümleler kısaltıldı. Yoğun sayfalarda kutu kısa süre bir kart başlığına veya ikincil yazıya değebiliyor. Ayrıntı: `docs/videos/video-plani.md` bölüm 8.
+
+### 18.10 Sürüm 1.0.1 ve tanıtım videoları (Parça 9)
+
+**Tarih:** 2027-01-01
+
+**Durum:** Üç video onaylanmıştı. Release'teki APK, README görüntüleri ve QR kodu 1.0.0 sürümündendi; görsel güzelleştirmeler indirilen uygulamada yoktu.
+
+**Neden verildi:** Hocanın indireceği uygulama, README'de gördüğü ekranlar ve videolar aynı görünümde olsun; gösterimde hangi rolün canlı, hangisinin videodan gösterileceği belli olsun.
+
+**Prompt (düzenlenmiş):**
+
+> Üç video onaylandı, yayını güncelle. Sürümü 1.0.1 yap, APK'ları mevcut imza anahtarıyla derle ve v1.0.1 Release'ini oluştur; notlarda yalnızca görsel iyileştirmeler ve videolar olduğunu, işlevin değişmediğini yaz. v1.0.0 silinmesin. Üç videoyu Release'e ekle, repoya koyma.
+> README görüntülerini yeni görünümle yenile; veriler gerçekçi olsun, telefon numarası görünmesin. "Tanıtım videoları" bölümüne bağlantıları ve aşama zamanlarını yaz. Gösterim planını ekle: yönetici canlı (ekleme, güncelleme, silme dahil), diğer iki rol videodan, yönetici videosu yedek.
+> QR kodunun son sürüme gittiğini doğrula. Bağlantıları betikle denetle, CI'ı izle, APK'nın ve videoların giriş yapmadan indirilebildiğini doğrula.
+
+**Sonuç:** `v1.0.1` yayımlandı: üç imzalı APK, özet dosyası ve üç video. Yedi dosya giriş yapılmadan indirildi; APK özetleri tuttu, videolar yereldekilerle aynı çıktı. arm64 APK emülatörde 1.0.0'ın üstüne kuruldu ve çalışan hesabıyla denendi; 1811 mobil test geçti. Eski QR kodu doğrudan 1.0.0 sayfasına gidiyordu, `releases/latest` bağlantısıyla değiştirildi; sonraki sürümde yenilenmesi gerekmez. Sürüm numarası uygulamada ayrı bir sabitte de durduğu için `pubspec.yaml` ile birlikte değişti; ikisini karşılaştıran test zaten vardı. Yönetici ve BT personeli görüntüleri yeniden giriş yapılmadan, videoların ham kayıtlarından alındı. Canlı gösterim akışı yazıldı ama baştan sona prova edilmedi, çünkü her prova bulutta silinemeyen bir talep bırakır.
