@@ -46,12 +46,18 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Görünüm (Adım 3, 2026-12-26'da genişledi): Material 3, indigo (`#283593`), modül başına vurgu rengi, gömülü Inter, 8 pt ızgara;
   telefonda alt menü, tablette yan ray. Değerler: `docs/05`; bileşenler: `docs/modules/design-system.md`.
 
-## Mevcut durum (2026-12-29)
+## Mevcut durum (2027-01-01): teslime hazır
+- **Proje tamam, teslim 2027-01-03.** Zorunlu isterlerin hepsi (R01 - R33) ✅; R34 (iOS) kapsam dışı. 32 ekran, 22 tablo, 45 FK, 1811 mobil (110 golden), 252 backend ve 36 betik testi; sürüm 1.0.1.
+- **Kod ve doküman kapalıdır:** yalnızca kullanıcı isterse değişir. Sonuç: `docs/prompts/release/final-release.md` Parça 11; özet: `PROMPT_JOURNAL.md` Kayıt 18.6.
+- **Uyanık tutma:** asıl çözüm cron-job.org "Sunucu uyanık" (5 dakikada bir, gece gündüz, `/api/health/live`; kullanıcının hesabında, 15 Ocak'tan sonra kapatılır). `keep-awake.yml` yedektir, güvenilir çalışmadı, kaldırılmaz. Sunucu uyanıkken Neon da uyanık kalır (en çok 90 / 100 CU-saat):
+  5 Ocak'ta panelden bakılır (`docs/03`).
+- **Canlı gösterim akışı** `docs/gosterim-gunu.md`'dedir; oluştur + düzenle + sil destekleyen tek kayıt türü yoktur, akış öneridir ve bulutta prova edilmedi (kullanıcı kararı bekliyor). Yetki reddi: `tool/show_forbidden.py`.
+- Aşağıdaki satırlar adımların geçmişi ve hâlâ geçerli kurallardır; sayılar o günküdür.
 - Flutter 3.47.5, Dart 3.13.4. Adım 5 (Flutter temeli) tamam: tema, API istemcisi, token deposu, ortak widget'lar,
   geçici açılış ekranı; 85 test. Emülatörde (Pixel_8, API 36) buluta bağlandığı görüldü (2026-12-22).
 - İlk Gradle derlemesi ~6 GB indirdi (NDK vb.); disk dar, derleme öncesi boş alan kontrol edilir.
-- Adım 0-4b tamam: `docs/01`-`06` onaylı. `docs/modules/` şablonları 11 başlıklı, içerikleri modül adımlarında doldurulacak.
-- Backend bu repoda (`backend/`, `database/`); 228 test geçiyor. Canlıda: `https://mobil-itops-manager.onrender.com`
+- Adım 0-4b tamam: `docs/01`-`06` onaylı. `docs/modules/` şablonları 11 başlıklı, içerikleri modül adımlarında dolduruldu.
+- Backend bu repoda (`backend/`, `database/`); o gün 228 test. Canlıda: `https://mobil-itops-manager.onrender.com`
   (Render, Docker, ücretsiz plan) + Neon PostgreSQL 18.7 (Frankfurt, `neondb`), demo veriyle. Üç rolle canlıda denendi.
 - Ücretsiz planda servis 15 dk sonra uyur; uyanma 75,7 sn ölçüldü, mobil bekleme sınırı 120 sn (`docs/03`).
 - Gizli değerler yalnızca Render ortam değişkenlerinde ve yerelde `~/.itops-env`'de; sohbete ve repoya yazılmaz.
@@ -111,7 +117,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   `Pressable` ile kurulur. TalkBack'te gezinmek için kaydırma `adb emu event mouse` ile gönderilir (`input swipe` algılanmaz); parola TalkBack kapalıyken yazılır.
 - Adım 14, Parça 5 (son cila) yapıldı (2026-12-29): uygulama ikonu ve açılış işareti `tool/build_app_icon.py` ile üretilir. Sekme sayfası `AlignedAppBar`, form `validateForm` ve
   `UnsavedChangesScope` kullanır; yüzen düğmesi olan yeni sekme `app_scaffold.dart`'taki listeye eklenir. Yönetici hesabının adresi `ahmet.yilmaz@itops.local`'dır (`demo` yok).
-- Uyanık tutma işi 31 Aralık'ta, Parça 9'da eklenir ve bir kez çalıştığı doğrulanır (karar 2026-12-29).
 - Parça 5 onaylandı (ikon, açılış, avatar renkleri, 6 golden; 2026-12-29).
 - Adım 14, Parça 7 (çevrimdışı okuma, FR-63) kodu ve testleri yapıldı (2026-12-29, bir gün öne alındı): beş liste (bakım dahil), 1800 mobil test (110 golden), release APK derlendi. Kopya `ListCache` ile kullanıcı ve role bağlıdır; modele alan eklenirse `toCacheJson`'a yalnızca satırda görünen ve hassas olmayan alan yazılır. Çevrimdışıyken arama ve
   filtreler kapalıdır (`OfflineFilterNote`), QR simgesi nedenini söyler. Onaylandı.
@@ -125,14 +130,13 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   Test betikleri kayıtları numarayla seçer (`tool/integration_run.py`, `write_rules.dart`). Videoda `LT-0135`'in konum geçmişi açılmaz ("Test Odasi").
 - Release imza anahtarı repo dışında `~/.itops-keys/`'dedir (`tool/create_release_key.sh`); yoksa derleme debug anahtarına düşer.
 - Backend değişikliği push edilirken **son commit `backend/`'e dokunmalıdır**, yoksa deploy başlamayabilir (2026-12-31, `docs/03` "Render"). Canlı sürüm davranıştan doğrulanır, yalnızca `/api/health`'ten değil.
-- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.5 yazıldı); 18.6 Parça 9 - 11'den sonra eklenir. 18.7 - 18.11 (videolar, görünüm, sürüm 1.0.1, parolalar) yazıldı.
+- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.11); 18.6 kapanış kaydıdır ve en sondadır.
 - Parça 9 (2026-12-31): imzalı APK, README, Release `v1.0.0`, `tool/demo.sh`, uyanık tutma (`keep-awake.yml`, 06.00 - 22.00, 15 Ocak'a kadar; Neon kullanımı 5 Ocak'ta bakılır) yapıldı. 1811 mobil test.
 - **Görsel güzelleştirme (2027-01-01):** yalnızca tema ve ortak bileşenler değişti (`docs/modules/design-system.md` aynı adlı bölüm); 1811 mobil test, emülatörde Çalışan rolüyle görüldü; ikinci turda ana sayfa kartları ve cihaz satırı dolgulu oldu. Yeni görünüm `v1.0.1`'dedir; README görüntüleri de yenilendi.
   `AppListRow`'a `MergeSemantics` geri konmaz (tema değişince Flutter hata veriyor). Release APK `--no-pub` ile derlenmez: testlerden sonra `integration_test` kaydı kalır ve derleme durur.
-- Uygulama kodu (`lib/`, backend) dondurulmuştur (tek istisna yukarıdaki görünüm işi). `keep-awake.yml` güvenilmez (ilk günde iki kez başladı); dış izleme servisini kullanıcı kuracak.
+- Uygulama kodu (`lib/`, backend) dondurulmuştur (tek istisna yukarıdaki görünüm işi).
 - **Videolar (2027-01-01):** plan `docs/videos/video-plani.md`; `tool/record_video.py` aşamaları `tool/videos/video*.json`'dan, yerleşim ve süreleri `tool/videos/ayarlar.json`'dan okur, çıktı `~/itops-videos/`. biçim telefonun kendi
   ekran kaydıdır: 1080x2400, kenar boşluğu, çerçeve ve arka plan yok, cümle yarı saydam kutuda. **Emülatörün boyutuna, yoğunluğuna, penceresine ve AVD ayarlarına dokunulmaz.** Cümle veya süre değişince `build` yeter.
   Üçü de onaylandı (yeniden kurgulanmaz). Bitmiş videolar `videolar/` klasöründe (git dışı) ve `v1.0.1` Release'indedir; ham parçalar `~/itops-videos/`'da kalır.
 - Sürüm 1.0.1 (2027-01-01): sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart`'ta birlikte değişir; `tool/demo.sh` da güncellenir. QR ve README indirme bağlantısı `releases/latest`'e gider. `v1.0.0` silinmez. Gösterim planı `docs/gosterim-gunu.md`'de: yönetici canlı, diğerleri videodan.
-- Sıradaki iş: dış izleme (kullanıcı), en son Parça 11 (teslim 3 Ocak). Ayrıntı her zaman
-  `docs/07-requirements-checklist.md`'de.
+- Sıradaki iş: kullanıcının teslimi (3 Ocak) ve gösterim. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

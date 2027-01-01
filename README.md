@@ -78,7 +78,7 @@ Gösterim Mac'teki Android emülatöründen yapılır. Ayrıntılı senaryo: [do
 
 - [ ] Docker Desktop'ı kapatın (menü → **Quit Docker Desktop**); açıkken emülatör yavaşlar.
 - [ ] **5 dakika önce:** `zsh tool/demo.sh`. Sunucuyu uyandırır, emülatörü açar, imzalı APK'yı indirip kurar ve uygulamayı başlatır.
-- [ ] Sonunda "Sunucu: hazır" ve "Hazır" yazdığını görün. Sunucu 22.00 - 06.00 arasında uyur; o saatlerde ilk açılış 1 - 2 dakika sürebilir.
+- [ ] Sonunda "Sunucu: hazır" ve "Hazır" yazdığını görün. Sunucu 15 Ocak 2027'ye kadar dış bir izleme servisiyle uyanık tutulur; yine de uyumuşsa ilk açılış 1 - 2 dakika sürebilir.
 - [ ] Üç hesabın parolasını yanınızda bulundurun; ekranda veya repoda göstermeyin.
 - [ ] Yönetici canlı gösterilir; BT personeli ve çalışan videodan. Videolar bu bilgisayarda `videolar/` klasöründedir (GitHub'da [Tanıtım videoları](#tanıtım-videoları)). İnternet yoksa yönetici de videodan gösterilir.
 
@@ -186,7 +186,7 @@ Golden (görüntü) testleri CI'da atlanır, çünkü yazılar Linux'ta macOS'ta
 
 ## Bilinen kısıtlar
 
-- **Sunucu uyur:** ücretsiz planda 15 dakika istek gelmezse durur. Uyanması 75 - 85 saniye ölçüldü; bir kez yaklaşık 13 dakika cevap vermedi.
+- **Sunucu uyur:** ücretsiz planda 15 dakika istek gelmezse durur. 15 Ocak 2027'ye kadar cron-job.org 5 dakikada bir istek atarak uyanık tutar; GitHub'daki `keep-awake.yml` yedektir, tek başına güvenilir çalışmadı. Uyanması 75 - 85 saniye ölçüldü; bir kez yaklaşık 13 dakika cevap vermedi.
 - **Yalnızca Android.** iOS süre nedeniyle kapsam dışıdır.
 - **Emülatörde denendi**, gerçek telefon ve tablette denenmedi.
 - **İnternetsizken yalnızca okunur:** beş listenin son görülen kayıtları açılır; arama, filtre ve kayıt işlemleri kapalıdır.

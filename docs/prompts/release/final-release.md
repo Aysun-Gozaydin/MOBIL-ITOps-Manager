@@ -640,23 +640,35 @@ Görüntüler: `docs/screenshots/final-cevrimdisi-*.png`, `final-tablet-kullanic
   parolaları, `JWT_SECRET`, Neon adresi) üç APK'nın açılmış içeriğinde arandı: 0.
 - **E5:** arm64 APK temiz kuruldu, tanıtım açıldı; Ahmet, Deniz ve Kerem girdi, menüleri rollerine göreydi, çıkış yaptılar. Görüntüler: `docs/screenshots/readme-*.png`. Diğer iki APK kurulmadı.
 - **README** tamamlandı. **Release:** `v1.0.0`.
-- **Uyanık tutma:** `keep-awake.yml` eklendi; doğrulaması `docs/07` 14b'de.
+- **Uyanık tutma:** `keep-awake.yml` eklendi, güvenilir çalışmadı ve yedek kaldı; asıl çözüm 2027-01-01'de kurulan cron-job.org işidir (`docs/03` "Uyanık tutma").
 - **Sürüm 1.0.1 (2027-01-01):** yalnızca görünüm ve sürüm numarası. Üç APK aynı anahtarla imzalandı (sertifika özeti 1.0.0 ile aynı), yedi gizli değer arandı: 0. arm64 APK emülatörde 1.0.0'ın üstüne kuruldu, Kerem girdi, "Hakkında" 1.0.1 gösterdi. 1811 mobil test geçti.
   Release'e üç APK, `SHA256SUMS.txt` ve üç video yüklendi; yedi dosya girişsiz indirildi, APK özetleri ve videolar yereldekiyle aynı. Diğer iki APK kurulmadı.
 - **Parça 10 (2027-01-01):** 61 hesabın parolası bulutta tek işlemde değişti. Değişimden önce alınan üç token 401 aldı. Ahmet, Deniz ve Kerem'de eski parola bir kez denendi ve reddedildi, yeni parola doğru rolle girdi; rastgele beş hesap daha girdi. Rol, durum ve zorunlu değişim bayrağı aynı kaldı, sayacı dolu hesap kalmadı (önceden iki hesapta birer hatalı deneme vardı). Denetim kaydına "Sistem" adına tek satır eklendi (#308). Salt okuma entegrasyon testi emülatörde üç rolle geçti, canlı kayıt sayıları değişmedi. Eski ve yeni parola repoda, git geçmişinde ve Release metinlerinde yok. Yedek: `~/.itops-keys/` (600, repo dışı).
 - **Videolar ve gösterim listesi:** tamam (kullanıcı 2026-12-31'de üç ayrı videonun emülatörden otomatik çekilmesini istedi; 2027-01-01'de çekildi, `docs/videos/video-plani.md` bölüm 8; plan: `docs/gosterim-gunu.md`).
 
+**Parça 11 (2027-01-01).**
+
+| Kontrol | Sonuç |
+|---|---|
+| E6 | `v1.0.1`'in yedi dosyası girişsiz indirildi; APK özetleri tuttu, videolar yereldekiyle aynı. Emülatörde kurulu APK indirilenle birebir aynı; üç rolle açıldı |
+| Temiz klon | `flutter pub get`, analiz, biçim, `sync_prompts.py --check` ve betik testleri geçti. Klondan APK derlenmedi, yerel veritabanı kurulumu yeniden yapılmadı |
+| Gizli bilgi | 1099 dosya ve 222 commit'in farkları tarandı: 7 gizli değer, JWT, özel anahtar, Neon ve API anahtarı biçimi, hassas dosya adı 0. Telefon biçimindeki değerler uydurma örneklerdir (`0532 000 00 00` gibi) |
+| QR | `releases/latest` → `v1.0.1` |
+| Yetki reddi | `tool/show_forbidden.py`: yönetici 200, çalışan 403 (üç okuma, bir ekleme) |
+| Canlı CRUD provası | **Yapılmadı:** oluşturulup düzenlenip silinebilen tek kayıt türü yok; seçenekler `docs/gosterim-gunu.md`'de |
+| Dış izleme | `/api/health/live` 200. cron-job.org paneli görülmedi, kurulum kullanıcı beyanıdır. İş veritabanına gitmez ama sunucu uyanık kaldığı için Neon da uyanık kalır: en çok 90 / 100 CU-saat |
+
 **Parça 8.** Yapılmadı; FR-64 kapsam dışı (kullanıcı kararı, 2026-12-31).
 
-- **Tarih ve commit'ler:**
-- **Test sonucu:**
+- **Tarih ve commit'ler:** 2026-12-28 - 2027-01-01; `4f14762`'den kapanış commit'ine kadar. Parça parça: `PROMPT_LOG.md`.
+- **Test sonucu:** 1811 mobil (110 golden), 252 backend, 36 betik testi; hepsi geçti.
 - **Sapmalar (ne değişti, neden):** Bölüm 7, R19, R30, R31, R32 ve R33'ün Parça 1'de kapanacağını yazıyordu. Kapanmadılar: ilk üçü `testing.md`'nin onayını, R32 uzun
   dosyaların bölünmesini (Parça 5), R33 kalan parçaları bekliyor.
 - **Bağımsız denetimin bulguları ve sonuçları:** yukarıda, Parça 6.
-- **Bulunan ve düzeltilen hatalar:**
-- **Öz denetim cevapları:**
-- **Denenmeyenler:**
-- **Güncellenen dokümanlar:**
+- **Bulunan ve düzeltilen hatalar:** her parçanın kendi kaydında; denetimden gelenler Parça 6'da.
+- **Öz denetim cevapları:** kod yalnızca izin verilen parçalarda değişti; gizli bilgi repoda yok; denenmeyenler yazıldı; `docs/07`'de yalnızca zorunlu olmayan R34 açık.
+- **Denenmeyenler:** gerçek telefon ve tablet, iOS, armeabi-v7a ve x86_64 APK'ların kurulumu, canlı gösterim akışının tek parça provası. Tam liste: `testing/testing.md`.
+- **Güncellenen dokümanlar:** `03`, `07`, `gosterim-gunu.md`, `README.md`, `CLAUDE.md`, `testing/testing.md`, denetim raporunun kapanışı, `PROMPT_LOG.md`, `PROMPT_JOURNAL.md`.
 
 ## Ek: Kararlar (kullanıcı, 2026-12-28)
 

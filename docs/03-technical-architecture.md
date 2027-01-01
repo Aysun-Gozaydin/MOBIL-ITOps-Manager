@@ -201,17 +201,25 @@ gerçek telefonda denenmedi.
 
 İkisi de tokensız çağrılır ve kullanıcı verisi döndürmez (`06`).
 
-**Uyanık tutma (karar 2026-12-31):** `.github/workflows/keep-awake.yml`, 15 Ocak 2027'ye kadar her gün Türkiye saatiyle 06.07 - 21.57 arasında 10 dakikada bir `GET /api/health/live` çağırır. Sunucu yaklaşık
-**22.10 - 06.00 arasında uyur**; o saatlerde ilk açılış 1 - 2 dakika sürebilir. Cron yıl yazmaya izin vermediği için bitiş tarihi betikte de denetlenir. Gizli bilgi yoktur; hata uyarı olarak yazılır, çalışma kırmızı bitmez.
+**Uyanık tutma (2027-01-01):** asıl çözüm dış izleme servisidir, GitHub işi yedektir.
 
-| Kota (ücretsiz plan) | Sınır | Bugüne kadar | Ocak hesabı |
-|---|---|---|---|
-| Render | Ayda 750 saat | Aralık'ta yaklaşık 16 saat (bellek ölçümünden) | 15 gün × 16,25 saat ≈ 244 saat |
-| Neon | Ayda 100 CU-saat | 18 - 31 Aralık'ta 4,92 CU-saat (panel) | 15 gün × 16,25 saat × 0,25 CU ≈ **61 CU-saat** |
+| | Asıl: cron-job.org, "Sunucu uyanık" | Yedek: `.github/workflows/keep-awake.yml` |
+|---|---|---|
+| İstek | `GET /api/health/live` | Aynı |
+| Sıklık | 5 dakikada bir, gece gündüz | 10 dakikada bir, 06.07 - 21.57 (Türkiye); GitHub'ın başlattığı kadar |
+| Bitiş | 15 Ocak 2027'den sonra proje sahibi kapatır | 15 Ocak 2027'den sonra istek atmaz |
+| Durum | 2027-01-01'de proje sahibinin hesabıyla kuruldu | **Güvenilir çalışmadı:** 31 Aralık 12.33 - 1 Ocak 19.00 (Türkiye) arasında zamanlanmış yalnızca üç çalışma başladı (20.29, 01.50, 13.54) |
 
-Neon hesabı, uyanık backend'in veritabanını da uyutmadığı ve boyutun en düşükte (0,25 CU) kaldığı varsayımıyladır. Proje 0,25 - 2 CU arasında kendiliğinden büyür; o 15 günde ortalama 0,41 CU'yu aşarsa sınır dolar. Bu yüzden kullanım
-5 Ocak'ta panelden yeniden bakılır (beklenen en çok 20 CU-saat). GitHub zamanlanmış işleri geciktirebilir veya atlayabilir; sunucunun açık kalması garanti değildir.
-**Gözlem (2027-01-01):** zamanlanmış iş ilk günde yalnızca iki kez başladı (31 Aralık 17.29 ve 22.50 UTC). Tek başına yetmediği için bir dış izleme servisi kurulacak; kurulana kadar ilk açılışta bekleme olabilir.
+İkisi de gizli bilgi taşımaz. İş çalıştığı sürece sunucunun gece de uyumaması beklenir; kesinti olursa ilk açılış 1 - 2 dakika sürebilir, uygulama bekler. Bir gösterimden önce `/api/health` yine elle denenir.
+
+| Kota (ücretsiz plan) | Sınır | Ocak hesabı (1 - 15 Ocak, 24 saat açık) |
+|---|---|---|
+| Render | Ayda 750 saat | 15 × 24 = 360 saat; rahat |
+| Neon | Ayda 100 CU-saat | 15 × 24 × 0,25 CU = **90 CU-saat**; sınırın altında ama pay dar |
+
+**Neon neden etkilenir?** `/api/health/live` veritabanına gitmez, ama uyanık backend'in bağlantı havuzu (HikariCP) açık tuttuğu bağlantıyı düzenli yoklar. 2027-01-01'de ölçüldü: havuzdaki bağlantı 103 saniyede bir kullanıldı
+(18.54.03, 18.55.46, 18.57.29). Neon 5 dakika boş kalınca uyur; bu yüzden sunucu uyanıkken veritabanı da uyanık kalır. Hesap en düşük boyuta (0,25 CU) göredir; proje 2 CU'ya kadar büyüyebilir, 15 günün ortalaması 0,28 CU'yu aşarsa
+sınır dolar ve veritabanı ay sonuna kadar durabilir. Kullanım 5 Ocak'ta Neon panelinden bakılır: 25 CU-saati geçtiyse cron-job.org işi yalnızca gündüze (06.00 - 23.00) alınır. 18 - 31 Aralık'ta 4,92 CU-saat kullanılmıştı.
 
 ### Hataların ele alınması
 
@@ -383,7 +391,7 @@ GitHub Actions, her push ve pull request'te kodu temiz bir Linux makinesinde ba�
 | Ortam | Ubuntu 24.04, Flutter **3.47.5** (sabit) | Ubuntu 24.04, Java **25** (Temurin), Maven |
 | Veritabanı | Yok; testler sahte HTTP cevabı kullanır | PostgreSQL **18** konteyneri, `itops_mobile_test` |
 | Adımlar | `flutter pub get --enforce-lockfile` → `dart format` kontrolü → `flutter analyze` → `flutter test` | Şemayı yükle (`database/01` - `05`) → `mvn test` |
-| Test sayısı (2026-12-31) | 1619 (`golden` etiketli 192 test hariç) | 252 |
+| Test sayısı (2027-01-01) | 1619 (`golden` etiketli 192 test hariç) | 252 |
 
 **Kararlar**
 

@@ -36,6 +36,7 @@
 | 18.9 | [Video 1 ve Video 2](#189-video-1-ve-video-2-parça-9) | Parça 9 |
 | 18.10 | [Sürüm 1.0.1 ve tanıtım videoları](#1810-sürüm-101-ve-tanıtım-videoları-parça-9) | Parça 9 |
 | 18.11 | [Örnek hesapların parolası](#1811-örnek-hesapların-parolası-parça-10) | Parça 10 |
+| 18.6 | [Kapanış ve proje özeti](#186-kapanış-ve-proje-özeti-parça-11) | Parça 11 |
 
 Eski prompt metinlerinde geçen dosya adlarının bugünkü yeri: [README.md, bölüm 9](README.md#9-eski-ve-yeni-dosya-adları).
 
@@ -756,3 +757,42 @@ Rapor gelince verilen istek:
 **Nasıl yapılacak:** `docs/prompts/release/final-release.md` Parça 10. Araç önce geçici bir yerel veritabanında, geri dönüşüyle birlikte prova edildi.
 
 **Sonuç:** 61 hesabın parolası bulutta tek işlemde değişti. Değişimden önce alınan üç token 401 aldı. Ahmet, Deniz ve Kerem'de eski parola bir kez denendi ve reddedildi, yeni parola doğru rolle girdi; rastgele beş hesap daha girdi. Rol, durum ve zorunlu değişim bayrağı aynı kaldı, sayacı dolu hesap kalmadı (önceden iki hesapta birer hatalı deneme vardı). Denetim kaydına "Sistem" adına tek satır eklendi (#308). Salt okuma entegrasyon testi emülatörde üç rolle geçti, canlı kayıt sayıları değişmedi. Eski ve yeni parola repoda, git geçmişinde ve Release metinlerinde yok.
+
+### 18.6 Kapanış ve proje özeti (Parça 11)
+
+Numara en başta kapanış için ayrılmıştı; kayıt sırayla en sondadır.
+
+**Tarih:** 2027-01-01
+
+**Durum:** Uygulama, üç video, `v1.0.1` Release'i ve yeni parolalar tamamdı. Kontrol listesinde yedi ister hâlâ "kısmen" görünüyordu ve sunucuyu uyanık tutan GitHub işi güvenilir çalışmıyordu.
+
+**Neden verildi:** Teslimden önce her isterin kanıtla kapandığını görmek, dokümanları son duruma getirmek ve gösterim gününü planlamak için.
+
+**Prompt (düzenlenmiş):**
+
+> Parça 11'e başla: kapanış ve teslim. Dış izleme servisini (cron-job.org) kurdum; dokümanlara işle, GitHub işinin güvenilir çalışmadığını dürüstçe yaz, onu yedek olarak bırak. Yönetici canlı gösterilecek: bulutta iz bırakmaması için oluşturulup düzenlenip silinebilen bir kayıt türü seç, koddan doğrula; yoksa prova yapma, seçenekleri yaz. Backend'in çalışanı reddettiği bir örnek ekle.
+> Duyurunun her maddesini `docs/07` ile karşılaştır, açık kalanı kanıtla kapat veya nedenini yaz. Bütün testleri çalıştır. Repoda ve git geçmişinde gizli bilgi tara. Release dosyaları girişsiz insin. Kapanış özetini yaz, commit'le, CI'ı izle, sonra dur.
+
+**Nasıl yapıldı:** Her kontrol bir komut veya betikle yapıldı; sonuçlar `docs/prompts/release/final-release.md` Parça 11'dedir.
+
+**Sonuç:**
+
+- Yedi ister (R01, R18, R21 - R24, R33) kanıtla kapandı; zorunlu isterlerin hepsi ✅. Açık kalan tek satır, zorunlu olmayan iOS'tur (R34).
+- Gizli bilgi taraması temiz, Release'in yedi dosyası girişsiz iniyor, QR son sürüme gidiyor.
+- **Beklenenden farklı çıkan iki şey:** oluşturma, düzenleme ve silmenin üçünü de destekleyen tek bir kayıt türü yokmuş; canlı prova yapılmadı, seçenekler yazıldı. Uyanık tutma isteği veritabanına gitmiyor, ama sunucu uyanık kaldığı için Neon da uyanık kalıyor; kota hesabı düzeltildi.
+
+**Projenin özeti (2026-12-06 - 2027-01-01)**
+
+| Ne? | Sayı |
+|---|---|
+| Yol haritası adımı | 18 (0 - 14; 4, 8 ve 14 alt adımlı), hepsi tamam |
+| Commit | 222 (bu kapanış commit'inden önce), 11 ayrı günde |
+| Gereksinim | 76 FR; 73'ü kapsamda, 3'ü gerekçesiyle kapsam dışı |
+| Ekran | 32 |
+| Tablo | 22 tablo, 45 yabancı anahtar |
+| Test | 1811 mobil (110 golden), 252 backend, 36 betik |
+| Modül dokümanı | 13, her birinde 11 başlık |
+| Prompt | 91 prompt dosyası, kayıt defterinde 58 satır, günlükte 18 kayıt |
+| Yayın | `v1.0.0`, `v1.0.1`; üç rol videosu |
+
+**Öğrenilen:** en çok zaman kazandıran şey, kod yazmadan önce kuralın dokümanda net olmasıydı. En çok hatayı ise "çalışıyor" yazmadan önce bulutta ve emülatörde denemek yakaladı.

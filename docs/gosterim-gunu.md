@@ -11,8 +11,8 @@ Uygulama Mac'teki Android emülatöründen gösterilir. Kısa liste: `README.md`
 | 5 dakika önce | `zsh tool/demo.sh`: sunucuyu uyandırır, emülatörü açar, imzalı APK'yı kurar, uygulamayı başlatır. 2026-12-31'de denendi, sunucu uyanıkken 49 saniye sürdü |
 | Hemen önce | Yönetici hesabıyla girilir; ana sayfadaki sayıların geldiği görülür |
 
-**Sunucu saatleri:** 15 Ocak 2027'ye kadar Türkiye saatiyle 06.00 - 22.00 arasında uyanık tutulur. 22.00 - 06.00 arasında uyur; o saatlerde ilk açılış 1 - 2 dakika sürebilir. GitHub zamanlanmış işleri
-geciktirebildiği için gündüz de 5 dakika önceden uyandırılır.
+**Sunucu:** cron-job.org'daki "Sunucu uyanık" işi 15 Ocak 2027'ye kadar 5 dakikada bir, gece gündüz istek atar; GitHub'daki iş yedektir ve güvenilir çalışmadı (`03` "Uyanık tutma"). Yine de 5 dakika önce
+`tool/demo.sh` ile denetlenir. Gösterim 15 Ocak'tan sonraysa iş kapatılmaz, önce Neon kotasına bakılır.
 
 ## Gösterim planı (yaklaşık 13 dakika)
 
@@ -27,28 +27,62 @@ Videolar `README.md` "Tanıtım videoları" bölümünden de indirilir; aşamala
 
 ### Yönetici, canlı akış
 
+> **Öneri; bulutta prova edilmedi.** Oluşturulup düzenlenip silinebilen **tek** bir kayıt türü yok (aşağıda). Bu yüzden ekleme ve silme yorumla, düzenleme departman açıklamasıyla gösterilir. Adımlar modül denemelerinde ve testlerde ayrı ayrı denendi.
+
 | No | Ekranda | Anlatılacak |
 |---|---|---|
 | 1 | Giriş, ana sayfa | Rolü sunucu belirler; sayılar canlı veritabanından gelir |
-| 2 | Cihazlar: arama, bir cihazın detayı | **Okuma.** Fiyatı çalışan göremez |
-| 3 | Talepler → **Talep aç**: başlık "Toplantı odasındaki ekran bağlanmıyor", kategori Donanım; gönder | **Ekleme (C).** Boş başlıkla gönderince validasyon hatası görünür |
-| 4 | Açılan talep: **İşlemler** → Önceliği değiştir → Yüksek | **Güncelleme (U)** |
-| 5 | **Ata** → Deniz Kurt | Yönetici talebi üstlenemez, yalnızca BT personeline atar |
-| 6 | Yorum yazıp gönder, sonra çöp kutusuyla sil | **Silme (D).** Kapalı talepte yorum silinemez, bu yüzden 7'den önce yapılır |
-| 7 | **İşlemler** → Kapat | Durum akışı; kapanan talep bir daha değişmez |
-| 8 | Diğer → Kullanıcılar, Raporlar (Maliyet), Denetim kaydı | Yalnızca yöneticide olanlar; yetki backend'de de denetlenir |
+| 2 | Cihazlar: arama, bir cihazın detayı | **Okuma (R).** Fiyatı çalışan göremez |
+| 3 | Talepler → #174 "Monitör görüntü vermiyor" (açık) → yorum: "Monitör kablosu kontrol edilecek." → gönder | **Ekleme (C).** Yorum listede yazarı ve saatiyle görünür |
+| 4 | Aynı yorumda çöp kutusu → **Sil** | **Silme (D).** Onay sorulur; yorum veritabanından gerçekten silinir, silme denetim kaydına geçer |
+| 5 | Diğer → Departmanlar → Lojistik → açıklama "Sevkiyat, depo ve kargo" → **Kaydet** | **Güncelleme (U).** Yeni açıklama kaydedilir |
+| 6 | Aynı formda açıklama yeniden "Sevkiyat ve depo" → **Kaydet** | Kayıt eski haline döner. **Atlanmaz.** Departman değişikliği denetim kaydında görünmez (bilinen eksik, `06`) |
+| 7 | Diğer → Denetim kaydı | 4'teki silme görünür; bu ekran yalnızca yöneticidedir |
+| 8 | Terminal: yetki reddi (aşağıda) | Yetki yalnızca ekranda gizlenmez, backend de reddeder |
 | 9 | Uçak modu, Cihazlar listesi, uçak modunu kapatma | İnternetsizken son görülen liste okunur, yazma kapalıdır |
 
-- **Kalıcı iz:** her gösterim bulutta bir kapalı talep bırakır, çünkü talepler silinemez. Akış baştan sona prova edilirse ikinci bir talep oluşur; provada 3. adım gönderilmeden bırakılabilir.
-- **Neden silme yorumda?** Cihaz, zimmet, talep ve hesap silinmez; geçmiş kaybolmasın diye emekliye ayrılır, kapatılır veya pasife alınır. Silme yorumda ve kendi bildiriminde vardır.
-- **Dokunulmayanlar:** Burak Arslan'ın başvurusu onaylanmaz, `LT-0136` emekliye ayrılmaz, `LT-0135`'in konum geçmişi açılmaz.
-- Bu sıra tek parça olarak prova edilmedi; adımların her biri modül denemelerinde veya testlerde ayrı ayrı denendi.
+3'teki talep o gün kapanmışsa açık başka bir talep seçilir; kapalı talebe yorum yazılamaz ve yorumu silinemez.
+
+**Kalan iz:** denetim kaydında bir silme satırı ve giriş kayıtları (denetim kaydı değiştirilemez). Talep, yorum ve departman sayısı gösterimden önceki gibi kalır.
+
+### Yetki reddi: çalışan, backend
+
+Uygulama çalışana bu bölümleri hiç göstermez. Backend'in de reddettiği, uygulama dışından istek göndererek gösterilir:
+
+```
+source ~/.itops-env && python3 tool/show_forbidden.py
+```
+
+| İstek | Yönetici | Çalışan |
+|---|---|---|
+| Kullanıcı listesi, maliyet raporu, denetim kaydı (okuma) | 200 | **403** |
+| Departman ekleme | gönderilmez | **403** |
+
+2027-01-01'de bulutta denendi, sonuç tablodaki gibiydi. Betik parola veya token yazmaz ve kayıt oluşturmaz; yalnızca iki giriş kaydı eklenir.
+
+### Hangi kayıt silinebilir?
+
+Backend'de yalnızca iki silme ucu var (`TicketController`, `NotificationController`):
+
+| Kayıt | Oluştur | Düzenle | Sil |
+|---|---|---|---|
+| Talep yorumu | ✓ | Ucu yok | ✓ yazan veya yönetici, talep kapalı değilse |
+| Bildirim | Elle oluşturulamaz, sistem üretir | Yalnızca "okundu" | ✓ yalnızca kendi bildirimi |
+| Kategori, departman | ✓ | ✓ | Silme ucu yok; departman pasife alınır |
+| Cihaz, zimmet, talep, bakım, kullanıcı | ✓ | ✓ | Silme ucu yok; veritabanı da silmeyi reddeder (`05_triggers.sql`) |
+
+Geçmiş kaybolmasın diye bu kayıtlar silinmez; emekliye ayrılır, kapatılır, iptal edilir veya pasife alınır.
+
+**Dokunulmayanlar:** Burak Arslan'ın başvurusu onaylanmaz, `LT-0136` emekliye ayrılmaz, `LT-0135`'in konum geçmişi açılmaz.
 
 ## Bir şey ters giderse
 
 | Sorun | Ne yapılır? |
 |---|---|
-| "Sunucu uyanıyor" uzun sürüyor | Beklenir; 2 dakikayı geçerse "Tekrar dene" |
-| Emülatör açılmıyor veya takılıyor | Emülatör kapatılıp `zsh tool/demo.sh` yeniden çalıştırılır |
+| "Sunucu uyanıyor" uzun sürüyor | Beklenir; 2 dakikayı geçerse "Tekrar dene". Beklerken 2. sıradaki BT personeli videosu açılır |
+| Sunucu 5 dakika sonra da cevap vermiyor | Yönetici de videodan gösterilir. Sonra `https://mobil-itops-manager.onrender.com/api/health` tarayıcıda denenir; 200 gelirse canlıya dönülür |
+| `/api/health/live` 200 ama `/api/health` hata veriyor | Veritabanı cevap vermiyordur (Neon kotası dolmuş olabilir); yönetici videodan gösterilir |
+| Emülatör açılmıyor veya takılıyor | Emülatör kapatılıp `zsh tool/demo.sh` yeniden çalıştırılır. İkinci kez de açılmazsa yönetici videosuna geçilir |
 | İnternet yok | Yönetici de videodan gösterilir: `videolar/1-yonetici.mp4`; diğer iki video zaten bilgisayardadır |
+| Canlı akış 5. adımdan sonra kesildi | Gösterimden sonra Lojistik'in açıklaması "Sevkiyat ve depo" yapılır, silinmemiş yorum varsa silinir |
 | Oturum süresi doldu | Yeniden girilir (oturum 8 saat sürer) |
