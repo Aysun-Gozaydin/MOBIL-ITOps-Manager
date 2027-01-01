@@ -80,7 +80,6 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım 9 (talepler, yorum, GitHub Actions) tamam: 608 test (32 golden), 15 ekran, emülatörde bulutla üç rolle denendi. Bulutta talep #309 ve
   #310 Kapalı olarak kalıcıdır. Sayfalı listeler `PagedListProvider` ve `PagedListView` ile kurulur.
 - Emülatörde parola yalnızca giriş ekranı görüldükten sonra yazılır; betik bunu denetler.
-- Bütün demo hesaplarının parolası Adım 14b'de, teslimden önce değiştirilecek (karar 2026-12-26).
 - Ana sayfa sayıları, kayıt değişince ve ana sayfaya dönülünce kendiliğinden yenilenir (2026-12-27, emülatörde bulutla denendi).
   Yeni modül repository'sinin `changes` bildirimini `home_screen.dart`'ta bağlar.
 - Adım 10 (zimmet) tamam: 727 test, 18 ekran, emülatörde bulutla üç rolle denendi (2026-12-27). Bulutta #394, #395 ve #396 numaralı test
@@ -106,7 +105,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   sayıları ve AC tablosu oradadır; test sayısı değişince orası da güncellenir. Onaylandı.
 - Adım 14, Parça 3 (uçtan uca testler) yapıldı (2026-12-29): `integration_test/` emülatörde bulutla geçti: üç rol iki kez, AC-15 bir kez. 1235 mobil test. Yalnızca
   `tool/integration_test.sh` ile başlatılır; kurallar `docs/prompts/testing/testing.md` "Buluta yazma güvenliği"ndedir. Bulutta talep #311 ve bakım #202 kalıcıdır; AC-15 bulutta yeniden çalıştırılmaz.
-- Senaryo hesapları: Ahmet, Deniz, Kerem. Bulutta Elif ve Ayşe ile giriş denenmez: Elif'inki `DEMO_PASSWORD` ile 401 aldı. AC-15'in cihazı `LT-0126` (Kerem, "Zimmetli").
+- Senaryo hesapları: Ahmet, Deniz, Kerem. 2027-01-01'den beri 61 hesabın parolası aynıdır (`DEMO_PASSWORD`). AC-15'in cihazı `LT-0126` (Kerem, "Zimmetli").
 - Bulut bir kez yaklaşık 13 dakika uyanmadı (2026-12-29; araştırma ve uyanık tutma planı: `docs/prompts/release/final-release.md` Parça 9): deneme, video ve teslimden önce `/api/health` 200 görülmelidir.
 - Adım 14, Parça 4 (erişilebilirlik) yapıldı (2026-12-29): `test/accessibility/` 31 ekranı denetler; 1639 mobil test, Parça 7'den sonra 1800 (kontrast ve golden yalnızca bu Mac'te). Yeni ekran `checked_screens.dart`'a eklenir. Dokunulan kart ve satır
   `Pressable` ile kurulur. TalkBack'te gezinmek için kaydırma `adb emu event mouse` ile gönderilir (`input swipe` algılanmaz); parola TalkBack kapalıyken yazılır.
@@ -120,13 +119,13 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - **Form taslağı (FR-64, AC-21) kapsam dışı** (karar 2026-12-31); yeniden önerilmez.
 - Token, parola özetinin parmak izini taşır (`pwf`, `JwtService`): parola nasıl değişirse değişsin eski token'lar 401 alır. `POST /auth/change-password` 200 ve yeni token döner.
 - Bulutta `elcin.tuna` ve `ceren.aktas@itops.local` (#113 ve #112, hesapsız çalışan) hocanın kayıt denemesi içindir; **kullanılmaz**. `selim.aydogan` ile akış denendi (2026-12-31), artık aktif hesaptır (#111). Toplam 63 çalışan, 61 hesap.
-- Parola değişimi (Parça 10) 61 hesabı kapsar ve `user_id` ile seçer: `selim.aydogan` ve Burak dahil (Burak'ın durumu değişmez).
+- Parola değişimi (Parça 10) yapıldı (2027-01-01): 61 hesap, `tool/change_demo_passwords.py`. Eski özetlerin yedeği `~/.itops-keys/parola-yedek-20270101-183426.json`; geri dönüş `restore`. Yeniden çalıştırılmaz. Yalnızca okuyan uçtan uca test: `tool/integration_test.sh readonly cloud`; release APK'yı kaldırır, sonra `tool/demo.sh` çalıştırılır.
 - Emülatör `-no-snapshot-load` ile açılır; yoksa eski anlık görüntü eski APK'yı geri getirir (2026-12-31). Denemeden önce kurulu APK'nın özeti karşılaştırılır.
 - **Kayıt adları (2026-12-31):** uygulamada, README'de ve videoda görünen adlar gerçekçidir; yeni kayda "test", "demo", "deneme" adı verilmez. Eski ve yeni adlar: `docs/prompts/testing/testing.md` bölüm 10. Bütün adresler `@itops.local`'dır.
   Test betikleri kayıtları numarayla seçer (`tool/integration_run.py`, `write_rules.dart`). Videoda `LT-0135`'in konum geçmişi açılmaz ("Test Odasi").
 - Release imza anahtarı repo dışında `~/.itops-keys/`'dedir (`tool/create_release_key.sh`); yoksa derleme debug anahtarına düşer.
 - Backend değişikliği push edilirken **son commit `backend/`'e dokunmalıdır**, yoksa deploy başlamayabilir (2026-12-31, `docs/03` "Render"). Canlı sürüm davranıştan doğrulanır, yalnızca `/api/health`'ten değil.
-- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.5 yazıldı); 18.6 Parça 9 - 11'den sonra eklenir. 18.7 - 18.10 (videolar, görünüm, sürüm 1.0.1) yazıldı.
+- Prompt günlüğünde Adım 14, Kayıt 18'dir (18.1 - 18.5 yazıldı); 18.6 Parça 9 - 11'den sonra eklenir. 18.7 - 18.11 (videolar, görünüm, sürüm 1.0.1, parolalar) yazıldı.
 - Parça 9 (2026-12-31): imzalı APK, README, Release `v1.0.0`, `tool/demo.sh`, uyanık tutma (`keep-awake.yml`, 06.00 - 22.00, 15 Ocak'a kadar; Neon kullanımı 5 Ocak'ta bakılır) yapıldı. 1811 mobil test.
 - **Görsel güzelleştirme (2027-01-01):** yalnızca tema ve ortak bileşenler değişti (`docs/modules/design-system.md` aynı adlı bölüm); 1811 mobil test, emülatörde Çalışan rolüyle görüldü; ikinci turda ana sayfa kartları ve cihaz satırı dolgulu oldu. Yeni görünüm `v1.0.1`'dedir; README görüntüleri de yenilendi.
   `AppListRow`'a `MergeSemantics` geri konmaz (tema değişince Flutter hata veriyor). Release APK `--no-pub` ile derlenmez: testlerden sonra `integration_test` kaydı kalır ve derleme durur.
@@ -135,5 +134,5 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   ekran kaydıdır: 1080x2400, kenar boşluğu, çerçeve ve arka plan yok, cümle yarı saydam kutuda. **Emülatörün boyutuna, yoğunluğuna, penceresine ve AVD ayarlarına dokunulmaz.** Cümle veya süre değişince `build` yeter.
   Üçü de onaylandı (yeniden kurgulanmaz). Bitmiş videolar `videolar/` klasöründe (git dışı) ve `v1.0.1` Release'indedir; ham parçalar `~/itops-videos/`'da kalır.
 - Sürüm 1.0.1 (2027-01-01): sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart`'ta birlikte değişir; `tool/demo.sh` da güncellenir. QR ve README indirme bağlantısı `releases/latest`'e gider. `v1.0.0` silinmez. Gösterim planı `docs/gosterim-gunu.md`'de: yönetici canlı, diğerleri videodan.
-- Sıradaki iş: dış izleme (kullanıcı), Parça 10 (parolalar), en son Parça 11 (teslim 3 Ocak). Ayrıntı her zaman
+- Sıradaki iş: dış izleme (kullanıcı), en son Parça 11 (teslim 3 Ocak). Ayrıntı her zaman
   `docs/07-requirements-checklist.md`'de.

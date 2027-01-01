@@ -755,4 +755,4 @@ Rapor gelince verilen istek:
 
 **Nasıl yapılacak:** `docs/prompts/release/final-release.md` Parça 10. Araç önce geçici bir yerel veritabanında, geri dönüşüyle birlikte prova edildi.
 
-**Sonuç:** Bulutta uygulanınca yazılacak.
+**Sonuç:** 61 hesabın parolası bulutta tek işlemde değişti. Değişimden önce alınan üç token 401 aldı. Ahmet, Deniz ve Kerem'de eski parola bir kez denendi ve reddedildi, yeni parola doğru rolle girdi; rastgele beş hesap daha girdi. Rol, durum ve zorunlu değişim bayrağı aynı kaldı, sayacı dolu hesap kalmadı (önceden iki hesapta birer hatalı deneme vardı). Denetim kaydına "Sistem" adına tek satır eklendi (#308). Salt okuma entegrasyon testi emülatörde üç rolle geçti, canlı kayıt sayıları değişmedi. Eski ve yeni parola repoda, git geçmişinde ve Release metinlerinde yok.

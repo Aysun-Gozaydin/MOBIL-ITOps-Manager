@@ -643,6 +643,7 @@ Görüntüler: `docs/screenshots/final-cevrimdisi-*.png`, `final-tablet-kullanic
 - **Uyanık tutma:** `keep-awake.yml` eklendi; doğrulaması `docs/07` 14b'de.
 - **Sürüm 1.0.1 (2027-01-01):** yalnızca görünüm ve sürüm numarası. Üç APK aynı anahtarla imzalandı (sertifika özeti 1.0.0 ile aynı), yedi gizli değer arandı: 0. arm64 APK emülatörde 1.0.0'ın üstüne kuruldu, Kerem girdi, "Hakkında" 1.0.1 gösterdi. 1811 mobil test geçti.
   Release'e üç APK, `SHA256SUMS.txt` ve üç video yüklendi; yedi dosya girişsiz indirildi, APK özetleri ve videolar yereldekiyle aynı. Diğer iki APK kurulmadı.
+- **Parça 10 (2027-01-01):** 61 hesabın parolası bulutta tek işlemde değişti. Değişimden önce alınan üç token 401 aldı. Ahmet, Deniz ve Kerem'de eski parola bir kez denendi ve reddedildi, yeni parola doğru rolle girdi; rastgele beş hesap daha girdi. Rol, durum ve zorunlu değişim bayrağı aynı kaldı, sayacı dolu hesap kalmadı (önceden iki hesapta birer hatalı deneme vardı). Denetim kaydına "Sistem" adına tek satır eklendi (#308). Salt okuma entegrasyon testi emülatörde üç rolle geçti, canlı kayıt sayıları değişmedi. Eski ve yeni parola repoda, git geçmişinde ve Release metinlerinde yok. Yedek: `~/.itops-keys/` (600, repo dışı).
 - **Videolar ve gösterim listesi:** tamam (kullanıcı 2026-12-31'de üç ayrı videonun emülatörden otomatik çekilmesini istedi; 2027-01-01'de çekildi, `docs/videos/video-plani.md` bölüm 8; plan: `docs/gosterim-gunu.md`).
 
 **Parça 8.** Yapılmadı; FR-64 kapsam dışı (kullanıcı kararı, 2026-12-31).
