@@ -6,7 +6,7 @@ abstract final class AppInfo {
   static const String name = 'ITOps Mobile';
 
   /// `pubspec.yaml` ile aynı olmalı; testi vardır.
-  static const String version = '1.0.0';
+  static const String version = '1.0.1';
 
   static const String developer = 'Aysun Gözaydın';
   static const String course = 'Mobil Yazılım Geliştirme dönem projesi';

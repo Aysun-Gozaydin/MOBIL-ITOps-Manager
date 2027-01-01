@@ -5,7 +5,7 @@
 Kurumların IT cihazlarını, zimmetlerini, destek taleplerini ve bakımlarını telefondan yönetmek için geliştirilen Flutter uygulaması.
 Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven Development)** yaklaşımıyla geliştirildi.
 
-> **Sürüm:** v1.0.0 · [APK'yı indir](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/tag/v1.0.0) · Duyurudaki isterlerin durumu: [İster kontrol listesi](docs/07-requirements-checklist.md)
+> **Sürüm:** v1.0.1 · [APK'yı indir](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/latest) · Duyurudaki isterlerin durumu: [İster kontrol listesi](docs/07-requirements-checklist.md)
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven D
 | Test | 1811 mobil, 252 backend ([ayrıntı](docs/prompts/testing/testing.md)) |
 | Sunucu | Canlıda: Render (Spring Boot) ve Neon (PostgreSQL). Uygulamada mock veri yoktur |
 
-**İçindekiler:** [Kurulum](#uygulamayı-telefona-kurma) · [Giriş hesapları](#giriş-hesapları) · [Yeni kullanıcı kaydı](#yeni-kullanıcı-kaydı) · [Ekran görüntüleri](#ekran-görüntüleri) ·
+**İçindekiler:** [Kurulum](#uygulamayı-telefona-kurma) · [Giriş hesapları](#giriş-hesapları) · [Yeni kullanıcı kaydı](#yeni-kullanıcı-kaydı) · [Ekran görüntüleri](#ekran-görüntüleri) · [Tanıtım videoları](#tanıtım-videoları) ·
 [Gösterim günü](#gösterim-günü-kontrol-listesi) · [Mimari](#mimari) · [PDD akışı](#pdd-akışı) · [Testler](#testler-ve-ci) · [Bilinen kısıtlar](#bilinen-kısıtlar) · [Geliştirici kurulumu](#mobil-uygulamayı-çalıştırma-geliştirici)
 
 ## Neler yapar?
@@ -35,9 +35,9 @@ Mobil Yazılım Geliştirme dersinin dönem projesidir ve **PDD (Prompt Driven D
 
 ## Uygulamayı telefona kurma
 
-<img src="docs/images/release-qr.png" width="180" alt="v1.0.0 sürüm sayfasının QR kodu">
+<img src="docs/images/release-qr.png" width="180" alt="Son sürüm sayfasının QR kodu">
 
-1. **İndir:** Android telefonun kamerasıyla QR kodu okutun veya [v1.0.0 sayfasını](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/tag/v1.0.0) açın; `itops-mobile-1.0.0-arm64-v8a.apk` dosyasını indirin.
+1. **İndir:** Android telefonun kamerasıyla QR kodu okutun veya [son sürümün sayfasını](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/latest) açın; `itops-mobile-1.0.1-arm64-v8a.apk` dosyasını indirin.
    Güncel telefonların çoğu bunu kullanır; eski 32 bit telefonlar için `armeabi-v7a`, x86 emülatörler için `x86_64` dosyası vardır.
 2. **İzin ver:** Dosyayı açın. Android "bilinmeyen kaynak" uyarısı verirse **Ayarlar**'a dokunup dosyayı açan uygulamaya (ör. Chrome) izin verin.
 3. **Kur:** Geri dönüp **Yükle**'ye dokunun. İşiniz bitince izni kapatabilirsiniz.
@@ -80,11 +80,11 @@ Gösterim Mac'teki Android emülatöründen yapılır. Ayrıntılı senaryo: [do
 - [ ] **5 dakika önce:** `zsh tool/demo.sh`. Sunucuyu uyandırır, emülatörü açar, imzalı APK'yı indirip kurar ve uygulamayı başlatır.
 - [ ] Sonunda "Sunucu: hazır" ve "Hazır" yazdığını görün. Sunucu 22.00 - 06.00 arasında uyur; o saatlerde ilk açılış 1 - 2 dakika sürebilir.
 - [ ] Üç hesabın parolasını yanınızda bulundurun; ekranda veya repoda göstermeyin.
-- [ ] İnternet yoksa videoları gösterin (bu bilgisayarda `videolar/`: `1-yonetici.mp4`, `2-bt-personeli.mp4`, `3-calisan.mp4`; klasör GitHub'da yoktur).
+- [ ] Yönetici canlı gösterilir; BT personeli ve çalışan videodan. Videolar bu bilgisayarda `videolar/` klasöründedir (GitHub'da [Tanıtım videoları](#tanıtım-videoları)). İnternet yoksa yönetici de videodan gösterilir.
 
 ## Ekran görüntüleri
 
-Görüntüler v1.0.0 APK'sıyla, canlı sunucuya bağlı Android emülatöründe alındı. Diğerleri: [docs/screenshots](docs/screenshots/)
+Görüntüler canlı sunucuya bağlı Android emülatöründendir. Çalışan ekranları v1.0.1 APK'sıyla çekildi; yönetici ve BT personeli ekranları aynı görünümle yapılan video kayıtlarından alındı. Diğerleri: [docs/screenshots](docs/screenshots/)
 
 | Yönetici | BT personeli | Çalışan |
 |---|---|---|
@@ -94,6 +94,34 @@ Görüntüler v1.0.0 APK'sıyla, canlı sunucuya bağlı Android emülatöründe
 | Role göre menü | Role göre menü | Role göre menü |
 | <img src="docs/screenshots/readme-admin-raporlar.png" width="240" alt="Raporlar"> | <img src="docs/screenshots/readme-bt-talepler.png" width="240" alt="Talep listesi"> | <img src="docs/screenshots/readme-calisan-cihazlar.png" width="240" alt="Çalışanın cihazları"> |
 | Raporlar | Bütün talepler | Yalnızca kendi cihazları |
+| | | <img src="docs/screenshots/readme-calisan-talepler.png" width="240" alt="Çalışanın talepleri"> |
+| | | Yalnızca kendi talepleri |
+
+## Tanıtım videoları
+
+Üç kısa video uygulamayı üç rolün gözünden gösterir. Android emülatöründe, canlı sunucuya bağlıyken çekildi; sesleri yoktur, açıklamalar ekrandadır. Bağlantıya dokununca dosya iner.
+Onay pencereleri gösterilip kapatılır, canlı kayıtlar değiştirilmez.
+
+| Video | Hesap | Süre |
+|---|---|---|
+| [1. Yönetici](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/download/v1.0.1/1-yonetici.mp4) | Ahmet Yılmaz | 3 dk 11 sn |
+| [2. BT personeli](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/download/v1.0.1/2-bt-personeli.mp4) | Deniz Kurt | 3 dk 2 sn |
+| [3. Çalışan](https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager/releases/download/v1.0.1/3-calisan.mp4) | Kerem Erdoğan | 3 dk 3 sn |
+
+**Aşamalar ve başlangıç zamanları**
+
+| Yönetici | BT personeli | Çalışan |
+|---|---|---|
+| `00:02` Giriş | `00:02` Giriş | `00:02` Giriş |
+| `00:13` Ana sayfa | `00:12` Genel arama | `00:12` Ana sayfa |
+| `00:22` Kullanıcılar ve roller | `00:21` Talep kuyruğu | `00:21` Cihazlarım |
+| `00:51` Kategori ve departman | `00:40` Atama ve durum akışı | `00:48` Zimmetlerim |
+| `01:15` Cihaz yönetimi | `01:05` Bakım | `01:08` Taleplerim |
+| `01:44` Zimmet yönetimi | `01:34` Zimmet, iade ve devir | `01:36` Yeni talep |
+| `02:08` Raporlar | `02:06` Cihazlar ve QR | `02:08` Bildirimler ve hesap |
+| `02:28` Denetim kaydı | `02:24` Yetki sınırları | `02:45` Yetki sınırları |
+| `02:41` Yetki sınırları | `02:52` Çıkış | `02:54` Çıkış |
+| `03:00` Çıkış |   |   |
 
 ## Mimari
 

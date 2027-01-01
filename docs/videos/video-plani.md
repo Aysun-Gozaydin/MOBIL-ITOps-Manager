@@ -1,6 +1,6 @@
 # Video planı
 
-**Durum:** Video 3 onaylandı; Video 1 ve 2 aynı biçimle çekildi, onay bekliyor · **Tarih:** 2027-01-01 · **İsterler:** R18, R23 (kanıt), gösterilen modüllerin isterleri aşağıdadır
+**Durum:** Üç video da onaylandı ve `v1.0.1` Release'ine yüklendi · **Tarih:** 2027-01-01 · **İsterler:** R18, R23 (kanıt), gösterilen modüllerin isterleri aşağıdadır
 
 Üç kısa video, uygulamayı üç rolün gözünden gösterir. Çekim ve kurgu betikle yapılır; aynı plan yeniden çalıştırılınca aynı video çıkar.
 
@@ -82,7 +82,7 @@ Kaynak: `docs/prompts/roles/admin.md` ve `docs/prompts/roles/it-staff.md`. Ayrı
 
 | Araç | Görevi |
 |---|---|
-| `tool/demo.sh` | Sunucuyu uyandırır, emülatörü (Pixel 8, API 36) açar, imzalı `v1.0.0` APK'sını özetini doğrulayarak kurar |
+| `tool/demo.sh` | Sunucuyu uyandırır, emülatörü (Pixel 8, API 36) açar, imzalı `v1.0.1` APK'sını özetini doğrulayarak kurar |
 | `tool/record_video.py` | Çekim ve kurgu; üç videoda aynı betik |
 | `tool/videos/ayarlar.json` | Yerleşim, renk, bekleme süreleri (üç videoda ortak) |
 | `tool/videos/video1.json`, `video2.json`, `video3.json` | Aşamalar, cümleler, dokunuşlar, beklenen yazılar |
@@ -115,7 +115,7 @@ $py tool/record_video.py check   tool/videos/video3.json   # kareler ve ffprobe
 - **Buluta kalıcı kayıt yazılmaz.** Betik "Teslim aldım", "Yorumu gönder", "Sil", "İşleme al" gibi düğmelere dokunmayı reddeder. Pencere veya form açan düğmeye ("İade al", "Hesabı kapat") yalnızca `open` işlemiyle ve o pencere kapalıyken basılır; onay penceresi açıkken "Vazgeç"ten, kaydedilmemiş form uyarısında "Çık"tan başka yere dokunulmaz. Satırına dokununca kaydeden panelde (talep atama) hiçbir yere dokunulmaz. Validasyon hatası için "Talebi gönder"e yalnızca başlık boşken ve **emülatörün interneti kapalıyken** basılır; istek çıksa bile sunucuya ulaşamaz. Bildirime dokunulmaz, çünkü okundu yapar.
 - Giriş ve çıkış denetim satırı üretir; bu kaçınılmazdır. Çekimden önce ve sonra bütün talep, bakım, zimmet, cihaz, hesap, kategori ve departman kayıtları alan alan karşılaştırılır.
 - Profildeki ve kullanıcı detayındaki telefon numarası düz bir kutuyla kapatılır. Kullanıcı listesinde telefon zaten yazmaz. Örnek kişi adları ve "Hakkında"daki geliştirici adı görünür, çünkü uygulamanın parçasıdır. Parola, token ve sır görünmez.
-- Bitmiş üç video repo klasöründeki `videolar/` altındadır: `1-yonetici.mp4`, `2-bt-personeli.mp4`, `3-calisan.mp4`. Klasör `.gitignore`'dadır, GitHub'a gitmez; videolar yalnızca bu bilgisayardadır. Ham parçalar, kareler ve eski videolar `~/itops-videos/` altında kalır.
+- Bitmiş üç video repo klasöründeki `videolar/` altındadır: `1-yonetici.mp4`, `2-bt-personeli.mp4`, `3-calisan.mp4`. Klasör `.gitignore`'dadır, repoya girmez; videolar `v1.0.1` Release'ine ek dosya olarak yüklenir. Ham parçalar, kareler ve eski videolar `~/itops-videos/` altında kalır.
 
 ## 7. Denetim
 
@@ -128,14 +128,15 @@ Her 5 saniyeden bir kare çıkarılır (`~/itops-videos/<video adı>-kareler/`) 
 | 2027-01-01 | `itops-video-3-calisan-eski.mp4` | 11 dk 22 sn | **Beğenilmedi:** yavaş, boş ve kalabalık; saklanır |
 | 2027-01-01 | `ornek-yeni-bicim.mp4` | - | Yatay ve çerçeveli dikey denemeler; kullanılmaz |
 | 2027-01-01 | `itops-video-3-calisan.mp4` | 3 dk 3 sn | **Onaylandı.** Dokuz aşama; kopyası `videolar/3-calisan.mp4` |
-| 2027-01-01 | `itops-video-1-yonetici.mp4` | 3 dk 11 sn | On aşama; kopyası `videolar/1-yonetici.mp4`, onay bekliyor |
-| 2027-01-01 | `itops-video-2-bt-personeli.mp4` | 3 dk 2 sn | Dokuz aşama; kopyası `videolar/2-bt-personeli.mp4`, onay bekliyor |
+| 2027-01-01 | `itops-video-1-yonetici.mp4` | 3 dk 11 sn | On aşama; kopyası `videolar/1-yonetici.mp4`. **Onaylandı** |
+| 2027-01-01 | `itops-video-2-bt-personeli.mp4` | 3 dk 2 sn | Dokuz aşama; kopyası `videolar/2-bt-personeli.mp4`. **Onaylandı** |
 
 Üç video da 1080 x 2400, H.264, 30 kare/sn'dir.
 
 - **Video 1 aşamaları:** Giriş 00:02, Ana sayfa 00:13, Kullanıcılar ve roller 00:22, Kategori ve departman 00:51, Cihaz yönetimi 01:15, Zimmet yönetimi 01:44, Raporlar 02:08, Denetim kaydı 02:28, Yetki sınırları 02:41, Çıkış 03:00.
 - **Video 2 aşamaları:** Giriş 00:02, Genel arama 00:12, Talep kuyruğu 00:21, Atama ve durum akışı 00:40, Bakım 01:05, Zimmet, iade ve devir 01:34, Cihazlar ve QR 02:06, Yetki sınırları 02:24, Çıkış 02:52.
 - **Canlı veri:** Video 1 ve 2'nin çekiminden önce ve sonra 160 talep, 104 bakım, 204 zimmet, 151 cihaz, 61 hesap, 8 kategori ve 11 departman karşılaştırıldı; kayıtlar aynı (geçen süreyle artan `ageHours` dışında).
+- Video 3'te "Hakkında" sayfası 1.0.0 gösterir: çekim, sürüm numarası artırılmadan önceki aynı görünümlü derlemeyle yapıldı. `video3.json` bu yüzden "Sürüm 1.0.0" bekler; yeniden çekilirse güncellenir.
 - QR aşamasında emülatörün sanal kamerası görünür; gerçek etiket okutulmaz, kod elle yazılır.
 
 - **Video 3 aşamaları:** Giriş 00:02, Ana sayfa 00:12, Cihazlarım 00:21, Zimmetlerim 00:48, Taleplerim 01:08, Yeni talep 01:36, Bildirimler ve hesap 02:08, Yetki sınırları 02:45, Çıkış 02:54.
