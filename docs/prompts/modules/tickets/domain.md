@@ -332,7 +332,7 @@ Alan adı veya boş olabilirlik doküman ile backend'de farklıysa **DUR** ve so
 
 - Bu katmanın ekranı yoktur. Ekranlar enum'un `label` alanını ve hazır metinleri gösterir; ham API değeri ekrana çıkmaz.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Az önce açıldı" · "{…} ${isDays ? " · "} açık" · "sonuçlandı" · "1 saatten kısa sürede {…}" · "Talep açıldı" · "açık, işlemde ve beklemede" · "kritik ve yüksek"
+**Kodda geçen diğer metinler** ({…}: değişken): "Az önce açıldı" · "sonuçlandı" · "1 saatten kısa sürede {…}" · "Talep açıldı" · "açık, işlemde ve beklemede" · "kritik ve yüksek"
 
 ## 6. Beklenen çıktı biçimi
 

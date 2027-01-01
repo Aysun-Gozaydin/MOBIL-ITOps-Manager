@@ -227,7 +227,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Bu adımda açılış geçiciydi ve "Sunucu hazır" ekranında bitiyordu; Adım 6'da oturuma, Adım 8.5'te yeni görünüme bağlandı. Bugünkü hali: `screens/startup-screen.md`.
 - 360 ve 800 dp'de taşma olmaz.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Girilen bilgileri kontrol edin." · "E-posta veya parola hatalı." · "İşlem mevcut kayıtla çakışıyor. Sayfayı yenileyip tekrar deneyin." · "Sunucu adresi ayarlanmamış" · "Uygulamayı şu komutla çalıştırın:\nflutter run --dart-define-from-file=config/cloud.json"
+**Kodda geçen diğer metinler** ({…}: değişken): "Girilen bilgileri kontrol edin." · "E-posta veya parola hatalı." · "İşlem mevcut kayıtla çakışıyor. Sayfayı yenileyip tekrar deneyin." · "Sunucu adresi ayarlanmamış" · "Uygulamayı şu komutla çalıştırın:"
 
 ## 6. Beklenen çıktı biçimi
 

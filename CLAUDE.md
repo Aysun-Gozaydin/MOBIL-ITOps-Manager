@@ -9,7 +9,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Proje: ITOps Manager backend'ine (Spring Boot REST API, PostgreSQL, JWT, 3 rol) bağlanan Flutter mobil uygulaması.
 - Repo: https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager
 - Excel bilgileri girildi (kullanıcı teyidi, 2026-12-16).
-- Teslim: **2027-01-03** (2027-01-01'de güncellendi).
+- Teslim: **2027-01-03**, zip olarak. **Gösterim: 3 - 13 Ocak**, hoca herhangi bir gün haber vermeden isteyebilir; sistem 15 Ocak'a kadar her gün çalışır tutulur.
 
 ## Hocanın şartları (özet)
 - Flutter + Dart, Android veya iOS'ta çalışır.
@@ -47,11 +47,14 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   telefonda alt menü, tablette yan ray. Değerler: `docs/05`; bileşenler: `docs/modules/design-system.md`.
 
 ## Mevcut durum (2027-01-01): teslime hazır
-- **Proje tamam, teslim 2027-01-03.** Zorunlu isterlerin hepsi (R01 - R33) ✅; R34 (iOS) kapsam dışı. 32 ekran, 22 tablo, 45 FK, 1811 mobil (110 golden), 252 backend ve 36 betik testi; sürüm 1.0.1.
+- **Proje tamam, teslim 2027-01-03 (zip), gösterim 3 - 13 Ocak arasında herhangi bir gün.** Zorunlu isterlerin hepsi (R01 - R33) ✅; R34 (iOS) kapsam dışı. 32 ekran, 22 tablo, 45 FK, 1811 mobil (110 golden), 252 backend ve 47 betik testi; sürüm 1.0.1.
 - **Kod ve doküman kapalıdır:** yalnızca kullanıcı isterse değişir. Sonuç: `docs/prompts/release/final-release.md` Parça 11; özet: `PROMPT_JOURNAL.md` Kayıt 18.6.
-- **Uyanık tutma:** asıl çözüm cron-job.org "Sunucu uyanık" (5 dakikada bir, gece gündüz, `/api/health/live`; kullanıcının hesabında, 15 Ocak'tan sonra kapatılır). `keep-awake.yml` yedektir, güvenilir çalışmadı, kaldırılmaz. Sunucu uyanıkken Neon da uyanık kalır (en çok 90 / 100 CU-saat):
-  5 Ocak'ta panelden bakılır (`docs/03`).
-- **Canlı gösterim akışı** `docs/gosterim-gunu.md`'dedir; oluştur + düzenle + sil destekleyen tek kayıt türü yoktur, akış öneridir ve bulutta prova edilmedi (kullanıcı kararı bekliyor). Yetki reddi: `tool/show_forbidden.py`.
+- **Uyanık tutma (15 Ocak'a kadar):** asıl çözüm cron-job.org "Sunucu uyanık" (5 dakikada bir, gece gündüz, `/api/health/live`; kullanıcının hesabında). `keep-awake.yml` yedektir, güvenilir çalışmadı, kaldırılmaz.
+- **Neon kotası:** uyanık sunucu son bağlantıyı bırakmadığı için Neon uyuyamıyordu (en az 90 / 100 CU-saat). Çözüm iki Render değişkeni: `SPRING_DATASOURCE_HIKARI_MINIMUMIDLE=0`, `SPRING_DATASOURCE_HIKARI_IDLETIMEOUT=120000`. Yerelde doğrulandı; kullanıcı ekleyince
+  bulutta doğrulanır (`tool/system_check.sh neon`). Yedek yol ve izleme tablosu `docs/03` "Uyanık tutma".
+- **Canlı gösterim akışı** `docs/gosterim-gunu.md`'dedir ve 2027-01-01'de bulutta prova edildi (iz: bir silme satırı ve girişler). Lojistik'in açıklaması "Sevkiyat ve depo" kalır. Yetki reddi: `tool/show_forbidden.py`.
+- **Teslim zip'i:** `python3 tool/make_delivery_zip.py` (son commit, üç video, TESLIM.md; Masaüstü). Yeni commit'ten sonra yeniden üretilir; kullanıcı gönderir.
+- `tool/screen_texts.py` prompt'lardaki "Kodda geçen diğer metinler" satırını üretir; kod değişince çalıştırılır, yoksa CI kırmızı olur.
 - Aşağıdaki satırlar adımların geçmişi ve hâlâ geçerli kurallardır; sayılar o günküdür.
 - Flutter 3.47.5, Dart 3.13.4. Adım 5 (Flutter temeli) tamam: tema, API istemcisi, token deposu, ortak widget'lar,
   geçici açılış ekranı; 85 test. Emülatörde (Pixel_8, API 36) buluta bağlandığı görüldü (2026-12-22).
@@ -66,7 +69,7 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
 - Adım 7 (navigasyon, role göre menü, ana sayfa) tamam: 202 test, emülatörde bulutla üç rolle denendi. Yapılmamış bölümler
   `ComingSoonScreen` gösterir; her modül kendi ekranını `app_router.dart` içindeki `_sectionRoute`'a bağlar.
 - `flutter test` aynı anda iki süreçte çalıştırılmaz (`build/` içinde çakışır); tek süreçte `-j` kullanılır.
-- **Teslim 2027-01-03.** Kapsam üç katman: **A** zorunlu (bütün modüller, kategori / departman yönetimi, denetim kaydı),
+- Kapsam üç katman: **A** zorunlu (bütün modüller, kategori / departman yönetimi, denetim kaydı),
   **B** fark yaratan (QR, yenileme ve sonsuz kaydırma, kalıcı tema, çevrimdışı okuma), **C** kalite (CI,
   `integration_test`, erişilebilirlik, APK, video, README, bağımsız denetim). Günlük takvim: `docs/07` bölüm 4.
 - **Risk kuralı:** arıza kaydı (FR-65, FR-66) kapsam dışıdır (karar 2026-12-28). Form taslağı (FR-64) da
@@ -139,4 +142,4 @@ Her oturumda önce bu dosya okunur. Kararlar değişirse (kullanıcı onayıyla)
   ekran kaydıdır: 1080x2400, kenar boşluğu, çerçeve ve arka plan yok, cümle yarı saydam kutuda. **Emülatörün boyutuna, yoğunluğuna, penceresine ve AVD ayarlarına dokunulmaz.** Cümle veya süre değişince `build` yeter.
   Üçü de onaylandı (yeniden kurgulanmaz). Bitmiş videolar `videolar/` klasöründe (git dışı) ve `v1.0.1` Release'indedir; ham parçalar `~/itops-videos/`'da kalır.
 - Sürüm 1.0.1 (2027-01-01): sürüm numarası `pubspec.yaml` ve `lib/core/app_info.dart`'ta birlikte değişir; `tool/demo.sh` da güncellenir. QR ve README indirme bağlantısı `releases/latest`'e gider. `v1.0.0` silinmez. Gösterim planı `docs/gosterim-gunu.md`'de: yönetici canlı, diğerleri videodan.
-- Sıradaki iş: kullanıcının teslimi (3 Ocak) ve gösterim. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.
+- Sıradaki iş: Render değişkenlerinin buluttaki doğrulaması, zip teslimi (3 Ocak), 15 Ocak'a kadar her gün `tool/system_check.sh`. Ayrıntı her zaman `docs/07-requirements-checklist.md`'de.

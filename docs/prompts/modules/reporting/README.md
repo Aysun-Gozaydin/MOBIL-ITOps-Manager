@@ -259,8 +259,6 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 
 `ReportsScreen` (`/reports`) tek ekrandır; sekmeler birbirinden bağımsız yüklenir ve birinin hatası diğerini etkilemez. Her sekmede dört durum vardır. Ayrıntı: [`reports-screen.md`](../../screens/reports-screen.md).
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Bilinmeyen kullanım türü: {…}" · "] as String}-01" · "]} ${row["
-
 ## 6. Beklenen çıktı biçimi
 
 Özet kutusundaki dosyalar, `lib/widgets/charts/`, bölüm 7'deki testler ve `docs/screenshots/adim12-*.png`.

@@ -221,7 +221,7 @@ Yeni bir alan gerekiyorsa önce **DUR** ve ilgili modülün dokümanını günce
 
 - Bu katmanın ekranı yoktur. Ekranlar enum'un `label` alanını ve hazır metinleri gösterir; ham API değeri ekrana çıkmaz.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Az önce açıldı" · "{…} ${isDays ? " · "} açık" · "sonuçlandı" · "1 saatten kısa sürede {…}" · "Talep açıldı" · "Teslim bekliyor" · "Teslim alındı" · "İade edildi"
+**Kodda geçen diğer metinler** ({…}: değişken): "Az önce açıldı" · "sonuçlandı" · "1 saatten kısa sürede {…}" · "Talep açıldı" · "Teslim bekliyor" · "Teslim alındı" · "İade edildi"
 
 ## 6. Beklenen çıktı biçimi
 

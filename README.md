@@ -74,9 +74,10 @@ Yönetici parolası repoda yoktur, teslimle birlikte ayrıca iletilir.
 
 ## Gösterim günü kontrol listesi
 
-Gösterim Mac'teki Android emülatöründen yapılır. Ayrıntılı senaryo: [docs/gosterim-gunu.md](docs/gosterim-gunu.md)
+Gösterim 3 - 13 Ocak 2027 arasında herhangi bir gün istenebilir; Mac'teki Android emülatöründen yapılır. 15 dakikalık hazırlık ve ayrıntılı senaryo: [docs/gosterim-gunu.md](docs/gosterim-gunu.md)
 
 - [ ] Docker Desktop'ı kapatın (menü → **Quit Docker Desktop**); açıkken emülatör yavaşlar.
+- [ ] `zsh tool/system_check.sh`: sunucu, veritabanı, Release ve bu bilgisayar tek bakışta. Her gün bir kez çalıştırılır.
 - [ ] **5 dakika önce:** `zsh tool/demo.sh`. Sunucuyu uyandırır, emülatörü açar, imzalı APK'yı indirip kurar ve uygulamayı başlatır.
 - [ ] Sonunda "Sunucu: hazır" ve "Hazır" yazdığını görün. Sunucu 15 Ocak 2027'ye kadar dış bir izleme servisiyle uyanık tutulur; yine de uyumuşsa ilk açılış 1 - 2 dakika sürebilir.
 - [ ] Üç hesabın parolasını yanınızda bulundurun; ekranda veya repoda göstermeyin.
@@ -276,10 +277,15 @@ olduğu için yalnızca bu klasör değişince deploy başlar.
 
 ## Mobil uygulamayı çalıştırma (geliştirici)
 
-Gereksinim: Flutter 3.47 ve açık bir Android emülatörü ya da bağlı bir telefon.
+Gereksinim: Flutter 3.47 (Dart 3.13), Android Studio ile gelen Android SDK ve açık bir Android emülatörü ya da bağlı bir telefon. `flutter doctor` "Android toolchain" satırında sorun göstermemelidir.
 
 ```bash
+git clone https://github.com/Aysun-Gozaydin/MOBIL-ITOps-Manager.git   # teslim zip'i kullanılıyorsa gerekmez
+cd MOBIL-ITOps-Manager
 flutter pub get
+flutter analyze                                # sorun çıkmamalı
+flutter test --exclude-tags golden             # 1619 test; golden testleri yalnızca macOS'ta
+flutter build apk --debug --dart-define-from-file=config/cloud.json   # build/app/outputs/flutter-apk/app-debug.apk
 flutter run --dart-define-from-file=config/cloud.json
 ```
 

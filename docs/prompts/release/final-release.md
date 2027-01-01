@@ -651,23 +651,34 @@ Görüntüler: `docs/screenshots/final-cevrimdisi-*.png`, `final-tablet-kullanic
 | Kontrol | Sonuç |
 |---|---|
 | E6 | `v1.0.1`'in yedi dosyası girişsiz indirildi; APK özetleri tuttu, videolar yereldekiyle aynı. Emülatörde kurulu APK indirilenle birebir aynı; üç rolle açıldı |
-| Temiz klon | `flutter pub get`, analiz, biçim, `sync_prompts.py --check` ve betik testleri geçti. Klondan APK derlenmedi, yerel veritabanı kurulumu yeniden yapılmadı |
+| Temiz klon | `flutter pub get`, analiz, biçim, `sync_prompts.py --check` ve betik testleri geçti. Klondan debug APK daha sonra derlendi (aşağıda), yerel veritabanı kurulumu yeniden yapılmadı |
 | Gizli bilgi | 1099 dosya ve 222 commit'in farkları tarandı: 7 gizli değer, JWT, özel anahtar, Neon ve API anahtarı biçimi, hassas dosya adı 0. Telefon biçimindeki değerler uydurma örneklerdir (`0532 000 00 00` gibi) |
 | QR | `releases/latest` → `v1.0.1` |
 | Yetki reddi | `tool/show_forbidden.py`: yönetici 200, çalışan 403 (üç okuma, bir ekleme) |
 | Canlı CRUD provası | **Yapılmadı:** oluşturulup düzenlenip silinebilen tek kayıt türü yok; seçenekler `docs/gosterim-gunu.md`'de |
 | Dış izleme | `/api/health/live` 200. cron-job.org paneli görülmedi, kurulum kullanıcı beyanıdır. İş veritabanına gitmez ama sunucu uyanık kaldığı için Neon da uyanık kalır: en çok 90 / 100 CU-saat |
 
+**Parça 11 eki: yeni plan (2027-01-01).** Teslim 3 Ocak'ta zip ile, gösterim 3 - 13 Ocak arasında haber verilmeden.
+
+| İş | Sonuç |
+|---|---|
+| Neon kotası | İki Render değişkeniyle havuz son bağlantıyı bırakıyor; yerelde 143 saniyede 0 bağlantı. Buluta proje sahibi ekler, sonra doğrulanır (`docs/03` "Uyanık tutma") |
+| Canlı akış provası | Yapıldı: yorum eklendi, görüldü, silindi; Lojistik'in açıklaması değişti ve geri alındı. 11 tablonun sayısı aynı, #174 satırı birebir aynı. Denetim kaydına bir silme satırı ve girişler eklendi |
+| Her gün hazır olma | `docs/gosterim-gunu.md` 15 dakikalık liste, `tool/system_check.sh` |
+| Prompt'lardaki bozuk metinler | `tool/screen_texts.py` Dart metinlerini iç içe tırnaklarla doğru okur; 27 dosyanın satırı yenilendi, bozuk parça 0. Yeniden üretim ölçümü aynı: 76 dosya, en düşük %90, ortalama %98 |
+| Temiz klon | GitHub'dan klonlandı; `pub get`, analiz, 1619 test ve debug APK geçti. README'ye eksik olan klonlama, test ve debug APK adımları eklendi |
+| Teslim zip'i | `tool/make_delivery_zip.py`; içi betikle denetlenir |
+
 **Parça 8.** Yapılmadı; FR-64 kapsam dışı (kullanıcı kararı, 2026-12-31).
 
 - **Tarih ve commit'ler:** 2026-12-28 - 2027-01-01; `4f14762`'den kapanış commit'ine kadar. Parça parça: `PROMPT_LOG.md`.
-- **Test sonucu:** 1811 mobil (110 golden), 252 backend, 36 betik testi; hepsi geçti.
+- **Test sonucu:** 1811 mobil (110 golden), 252 backend, 47 betik testi; hepsi geçti.
 - **Sapmalar (ne değişti, neden):** Bölüm 7, R19, R30, R31, R32 ve R33'ün Parça 1'de kapanacağını yazıyordu. Kapanmadılar: ilk üçü `testing.md`'nin onayını, R32 uzun
   dosyaların bölünmesini (Parça 5), R33 kalan parçaları bekliyor.
 - **Bağımsız denetimin bulguları ve sonuçları:** yukarıda, Parça 6.
 - **Bulunan ve düzeltilen hatalar:** her parçanın kendi kaydında; denetimden gelenler Parça 6'da.
 - **Öz denetim cevapları:** kod yalnızca izin verilen parçalarda değişti; gizli bilgi repoda yok; denenmeyenler yazıldı; `docs/07`'de yalnızca zorunlu olmayan R34 açık.
-- **Denenmeyenler:** gerçek telefon ve tablet, iOS, armeabi-v7a ve x86_64 APK'ların kurulumu, canlı gösterim akışının tek parça provası. Tam liste: `testing/testing.md`.
+- **Denenmeyenler:** gerçek telefon ve tablet, iOS, armeabi-v7a ve x86_64 APK'ların kurulumu. Tam liste: `testing/testing.md`.
 - **Güncellenen dokümanlar:** `03`, `07`, `gosterim-gunu.md`, `README.md`, `CLAUDE.md`, `testing/testing.md`, denetim raporunun kapanışı, `PROMPT_LOG.md`, `PROMPT_JOURNAL.md`.
 
 ## Ek: Kararlar (kullanıcı, 2026-12-28)

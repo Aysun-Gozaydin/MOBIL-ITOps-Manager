@@ -207,19 +207,47 @@ gerçek telefonda denenmedi.
 |---|---|---|
 | İstek | `GET /api/health/live` | Aynı |
 | Sıklık | 5 dakikada bir, gece gündüz | 10 dakikada bir, 06.07 - 21.57 (Türkiye); GitHub'ın başlattığı kadar |
-| Bitiş | 15 Ocak 2027'den sonra proje sahibi kapatır | 15 Ocak 2027'den sonra istek atmaz |
+| Bitiş | **15 Ocak 2027**; proje sahibi o gün kapatır | **15 Ocak 2027**; betik sonrasında istek atmaz |
 | Durum | 2027-01-01'de proje sahibinin hesabıyla kuruldu | **Güvenilir çalışmadı:** 31 Aralık 12.33 - 1 Ocak 19.00 (Türkiye) arasında zamanlanmış yalnızca üç çalışma başladı (20.29, 01.50, 13.54) |
 
-İkisi de gizli bilgi taşımaz. İş çalıştığı sürece sunucunun gece de uyumaması beklenir; kesinti olursa ilk açılış 1 - 2 dakika sürebilir, uygulama bekler. Bir gösterimden önce `/api/health` yine elle denenir.
+**Neden 15 Ocak?** Proje 3 Ocak'ta zip olarak teslim edilir; 3 - 13 Ocak arasında hoca haber vermeden gösterim isteyebilir. İki gün güvenlik payıdır. Kesinti olursa ilk açılış 1 - 2 dakika sürebilir, uygulama bekler.
+Sistem her gün `zsh tool/system_check.sh` ile denetlenir.
 
-| Kota (ücretsiz plan) | Sınır | Ocak hesabı (1 - 15 Ocak, 24 saat açık) |
+**Neon kotası: sorun ve çözüm**
+
+`/api/health/live` veritabanına gitmez, ama uyanık backend'in bağlantı havuzu (HikariCP 6.3.3, `minimum-idle=1`) son bağlantıyı hiç bırakmaz ve düzenli yoklar. 2027-01-01'de bulutta ölçüldü: bağlantı 103 saniyede bir kullanıldı. Neon ücretsiz planda
+5 dakika boş kalınca uyur; bu yoklama yüzünden uyuyamaz. Çözüm kodda değil, Render ortam değişkenlerindedir (ortam değişkeni `application.properties`'ten önceliklidir):
+
+| Render değişkeni | Değer | Etkisi |
 |---|---|---|
-| Render | Ayda 750 saat | 15 × 24 = 360 saat; rahat |
-| Neon | Ayda 100 CU-saat | 15 × 24 × 0,25 CU = **90 CU-saat**; sınırın altında ama pay dar |
+| `SPRING_DATASOURCE_HIKARI_MINIMUMIDLE` | `0` | Havuz son bağlantıyı da bırakabilir |
+| `SPRING_DATASOURCE_HIKARI_IDLETIMEOUT` | `120000` | 2 dakika kullanılmayan bağlantı kapanır (ölçümle en geç 2,5 dakikada) |
 
-**Neon neden etkilenir?** `/api/health/live` veritabanına gitmez, ama uyanık backend'in bağlantı havuzu (HikariCP) açık tuttuğu bağlantıyı düzenli yoklar. 2027-01-01'de ölçüldü: havuzdaki bağlantı 103 saniyede bir kullanıldı
-(18.54.03, 18.55.46, 18.57.29). Neon 5 dakika boş kalınca uyur; bu yüzden sunucu uyanıkken veritabanı da uyanık kalır. Hesap en düşük boyuta (0,25 CU) göredir; proje 2 CU'ya kadar büyüyebilir, 15 günün ortalaması 0,28 CU'yu aşarsa
-sınır dolar ve veritabanı ay sonuna kadar durabilir. Kullanım 5 Ocak'ta Neon panelinden bakılır: 25 CU-saati geçtiyse cron-job.org işi yalnızca gündüze (06.00 - 23.00) alınır. 18 - 31 Aralık'ta 4,92 CU-saat kullanılmıştı.
+- **Yerel deneme (2027-01-01):** aynı jar geçici bir veritabanıyla açıldı, 10 saniyede bir `/api/health/live` çağrıldı. 143. saniyede açık bağlantı 0 oldu; sonraki `/api/health` yeni bağlantı açıp 0,11 saniyede 200 döndü.
+- **Kullanıcıya etkisi:** Neon uyumuşsa ilk istek, veritabanının uyanması (Neon'a göre birkaç yüz milisaniye, nadiren birkaç saniye) ve yeni şifreli bağlantı kadar uzar. Beklenen 1 - 4 saniyedir; uygulamanın istek sınırı 20, açılış sınırı 120 saniyedir.
+- **Durum:** değişkenleri proje sahibi ekler; buluttaki sonuç ekledikten sonra ölçülür ve buraya yazılır.
+
+| Ocak hesabı (1 - 15 Ocak) | Render (sınır 750 saat) | Neon (sınır 100 CU-saat) |
+|---|---|---|
+| Değişkenler yokken, gece gündüz açık | 360 saat | En az 90; **kabul edilmez** |
+| Değişkenlerle, gece gündüz açık, günde 4 saat kullanım | 360 saat | 6 (1 Ocak) + 14 gün × 4 saat × 0,25 = **yaklaşık 20** |
+| Yedek yol: değişken yok, cron-job.org yalnızca 08.00 - 23.00 | En çok 231 saat | 6 + 14 × 15,25 saat × 0,25 = **yaklaşık 59**; ortalama boyut 0,30 CU olsa 70 |
+
+0,25 CU en düşük boyuttur; proje yük altında 2 CU'ya kadar büyüyebilir. Kota dolarsa Neon veritabanını ay sonuna kadar durdurur.
+
+**Kullanımı izleme:** `console.neon.tech` → proje → **Usage** (veya **Billing**) → *Compute*, CU-saat. 2 - 5 Ocak'ta her gün, sonra iki günde bir ve gösterimden hemen sonra bakılır.
+
+| Gün sonunda | Değişkenlerle beklenen en çok | Bu sayıyı geçerse |
+|---|---|---|
+| 3 Ocak | 10 | `zsh tool/system_check.sh neon` çalıştırılır; bağlantı bırakılmıyorsa yedek yola geçilir |
+| 7 Ocak | 20 | Aynısı |
+| 11 Ocak | 30 | Aynısı |
+| 15 Ocak | 40 | İş zaten kapanır |
+
+Hangi gün olursa olsun 70'i geçerse cron-job.org işi durdurulur; sunucu yalnızca gerektiğinde `tool/demo.sh` ile uyandırılır.
+
+Kaynaklar: [HikariCP 6.3.3 ayarları](https://github.com/brettwooldridge/HikariCP/tree/HikariCP-6.3.3), [Spring Boot ortam değişkenleri](https://docs.spring.io/spring-boot/reference/features/external-config.html), [Neon planları](https://neon.com/docs/introduction/plans),
+[Neon'da dayanıklı bağlantı](https://neon.com/guides/building-resilient-applications-with-postgres).
 
 ### Hataların ele alınması
 

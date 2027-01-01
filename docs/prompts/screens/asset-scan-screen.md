@@ -424,7 +424,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Aynı kod art arda okunsa da tek istek gider.
 - Erişilebilirlik: kamerayı kullanamayan kişi elle yazar.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Cihazın üzerindeki etiketi kameraya gösterin." · "Kod zorunludur" · "Kod en fazla {…} karakter" · "Demirbaş etiketi veya seri numarası" · "Kamerayla okut" · "${scan.searchesAll ? "
+**Kodda geçen diğer metinler** ({…}: değişken): "Cihazın üzerindeki etiketi kameraya gösterin." · "Kod zorunludur" · "Kod en fazla {…} karakter" · "Demirbaş etiketi veya seri numarası" · "Kamerayla okut"
 
 ## 6. Beklenen çıktı biçimi
 

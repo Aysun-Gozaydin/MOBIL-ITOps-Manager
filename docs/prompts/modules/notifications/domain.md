@@ -281,7 +281,7 @@ Metin biçimi SQL'deki ile aynı değilse **DUR** ve sor.
 
 - Bu katmanın ekranı yoktur. Ekranlar enum'un `label` alanını ve hazır metinleri gösterir; ham API değeri ekrana çıkmaz.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "^Talep durumu: (\S+) -> (\S+)$" · "^(.+ garantisi ){…}( tarihinde bitiyor) \\(-?\\d+ gün kaldı\\)\\.\$" · "^(.+ için bakım ){…}( tarihinde planlı)\\.\$" · "^(.+ için bakım ){…}( tarihinde yapılmalıydı) \\(-?\\d+ gün gecikme\\)\\.\$" · "Talebinizin durumu değişti."
+**Kodda geçen diğer metinler** ({…}: değişken): "Talebinizin durumu değişti."
 
 ## 6. Beklenen çıktı biçimi
 

@@ -321,7 +321,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Bir sekmenin hatası diğerlerini etkilemez.
 - Ekran okuyucu her satırı ad ve değeriyle okur; çizim gizlenir.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Kayıtlar eklendikçe grafikler burada oluşur." · "Emekli cihazlar dahildir." · "Emekli hariç." · "Zimmetli olmayan: {…} cihaz. Emekli hariç." · "{…}, {…} kişisel, {…} ortak cihaz" · "Çözülen, kapatılan talepleri de sayar. Süre, çözüm süresidir." · "{…}, {…} talep, ${detail(c, " · "Grafik olarak göster" · "{…}${m == widget.trend.last ? " · "Tarihi geçmiş plan" · "Geciken: planlanmış, tarihi geçmiş bakım." · "En eski {…} açık bakıma göre." · "Süresi geçti: kategorisinin bakım aralığı dolmuş cihaz; planı olmayabilir. Emekli hariç." · "Tamamlanmış, garanti dışı bakımlar ve ücretli servis kayıtları. Emekli cihazlar dahil." · "Cihaz detayı için satıra dokunun."
+**Kodda geçen diğer metinler** ({…}: değişken): "Kayıtlar eklendikçe grafikler burada oluşur." · "Emekli cihazlar dahildir." · "Zimmetli olmayan: {…} cihaz. Emekli hariç." · "Çözülen, kapatılan talepleri de sayar. Süre, çözüm süresidir." · "Grafik olarak göster" · "Tarihi geçmiş plan" · "Geciken: planlanmış, tarihi geçmiş bakım." · "Süresi geçti: kategorisinin bakım aralığı dolmuş cihaz; planı olmayabilir. Emekli hariç." · "Tamamlanmış, garanti dışı bakımlar ve ücretli servis kayıtları. Emekli cihazlar dahil." · "Cihaz detayı için satıra dokunun."
 
 ## 6. Beklenen çıktı biçimi
 

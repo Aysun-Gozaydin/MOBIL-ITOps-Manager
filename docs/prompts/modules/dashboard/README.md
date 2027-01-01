@@ -294,7 +294,7 @@ Doküman ile kod çelişirse **DUR** ve sor. Her parça kendi testleriyle biter;
 
 Kart hedefi alt menüdeyse o sekmeye geçilir, değilse sayfa üstte açılır. Yenileme hata verirse eski sayılar kalır ve mesaj çıkar. Uyarı kartı yalnızca bekleyen teslim varken en üsttedir.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Zimmetli cihazın durumu, iade alınınca değişir" · "Durum, bakım kaydı kapatılınca değişir" · "Emekli cihazın durumu değiştirilemez" · "Bakımdaki cihaz devredilemez" · "Arızalı cihaz devredilemez" · "Bu cihaz şu anda devredilemez" · "\n— Kapanış notu: " · "Bakımlar" · "Kullanıcılar" · "Hakkında" · "{…}?assetId={…}${ticketId == null ? " · "Kurumda henüz kayıt yok" · "Üzerinize kayıtlı cihaz veya talep yok"
+**Kodda geçen diğer metinler** ({…}: değişken): "Zimmetli cihazın durumu, iade alınınca değişir" · "Durum, bakım kaydı kapatılınca değişir" · "Emekli cihazın durumu değiştirilemez" · "Bakımdaki cihaz devredilemez" · "Arızalı cihaz devredilemez" · "Bu cihaz şu anda devredilemez" · "Kapanış notu:" · "Bakımlar" · "Kullanıcılar" · "Hakkında" · "Kurumda henüz kayıt yok" · "Üzerinize kayıtlı cihaz veya talep yok"
 
 ## 6. Beklenen çıktı biçimi
 

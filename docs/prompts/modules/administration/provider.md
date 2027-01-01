@@ -285,8 +285,6 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - `status` (`ViewStatus`) ekranın dört durumunu belirler: `loading` iskelet, `error` mesaj ve "Tekrar dene", `empty` açıklama, `data` içerik.
 - Yazma sürerken yalnızca ilgili düğme kilitlenir; yenileme hatasında eski veri kalır.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "{…} {…} ${user.jobTitle ?? "
-
 ## 6. Beklenen çıktı biçimi
 
 Özet kutusundaki dosyalar ve bölüm 7'deki testler. 300 satırı geçen ekran `widgets/` altında bölünür.

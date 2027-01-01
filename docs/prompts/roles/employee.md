@@ -295,7 +295,7 @@ Ayrı dosya üretilmez; çalışanın sınırı aşağıdaki ortak dosyalarda du
 | `bottomMenuFor(role)` | Yardımcı fonksiyon |
 | `moreMenuFor(role)` | Yardımcı fonksiyon |
 
-**Ayrıntı adları.** `permissions.dart` içindeki kilit nedenleri ("Emekli cihazın durumu değiştirilemez", "Zimmetli cihazın durumu, iade alınınca değişir", "Durum, bakım kaydı kapatılınca değişir", "Bakımdaki cihaz devredilemez", "Arızalı cihaz devredilemez", "Bu cihaz şu anda devredilemez") ve kapanış notunun sınırı (`joined`, `separator`: "\n— Kapanış notu: ") yönetim düğmelerine aittir; çalışan bunları görmez.
+**Ayrıntı adları.** `permissions.dart` içindeki kilit nedenleri ("Emekli cihazın durumu değiştirilemez", "Zimmetli cihazın durumu, iade alınınca değişir", "Durum, bakım kaydı kapatılınca değişir", "Bakımdaki cihaz devredilemez", "Arızalı cihaz devredilemez", "Bu cihaz şu anda devredilemez") ve kapanış notunun sınırı (`joined`, `separator`: yeni satırda "— Kapanış notu: ") yönetim düğmelerine aittir; çalışan bunları görmez.
 
 ## 7. Kabul kriterleri ve test planı
 

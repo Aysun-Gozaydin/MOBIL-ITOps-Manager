@@ -356,7 +356,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - "Beklemeye al" ve "Devam et" geri döndürülebildiği için onay istemez; diğer üçü ister.
 - Tablette bölümler iki sütundur. Erişilebilirlik: geçmiş satırı durum, kişi ve zamanı birlikte okur.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Bakım #{…}" · "Başlangıç" · "Atanmamış" · "Maliyet: {…}${item.coveredByWarranty ? " · "Değişen parça: ${item.partsReplaced ?? "
+**Kodda geçen diğer metinler** ({…}: değişken): "Bakım #{…}" · "Başlangıç" · "Atanmamış"
 
 ## 6. Beklenen çıktı biçimi
 

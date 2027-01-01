@@ -426,7 +426,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Erişilebilirlik: satır tek düğme olarak okunur, dokunma alanı en az 48 dp'dir, durum renkle birlikte yazıyla da anlatılır.
 - 600 dp altında tek sütun ve alt menü, üstünde yan ray ve en fazla 720 dp genişlikte liste.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Filtreler temizlendi" · "Aramayı kısaltın veya filtreleri kaldırın." · "Çalışanların açtığı talepler burada görünür." · "Talep ara…" · "Başlık, #numara, açan kişi veya cihaz etiketi" · "Başlık, #numara veya cihaz etiketi" · "Öncelik: {…}"
+**Kodda geçen diğer metinler** ({…}: değişken): "Filtreler temizlendi" · "Aramayı kısaltın veya filtreleri kaldırın." · "Çalışanların açtığı talepler burada görünür." · "Talep ara…" · "Başlık, #numara, açan kişi veya cihaz etiketi" · "Başlık, #numara veya cihaz etiketi"
 
 ## 6. Beklenen çıktı biçimi
 

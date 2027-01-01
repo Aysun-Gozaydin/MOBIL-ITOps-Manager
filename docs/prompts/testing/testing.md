@@ -483,4 +483,4 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
   - **Değişmeyenler:** denetim kaydındaki eski adlar (değiştirilemez) ve 284'ün konum geçmişindeki "Test Odasi" (geçmiş satır değiştirilemez, emekli cihaza yeni konum girilemez). Eski adlı 6 bildirim alıcılarının hesabından silindi.
   - **Test betikleri** artık ada değil numaraya bakar: 6 yeni bekçi testi (mobil 1811), 10 betik testi. Geçici yerel veritabanında `roles` ve `ac15` geçti, ikinci `ac15` reddedildi. **Yeni betik bulutta çalıştırılmadı.**
 - **Parça 11 (2027-01-01), son tur:** 1811 mobil (110 golden) ve 252 backend testi geçti; betik testleri 36 (`sync_prompts` 6, `record_video` 15, `integration_run` 10, `change_demo_passwords` 5). E6: Release'ten indirilen arm64 APK'nın özeti
-  emülatörde kurulu dosyayla aynı; Ahmet, Deniz ve Kerem girdi, listeler bulut verisiyle açıldı. Diğer iki APK kurulmadı.
+  emülatörde kurulu dosyayla aynı (sonradan eklenen `screen_texts` 6 ve `make_delivery_zip` 5 ile betik testleri 47 oldu); Ahmet, Deniz ve Kerem girdi, listeler bulut verisiyle açıldı. Diğer iki APK kurulmadı.

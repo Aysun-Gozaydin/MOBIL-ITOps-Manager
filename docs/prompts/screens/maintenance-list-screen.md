@@ -368,7 +368,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Çevrimdışıyken "Açık" süzgecinin son kopyası görünür; arama ve süzgeçler kapalıdır.
 - Erişilebilirlik: satır tek düğme olarak okunur, dokunma alanı en az 48 dp'dir, durum renkle birlikte yazıyla da anlatılır.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Filtreler temizlendi" · "Planlanan bakımlar burada görünür." · "Planlanan günü geçip başlatılmayan bakımlar burada görünür." · "Daha sonraki bakımlar için durum filtresini değiştirin." · "Aramayı kısaltın veya filtreleri kaldırın." · "Bakım ara…" · "Cihaz filtresini kaldır" · "Planlanan: {…} · ${item.assigneeName ?? "
+**Kodda geçen diğer metinler** ({…}: değişken): "Filtreler temizlendi" · "Planlanan bakımlar burada görünür." · "Planlanan günü geçip başlatılmayan bakımlar burada görünür." · "Daha sonraki bakımlar için durum filtresini değiştirin." · "Aramayı kısaltın veya filtreleri kaldırın." · "Bakım ara…" · "Cihaz filtresini kaldır"
 
 ## 6. Beklenen çıktı biçimi
 

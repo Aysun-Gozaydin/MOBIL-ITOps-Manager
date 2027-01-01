@@ -427,7 +427,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Hasar açıklaması yalnızca "Hasarlı" seçilince görünür ve zorunludur; vazgeçilirse gönderilmez.
 - Klavye açıkken hasar açıklaması görünür kalır. Form tablette en fazla 560 dp'dir.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Cihaz ve çalışan" · "Yeni sahibi" · "Yeni zimmet" · "Cihaz iadesi" · "Cihaz devri" · "Şimdiki zimmet" · "Veriliş" · "Çanta, şarj aleti gibi verilenler" · "Hasar açıklaması *" · "Kapalıysa cihaz "Müsait" olur" · "Aktif çalışan yok" · "Çalışan ara…" · "Ad, birim veya unvan" · "{…} {…} ${person.jobTitle ?? " · "Aramanızla eşleşen çalışan yok" · "Cihaz ara…" · "Cihaz seç" · "Etiket, marka, model, seri no veya sahibi" · "Aramanızla eşleşen cihaz yok" · "Üzerinize zimmetli cihaz yok" · "Müsait cihaz seç" · "Etiket, marka, model veya seri no"
+**Kodda geçen diğer metinler** ({…}: değişken): "Cihaz ve çalışan" · "Yeni sahibi" · "Yeni zimmet" · "Cihaz iadesi" · "Cihaz devri" · "Şimdiki zimmet" · "Veriliş" · "Çanta, şarj aleti gibi verilenler" · "Hasar açıklaması *" · "Kapalıysa cihaz "Müsait" olur" · "Aktif çalışan yok" · "Çalışan ara…" · "Ad, birim veya unvan" · "Aramanızla eşleşen çalışan yok" · "Cihaz ara…" · "Cihaz seç" · "Etiket, marka, model, seri no veya sahibi" · "Aramanızla eşleşen cihaz yok" · "Üzerinize zimmetli cihaz yok" · "Müsait cihaz seç" · "Etiket, marka, model veya seri no"
 
 ## 6. Beklenen çıktı biçimi
 

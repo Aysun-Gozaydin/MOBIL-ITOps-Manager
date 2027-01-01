@@ -311,7 +311,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Gönderirken düğme kilitli ve göstergelidir; ağ hatasında girilenler kalır. Boş durum yoktur.
 - Telefon ve tablette form en fazla 560 dp genişliktedir; klavye açıkken sayfa kayar. Hata mesajı ekran okuyucuya duyurulur.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Hoş geldiniz\nKurum hesabınızla giriş yapın." · "E-posta *" · "Sunucu uyanıyor, bu bir dakika kadar sürebilir" · "Parolayı göster" · "Parolayı gizle"
+**Kodda geçen diğer metinler** ({…}: değişken): "Hoş geldiniz" · "Kurum hesabınızla giriş yapın." · "E-posta *" · "Sunucu uyanıyor, bu bir dakika kadar sürebilir" · "Parolayı göster" · "Parolayı gizle"
 
 ## 6. Beklenen çıktı biçimi
 

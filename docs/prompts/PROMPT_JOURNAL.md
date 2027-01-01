@@ -37,6 +37,7 @@
 | 18.10 | [Sürüm 1.0.1 ve tanıtım videoları](#1810-sürüm-101-ve-tanıtım-videoları-parça-9) | Parça 9 |
 | 18.11 | [Örnek hesapların parolası](#1811-örnek-hesapların-parolası-parça-10) | Parça 10 |
 | 18.6 | [Kapanış ve proje özeti](#186-kapanış-ve-proje-özeti-parça-11) | Parça 11 |
+| 18.12 | [Yeni plan: zip teslimi ve on günlük gösterim](#1812-yeni-plan-zip-teslimi-ve-on-günlük-gösterim-parça-11) | Parça 11 |
 
 Eski prompt metinlerinde geçen dosya adlarının bugünkü yeri: [README.md, bölüm 9](README.md#9-eski-ve-yeni-dosya-adları).
 
@@ -760,7 +761,7 @@ Rapor gelince verilen istek:
 
 ### 18.6 Kapanış ve proje özeti (Parça 11)
 
-Numara en başta kapanış için ayrılmıştı; kayıt sırayla en sondadır.
+Numara en başta kapanış için ayrılmıştı; bu yüzden 18.11'den sonra gelir.
 
 **Tarih:** 2027-01-01
 
@@ -796,3 +797,27 @@ Numara en başta kapanış için ayrılmıştı; kayıt sırayla en sondadır.
 | Yayın | `v1.0.0`, `v1.0.1`; üç rol videosu |
 
 **Öğrenilen:** en çok zaman kazandıran şey, kod yazmadan önce kuralın dokümanda net olmasıydı. En çok hatayı ise "çalışıyor" yazmadan önce bulutta ve emülatörde denemek yakaladı.
+
+### 18.12 Yeni plan: zip teslimi ve on günlük gösterim (Parça 11)
+
+**Tarih:** 2027-01-01
+
+**Durum:** Kapanış bitmişti, ama plan değişti: proje 3 Ocak'ta zip olarak gönderilecek, hoca 3 - 13 Ocak arasında haber vermeden gösterim isteyebilecek. Sunucu sürekli açık kalınca Neon kotasının 90 / 100'e dayandığı bir önceki kayıtta ortaya çıkmıştı.
+
+**Neden verildi:** Sistem tek bir gün değil on gün boyunca her an gösterilebilir olsun; kota gösterim sırasında bitmesin.
+
+**Prompt (düzenlenmiş):**
+
+> Bütün sistemi yeni plana göre ayarla. Kod değiştirmeden, yalnızca Render ortam değişkenleriyle sunucu uyanıkken Neon'un uyuyabilmesi mümkün mü araştır; belgelerden ve yapılandırmadan doğrula. Ayarı sen değiştirme, güvenliyse adımlarını bana yaz; değilse saat aralığını hesapla.
+> Canlı akışı bulutta bir kez prova et, kayıt sayılarını karşılaştır. 15 dakikalık bir hazırlık listesi ve tek komutluk bir durum betiği yaz. Prompt dosyalarındaki bozuk metinleri üreten betiği düzelt ve test ekle. Temiz klondan README'yi harfiyen izle. Teslim zip'ini son commit'ten hazırla ve içini betikle denetle.
+
+**Nasıl yapıldı:** Havuz ayarı önce yerelde geçici bir veritabanıyla ölçüldü; prova yalnızca izin verilen düğmelere basan bir betikle yapıldı.
+
+**Sonuç:**
+
+- İki değişkenle havuz, sunucu uyanık kalırken bağlantıyı bırakıyor (yerelde 143 saniye). Beklenen kullanım 90'dan yaklaşık 20 CU-saate iniyor. Buluttaki doğrulama, proje sahibi değişkenleri ekledikten sonradır.
+- Prova geçti, kayıt sayıları değişmedi. Bir beklenti yanlış çıktı: departman listesi açıklamayı göstermiyormuş, yalnızca formda görünüyor; gösterim adımı düzeltildi.
+- Bozuk metinlerin nedeni, çıkarma betiğinin `${...}` içindeki tırnağı metnin sonu sanmasıydı. Yeni betik iç içe tırnakları okur; CI eski veya bozuk satırı yakalar.
+- README'de klonlama, test ve debug APK adımları eksikti, eklendi.
+
+**Öğrenilen:** "veritabanına gitmeyen istek" ile "veritabanını uyandırmayan sistem" aynı şey değil; kotayı istek değil, açık kalan bağlantı tüketiyordu.

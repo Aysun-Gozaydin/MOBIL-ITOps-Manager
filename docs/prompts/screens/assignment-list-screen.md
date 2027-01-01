@@ -410,7 +410,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Erişilebilirlik: satır tek düğme olarak okunur, dokunma alanı en az 48 dp'dir, durum renkle birlikte yazıyla da anlatılır.
 - Durum etiketi telefonda yazının altında, tablette sağdadır.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Filtreler temizlendi" · "Aramayı kısaltın veya filtreleri kaldırın." · "Filtreyi kaldırınca bütün zimmetleriniz görünür." · "Çalışanlara verilen cihazlar burada görünür." · "Zimmet ara…" · "Etiket, marka, model veya çalışan adı" · "${[a.assetTag, if (showsEmployee) a.employeeName].join("
+**Kodda geçen diğer metinler** ({…}: değişken): "Filtreler temizlendi" · "Aramayı kısaltın veya filtreleri kaldırın." · "Filtreyi kaldırınca bütün zimmetleriniz görünür." · "Çalışanlara verilen cihazlar burada görünür." · "Zimmet ara…" · "Etiket, marka, model veya çalışan adı"
 
 ## 6. Beklenen çıktı biçimi
 

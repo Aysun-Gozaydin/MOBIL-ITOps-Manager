@@ -329,7 +329,7 @@ Bu katmanın ekranı yoktur. Ekranlar `label` alanını gösterir; kilitli durum
 
 Sınıflar 5. bölümdedir. Alanlar `final`, kurucular `const`; her modelin `fromJson` fabrikası vardır. Enum'lar `LabeledEnum` arayüzünü uygular.
 
-**Ayrıntı adları.** Devredilemeyen cihazın nedeni de bu dosyadadır: "Bakımdaki cihaz devredilemez", "Arızalı cihaz devredilemez", "Bu cihaz şu anda devredilemez". `AppSection` menü bölümlerini tutar. `closingNoteLimit` talebindir: çözüm notu ile kapanış notu "\n— Kapanış notu: " ayracıyla (`separator`) birleşir, toplam (`joined`) 1000 karakteri geçemez.
+**Ayrıntı adları.** Devredilemeyen cihazın nedeni de bu dosyadadır: "Bakımdaki cihaz devredilemez", "Arızalı cihaz devredilemez", "Bu cihaz şu anda devredilemez". `AppSection` menü bölümlerini tutar. `closingNoteLimit` talebindir: çözüm notu ile kapanış notu yeni satırda "— Kapanış notu: " ayracıyla (`separator`) birleşir, toplam (`joined`) 1000 karakteri geçemez.
 
 ## 7. Kabul kriterleri ve test planı
 

@@ -33,7 +33,10 @@ jobs:
           python3 -m unittest tool/record_video_test.py
           python3 -m unittest tool/integration_run_test.py
           python3 -m unittest tool/change_demo_passwords_test.py
+          python3 -m unittest tool/make_delivery_zip_test.py
+          python3 -m unittest tool/screen_texts_test.py
           python3 tool/sync_prompts.py --check
+          python3 tool/screen_texts.py --check
 
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:

@@ -232,7 +232,7 @@ Tablo ile `SecurityConfig` farklıysa **DUR** ve sor.
 | Raporlar | Üç sekme; "Maliyet" yok |
 | Kullanıcılar | Liste ve detay salt okunur |
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Zimmetli cihazın durumu, iade alınınca değişir" · "Durum, bakım kaydı kapatılınca değişir" · "Emekli cihazın durumu değiştirilemez" · "Bakımdaki cihaz devredilemez" · "Arızalı cihaz devredilemez" · "Bu cihaz şu anda devredilemez" · "\n— Kapanış notu: " · "{…}?assetId={…}${ticketId == null ? "
+**Kodda geçen diğer metinler** ({…}: değişken): "Zimmetli cihazın durumu, iade alınınca değişir" · "Durum, bakım kaydı kapatılınca değişir" · "Emekli cihazın durumu değiştirilemez" · "Bakımdaki cihaz devredilemez" · "Arızalı cihaz devredilemez" · "Bu cihaz şu anda devredilemez" · "Kapanış notu:"
 
 ## 6. Beklenen çıktı biçimi
 

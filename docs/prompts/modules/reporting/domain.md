@@ -249,8 +249,6 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 
 - Bu katmanın ekranı yoktur. Ekranlar enum'un `label` alanını ve hazır metinleri gösterir; ham API değeri ekrana çıkmaz.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Bilinmeyen kullanım türü: {…}" · "] as String}-01" · "]} ${row["
-
 ## 6. Beklenen çıktı biçimi
 
 Özet kutusundaki dosyalar ve bölüm 7'deki testler. 300 satırı geçen ekran `widgets/` altında bölünür.

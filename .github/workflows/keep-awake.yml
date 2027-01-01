@@ -1,6 +1,6 @@
 # Ücretsiz sunucunun gündüz uyumasını azaltır: docs/03-technical-architecture.md "Uyanık tutma".
 # Yedektir: GitHub bu işi seyrek başlattı. Asıl çözüm cron-job.org'daki "Sunucu uyanık" işidir (5 dakikada bir).
-# Gizli bilgi içermez, repoyu indirmez. 15 Ocak 2027'den sonra istek atmaz; teslimden sonra bu dosya silinebilir.
+# Gizli bilgi içermez, repoyu indirmez. Bitiş: 15 Ocak 2027 (gösterim 3 - 13 Ocak arasında istenebilir); sonra istek atmaz.
 name: Sunucuyu uyanık tut
 
 on:

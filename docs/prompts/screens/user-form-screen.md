@@ -320,7 +320,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - **Doğrulama:** üç alan zorunlu; parola en az 8 karakter, en fazla 72 bayt.
 - Aday yoksa panelde nedeni yazar. Form en fazla 560 dp'dir.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Hesap açıldı" · "Değişiklikler kaybolacak" · "Kaydetmeden çıkarsanız girdiğiniz bilgiler silinir." · "Aktif çalışan yok" · "Çalışan seç" · "Çalışan ara…" · "Ad, birim veya unvan" · "{…} {…} ${person.jobTitle ?? " · "Aramanızla eşleşen çalışan yok" · "Cihaz zaten bu çalışanda" · "Parolayı göster" · "Parolayı gizle"
+**Kodda geçen diğer metinler** ({…}: değişken): "Hesap açıldı" · "Değişiklikler kaybolacak" · "Kaydetmeden çıkarsanız girdiğiniz bilgiler silinir." · "Aktif çalışan yok" · "Çalışan seç" · "Çalışan ara…" · "Ad, birim veya unvan" · "Aramanızla eşleşen çalışan yok" · "Cihaz zaten bu çalışanda" · "Parolayı göster" · "Parolayı gizle"
 
 ## 6. Beklenen çıktı biçimi
 

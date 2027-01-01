@@ -455,7 +455,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Panel klavyeyle birlikte yukarı kayar; yorum gönderilirken alan kilitlenir, hata olursa metin kalır.
 - Tablette bölümler iki sütun olur. Erişilebilirlik: geçmiş satırı durum, kişi ve zamanı birlikte okur.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Talep #{…}" · "Sonuçlanma süresi" · "Açılış" · "${ticket.assetTag ?? " · "} cihazını aç" · "Yorum silindi" · "Yorumu sil" · "Yorumu gönder" · "Atamayı kaldır" · "Önceliği değiştir" · "Kategoriyi değiştir" · "Türü değiştir" · "Talebi ata" · "Bu kişiye artık atama yapılamıyor. Liste yenilendi." · "{…} işlemdeki talep${person.urgentTickets > 0 ? " · "Şu an atanan" · "Gönderiliyor..."
+**Kodda geçen diğer metinler** ({…}: değişken): "Talep #{…}" · "Sonuçlanma süresi" · "Açılış" · "{…} cihazını aç" · "Yorum silindi" · "Yorumu sil" · "Yorumu gönder" · "Önceliği değiştir" · "Kategoriyi değiştir" · "Türü değiştir" · "Talebi ata" · "Bu kişiye artık atama yapılamıyor. Liste yenilendi." · "Şu an atanan" · "Gönderiliyor..."
 
 ## 6. Beklenen çıktı biçimi
 

@@ -243,7 +243,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 
 `SearchScreen` (`/search`) dört grubu ayrı ayrı gösterir; her grupta ilk 5 kayıt, toplam ve "Tümünü gör" vardır. En az 2 karakter ve 400 ms bekleme gerekir; bir grubun hatası diğerlerini etkilemez. Ayrıntı: [`search-screen.md`](../../screens/search-screen.md).
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Etiket, model, talep başlığı veya kişi" · "Aramak için en az 2 karakter yazın" · "Aramanızla eşleşen kayıt yok" · "Aramayı kısaltın veya başka bir kelime deneyin." · "Bakımlar" · "{…}?assetId={…}${ticketId == null ? " · "Zimmetli cihazın durumu, iade alınınca değişir" · "Durum, bakım kaydı kapatılınca değişir" · "Emekli cihazın durumu değiştirilemez" · "Bakımdaki cihaz devredilemez" · "Arızalı cihaz devredilemez" · "Bu cihaz şu anda devredilemez" · "\n— Kapanış notu: "
+**Kodda geçen diğer metinler** ({…}: değişken): "Etiket, model, talep başlığı veya kişi" · "Aramak için en az 2 karakter yazın" · "Aramanızla eşleşen kayıt yok" · "Aramayı kısaltın veya başka bir kelime deneyin." · "Bakımlar" · "Zimmetli cihazın durumu, iade alınınca değişir" · "Durum, bakım kaydı kapatılınca değişir" · "Emekli cihazın durumu değiştirilemez" · "Bakımdaki cihaz devredilemez" · "Arızalı cihaz devredilemez" · "Bu cihaz şu anda devredilemez" · "Kapanış notu:"
 
 ## 6. Beklenen çıktı biçimi
 

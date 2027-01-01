@@ -268,7 +268,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - Ekranın tamamı yukarıdaki "30. Açılış" ve "Açılış kontrolü" bölümlerindedir. Form yoktur; boş durum yoktur.
 - Erişilebilirlik: durum metni değişince duyurulur.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Sunucu adresi ayarlanmamış" · "Uygulamayı şu komutla çalıştırın:\nflutter run --dart-define-from-file=config/cloud.json"
+**Kodda geçen diğer metinler** ({…}: değişken): "Sunucu adresi ayarlanmamış" · "Uygulamayı şu komutla çalıştırın:" · "flutter run --dart-define-from-file=config/cloud.json"
 
 ## 6. Beklenen çıktı biçimi
 

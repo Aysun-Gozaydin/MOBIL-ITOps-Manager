@@ -352,7 +352,7 @@ Doküman ile backend kaynağı çelişirse veya davranış dokümanda yoksa **DU
 - İstek sürerken düğmeler kilitlidir; 409'da mesaj ve yenileme.
 - Çalışan bilgisi gelmezse birim "Alınamadı" yazar.
 
-**Kodda geçen diğer metinler** ({…}: değişken): "Son giriş" · "Eklenmemiş" · "Rol seçin" · "Rol değiştirilsin mi?" · "{…}, {…} yerine {…} olsun mu? Yeni yetkiler hemen geçerli olur." · "Değiştir" · "Bütün hesapları, kayıtları ve maliyetleri yönetir" · "Cihaz, zimmet, talep ve bakım işlemlerini yapar" · "Kendi cihazlarını ve taleplerini görür"
+**Kodda geçen diğer metinler** ({…}: değişken): "Son giriş" · "Eklenmemiş" · "Rol seçin" · "Rol değiştirilsin mi?" · "Değiştir" · "Bütün hesapları, kayıtları ve maliyetleri yönetir" · "Cihaz, zimmet, talep ve bakım işlemlerini yapar" · "Kendi cihazlarını ve taleplerini görür"
 
 ## 6. Beklenen çıktı biçimi
 
