@@ -420,6 +420,8 @@ Mac'teki prova; Android eklentilerini (güvenli depo, tercih), gerçek ekranı v
 | `tool/integration_test.sh roles\|ac15 cloud` | Emülatörde ve bulutta; `ac15` yalnızca bir kez |
 | `tool/integration_test.sh recover cloud` | Yarıda kalan denemenin kayıtlarını kapatır |
 | `python3 -m unittest tool/integration_run_test.py` | Betiğin seçme ve kapatma kuralları, ağsız |
+| `python3 tool/change_demo_passwords_test.py` | Parola değişiminin seçme kuralları, ağsız |
+| `tool/integration_test.sh readonly cloud` | Üç rolün akışı, yalnızca okuma: bekçiye yazma izni verilmez, cihazın durumu değişmez, yazma uçlarının reddi denenmez |
 | `cd backend && mvn test` | Backend; `DB_PASSWORD` ve `JWT_SECRET` ister |
 
 ## 8. Öz denetim listesi

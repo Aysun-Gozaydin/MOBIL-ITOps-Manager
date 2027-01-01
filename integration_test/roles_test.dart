@@ -16,7 +16,9 @@ void main() {
   late final RunPlan plan;
   setUpAll(() async {
     plan = await RunPlan.load();
-    if (plan.scenario != 'roles') fail('Plan bu senaryo için değil: $plan');
+    if (plan.scenario != 'roles' && !plan.isReadOnly) {
+      fail('Plan bu senaryo için değil: $plan');
+    }
   });
 
   testWidgets(
@@ -77,17 +79,19 @@ void main() {
         await app.expectForbidden('GET', path);
       }
       for (final (method, path) in [
-        ('POST', '/v1/assets'),
-        ('PATCH', '/v1/assets/0/status'),
-        ('POST', '/v1/assignments'),
-        ('POST', '/v1/assignments/0/return'),
-        ('POST', '/v1/maintenance'),
-        ('PATCH', '/v1/maintenance/0/status'),
-        ('PATCH', '/v1/tickets/0/status'),
-        ('POST', '/v1/asset-categories'),
-        ('POST', '/v1/departments'),
-        ('POST', '/v1/users'),
-        ('PATCH', '/v1/users/0/role'),
+        if (!plan.isReadOnly) ...[
+          ('POST', '/v1/assets'),
+          ('PATCH', '/v1/assets/0/status'),
+          ('POST', '/v1/assignments'),
+          ('POST', '/v1/assignments/0/return'),
+          ('POST', '/v1/maintenance'),
+          ('PATCH', '/v1/maintenance/0/status'),
+          ('PATCH', '/v1/tickets/0/status'),
+          ('POST', '/v1/asset-categories'),
+          ('POST', '/v1/departments'),
+          ('POST', '/v1/users'),
+          ('PATCH', '/v1/users/0/role'),
+        ],
       ]) {
         await app.expectForbidden(method, path);
       }
@@ -101,7 +105,7 @@ void main() {
       final app = await AppRobot.launch(
         tester,
         plan,
-        assetStatusRules(plan.asset.id),
+        plan.isReadOnly ? const [] : assetStatusRules(plan.asset.id),
       );
       await app.signIn(plan.itStaff);
 
@@ -112,13 +116,15 @@ void main() {
       await app.waitForLocation('/assets/${plan.asset.id}');
       await app.waitFor(find.text('Müsait'));
 
-      await app.tapButton('İşlemler');
-      await app.tapInSheet('Durumu değiştir');
-      await app.tapInSheet('Arızalı');
-      await app.waitGone(find.byType(BottomSheet));
-      await app.tapButton('Durumu değiştir');
-      await app.tapInSheet('Müsait');
-      await app.waitGone(find.byType(BottomSheet));
+      if (!plan.isReadOnly) {
+        await app.tapButton('İşlemler');
+        await app.tapInSheet('Durumu değiştir');
+        await app.tapInSheet('Arızalı');
+        await app.waitGone(find.byType(BottomSheet));
+        await app.tapButton('Durumu değiştir');
+        await app.tapInSheet('Müsait');
+        await app.waitGone(find.byType(BottomSheet));
+      }
       await app.waitFor(find.widgetWithText(FilledButton, 'Zimmetle'));
 
       await _expectHomeInsteadOf(app, [
@@ -131,12 +137,14 @@ void main() {
         await app.expectForbidden('GET', path);
       }
       for (final (method, path) in [
-        ('POST', '/v1/users'),
-        ('PATCH', '/v1/users/0/role'),
-        ('PATCH', '/v1/users/0/status'),
-        ('POST', '/v1/departments'),
-        ('PUT', '/v1/departments/0'),
-        ('POST', '/v1/assets/0/locations'),
+        if (!plan.isReadOnly) ...[
+          ('POST', '/v1/users'),
+          ('PATCH', '/v1/users/0/role'),
+          ('PATCH', '/v1/users/0/status'),
+          ('POST', '/v1/departments'),
+          ('PUT', '/v1/departments/0'),
+          ('POST', '/v1/assets/0/locations'),
+        ],
       ]) {
         await app.expectForbidden(method, path);
       }
@@ -154,19 +162,21 @@ void main() {
       await app.tap(find.widgetWithText(ListTile, 'Kullanıcılar'));
       await app.waitFor(find.textContaining(RegExp(r'^\d+ kullanıcı')));
 
-      // I2'nin iki satırı: Müsait → Arızalı → Müsait.
-      final changes = (await AuditRepository(app.api).fetchPage(
-        action: AuditAction.statusChange,
-        entityType: 'assets',
-      )).content.where((e) => e.entityId == plan.asset.id).take(2).toList();
-      expect(changes.map((e) => e.newValues?['status']), [
-        'AVAILABLE',
-        'FAULTY',
-      ]);
-      await app.goTo('/more');
-      await app.tap(find.widgetWithText(ListTile, 'Denetim kaydı'));
-      for (final entry in changes) {
-        await app.scrollTo(find.byKey(ValueKey(entry.id)));
+      if (!plan.isReadOnly) {
+        // I2'nin iki satırı: Müsait → Arızalı → Müsait.
+        final changes = (await AuditRepository(app.api).fetchPage(
+          action: AuditAction.statusChange,
+          entityType: 'assets',
+        )).content.where((e) => e.entityId == plan.asset.id).take(2).toList();
+        expect(changes.map((e) => e.newValues?['status']), [
+          'AVAILABLE',
+          'FAULTY',
+        ]);
+        await app.goTo('/more');
+        await app.tap(find.widgetWithText(ListTile, 'Denetim kaydı'));
+        for (final entry in changes) {
+          await app.scrollTo(find.byKey(ValueKey(entry.id)));
+        }
       }
 
       await app.goTo('/more');

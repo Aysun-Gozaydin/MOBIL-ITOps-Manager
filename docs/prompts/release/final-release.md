@@ -260,21 +260,23 @@ eskisi iptal olur. Emülatör, kullanıcı Docker ve diğer Claude oturumu için
        iş eklenir. Karar (kullanıcı, 2026-12-29): iş 31 Aralık'ta, bu parçada eklenir; 30 Aralık'ta sunucunun açık olması gerekmez, Neon kotası korunur. Eklendikten sonra **bir kez
        çalıştığı doğrulanır** (elle başlatma ve ilk zamanlanmış çalışma).
     5. **DUR 6:** README'yi, APK boyutunu ve SHA-256 değerini, Release metnini göster. Onaydan sonra `v1.0.0` etiketi ve GitHub Release yayımlanır; indirilen dosyanın SHA-256'sı karşılaştırılır.
-13. **Parça 10: Demo parolaları (R10, R12; karar S6)** · 31 Aralık, APK denemesinden sonra, videodan önce
-    1. Kullanıcı kendi terminalinde yeni parolayı `read -s` ile `~/.itops-env`'e yazar, özeti `PasswordHashTool` ile üretir. Sen parolayı ve özeti görmezsin.
-    2. **Kapsam: 61 hesabın hepsi, numarayla seçilir** (karar 2026-12-31). E-postalar o gün değiştiği için adres deseni kullanılmaz. `user_id` listesi:
+13. **Parça 10: Demo parolaları (R10, R12; karar S6)** · 2027-01-01, videolar ve `v1.0.1`'den sonra (kullanıcı onayı 2027-01-01)
 
-       | Grup | `user_id` | Sayı |
-       |---|---|---|
-       | Ortak parola | 1, 60 - 109 | 51 |
-       | `06_sample_data.sql`'deki yaygın örnek özet (Elif, Mehmet, Ayşe, Can, Zeynep, Hasan, Selin, Burak) | 2 - 9 | 8 |
-       | Kayıtla açılan: Fatma Şahin, Selim Aydoğan | 110, 111 | 2 |
+    **Neden:** eski parola kısaydı ve geliştirme boyunca kullanıldı; sekiz hesap da internette yaygın bir örnek özeti taşıyor (Bulgu 3). Teslimde hocaya yeni ve yalnızca ona iletilen bir parola verilir.
 
-       Seçim `user_id IN (...)` iledir ve beklenen satır sayısı 61'dir. Burak'ın yalnızca parola özeti değişir, hesap durumu "Onay bekliyor" kalır. `elcin.tuna` ve `ceren.aktas` ile sonradan açılan hesapların
-       parolasını başvuran (hoca) seçer; numaraları listede olmadığı için onlara dokunulmaz.
-    3. **DUR 7:** Çalışacak SQL'i (özet yerine değişken adıyla) ve etkilenecek hesap sayısını göster; onaydan sonra tek işlem (`BEGIN` / `COMMIT`) olarak çalışır, sayı farklıysa `ROLLBACK`.
-       Aynı işlemin sonunda örnek özetin hiçbir hesapta kalmadığı sayılır (beklenen 0).
-    4. Üç rolde yeni parola 200, eski parola 401 döner; eski parola hesap başına bir kez denenir (kilitlenmeyi önler). Eski token'lar da hemen geçersiz olur (Bulgu 5, `docs/06`).
+    1. **Yeni parola:** kullanıcı kendi terminalinde `zsh tool/new_demo_password.sh` çalıştırır. Betik gizli okur (iki kez, en az 12 karakter; adb'nin sorunsuz yazdığı harf, rakam, `.`, `_`, `-`) ve `~/.itops-env`'e
+       `NEW_DEMO_PASSWORD` olarak yazar (600).
+    2. **Kapsam: 61 hesabın hepsi, numarayla** (1 - 9, 60 - 111): 1 `ADMIN`, 5 `IT_STAFF`, 55 `EMPLOYEE`; 5'i kapalı, 1'i onay bekliyor (Burak, durumu değişmez). `elcin.tuna` ve `ceren.aktas` ile sonradan açılan hesapların
+       parolasını başvuran seçer; numaraları listede olmadığı için dokunulmaz.
+    3. **Yol:** backend'de yöneticinin başkasının parolasını sıfırladığı bir uç yoktur (`/auth/change-password` yalnızca kişinin kendisi içindir). Bu yüzden `tool/change_demo_passwords.py apply` tek veritabanı işlemi yapar:
+       her hesaba ayrı tuzlu BCrypt özeti (`tool/BcryptBatch.java`, backend'in sınıfı ve maliyeti 10), sayaç 0, kilit boş. Arada değişen bir hesap varsa veya sayı 61 değilse işlem tümüyle geri alınır. `must_change_password`, rol ve
+       durum değişmez.
+    4. **Denetim kaydı:** aynı işlemde tek satır: `PASSWORD_RESET`, kişi boş (uygulamada "Sistem"), notta hesap sayısı. Hiçbir kişi adına satır eklenmez.
+    5. **Yedek ve geri dönüş:** değişmeden önce eski özetler `~/.itops-keys/parola-yedek-<zaman>.json` dosyasına yazılır (600, repo dışı). Geri dönüş: `python3 tool/change_demo_passwords.py restore <dosya>`, sonra `~/.itops-env`'deki
+       `DEMO_PASSWORD` elle eski değerine çevrilir.
+    6. **Doğrulama:** değişimden önce alınan üç token 401; üç rolde eski parola bir kez denenir ve 401, yeni parola 200 ve doğru rol; rastgele beş hesap daha yeni parolayla girer; 61 özet yeni, sayacı dolu hesap 0. Sonra `finish`
+       ortam dosyasını günceller ve `tool/integration_test.sh readonly cloud` emülatörde üç rolle, hiçbir kayda yazmadan çalışır. Repoda eski parola aranır.
+    7. **Prova (2027-01-01):** geçici yerel veritabanı ve sunucuda baştan sona çalıştı: 59 hesap değişti, 22 kontrol geçti, geri yükleme eski parolayı geri getirdi. Veritabanı sonra silindi.
 14. **Parça 11: Kapanış** · 31 Aralık akşamı ve 1 Ocak sabahı
     1. `PROMPT_JOURNAL.md`'ye projenin genel özeti önerilir (DUR 8), onaylanırsa eklenir. `PROMPT_LOG.md`, `docs/07`, `CLAUDE.md` ve bölüm 10 güncellenir.
     2. 1 Ocak sabahı temiz bir klasöre `git clone` → README adımları → APK'yı Release'ten indirip kurma → üç rolle giriş (E6). README'deki her bağlantı açılır.

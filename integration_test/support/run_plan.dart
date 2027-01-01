@@ -42,8 +42,11 @@ class RunPlan {
   /// Betiğin denetlediği sunucu; uygulama başka sunucuya bağlıysa senaryo başlamaz.
   final String apiBaseUrl;
 
-  /// `roles` veya `ac15`.
+  /// `roles`, `readonly` veya `ac15`.
   final String scenario;
+
+  /// Yalnızca okuma: bekçiye hiç yazma izni verilmez, yazan adımlar atlanır.
+  bool get isReadOnly => scenario == 'readonly';
   final String password;
   final String admin;
   final String itStaff;

@@ -35,6 +35,7 @@
 | 18.8 | [Görsel güzelleştirme ve dikey video](#188-görsel-güzelleştirme-ve-dikey-video-parça-9) | Parça 9 |
 | 18.9 | [Video 1 ve Video 2](#189-video-1-ve-video-2-parça-9) | Parça 9 |
 | 18.10 | [Sürüm 1.0.1 ve tanıtım videoları](#1810-sürüm-101-ve-tanıtım-videoları-parça-9) | Parça 9 |
+| 18.11 | [Örnek hesapların parolası](#1811-örnek-hesapların-parolası-parça-10) | Parça 10 |
 
 Eski prompt metinlerinde geçen dosya adlarının bugünkü yeri: [README.md, bölüm 9](README.md#9-eski-ve-yeni-dosya-adları).
 
@@ -737,3 +738,21 @@ Rapor gelince verilen istek:
 > QR kodunun son sürüme gittiğini doğrula. Bağlantıları betikle denetle, CI'ı izle, APK'nın ve videoların giriş yapmadan indirilebildiğini doğrula.
 
 **Sonuç:** `v1.0.1` yayımlandı: üç imzalı APK, özet dosyası ve üç video. Yedi dosya giriş yapılmadan indirildi; APK özetleri tuttu, videolar yereldekilerle aynı çıktı. arm64 APK emülatörde 1.0.0'ın üstüne kuruldu ve çalışan hesabıyla denendi; 1811 mobil test geçti. Eski QR kodu doğrudan 1.0.0 sayfasına gidiyordu, `releases/latest` bağlantısıyla değiştirildi; sonraki sürümde yenilenmesi gerekmez. Sürüm numarası uygulamada ayrı bir sabitte de durduğu için `pubspec.yaml` ile birlikte değişti; ikisini karşılaştıran test zaten vardı. Yönetici ve BT personeli görüntüleri yeniden giriş yapılmadan, videoların ham kayıtlarından alındı. Canlı gösterim akışı yazıldı ama baştan sona prova edilmedi, çünkü her prova bulutta silinemeyen bir talep bırakır.
+
+### 18.11 Örnek hesapların parolası (Parça 10)
+
+**Tarih:** 2027-01-01
+
+**Durum:** 61 örnek hesap geliştirme boyunca kullanılan kısa bir parolayı veya yaygın bir örnek özeti taşıyordu. Videolar ve Release tamamdı; parola artık hiçbir çekimi bozmadan değişebilirdi.
+
+**Neden verildi:** Teslimde yalnızca hocanın bileceği güçlü bir parola olsun; değişim yarıda kalamasın, geri alınabilsin ve parola hiçbir çıktıda görünmesin.
+
+**Prompt (düzenlenmiş):**
+
+> 61 hesabın parolasını tek işlemde değiştir. Önce planı yaz: neden, nasıl, nasıl doğrulanacak, geri dönüş yolu. Yeni parolayı ben terminalde gizli gireceğim; ekrana, log'a, komut satırına, commit'e veya rapora girmesin.
+> Backend'de yönetici sıfırlama ucu varsa onu kullan, yoksa tek transaction: her hesaba backend'in maliyetiyle ayrı tuzlu BCrypt özeti. Hesapları numarayla seç, listeyi önce bana göster. Eski özetleri repo dışına yedekle. Kilitli hesap kalmasın, zorunlu değişim bayrağına dokunma. Denetim kaydına gerçek bir kişi adına satır ekleme; "Sistem" adına tek satır olabilir.
+> Önceden alınan token'ların 401 aldığını, yeni parolayla girişi ve rolleri, eski parolanın reddini (hesap başına bir deneme) ve rastgele beş hesabı doğrula. Entegrasyon testini salt okuma kipinde çalıştır, repoda eski parolayı ara. Raporda parola olmasın.
+
+**Nasıl yapılacak:** `docs/prompts/release/final-release.md` Parça 10. Araç önce geçici bir yerel veritabanında, geri dönüşüyle birlikte prova edildi.
+
+**Sonuç:** Bulutta uygulanınca yazılacak.

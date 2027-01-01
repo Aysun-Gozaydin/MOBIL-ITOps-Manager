@@ -1,6 +1,7 @@
 """Uçtan uca testleri güvenle çalıştırır: önce durumu denetler, testi başlatır, sonra sonucu denetler.
 
   roles    Üç rolün akışı. Yalnızca LT-0136'nın (bulutta 285 numara) durumu değişir ve geri döner.
+  readonly Aynı üç rol, yalnızca okuma: uygulamadan hiçbir yazma isteği çıkamaz.
   ac15     Örnek senaryo, bir kez. En fazla 1 talep ve 1 bakım kalır.
   recover  Test çalıştırmaz; yarıda kalan denemenin kayıtlarını kapatır.
 
@@ -275,7 +276,7 @@ def emulator():
 
 
 def run_test(command, target, password):
-    name = {"roles": "roles", "ac15": "scenario"}[command]
+    name = {"roles": "roles", "readonly": "roles", "ac15": "scenario"}[command]
     if target == "local":
         args = ["flutter", "test", "--no-pub", f"tool/local_run/{name}_test.dart"]
         args += ["--dart-define=API_BASE_URL=" + SERVERS["local"], "--timeout=10m"]
@@ -336,7 +337,7 @@ def main(command, target):
 
     started = None
     # Önce durum: uygun değilse hiçbir şey yazılmadan durulur.
-    if command == "roles":
+    if command in ("roles", "readonly"):
         asset_id = roles_asset(admin, target)["assetId"]
         before = snapshot(admin, asset_id)
         if (before["status"], before["physicalCondition"]) != ("AVAILABLE", "GOOD"):
@@ -372,7 +373,10 @@ def main(command, target):
         if result != 0:
             # Yolda kalmış son istek sunucuya ulaşmış olabilir.
             time.sleep(5)
-        fixed = recover_roles(admin, staff, target) if command == "roles" else recover_ac15(admin, staff, started)
+        if command == "roles":
+            fixed = recover_roles(admin, staff, target)
+        elif command == "ac15":
+            fixed = recover_ac15(admin, staff, started)
 
     print("Sonuç denetimi:")
     differences = []
@@ -401,7 +405,7 @@ def main(command, target):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("roles", "ac15", "recover") or sys.argv[2] not in SERVERS:
+    if len(sys.argv) != 3 or sys.argv[1] not in ("roles", "readonly", "ac15", "recover") or sys.argv[2] not in SERVERS:
         sys.exit(__doc__)
     # Dışarıdan kapatılırsa da `finally` çalışsın, açık kayıt kalmasın.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
